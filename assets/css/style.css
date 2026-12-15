@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.5.11
+ * Version:             0.5.12
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -976,4 +976,20 @@ main {
     margin-top: 6px;
     font-size: 13px;
     font-weight: 400;
+}
+
+/* Einheitliche creme-goldene Gestaltung aller Meldungsfenster. */
+.game-layout .table #auctionDisplay,
+.game-layout .table #endMessage {
+    background: linear-gradient(145deg, #fff5d8, #e8d2a0);
+    border-color: #b89452;
+    color: #38291c;
+}
+.game-layout .table .bot-seat #auctionDisplay {
+    --bubble: #f3e4bc;
+    --bubble-border: #b89452;
+}
+.game-layout .table #auctionLive,
+.game-layout .table #auctionHistory {
+    color: #38291c;
 }
