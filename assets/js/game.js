@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.4.2
+ * Version:             0.4.3
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -20,6 +20,12 @@ let auctionPos = 0;
 let auctionDone = !auction.automatic;
 const auctionLive = document.getElementById('auctionLive');
 const auctionHistory = document.getElementById('auctionHistory');
+const auctionDisplay = document.getElementById('auctionDisplay');
+const auctionHome = auctionDisplay.parentElement;
+function moveAuction(player) {
+    const seat = document.getElementById('seat' + player);
+    if (seat) seat.append(auctionDisplay);
+}
 function interval() {
     const speed = Number(document.getElementById('gameSpeed').value);
     return auctionDone ? speed : Math.max(1000, speed);
@@ -74,6 +80,7 @@ function step() {
     if (!auctionDone) {
         const entry = auction.log[auctionPos++];
         if (entry) {
+            moveAuction(entry.player);
             auctionLive.textContent = 'Bot ' + (entry.player + 1) + ': ' + ({bid:'reizt',hold:'hält',pass:'passt'}[entry.action]) + (entry.action === 'pass' ? '' : ' ' + entry.value);
             const line = document.createElement('div');
             line.textContent = auctionLive.textContent;
@@ -82,6 +89,8 @@ function step() {
             return;
         }
         auctionDone = true;
+        if (auction.winner !== null) moveAuction(auction.winner);
+        else auctionHome.prepend(auctionDisplay);
         auctionLive.textContent = auction.passed ? 'Alle passen' : 'Reizen beendet – Bot ' + (auction.winner + 1) + ' gewinnt';
         render();
         if (auction.passed) pause();
