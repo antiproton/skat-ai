@@ -3,14 +3,14 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.5.0
+ * Version:             0.6.1
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
 declare(strict_types=1);
 require_once __DIR__ . '/../engine/discard.php';
 
-foreach (['C', 'S', 'H', 'D', 'grand'] as $mode) {
+foreach (['C', 'S', 'H', 'D', 'grand', 'null'] as $mode) {
     for ($i = 0; $i < 100; $i++) {
         $deal = SkatCards::deal();
         $player = $i % 3;
@@ -26,4 +26,4 @@ foreach (['C', 'S', 'H', 'D', 'grand'] as $mode) {
         }
     }
 }
-echo "OK: 500 Skataufnahmen, Kartenbestand und Gegenspieler geprüft.\n";
+echo "OK: 600 Skataufnahmen, Kartenbestand und Gegenspieler geprüft.\n";
