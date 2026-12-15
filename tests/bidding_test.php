@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.5.2
+ * Version:             0.5.13
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -42,13 +42,30 @@ try {
     echo 'OK: Ungültige Hand abgelehnt' . PHP_EOL;
 }
 
+$moderate = array_map(static fn(string $id): array => $deck[$id],
+    ['CJ','HJ','C7','C8','C9','SA','S7','H8','D7','D8']);
+$rating = SkatBidding::evaluate($moderate);
+if ($rating['mode'] !== 'C' || $rating['limit'] < 18) {
+    throw new RuntimeException('Spielbare mittlere Hand wurde abgelehnt.');
+}
+echo "OK: Mittlere Hand akzeptiert\n";
+$passed = SkatAuction::run([0, 0, 0]);
+if ($passed['declarer'] !== null || count($passed['log']) !== 3) {
+    throw new RuntimeException('Einpassen nicht korrekt protokolliert.');
+}
+echo "OK: Drei Passmeldungen\n";
+
 $runs = in_array('--quick', $argv ?? [], true) ? 10 : 100;
+$played = 0;
 for ($i = 0; $i < $runs; $i++) {
     $deal = SkatCards::deal();
     $limits = array_map(static fn(array $hand): int => SkatBidding::evaluate($hand)['limit'], $deal['hands']);
     $result = SkatAuction::run($limits, $i % 3);
+    if ($result['declarer'] !== null) $played++;
     if ($result['declarer'] === null ? $result['bid'] !== 0 : $result['bid'] > $limits[$result['declarer']]) {
         throw new RuntimeException('Reizlimit verletzt.');
     }
 }
 echo "OK: $runs automatische Reizdurchläufe\n";
+
+echo "Spiel zustande gekommen: $played / $runs\n";
