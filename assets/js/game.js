@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.5.9
+ * Version:             0.5.10
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -69,8 +69,8 @@ function render() {
     if (skatBox.parentElement !== destination) destination.prepend(skatBox);
     const s=frames[pos];
     document.getElementById('auctionDisplay').hidden = !auction.automatic || (auctionDone && !auction.passed);
-    document.getElementById('trickTitle').hidden = !auctionDone || auction.passed;
-    document.getElementById('trick').hidden = !auctionDone || auction.passed;
+    document.getElementById('trickTitle').hidden = !auctionDone || auction.passed || s.finished;
+    document.getElementById('trick').hidden = !auctionDone || auction.passed || s.finished;
     if (auctionDone && auction.passed) {
         auctionHome.prepend(auctionDisplay);
         auctionLive.textContent = 'Alle drei Bots passen – neue Partie erforderlich';
@@ -85,6 +85,8 @@ function render() {
         const el=document.createElement('span');el.append(card(p.card),document.createTextNode('Bot '+(p.player+1)));return el;
     }));
     document.getElementById('status').textContent=auction.passed?'Alle passen – eingepasst':s.finished?'Partie beendet – 10 Stiche':('Stiche: '+s.history.length+'/10 · Zug '+pos+'/30'+(!s.trick.length&&last?' · Stich an Bot '+(last.winner+1):''));
+    const endMessage = document.getElementById('endMessage');
+    endMessage.hidden = !auctionDone || !s.finished || auction.passed;
     updateScores(s);
     if (!auctionDone) {
         document.getElementById('status').textContent = 'Reizphase';
@@ -92,7 +94,7 @@ function render() {
     }
     for (const id of ['skatBox', 'auctionWinner', 'auctionDetails', 'actualMode']) {
         const el = document.getElementById(id);
-        if (el) el.hidden = id === 'skatBox' ? (auctionDone && auction.passed) : !auctionDone;
+        if (el) el.hidden = id === 'skatBox' ? (auctionDone && (auction.passed || s.finished)) : !auctionDone;
     }
     document.getElementById('start').disabled=auctionDone && s.finished;
     document.getElementById('step').disabled=auctionDone && s.finished;
@@ -218,7 +220,8 @@ function step() {
         const player = frames[pos].turn;
         pos++;
         render();
-        if (Number.isInteger(player)) showPlayArrow(player);
+        if (Number.isInteger(player) && !frames[pos].finished) showPlayArrow(player);
+        if (frames[pos].finished) document.getElementById('playArrow')?.remove();
     }
     if(pos===frames.length-1)pause();
 }
