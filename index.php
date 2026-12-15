@@ -1,18 +1,18 @@
 <?php
-/** Web Skat AI | Erstellt: 15.12.2026 | Version: 0.2.1 | Ersteller: R. Urban / ChatGPT | MIT */
+/** Web Skat AI | Erstellt: 15.12.2026 | Version: 0.2.2 | Ersteller: R. Urban / ChatGPT | MIT */
 declare(strict_types=1);
 $config=require __DIR__.'/config.php';
-require_once __DIR__.'/engine/cards.php';
-$deal=SkatCards::deal();
-function cardSvg(string $id,string $label): void {
-    echo '<svg class="card" viewBox="0 0 169.075 244.64" role="img" aria-label="'.htmlspecialchars($label,ENT_QUOTES,'UTF-8').'"><use href="assets/cards/svg-cards.svg#'.htmlspecialchars($id,ENT_QUOTES,'UTF-8').'"></use></svg>';
-}
-$suits=['C'=>'club','S'=>'spade','H'=>'heart','D'=>'diamond'];
-$ranks=['A'=>'1','J'=>'jack','Q'=>'queen','K'=>'king'];
+require_once __DIR__.'/engine/bot.php';
+$mode=$_GET['mode']??'grand';
+if(!is_string($mode)||!in_array($mode,SkatRules::GAMES,true))$mode='grand';
+$frames=SkatBot::simulate($mode);
 ?><!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Web Skat AI</title><link rel="stylesheet" href="assets/css/style.css?v=0.2.1"></head>
-<body><main><h1>Web Skat AI</h1><p>Version <?=htmlspecialchars($config['version'])?> – Kartenverteilung</p>
-<div class="table"><div class="opponents"><?php foreach([1,2] as $bot): ?><section><h2>Bot <?=$bot?></h2><div class="backs"><?php for($i=0;$i<10;$i++) cardSvg('back','Verdeckte Karte'); ?></div></section><?php endforeach;?></div>
-<section class="skat"><h2>Skat</h2><?php cardSvg('back','Verdeckte Skatkarte');cardSvg('back','Verdeckte Skatkarte');?></section>
-<h2>Deine Karten</h2><div class="hand"><?php foreach($deal['hands'][0] as $card) cardSvg($suits[$card['suit']].'_'.($ranks[$card['rank']]??$card['rank']),$card['id']);?></div>
-<form method="get"><button>Neue Partie</button></form></div><footer><a href="assets/cards/README.md">Kartengrafiken: SVG-cards (LGPL-2.1)</a></footer></main></body></html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Web Skat AI</title><link rel="stylesheet" href="assets/css/style.css?v=0.2.2"></head>
+<body><main><h1>Web Skat AI</h1><p>Version <?=htmlspecialchars($config['version'])?> – Bot gegen Bot gegen Bot</p>
+<form method="get"><label>Spielart <select name="mode"><?php foreach(['C'=>'Kreuz','S'=>'Pik','H'=>'Herz','D'=>'Karo','grand'=>'Grand','null'=>'Null'] as $key=>$name):?><option value="<?=$key?>" <?=$mode===$key?'selected':''?>><?=$name?></option><?php endforeach;?></select></label> <button>Neue Partie</button></form>
+<div class="table"><div class="opponents"><?php foreach([1,2] as $p):?><section><h2 id="label<?=$p?>">Bot <?=$p+1?></h2><div class="backs" id="hand<?=$p?>"></div></section><?php endforeach;?></div>
+<section class="skat"><h2>Skat / Stich</h2><div id="skat"></div><div id="trick"></div><p id="status" aria-live="polite"></p></section>
+<h2 id="label0">Bot 1</h2><div class="hand" id="hand0"></div>
+<button id="start" type="button">Start / Fortsetzen</button> <button id="pause" type="button">Pause</button> <button id="step" type="button">Einzelschritt</button>
+</div><footer><a href="assets/cards/README.md">Kartengrafiken: SVG-cards (LGPL-2.1)</a></footer></main>
+<script type="application/json" id="frames"><?=json_encode($frames,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR)?></script><script src="assets/js/game.js?v=0.2.2"></script></body></html>
