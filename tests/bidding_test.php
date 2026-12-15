@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.6.1
+ * Version:             0.6.2
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -20,7 +20,7 @@ require_once __DIR__ . '/../engine/auction.php';
 $deck = array_column(SkatCards::createDeck(), null, 'id');
 $cases = [
     [['C7','C8','C9','S7','S8','S9','H7','H8','D7','D8'], 'null', 23],
-    [['CJ','SJ','HJ','DJ','CA','C10','CK','CQ','C9','C8'], 'C', 132],
+    [['CJ','SJ','HJ','DJ','CA','C10','CK','CQ','C9','C8'], 'C', 144],
 ];
 
 foreach ($cases as $index => [$ids, $mode, $limit]) {
@@ -28,6 +28,9 @@ foreach ($cases as $index => [$ids, $mode, $limit]) {
     $result = SkatBidding::evaluate($hand);
     if ($result['mode'] !== $mode || $result['limit'] !== $limit) {
         throw new RuntimeException('Handbewertung fehlgeschlagen: ' . ($index + 1));
+    }
+    if (($result['hand'] ?? false) !== ($index === 1)) {
+        throw new RuntimeException('Handspielauswahl fehlerhaft.');
     }
     if ($result !== SkatBidding::evaluate(array_reverse($hand))) {
         throw new RuntimeException('Bewertung hängt von Kartenreihenfolge ab.');
