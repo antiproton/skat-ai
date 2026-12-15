@@ -678,3 +678,8 @@ main {
 
 #skatBox { text-align: center; margin: 4px auto; }
 #skatBox #skat { display: flex; justify-content: center; gap: 4px; }
+
+#auctionDisplay { background: #fff; color: #222; border-radius: 8px; padding: 8px 18px; min-width: 180px; }
+#auctionLive { font-weight: bold; font-size: 18px; margin: 6px 0; }
+#auctionHistory { max-height: 90px; overflow-y: auto; font-size: 13px; }
+[hidden] { display: none !important; }
