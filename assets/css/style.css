@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.4.14
+ * Version:             0.4.15
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -869,4 +869,13 @@ main {
 .game-layout .table #seat2 #skatBox {
     top: 0;
     right: 0;
+}
+
+/* Einheitliche Kartenfächer für alle drei Bots. */
+.game-layout .table .opponents .hand {
+    padding-inline: 0;
+    min-width: 0;
+}
+.game-layout .table .opponents .hand .card + .card {
+    margin-left: calc(var(--card-width) * -0.65);
 }
