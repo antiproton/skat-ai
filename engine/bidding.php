@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.6.1
+ * Version:             0.6.2
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -70,6 +70,10 @@ final class SkatBidding
             if ($risk <= 22 && !in_array('A', array_column($hand, 'rank'), true)) {
                 return ['mode' => 'null', 'limit' => 23, 'strength' => 23 - $risk, 'estimatedValue' => 23];
             }
+        }
+        if ($best['mode'] !== null && $best['strength'] >= 34) {
+            $best['hand'] = true;
+            $best['limit'] += $bases[$best['mode']];
         }
         return $best;
     }
