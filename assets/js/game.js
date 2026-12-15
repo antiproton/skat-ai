@@ -1,8 +1,10 @@
-/* Web Skat AI | 15.12.2026 | Version: 0.2.3 | R. Urban / ChatGPT | MIT */
+/* Web Skat AI | 15.12.2026 | Version: 0.2.9 | R. Urban / ChatGPT | MIT */
 'use strict';
 const frames=JSON.parse(document.getElementById('frames').textContent);
 const suits={C:'club',S:'spade',H:'heart',D:'diamond'},ranks={A:'1',J:'jack',Q:'queen',K:'king'};
 let pos=0,timer=null;
+const protocolId=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+const protocolLink=document.getElementById('protocolLink');protocolLink.href='protokoll.php?id='+encodeURIComponent(protocolId);
 function card(c,back=false){
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),use=document.createElementNS(ns,'use');
  svg.setAttribute('class','card');svg.setAttribute('viewBox','0 0 169.075 244.64');svg.setAttribute('role','img');svg.setAttribute('aria-label',back?'Verdeckte Karte':c.id);
@@ -28,8 +30,9 @@ function updateScores(s){
  const tbody=document.getElementById('scores');tbody.replaceChildren();
  for(let p=0;p<3;p++){const tr=document.createElement('tr');if(s.turn===p)tr.className='active-bot';for(const v of ['Bot '+(p+1),s.history.filter(h=>h.winner===p).length,s.points[p]]){const td=document.createElement('td');td.textContent=v;tr.append(td);}tbody.append(tr);}
  document.getElementById('remaining').textContent='Vergebene Augen: '+s.points.reduce((a,b)=>a+b,0)+' / 120'+(s.finished?' · Skat: '+s.skat.reduce((a,c)=>a+c.value,0):'');
- const log=document.getElementById('playLog');log.replaceChildren();
  const symbols={C:'♣',S:'♠',H:'♥',D:'♦'},names={J:'B',Q:'D'};
- function entry(plays,winner,points,i){const li=document.createElement('li');li.textContent='Stich '+(i+1)+': '+plays.map(p=>'Bot '+(p.player+1)+' '+symbols[p.card.suit]+(names[p.card.rank]||p.card.rank)).join(' · ')+(winner===null?'':' → Bot '+(winner+1)+' ('+points+' Augen)');log.append(li);}
- s.history.forEach((h,i)=>entry(h.plays,h.winner,h.points,i));if(s.trick.length)entry(s.trick,null,0,s.history.length);log.scrollTop=log.scrollHeight;
+ const rows=[];
+ function entry(plays,winner,points,i){rows.push([i+1,plays.map(p=>'Bot '+(p.player+1)+' '+symbols[p.card.suit]+(names[p.card.rank]||p.card.rank)).join(' · '),winner===null?'Offen':'Bot '+(winner+1),winner===null?'–':points]);}
+ s.history.forEach((h,i)=>entry(h.plays,h.winner,h.points,i));if(s.trick.length)entry(s.trick,null,0,s.history.length);
+ try{localStorage.setItem('skat-ai-protocol:'+protocolId,JSON.stringify({mode:document.querySelector('select[name="mode"]').selectedOptions[0].textContent,status:document.getElementById('status').textContent,scores:s.points.map((p,i)=>'Bot '+(i+1)+': '+p+' Augen'),rows}));}catch(e){protocolLink.textContent='Spielprotokoll nicht verfügbar (Browserspeicher)';}
 }
