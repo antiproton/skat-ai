@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.5.2
+ * Version:             0.6.0
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -13,6 +13,7 @@ require_once __DIR__.'/game.php';
 require_once __DIR__ . '/bidding.php';
 require_once __DIR__ . '/auction.php';
 require_once __DIR__ . '/discard.php';
+require_once __DIR__ . '/settlement.php';
 final class SkatBot {
     public static function choose(array $legal): string {
         if(!$legal) throw new LogicException('Keine zulässige Karte');
@@ -45,6 +46,11 @@ final class SkatBot {
             array_merge($deal['hands'][$winner], $deal['skat']), $mode
         );
         $auction['overbidAtBaseValue'] = $auction['bid'] > $auction['gameValue']['value'];
-        return ['mode' => $mode, 'auction' => $auction, 'frames' => self::simulate($mode, $dealer, $deal)];
+        $frames = self::simulate($mode, $dealer, $deal);
+        $final = $frames[count($frames) - 1];
+        $eyes = $final['points'][$winner] + SkatCards::countPoints($deal['skat']);
+        $tricks = count(array_filter($final['history'], static fn(array $h): bool => $h['winner'] === $winner));
+        $auction['settlement'] = SkatSettlement::calculate(array_merge($deal['hands'][$winner], $deal['skat']), $mode, $auction['bid'], $eyes, $tricks);
+        return ['mode' => $mode, 'auction' => $auction, 'frames' => $frames];
     }
 }
