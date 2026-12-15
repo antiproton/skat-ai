@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.4.0
+ * Version:             0.4.1
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -16,6 +16,9 @@ const suits= {
 };
 const auction = JSON.parse(document.getElementById('auction').textContent);
 let pos=0,timer=null;
+let auctionPos = 0;
+let auctionDone = !auction.automatic;
+const auctionLive = document.getElementById('auctionLive');
 const protocolId=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
 const protocolLink=document.getElementById('protocolLink');
 protocolLink.href='protokoll.php?id='+encodeURIComponent(protocolId);
@@ -33,7 +36,7 @@ function render() {
     const s=frames[pos];
     s.hands.forEach((h,p)=> {
         document.getElementById('hand'+p).replaceChildren(...h.map(c=>card(c)));
-        document.getElementById('label' + p).textContent = 'Bot ' + (p + 1) + (auction.winner === p ? ' · Alleinspieler' : '') + (s.turn === p ? ' · am Zug' : '');
+        document.getElementById('label' + p).textContent = 'Bot ' + (p + 1) + (auctionDone && auction.winner === p ? ' · Alleinspieler' : '') + (s.turn === p ? ' · am Zug' : '');
     });
     document.getElementById('skat').replaceChildren(...s.skat.map(c=>card(c,!s.finished || auction.passed)));
     const last=s.history[s.history.length-1],plays=s.trick.length?s.trick:(last?last.plays:[]);
@@ -42,8 +45,16 @@ function render() {
     }));
     document.getElementById('status').textContent=auction.passed?'Alle passen – eingepasst':s.finished?'Partie beendet – 10 Stiche':('Stiche: '+s.history.length+'/10 · Zug '+pos+'/30'+(!s.trick.length&&last?' · Stich an Bot '+(last.winner+1):''));
     updateScores(s);
-    document.getElementById('start').disabled=s.finished;
-    document.getElementById('step').disabled=s.finished;
+    if (!auctionDone) {
+        document.getElementById('status').textContent = 'Reizphase';
+        document.getElementById('activeBot').textContent = 'Die Bots reizen';
+    }
+    for (const id of ['skatBox', 'auctionWinner', 'auctionDetails', 'actualMode']) {
+        const el = document.getElementById(id);
+        if (el) el.hidden = !auctionDone;
+    }
+    document.getElementById('start').disabled=auctionDone && s.finished;
+    document.getElementById('step').disabled=auctionDone && s.finished;
 }
 function pause() {
     if(timer!==null) {
@@ -52,6 +63,18 @@ function pause() {
     }
 }
 function step() {
+    if (!auctionDone) {
+        const entry = auction.log[auctionPos++];
+        if (entry) {
+            auctionLive.textContent = 'Bot ' + (entry.player + 1) + ': ' + ({bid:'reizt',hold:'hält',pass:'passt'}[entry.action]) + (entry.action === 'pass' ? '' : ' ' + entry.value);
+            return;
+        }
+        auctionDone = true;
+        auctionLive.textContent = auction.passed ? 'Alle passen' : 'Reizen beendet – Bot ' + (auction.winner + 1) + ' gewinnt';
+        render();
+        if (auction.passed) pause();
+        return;
+    }
     if(pos<frames.length-1) {
         pos++;
         render();
@@ -59,13 +82,14 @@ function step() {
     if(pos===frames.length-1)pause();
 }
 document.getElementById('start').onclick=()=> {
-    if(timer===null&&pos<frames.length-1)timer=setInterval(step, Number(document.getElementById('gameSpeed').value));
+    if(timer===null&&(!auctionDone || pos<frames.length-1))timer=setInterval(step, Number(document.getElementById('gameSpeed').value));
 };
 document.getElementById('pause').onclick=pause;
 document.getElementById('step').onclick=()=> {
     pause();
     step();
 };
+if (!auctionDone) auctionLive.textContent = 'Reizen bereit – Start drücken';
 render();
 function updateScores(s) {
     document.getElementById('activeBot').textContent=auction.passed?'Eingepasst':s.finished?'Partie beendet':'Am Zug: Bot '+(s.turn+1);
