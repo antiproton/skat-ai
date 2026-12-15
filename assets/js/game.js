@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.3.5
+ * Version:             0.3.7
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -58,7 +58,7 @@ function step() {
     if(pos===frames.length-1)pause();
 }
 document.getElementById('start').onclick=()=> {
-    if(timer===null&&pos<frames.length-1)timer=setInterval(step,900);
+    if(timer===null&&pos<frames.length-1)timer=setInterval(step, Number(document.getElementById('gameSpeed').value));
 };
 document.getElementById('pause').onclick=pause;
 document.getElementById('step').onclick=()=> {
@@ -101,3 +101,35 @@ function updateScores(s) {
         protocolLink.textContent='Spielprotokoll nicht verfügbar (Browserspeicher)';
     }
 }
+
+// Einstellungen für Kartengröße und Zugintervall.
+const sizeControl = document.getElementById('cardSize');
+const speedControl = document.getElementById('gameSpeed');
+
+function applySettings() {
+    document.querySelector('.game-layout .table').style.setProperty('--card-scale', Number(sizeControl.value) / 100);
+    document.getElementById('cardSizeValue').textContent = sizeControl.value + ' %';
+    document.getElementById('gameSpeedValue').textContent = (Number(speedControl.value) / 1000).toLocaleString('de-DE') + ' s/Zug';
+    try {
+        localStorage.setItem('skat-card-size', sizeControl.value);
+        localStorage.setItem('skat-game-speed', speedControl.value);
+    } catch (error) {
+        // Einstellungen bleiben für die aktuelle Seite wirksam.
+    }
+}
+
+try {
+    sizeControl.value = localStorage.getItem('skat-card-size') || '100';
+    speedControl.value = localStorage.getItem('skat-game-speed') || '900';
+} catch (error) {
+    // Standardwerte verwenden.
+}
+sizeControl.addEventListener('input', applySettings);
+speedControl.addEventListener('input', () => {
+    applySettings();
+    if (timer !== null) {
+        clearInterval(timer);
+        timer = setInterval(step, Number(speedControl.value));
+    }
+});
+applySettings();
