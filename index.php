@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.3.7
+ * Version:             0.3.8
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -22,7 +22,7 @@ $frames=SkatBot::simulate($mode);
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Web Skat AI</title>
-        <link rel="stylesheet" href="assets/css/style.css?v=0.3.7">
+        <link rel="stylesheet" href="assets/css/style.css?v=0.3.8">
     </head>
     <body>
         <main>
@@ -58,9 +58,7 @@ $frames=SkatBot::simulate($mode);
                         <h2 id="label0">Bot 1</h2>
                         <div class="hand" id="hand0">
                         </div>
-                        <button id="start" type="button">Start / Fortsetzen</button>
-                        <button id="pause" type="button">Pause</button>
-                        <button id="step" type="button">Einzelschritt</button>
+
                     </div>
                 </div>
                 <aside class="scoreboard">
@@ -79,6 +77,11 @@ $frames=SkatBot::simulate($mode);
                         <input type="range" id="cardSize" min="70" max="130" step="5" value="100">
                         <label for="gameSpeed">Spielgeschwindigkeit: <output id="gameSpeedValue">0,9 s/Zug</output></label>
                         <input type="range" id="gameSpeed" min="100" max="3000" step="100" value="900">
+                    </div>
+                    <div class="game-controls">
+                        <button id="start" type="button">Start / Fortsetzen</button>
+                        <button id="pause" type="button">Pause</button>
+                        <button id="step" type="button">Einzelschritt</button>
                     </div>
                     <h2>Spielübersicht</h2>
                     <p>Spielart: <strong><?=htmlspecialchars(['C'=>'Kreuz','S'=>'Pik','H'=>'Herz','D'=>'Karo','grand'=>'Grand','null'=>'Null'][$mode])?></strong></p>
@@ -102,6 +105,6 @@ $frames=SkatBot::simulate($mode);
             </footer>
         </main>
         <script type="application/json" id="frames"><?=json_encode($frames,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR)?></script>
-        <script src="assets/js/game.js?v=0.3.7"></script>
+        <script src="assets/js/game.js?v=0.3.8"></script>
     </body>
 </html>
