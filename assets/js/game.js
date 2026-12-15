@@ -64,6 +64,9 @@ function card(c,back=false) {
 }
 function render() {
     saveProgress();
+    const skatBox = document.getElementById('skatBox');
+    const destination = auctionDone && auction.winner !== null ? document.getElementById('seat' + auction.winner) : document.querySelector('.center-cards');
+    if (skatBox.parentElement !== destination) destination.prepend(skatBox);
     const s=frames[pos];
     document.getElementById('auctionDisplay').hidden = !auction.automatic || (auctionDone && !auction.passed);
     document.getElementById('trickTitle').hidden = !auctionDone || auction.passed;
@@ -89,7 +92,7 @@ function render() {
     }
     for (const id of ['skatBox', 'auctionWinner', 'auctionDetails', 'actualMode']) {
         const el = document.getElementById(id);
-        if (el) el.hidden = !auctionDone || (id === 'skatBox' && auction.passed);
+        if (el) el.hidden = id === 'skatBox' ? (auctionDone && auction.passed) : !auctionDone;
     }
     document.getElementById('start').disabled=auctionDone && s.finished;
     document.getElementById('step').disabled=auctionDone && s.finished;
