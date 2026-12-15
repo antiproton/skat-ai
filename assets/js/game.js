@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.6.0
+ * Version:             0.6.4
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -18,6 +18,8 @@ const auction = JSON.parse(document.getElementById('auction').textContent);
 let pos=0,timer=null;
 let auctionPos = 0;
 let auctionDone = !auction.automatic;
+let announcing = false;
+const contractName = document.getElementById('actualMode').textContent;
 const auctionLive = document.getElementById('auctionLive');
 const auctionHistory = document.getElementById('auctionHistory');
 const auctionDisplay = document.getElementById('auctionDisplay');
@@ -28,7 +30,7 @@ function moveAuction(player) {
 }
 function interval() {
     const speed = Number(document.getElementById('gameSpeed').value);
-    return auctionDone ? speed : Math.max(soundEnabled ? 1800 : 1000, speed);
+    return announcing ? Math.max(2500, speed) : auctionDone ? speed : Math.max(soundEnabled ? 1800 : 1000, speed);
 }
 const protocolId = auction.id;
 const progressKey = 'skat-ai-progress:' + protocolId;
@@ -92,7 +94,7 @@ function render() {
     const destination = auctionDone && auction.winner !== null ? document.getElementById('seat' + auction.winner) : document.querySelector('.center-cards');
     if (skatBox.parentElement !== destination) destination.prepend(skatBox);
     const s=frames[pos];
-    document.getElementById('auctionDisplay').hidden = !auction.automatic || (auctionDone && !auction.passed);
+    document.getElementById('auctionDisplay').hidden = !auction.automatic || (auctionDone && !auction.passed && !announcing);
     document.getElementById('trickTitle').hidden = true;
     document.getElementById('trick').hidden = !auctionDone || auction.passed || s.finished;
     if (auctionDone && auction.passed) {
@@ -167,11 +169,11 @@ soundButton.addEventListener('click', () => {
     updateSoundButton();
 });
 updateSoundButton();
-function speakAuction(entry) {
+function speakAuction(entry, message = null) {
     if (!soundEnabled) return;
     try {
         const voices = speech.getVoices().filter(v => /^de(?:[-_]|$)/i.test(v.lang));
-        const phrase = entry.action === 'pass' ? 'Passe.' : entry.action === 'hold' ? 'Ja.' : String(entry.value);
+        const phrase = message ?? (entry.action === 'pass' ? 'Passe.' : entry.action === 'hold' ? 'Ja.' : String(entry.value));
         const utterance = new SpeechSynthesisUtterance(phrase);
         utterance.lang = 'de-DE';
         if (voices.length) utterance.voice = voices[entry.player % voices.length];
@@ -243,6 +245,13 @@ function pause() {
     }
 }
 function step() {
+    if (announcing) {
+        if (soundEnabled && speech.speaking) return;
+        announcing = false;
+        render();
+        if (timer !== null) { clearInterval(timer); timer = setInterval(step, interval()); }
+        return;
+    }
     if (!auctionDone) {
         const entry = auction.log[auctionPos++];
         if (entry) {
@@ -260,9 +269,15 @@ function step() {
         if (auction.winner !== null) moveAuction(auction.winner);
         else auctionHome.prepend(auctionDisplay);
         auctionLive.textContent = auction.passed ? 'Alle passen' : 'Reizen beendet – Bot ' + (auction.winner + 1) + ' gewinnt';
+        announcing = !auction.passed && auction.winner !== null;
+        if (announcing) {
+            auctionHistory.replaceChildren();
+            auctionLive.textContent = 'Ich spiele ' + contractName + '.';
+            speakAuction({player: auction.winner}, auctionLive.textContent);
+        }
         render();
         if (auction.passed) pause();
-        else if (timer !== null) { pause(); timer = setInterval(step, interval()); }
+        else if (timer !== null) { clearInterval(timer); timer = setInterval(step, interval()); }
         return;
     }
     if(pos<frames.length-1) {
