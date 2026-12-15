@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.4.0
+ * Version:             0.5.13
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -72,6 +72,7 @@ final class SkatAuction
         }
 
         if ($bid === 0 && $limits[$holder] < 18) {
+            $log[] = ['player' => $holder, 'action' => 'pass', 'value' => 18];
             return ['declarer' => null, 'bid' => 0, 'log' => $log];
         }
 
