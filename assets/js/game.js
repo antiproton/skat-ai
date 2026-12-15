@@ -1,4 +1,4 @@
-/* Web Skat AI | 15.12.2026 | Version: 0.2.2 | R. Urban / ChatGPT | MIT */
+/* Web Skat AI | 15.12.2026 | Version: 0.2.3 | R. Urban / ChatGPT | MIT */
 'use strict';
 const frames=JSON.parse(document.getElementById('frames').textContent);
 const suits={C:'club',S:'spade',H:'heart',D:'diamond'},ranks={A:'1',J:'jack',Q:'queen',K:'king'};
@@ -15,9 +15,21 @@ function render(){
  const last=s.history[s.history.length-1],plays=s.trick.length?s.trick:(last?last.plays:[]);
  document.getElementById('trick').replaceChildren(...plays.map(p=>{const el=document.createElement('span');el.append(card(p.card),document.createTextNode('Bot '+(p.player+1)));return el;}));
  document.getElementById('status').textContent=s.finished?'Partie beendet – 10 Stiche':('Stiche: '+s.history.length+'/10 · Zug '+pos+'/30'+(!s.trick.length&&last?' · Stich an Bot '+(last.winner+1):''));
+ updateScores(s);
  document.getElementById('start').disabled=s.finished;document.getElementById('step').disabled=s.finished;
 }
 function pause(){if(timer!==null){clearInterval(timer);timer=null;}}
 function step(){if(pos<frames.length-1){pos++;render();}if(pos===frames.length-1)pause();}
 document.getElementById('start').onclick=()=>{if(timer===null&&pos<frames.length-1)timer=setInterval(step,900);};
 document.getElementById('pause').onclick=pause;document.getElementById('step').onclick=()=>{pause();step();};render();
+
+function updateScores(s){
+ document.getElementById('activeBot').textContent=s.finished?'Partie beendet':'Am Zug: Bot '+(s.turn+1);
+ const tbody=document.getElementById('scores');tbody.replaceChildren();
+ for(let p=0;p<3;p++){const tr=document.createElement('tr');if(s.turn===p)tr.className='active-bot';for(const v of ['Bot '+(p+1),s.history.filter(h=>h.winner===p).length,s.points[p]]){const td=document.createElement('td');td.textContent=v;tr.append(td);}tbody.append(tr);}
+ document.getElementById('remaining').textContent='Vergebene Augen: '+s.points.reduce((a,b)=>a+b,0)+' / 120'+(s.finished?' · Skat: '+s.skat.reduce((a,c)=>a+c.value,0):'');
+ const log=document.getElementById('playLog');log.replaceChildren();
+ const symbols={C:'♣',S:'♠',H:'♥',D:'♦'},names={J:'B',Q:'D'};
+ function entry(plays,winner,points,i){const li=document.createElement('li');li.textContent='Stich '+(i+1)+': '+plays.map(p=>'Bot '+(p.player+1)+' '+symbols[p.card.suit]+(names[p.card.rank]||p.card.rank)).join(' · ')+(winner===null?'':' → Bot '+(winner+1)+' ('+points+' Augen)');log.append(li);}
+ s.history.forEach((h,i)=>entry(h.plays,h.winner,h.points,i));if(s.trick.length)entry(s.trick,null,0,s.history.length);log.scrollTop=log.scrollHeight;
+}
