@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.5.10
+ * Version:             0.5.14
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -62,6 +62,30 @@ function card(c,back=false) {
     svg.append(use);
     return svg;
 }
+// Karten nach Spielart sortieren und den Fächer symmetrisch berechnen.
+function sortedHand(hand, mode) {
+    const suitOrder = ['C', 'S', 'H', 'D'];
+    const rankOrder = !mode || mode === 'null'
+        ? ['A', 'K', 'Q', 'J', '10', '9', '8', '7']
+        : ['A', '10', 'K', 'Q', '9', '8', '7'];
+    function key(c) {
+        if (mode && mode !== 'null' && c.rank === 'J') return suitOrder.indexOf(c.suit);
+        if (mode && mode !== 'null' && c.suit === mode) return 4 + rankOrder.indexOf(c.rank);
+        return 20 + suitOrder.indexOf(c.suit) * 10 + rankOrder.indexOf(c.rank);
+    }
+    return [...hand].sort((a, b) => key(a) - key(b));
+}
+function renderHand(hand, player, mode) {
+    const ordered = sortedHand(hand, mode);
+    const cards = ordered.map((c, i) => {
+        const el = card(c);
+        const offset = i - (ordered.length - 1) / 2;
+        el.style.setProperty('--angle', (offset * 3.5) + 'deg');
+        el.style.setProperty('--lift', (27 * Math.pow(offset / 4.5, 2)) + 'px');
+        return el;
+    });
+    document.getElementById('hand' + player).replaceChildren(...cards);
+}
 function render() {
     saveProgress();
     const skatBox = document.getElementById('skatBox');
@@ -76,7 +100,7 @@ function render() {
         auctionLive.textContent = 'Alle drei Bots passen – neue Partie erforderlich';
     }
     s.hands.forEach((h,p)=> {
-        document.getElementById('hand'+p).replaceChildren(...h.map(c=>card(c)));
+        renderHand(h, p, auctionDone ? auction.mode : null);
         document.getElementById('label' + p).textContent = 'Bot ' + (p + 1) + (auctionDone && auction.winner === p ? ' · Alleinspieler' : '') + (auctionDone && s.turn === p ? ' · am Zug' : '');
     });
     document.getElementById('skat').replaceChildren(...s.skat.map(c=>card(c,!s.finished || auction.passed)));
