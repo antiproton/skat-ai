@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.5.4
+ * Version:             0.5.8
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -28,7 +28,7 @@ function moveAuction(player) {
 }
 function interval() {
     const speed = Number(document.getElementById('gameSpeed').value);
-    return auctionDone ? speed : Math.max(1000, speed);
+    return auctionDone ? speed : Math.max(soundEnabled ? 1800 : 1000, speed);
 }
 const protocolId = auction.id;
 const progressKey = 'skat-ai-progress:' + protocolId;
@@ -97,7 +97,43 @@ function render() {
     document.getElementById('start').disabled=auctionDone && s.finished;
     document.getElementById('step').disabled=auctionDone && s.finished;
 }
+// Optionale deutsche Sprachausgabe während des Reizens.
+const speech = window.speechSynthesis;
+const soundButton = document.getElementById('auctionSound');
+let soundEnabled = Boolean(speech && window.SpeechSynthesisUtterance);
+try {
+    soundEnabled = soundEnabled && localStorage.getItem('skat-auction-sound') !== 'off';
+} catch (error) {}
+function updateSoundButton() {
+    soundButton.disabled = !speech || !window.SpeechSynthesisUtterance;
+    soundButton.textContent = soundEnabled ? '🔊 Reizstimmen an' : '🔇 Reizstimmen aus';
+    soundButton.setAttribute('aria-pressed', String(soundEnabled));
+}
+soundButton.addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    if (!soundEnabled) speech.cancel();
+    try { localStorage.setItem('skat-auction-sound', soundEnabled ? 'on' : 'off'); } catch (error) {}
+    updateSoundButton();
+});
+updateSoundButton();
+function speakAuction(entry) {
+    if (!soundEnabled) return;
+    try {
+        const voices = speech.getVoices().filter(v => /^de(?:[-_]|$)/i.test(v.lang));
+        const phrase = entry.action === 'pass' ? 'Passe.' : entry.action === 'hold' ? 'Ja.' : String(entry.value);
+        const utterance = new SpeechSynthesisUtterance(phrase);
+        utterance.lang = 'de-DE';
+        if (voices.length) utterance.voice = voices[entry.player % voices.length];
+        utterance.pitch = [0.8, 1.15, 1.0][entry.player];
+        utterance.rate = [0.95, 1.05, 1.0][entry.player];
+        speech.cancel();
+        speech.speak(utterance);
+    } catch (error) {
+        // Das Spiel bleibt auch ohne Sprachausgabe bedienbar.
+    }
+}
 function pause() {
+    if (speech) speech.cancel();
     if(timer!==null) {
         clearInterval(timer);
         timer=null;
@@ -108,6 +144,7 @@ function step() {
         const entry = auction.log[auctionPos++];
         if (entry) {
             moveAuction(entry.player);
+            speakAuction(entry);
             auctionLive.textContent = 'Bot ' + (entry.player + 1) + ': ' + ({bid:'reizt',hold:'hält',pass:'passt'}[entry.action]) + (entry.action === 'pass' ? '' : ' ' + entry.value);
             const line = document.createElement('div');
             line.textContent = auctionLive.textContent;
