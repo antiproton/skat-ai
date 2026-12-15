@@ -1,12 +1,30 @@
 <?php
-/** Web Skat AI | Erstellt: 15.12.2026 | Version: 0.2.0 | Ersteller: R. Urban / ChatGPT | MIT */
+/**
+ * Projekt:             Web Skat AI
+ * Erstellungsdatum:    15.12.2026
+ * Letzte Bearbeitung:  15.12.2026
+ * Version:             0.3.0
+ * Ersteller:           ChatGPT / Dr. R. Urban
+ * Lizenz:              MIT
+ */
+
 declare(strict_types=1);
-if(PHP_SAPI!=='cli'){http_response_code(403);exit;}
+if(PHP_SAPI!=='cli') {
+    http_response_code(403);
+    exit;
+}
 require_once __DIR__.'/../engine/rules.php';
 $deck=array_column(SkatCards::createDeck(),null,'id');
 $c=static fn(string $id):array=>$deck[$id];
 $n=0;
-$check=static function(bool $ok,string $label)use(&$n):void{if(!$ok){fwrite(STDERR,"FAIL: $label\n");exit(1);}++$n;echo "OK: $label\n";};
+$check=static function(bool $ok,string $label)use(&$n):void {
+    if(!$ok) {
+        fwrite(STDERR,"FAIL: $label\n");
+        exit(1);
+    }
+    ++$n;
+    echo "OK: $label\n";
+};
 foreach(SkatCards::SUITS as $s) $check(count(array_filter($deck,static fn($card)=>SkatRules::isTrump($card,$s)))===11,"Trumpfzahl $s");
 $check(count(array_filter($deck,static fn($card)=>SkatRules::isTrump($card,'grand')))===4,'Grand Trumpfzahl');
 $check(count(array_filter($deck,static fn($card)=>SkatRules::isTrump($card,'null')))===0,'Null Trumpfzahl');
