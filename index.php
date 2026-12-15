@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.5.6
+ * Version:             0.5.7
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -47,7 +47,7 @@ $passed = $mode === 'auto' && $winner === null;
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Web Skat AI</title>
-        <link rel="stylesheet" href="assets/css/style.css?v=0.5.6">
+        <link rel="stylesheet" href="assets/css/style.css?v=0.5.7">
     </head>
     <body>
         <main>
@@ -135,6 +135,6 @@ $passed = $mode === 'auto' && $winner === null;
         </main>
         <script type="application/json" id="auction"><?= json_encode(['winner' => $winner, 'passed' => $passed, 'log' => $result['auction']['log'] ?? [], 'automatic' => $mode === 'auto', 'id' => $saved['id']], JSON_THROW_ON_ERROR) ?></script>
         <script type="application/json" id="frames"><?=json_encode($frames,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR)?></script>
-        <script src="assets/js/game.js?v=0.5.6"></script>
+        <script src="assets/js/game.js?v=0.5.7"></script>
     </body>
 </html>
