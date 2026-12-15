@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.3.6
+ * Version:             0.3.7
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -22,7 +22,7 @@ $frames=SkatBot::simulate($mode);
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Web Skat AI</title>
-        <link rel="stylesheet" href="assets/css/style.css?v=0.3.6">
+        <link rel="stylesheet" href="assets/css/style.css?v=0.3.7">
     </head>
     <body>
         <main>
@@ -74,6 +74,12 @@ $frames=SkatBot::simulate($mode);
                         </label>
                         <button>Neue Partie</button>
                     </form>
+                    <div class="game-settings">
+                        <label for="cardSize">Kartengröße: <output id="cardSizeValue">100 %</output></label>
+                        <input type="range" id="cardSize" min="70" max="130" step="5" value="100">
+                        <label for="gameSpeed">Spielgeschwindigkeit: <output id="gameSpeedValue">0,9 s/Zug</output></label>
+                        <input type="range" id="gameSpeed" min="100" max="3000" step="100" value="900">
+                    </div>
                     <h2>Spielübersicht</h2>
                     <p>Spielart: <strong><?=htmlspecialchars(['C'=>'Kreuz','S'=>'Pik','H'=>'Herz','D'=>'Karo','grand'=>'Grand','null'=>'Null'][$mode])?></strong></p>
                     <p id="activeBot"></p>
@@ -96,6 +102,6 @@ $frames=SkatBot::simulate($mode);
             </footer>
         </main>
         <script type="application/json" id="frames"><?=json_encode($frames,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR)?></script>
-        <script src="assets/js/game.js?v=0.3.6"></script>
+        <script src="assets/js/game.js?v=0.3.7"></script>
     </body>
 </html>
