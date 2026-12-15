@@ -1,5 +1,5 @@
 <?php
-/** Web Skat AI | Erstellt: 15.12.2026 | Version: 0.1.2 | Ersteller: R. Urban / ChatGPT | MIT */
+/** Web Skat AI | Erstellt: 15.12.2026 | Version: 0.1.3 | Ersteller: R. Urban / ChatGPT | MIT */
 declare(strict_types=1);
 $config=require __DIR__.'/config.php';
 require_once __DIR__.'/engine/cards.php';
@@ -10,7 +10,7 @@ function cardSvg(string $id,string $label): void {
 $suits=['C'=>'club','S'=>'spade','H'=>'heart','D'=>'diamond'];
 $ranks=['A'=>'1','J'=>'jack','Q'=>'queen','K'=>'king'];
 ?><!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Web Skat AI</title><link rel="stylesheet" href="assets/css/style.css?v=0.1.2"></head>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Web Skat AI</title><link rel="stylesheet" href="assets/css/style.css?v=0.1.3"></head>
 <body><main><h1>Web Skat AI</h1><p>Version <?=htmlspecialchars($config['version'])?> – Kartenverteilung</p>
 <div class="table"><div class="opponents"><?php foreach([1,2] as $bot): ?><section><h2>Bot <?=$bot?></h2><div class="backs"><?php for($i=0;$i<10;$i++) cardSvg('back','Verdeckte Karte'); ?></div></section><?php endforeach;?></div>
 <section class="skat"><h2>Skat</h2><?php cardSvg('back','Verdeckte Skatkarte');cardSvg('back','Verdeckte Skatkarte');?></section>
