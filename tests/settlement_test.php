@@ -1,0 +1,30 @@
+<?php
+/**
+ * Projekt:             Web Skat AI
+ * Erstellungsdatum:    15.12.2026
+ * Letzte Bearbeitung:  15.12.2026
+ * Version:             0.6.0
+ * Ersteller:           ChatGPT / Dr. R. Urban
+ * Lizenz:              MIT
+ */
+declare(strict_types=1);
+if (PHP_SAPI !== 'cli') { http_response_code(403); exit; }
+require_once __DIR__ . '/../engine/settlement.php';
+$deck = array_column(SkatCards::createDeck(), null, 'id');
+$cards = array_map(static fn($id) => $deck[$id], ['CJ','CA','C10','CK','CQ','C9','C8','C7','SA','HA','DA','S7']);
+foreach ([
+    [61, 5, 24, 24, false],
+    [60, 5, 24, -48, false],
+    [90, 8, 24, 36, false],
+    [30, 2, 24, -72, false],
+    [120, 10, 24, 48, false],
+    [0, 0, 24, -96, false],
+    [70, 5, 35, -72, true],
+    [90, 8, 35, 36, false],
+] as [$eyes, $tricks, $bid, $score, $overbid]) {
+    $result = SkatSettlement::calculate($cards, 'C', $bid, $eyes, $tricks);
+    if ($result['score'] !== $score || $result['overbid'] !== $overbid) {
+        throw new RuntimeException('Abrechnung fehlerhaft: ' . json_encode($result));
+    }
+    echo "OK: $eyes Augen, Reizwert $bid, Spielpunkte $score\n";
+}
