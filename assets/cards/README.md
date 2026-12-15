@@ -1,0 +1,1 @@
+SVG-cards 4.0.0 by David Bellot and contributors, LGPL-2.1. Unmodified SVG source from https://github.com/htdebeer/SVG-cards . See LICENSE.
