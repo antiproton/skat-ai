@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.5.16
+ * Version:             0.6.0
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -118,12 +118,19 @@ function render() {
             const declarer = auction.winner;
             const eyes = s.points[declarer] + s.skat.reduce((sum, c) => sum + c.value, 0);
             const opponents = [0, 1, 2].filter(p => p !== declarer);
-            const won = auction.mode === 'null'
+            const won = auction.settlement ? auction.settlement.won : auction.mode === 'null'
                 ? !s.history.some(h => h.winner === declarer)
                 : eyes >= 61;
             heading.textContent = won ? 'Bot ' + (declarer + 1) + ' gewinnt'
                 : opponents.map(p => 'Bot ' + (p + 1)).join(' und ') + ' gewinnen';
             detail.textContent = 'Alleinspieler: ' + eyes + ' Augen · Gegenspieler: ' + (120 - eyes) + ' Augen';
+            if (auction.settlement) {
+                const result = auction.settlement;
+                detail.textContent += ' · Spielpunkte: ' + (result.score > 0 ? '+' : '') + result.score;
+                if (result.overbid) detail.textContent += ' · Überreizt';
+                if (result.schwarz) detail.textContent += ' · Schwarz';
+                else if (result.schneider) detail.textContent += ' · Schneider';
+            }
         } else {
             heading.textContent = 'Partie beendet';
             detail.textContent = s.points.map((eyes, p) => 'Bot ' + (p + 1) + ': ' + eyes + ' Augen').join(' · ') + ' · Skat: ' + s.skat.reduce((sum, c) => sum + c.value, 0) + ' Augen';
