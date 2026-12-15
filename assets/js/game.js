@@ -30,7 +30,26 @@ function interval() {
     const speed = Number(document.getElementById('gameSpeed').value);
     return auctionDone ? speed : Math.max(1000, speed);
 }
-const protocolId=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+const protocolId = auction.id;
+const progressKey = 'skat-ai-progress:' + protocolId;
+function saveProgress() {
+    try {
+        localStorage.setItem(progressKey, JSON.stringify({pos, auctionPos, auctionDone}));
+    } catch (error) {
+        // Browserspeicher nicht verfügbar.
+    }
+}
+try {
+    const saved = JSON.parse(localStorage.getItem(progressKey));
+    if (saved && Number.isInteger(saved.pos) && saved.pos >= 0 && saved.pos < frames.length &&
+        Number.isInteger(saved.auctionPos) && saved.auctionPos >= 0 && saved.auctionPos <= auction.log.length + 1) {
+        pos = saved.pos;
+        auctionPos = saved.auctionPos;
+        auctionDone = !auction.automatic || saved.auctionDone === true;
+    }
+} catch (error) {
+    // Ohne gespeicherten Fortschritt beginnen.
+}
 const protocolLink=document.getElementById('protocolLink');
 protocolLink.href='protokoll.php?id='+encodeURIComponent(protocolId);
 function card(c,back=false) {
@@ -44,6 +63,7 @@ function card(c,back=false) {
     return svg;
 }
 function render() {
+    saveProgress();
     const s=frames[pos];
     document.getElementById('auctionDisplay').hidden = auctionDone || !auction.automatic;
     document.getElementById('trickTitle').hidden = !auctionDone;
@@ -86,6 +106,7 @@ function step() {
             line.textContent = auctionLive.textContent;
             auctionHistory.append(line);
             auctionHistory.scrollTop = auctionHistory.scrollHeight;
+            saveProgress();
             return;
         }
         auctionDone = true;
@@ -111,7 +132,16 @@ document.getElementById('step').onclick=()=> {
     pause();
     step();
 };
-if (!auctionDone) auctionLive.textContent = 'Reizen bereit – Start drücken';
+if (!auctionDone) {
+    auctionLive.textContent = 'Reizen bereit – Start drücken';
+    for (const entry of auction.log.slice(0, auctionPos)) {
+        moveAuction(entry.player);
+        auctionLive.textContent = 'Bot ' + (entry.player + 1) + ': ' + ({bid:'reizt',hold:'hält',pass:'passt'}[entry.action]) + (entry.action === 'pass' ? '' : ' ' + entry.value);
+        const line = document.createElement('div');
+        line.textContent = auctionLive.textContent;
+        auctionHistory.append(line);
+    }
+}
 render();
 function updateScores(s) {
     document.getElementById('activeBot').textContent=auction.passed?'Eingepasst':s.finished?'Partie beendet':'Am Zug: Bot '+(s.turn+1);
