@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.5.13
+ * Version:             0.6.1
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -19,7 +19,7 @@ require_once __DIR__ . '/../engine/auction.php';
 
 $deck = array_column(SkatCards::createDeck(), null, 'id');
 $cases = [
-    [['C7','C8','C9','S7','S8','S9','H7','H8','D7','D8'], null, 0],
+    [['C7','C8','C9','S7','S8','S9','H7','H8','D7','D8'], 'null', 23],
     [['CJ','SJ','HJ','DJ','CA','C10','CK','CQ','C9','C8'], 'C', 132],
 ];
 
