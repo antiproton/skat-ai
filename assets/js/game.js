@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.5.8
+ * Version:             0.5.9
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -132,6 +132,58 @@ function speakAuction(entry) {
         // Das Spiel bleibt auch ohne Sprachausgabe bedienbar.
     }
 }
+// Zugpfeil als unabhängige SVG-Ebene über dem Tisch.
+let arrowTimer = null;
+function showPlayArrow(player) {
+    const table = document.querySelector('.game-layout .table');
+    table.style.position = 'relative';
+    const source = document.getElementById('hand' + player);
+    const target = document.querySelector('#trick span:last-child .card');
+    if (!source || !target) return;
+    document.getElementById('playArrow')?.remove();
+    clearTimeout(arrowTimer);
+    const ns = 'http://www.w3.org/2000/svg';
+    const bounds = table.getBoundingClientRect();
+    const a = source.getBoundingClientRect();
+    const b = target.getBoundingClientRect();
+    const x1 = a.left + a.width / 2 - bounds.left;
+    const y1 = (player === 0 ? a.top : a.bottom) - bounds.top;
+    const x2 = b.left + b.width / 2 - bounds.left;
+    const y2 = (player === 0 ? b.bottom : b.top) - bounds.top;
+    const length = Math.hypot(x2 - x1, y2 - y1);
+    if (length < 8) return;
+    const ux = (x2 - x1) / length;
+    const uy = (y2 - y1) / length;
+    const endX = x2 - ux * 5;
+    const endY = y2 - uy * 5;
+    const color = ['#80d4ff', '#ffb56c', '#d4afff'][player];
+    const svg = document.createElementNS(ns, 'svg');
+    svg.id = 'playArrow';
+    svg.setAttribute('viewBox', '0 0 ' + bounds.width + ' ' + bounds.height);
+    svg.setAttribute('aria-hidden', 'true');
+    Object.assign(svg.style, {
+        position: 'absolute', inset: '0', width: '100%', height: '100%',
+        pointerEvents: 'none', zIndex: '15', overflow: 'visible'
+    });
+    const line = document.createElementNS(ns, 'path');
+    line.setAttribute('d', 'M ' + x1 + ' ' + y1 + ' L ' + endX + ' ' + endY);
+    line.setAttribute('stroke', color);
+    line.setAttribute('stroke-width', '4');
+    line.setAttribute('stroke-linecap', 'round');
+    line.setAttribute('fill', 'none');
+    const head = document.createElementNS(ns, 'path');
+    head.setAttribute('d', 'M ' + endX + ' ' + endY +
+        ' L ' + (endX - ux * 14 - uy * 7) + ' ' + (endY - uy * 14 + ux * 7) +
+        ' L ' + (endX - ux * 14 + uy * 7) + ' ' + (endY - uy * 14 - ux * 7) + ' Z');
+    head.setAttribute('fill', color);
+    svg.append(line, head);
+    table.append(svg);
+    if (svg.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        svg.animate([{opacity: 0}, {opacity: 1}, {opacity: 1}, {opacity: 0}],
+            {duration: 750});
+    }
+    arrowTimer = setTimeout(() => svg.remove(), 750);
+}
 function pause() {
     if (speech) speech.cancel();
     if(timer!==null) {
@@ -163,8 +215,10 @@ function step() {
         return;
     }
     if(pos<frames.length-1) {
+        const player = frames[pos].turn;
         pos++;
         render();
+        if (Number.isInteger(player)) showPlayArrow(player);
     }
     if(pos===frames.length-1)pause();
 }
