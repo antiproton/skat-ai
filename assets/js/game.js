@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.4.4
+ * Version:             0.4.8
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -65,9 +65,13 @@ function card(c,back=false) {
 function render() {
     saveProgress();
     const s=frames[pos];
-    document.getElementById('auctionDisplay').hidden = auctionDone || !auction.automatic;
-    document.getElementById('trickTitle').hidden = !auctionDone;
-    document.getElementById('trick').hidden = !auctionDone;
+    document.getElementById('auctionDisplay').hidden = !auction.automatic || (auctionDone && !auction.passed);
+    document.getElementById('trickTitle').hidden = !auctionDone || auction.passed;
+    document.getElementById('trick').hidden = !auctionDone || auction.passed;
+    if (auctionDone && auction.passed) {
+        auctionHome.prepend(auctionDisplay);
+        auctionLive.textContent = 'Alle drei Bots passen – neue Partie erforderlich';
+    }
     s.hands.forEach((h,p)=> {
         document.getElementById('hand'+p).replaceChildren(...h.map(c=>card(c)));
         document.getElementById('label' + p).textContent = 'Bot ' + (p + 1) + (auctionDone && auction.winner === p ? ' · Alleinspieler' : '') + (auctionDone && s.turn === p ? ' · am Zug' : '');
@@ -85,7 +89,7 @@ function render() {
     }
     for (const id of ['skatBox', 'auctionWinner', 'auctionDetails', 'actualMode']) {
         const el = document.getElementById(id);
-        if (el) el.hidden = !auctionDone;
+        if (el) el.hidden = !auctionDone || (id === 'skatBox' && auction.passed);
     }
     document.getElementById('start').disabled=auctionDone && s.finished;
     document.getElementById('step').disabled=auctionDone && s.finished;
