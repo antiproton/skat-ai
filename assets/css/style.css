@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.3.9
+ * Version:             0.4.0
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -675,3 +675,6 @@ main {
 #gameSpeed {
     direction: rtl;
 }
+
+#skatBox { text-align: center; margin: 4px auto; }
+#skatBox #skat { display: flex; justify-content: center; gap: 4px; }
