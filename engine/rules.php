@@ -1,5 +1,13 @@
 <?php
-/** Web Skat AI | Erstellt: 15.12.2026 | Version: 0.2.0 | Ersteller: R. Urban / ChatGPT | MIT */
+/**
+ * Projekt:             Web Skat AI
+ * Erstellungsdatum:    15.12.2026
+ * Letzte Bearbeitung:  15.12.2026
+ * Version:             0.3.0
+ * Ersteller:           ChatGPT / Dr. R. Urban
+ * Lizenz:              MIT
+ */
+
 declare(strict_types=1);
 require_once __DIR__.'/cards.php';
 final class SkatRules {
@@ -32,7 +40,7 @@ final class SkatRules {
         self::validateGame($game);
         if (count($trick)!==3 || array_keys($trick)!==[0,1,2]) throw new InvalidArgumentException('Ein Stich benötigt drei Karten in Ausspielreihenfolge');
         $winner=0;
-        for($i=1;$i<3;$i++){
+        for($i=1;$i<3;$i++) {
             $a=self::effectiveSuit($trick[$i],$game);
             $b=self::effectiveSuit($trick[$winner],$game);
             if (($a==='trump' && $b!=='trump') || ($a===$b && self::strength($trick[$i],$game)>self::strength($trick[$winner],$game))) $winner=$i;
