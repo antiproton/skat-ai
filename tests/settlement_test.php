@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.6.2
+ * Version:             0.6.3
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -40,4 +40,19 @@ foreach ([[0, 23], [1, -46], [10, -46]] as [$tricks, $score]) {
 foreach ([['C', 36, 61, 5, 36], ['null', 35, 0, 0, 35], ['null', 35, 0, 1, -70]] as [$mode, $bid, $eyes, $tricks, $score]) {
     if (SkatSettlement::calculate($cards, $mode, $bid, $eyes, $tricks, true)['score'] !== $score) throw new RuntimeException('Handspielabrechnung fehlerhaft');
     echo "OK: Handspiel $mode $score\n";
+}
+
+foreach ([
+    ['C', true, 'schneider', 90, 8, 60],
+    ['C', true, 'schneider', 89, 8, -120],
+    ['C', true, 'schwarz', 120, 10, 84],
+    ['C', true, 'schwarz', 100, 9, -168],
+    ['C', true, 'ouvert', 120, 10, 96],
+    ['null', false, 'ouvert', 0, 0, 46],
+    ['null', true, 'ouvert', 0, 0, 59],
+    ['null', true, 'ouvert', 0, 1, -118],
+] as [$mode, $hand, $announcement, $eyes, $tricks, $score]) {
+    $result = SkatSettlement::calculate($cards, $mode, 18, $eyes, $tricks, $hand, $announcement);
+    if ($result['score'] !== $score) throw new RuntimeException('Ansageabrechnung fehlerhaft: ' . json_encode($result));
+    echo "OK: $mode $announcement $score\n";
 }
