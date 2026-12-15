@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.4.0
+ * Version:             0.6.1
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -15,6 +15,8 @@ if (PHP_OS_FAMILY !== 'Windows' || !in_array($_SERVER['REMOTE_ADDR'] ?? '', ['12
     http_response_code(403);
     exit('Nur lokal unter Windows verfügbar.');
 }
+
+$config = require __DIR__ . '/../config.php';
 
 session_start();
 $_SESSION['test_token'] ??= bin2hex(random_bytes(32));
@@ -112,6 +114,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f3f3f3; paddi
 </head>
 <body>
 <h1>Web Skat AI – Testzentrale</h1>
+<p><strong>Version <?= h($config['version']) ?></strong></p>
 <p><?= count($files) ?> automatisch erkannte Testmodule.</p>
 <form method="post">
 <input type="hidden" name="token" value="<?= h($_SESSION['test_token']) ?>">
