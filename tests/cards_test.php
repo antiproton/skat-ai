@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.3.0
+ * Version:             0.4.0
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -14,6 +14,7 @@ if(PHP_SAPI!=='cli') {
     exit('CLI only');
 }
 require_once __DIR__.'/../engine/cards.php';
+$runs = in_array('--quick', $argv ?? [], true) ? 100 : 1000;
 $passed=0;
 $failed=0;
 function check(bool $ok,string $name):void {
@@ -40,7 +41,7 @@ $a=array_merge(...array_merge($g['hands'],[$g['skat']]));
 check(count($a)===32 && count(array_unique(array_column($a,'id')))===32,'Vollstaendige Verteilung');
 check(SkatCards::countPoints($a)===120,'Augensumme');
 $ok=true;
-for($i=0;$i<1000;$i++) {
+for($i=0;$i<$runs;$i++) {
     $g=SkatCards::deal();
     $a=array_merge(...array_merge($g['hands'],[$g['skat']]));
     if(array_map('count',$g['hands'])!==[10,10,10]||count($g['skat'])!==2||count(array_unique(array_column($a,'id')))!==32||SkatCards::countPoints($a)!==120) {
@@ -48,6 +49,6 @@ for($i=0;$i<1000;$i++) {
         break;
     }
 }
-check($ok,'1000 Verteilungen');
+check($ok,$runs.' Verteilungen');
 echo "Bestanden: $passed\nFehlgeschlagen: $failed\n";
 exit($failed?1:0);
