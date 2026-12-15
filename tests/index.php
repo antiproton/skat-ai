@@ -23,7 +23,10 @@ $results = [];
 $error = '';
 $quick = ($_POST['profile'] ?? 'quick') !== 'full';
 $start = hrtime(true);
-$php = PHP_BINDIR . DIRECTORY_SEPARATOR . 'php.exe';
+$php = 'C:/xampp/php/php.exe';
+if (!is_file($php)) {
+    $php = PHP_BINDIR . DIRECTORY_SEPARATOR . 'php.exe';
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!hash_equals($_SESSION['test_token'], (string) ($_POST['token'] ?? ''))) {
@@ -31,8 +34,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit('Ungültiges Token.');
     }
 
-    if (!function_exists('proc_open') || !is_file($php)) {
-        $error = 'PHP-CLI oder proc_open nicht verfügbar.';
+    if (!function_exists('proc_open')) {
+        $error = 'proc_open ist in der Apache-PHP-Konfiguration deaktiviert.';
+    } elseif (!is_file($php)) {
+        $error = 'PHP-CLI nicht gefunden: ' . $php;
     } else {
         session_write_close();
         foreach ($files as $file) {
