@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.3.0
+ * Version:             0.4.0
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -14,6 +14,7 @@ if(PHP_SAPI!=='cli') {
     exit;
 }
 require_once __DIR__.'/../engine/game.php';
+$runs = in_array('--quick', $argv ?? [], true) ? 10 : 100;
 $n=0;
 function check(bool $ok,string $label):void {
     global $n;
@@ -48,7 +49,7 @@ catch(LogicException $e) {
 check($ok&&$before===$g->state(),'Ungültige Karte abgelehnt');
 foreach(SkatRules::GAMES as $mode) {
     $ok=true;
-    for($run=0;$run<100;$run++) {
+    for($run=0;$run<$runs;$run++) {
         $g=new SkatGame($mode,$run%3);
         $ids=[];
         for($i=0;$i<30;$i++) {
@@ -69,6 +70,6 @@ foreach(SkatRules::GAMES as $mode) {
         catch(LogicException $e) {
         }
     }
-    check($ok,'100 vollständige Partien: '.$mode);
+    check($ok,$runs.' vollständige Partien: '.$mode);
 }
 echo "$n Tests erfolgreich.\n";
