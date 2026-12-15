@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.4.10
+ * Version:             0.4.11
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -808,4 +808,48 @@ main {
 }
 .bot-seat #auctionHistory:not(:empty) {
     border-color: var(--bubble-border);
+}
+
+/* Kompakte Reizsprechblasen mit feiner Typografie. */
+#auctionDisplay {
+    min-width: 100px;
+    padding: 6px 12px;
+    border-width: 1px;
+    border-radius: 16px;
+}
+.bot-seat #auctionDisplay {
+    max-width: 180px;
+    border-radius: 16px;
+}
+#auctionDisplay h2 {
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.6px;
+    margin: 0 0 3px;
+}
+#auctionLive {
+    font-size: 13px;
+    font-weight: 400;
+    margin: 3px 0;
+}
+#auctionHistory {
+    font-size: 10px;
+    font-weight: 400;
+    max-height: 42px;
+    line-height: 1.3;
+}
+#auctionHistory:not(:empty) {
+    padding-top: 3px;
+    margin-top: 4px;
+}
+.bot-seat #auctionDisplay::before {
+    width: 10px;
+    height: 10px;
+    left: calc(50% - 5px);
+    top: -6px;
+    border-width: 1px;
+}
+#seat0 #auctionDisplay::before {
+    top: auto;
+    bottom: -6px;
 }
