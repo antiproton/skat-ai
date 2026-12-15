@@ -1,4 +1,4 @@
 <?php
-/** Web Skat AI | Erstellt: 15.12.2026 | Version: 0.1.1 | Ersteller: R. Urban / ChatGPT | MIT */
+/** Web Skat AI | Erstellt: 15.12.2026 | Version: 0.1.2 | Ersteller: R. Urban / ChatGPT | MIT */
 declare(strict_types=1);
-return ['app_name'=>'Web Skat AI','version'=>'0.1.1','language'=>'de','show_title'=>true,'show_version'=>true,'debug'=>false,'bot_delay_ms'=>1000];
+return ['app_name'=>'Web Skat AI','version'=>'0.1.2','language'=>'de','show_title'=>true,'show_version'=>true,'debug'=>false,'bot_delay_ms'=>1000];
