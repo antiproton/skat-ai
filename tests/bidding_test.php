@@ -1,0 +1,54 @@
+<?php
+/**
+ * Projekt:             Web Skat AI
+ * Erstellungsdatum:    15.12.2026
+ * Letzte Bearbeitung:  15.12.2026
+ * Version:             0.4.0
+ * Ersteller:           ChatGPT / Dr. R. Urban
+ * Lizenz:              MIT
+ */
+declare(strict_types=1);
+
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit;
+}
+
+require_once __DIR__ . '/../engine/bidding.php';
+require_once __DIR__ . '/../engine/auction.php';
+
+$deck = array_column(SkatCards::createDeck(), null, 'id');
+$cases = [
+    [['C7','C8','C9','S7','S8','S9','H7','H8','D7','D8'], null, 0],
+    [['CJ','SJ','HJ','DJ','CA','C10','CK','CQ','C9','C8'], 'C', 24],
+];
+
+foreach ($cases as $index => [$ids, $mode, $limit]) {
+    $hand = array_map(static fn(string $id): array => $deck[$id], $ids);
+    $result = SkatBidding::evaluate($hand);
+    if ($result['mode'] !== $mode || $result['limit'] !== $limit) {
+        throw new RuntimeException('Handbewertung fehlgeschlagen: ' . ($index + 1));
+    }
+    if ($result !== SkatBidding::evaluate(array_reverse($hand))) {
+        throw new RuntimeException('Bewertung hängt von Kartenreihenfolge ab.');
+    }
+    echo 'OK: Handbewertung ' . ($index + 1) . PHP_EOL;
+}
+
+try {
+    SkatBidding::evaluate([]);
+    throw new RuntimeException('Ungültige Hand akzeptiert.');
+} catch (InvalidArgumentException $e) {
+    echo 'OK: Ungültige Hand abgelehnt' . PHP_EOL;
+}
+
+$runs = in_array('--quick', $argv ?? [], true) ? 10 : 100;
+for ($i = 0; $i < $runs; $i++) {
+    $deal = SkatCards::deal();
+    $limits = array_map(static fn(array $hand): int => SkatBidding::evaluate($hand)['limit'], $deal['hands']);
+    $result = SkatAuction::run($limits, $i % 3);
+    if ($result['declarer'] === null ? $result['bid'] !== 0 : $result['bid'] > $limits[$result['declarer']]) {
+        throw new RuntimeException('Reizlimit verletzt.');
+    }
+}
+echo "OK: $runs automatische Reizdurchläufe\n";
