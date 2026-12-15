@@ -26,3 +26,5 @@
 .table .backs .card,.table .skat .card{width:var(--small-card-width)}
 .table .backs .card+.card{margin-left:calc(-1 * var(--small-card-width) + clamp(5px,1.5vw,20px))}
 .skat{margin:1.25rem auto}
+
+#trick{display:flex;justify-content:center;gap:8px;margin-top:12px;min-height:120px}#trick span{display:flex;flex-direction:column;align-items:center;font-size:.8rem}#trick .card{width:var(--small-card-width)}main>form{margin-bottom:1rem}.table button:disabled{opacity:.5;cursor:default}
