@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.4.1
+ * Version:             0.4.2
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -19,6 +19,11 @@ let pos=0,timer=null;
 let auctionPos = 0;
 let auctionDone = !auction.automatic;
 const auctionLive = document.getElementById('auctionLive');
+const auctionHistory = document.getElementById('auctionHistory');
+function interval() {
+    const speed = Number(document.getElementById('gameSpeed').value);
+    return auctionDone ? speed : Math.max(1000, speed);
+}
 const protocolId=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
 const protocolLink=document.getElementById('protocolLink');
 protocolLink.href='protokoll.php?id='+encodeURIComponent(protocolId);
@@ -34,9 +39,12 @@ function card(c,back=false) {
 }
 function render() {
     const s=frames[pos];
+    document.getElementById('auctionDisplay').hidden = !auction.automatic;
+    document.getElementById('trickTitle').hidden = !auctionDone;
+    document.getElementById('trick').hidden = !auctionDone;
     s.hands.forEach((h,p)=> {
         document.getElementById('hand'+p).replaceChildren(...h.map(c=>card(c)));
-        document.getElementById('label' + p).textContent = 'Bot ' + (p + 1) + (auctionDone && auction.winner === p ? ' · Alleinspieler' : '') + (s.turn === p ? ' · am Zug' : '');
+        document.getElementById('label' + p).textContent = 'Bot ' + (p + 1) + (auctionDone && auction.winner === p ? ' · Alleinspieler' : '') + (auctionDone && s.turn === p ? ' · am Zug' : '');
     });
     document.getElementById('skat').replaceChildren(...s.skat.map(c=>card(c,!s.finished || auction.passed)));
     const last=s.history[s.history.length-1],plays=s.trick.length?s.trick:(last?last.plays:[]);
@@ -67,12 +75,17 @@ function step() {
         const entry = auction.log[auctionPos++];
         if (entry) {
             auctionLive.textContent = 'Bot ' + (entry.player + 1) + ': ' + ({bid:'reizt',hold:'hält',pass:'passt'}[entry.action]) + (entry.action === 'pass' ? '' : ' ' + entry.value);
+            const line = document.createElement('div');
+            line.textContent = auctionLive.textContent;
+            auctionHistory.append(line);
+            auctionHistory.scrollTop = auctionHistory.scrollHeight;
             return;
         }
         auctionDone = true;
         auctionLive.textContent = auction.passed ? 'Alle passen' : 'Reizen beendet – Bot ' + (auction.winner + 1) + ' gewinnt';
         render();
         if (auction.passed) pause();
+        else if (timer !== null) { pause(); timer = setInterval(step, interval()); }
         return;
     }
     if(pos<frames.length-1) {
@@ -82,7 +95,7 @@ function step() {
     if(pos===frames.length-1)pause();
 }
 document.getElementById('start').onclick=()=> {
-    if(timer===null&&(!auctionDone || pos<frames.length-1))timer=setInterval(step, Number(document.getElementById('gameSpeed').value));
+    if(timer===null&&(!auctionDone || pos<frames.length-1))timer=setInterval(step, interval());
 };
 document.getElementById('pause').onclick=pause;
 document.getElementById('step').onclick=()=> {
@@ -154,7 +167,7 @@ speedControl.addEventListener('input', () => {
     applySettings();
     if (timer !== null) {
         clearInterval(timer);
-        timer = setInterval(step, Number(speedControl.value));
+        timer = setInterval(step, interval());
     }
 });
 applySettings();
