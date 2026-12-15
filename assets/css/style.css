@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.4.0
+ * Version:             0.4.7
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -704,3 +704,20 @@ main {
 }
 .bot-seat #skatBox #skat { gap: 2px; }
 .bot-seat:has(#skatBox) h2 { padding-right: 65px; }
+
+/* Stich unabhängig von der Skatposition mittig ausrichten. */
+.game-layout .table .center-cards {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    max-width: none;
+    justify-items: center;
+}
+.center-cards > div:not(#skatBox) {
+    width: 100%;
+    min-width: 0;
+}
+.center-cards #trick {
+    justify-content: center;
+    align-items: flex-start;
+    width: 100%;
+}
