@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 return [
     'app_name' => 'Web Skat AI',
-    'version' => '0.2.9',
+    'version' => '0.3.0',
     'language' => 'de',
     'show_title' => true,
     'show_version' => true,
