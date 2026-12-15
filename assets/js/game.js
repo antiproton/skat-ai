@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.6.5
+ * Version:             0.7.3
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -101,7 +101,11 @@ function render() {
         auctionHome.prepend(auctionDisplay);
         auctionLive.textContent = 'Alle drei Bots passen – neue Partie erforderlich';
     }
+    const notice = document.getElementById('contractNotice');
+    notice.hidden = !auctionDone || auction.passed || s.finished;
+    document.getElementById('contractNoticeName').textContent = contractName;
     s.hands.forEach((h,p)=> {
+        document.getElementById('seat' + p).classList.toggle('declarer', auctionDone && !auction.passed && auction.winner === p);
         renderHand(h, p, auctionDone ? auction.mode : null);
         document.getElementById('label' + p).textContent = 'Bot ' + (p + 1) + (auctionDone && s.turn === p ? ' · am Zug' : '');
     });
