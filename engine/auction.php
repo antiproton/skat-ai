@@ -18,7 +18,7 @@ final class SkatAuction
         $values = [23, 35, 46, 59];
 
         foreach ([9, 10, 11, 12, 24] as $base) {
-            for ($factor = 2; $factor <= ($base === 24 ? 10 : 18); $factor++) {
+            for ($factor = 2; $factor <= ($base === 24 ? 11 : 18); $factor++) {
                 $values[] = $base * $factor;
             }
         }
@@ -73,6 +73,10 @@ final class SkatAuction
 
         if ($bid === 0 && $limits[$holder] < 18) {
             return ['declarer' => null, 'bid' => 0, 'log' => $log];
+        }
+
+        if ($bid === 0) {
+            $log[] = ['player' => $holder, 'action' => 'hold', 'value' => 18];
         }
 
         return ['declarer' => $holder, 'bid' => max(18, $bid), 'log' => $log];
