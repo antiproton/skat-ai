@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.5.3
+ * Version:             0.5.4
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -27,7 +27,8 @@ function moveAuction(player) {
     if (seat) seat.append(auctionDisplay);
 }
 function interval() {
-    return auctionDone ? 900 : 1000;
+    const speed = Number(document.getElementById('gameSpeed').value);
+    return auctionDone ? speed : Math.max(1000, speed);
 }
 const protocolId = auction.id;
 const progressKey = 'skat-ai-progress:' + protocolId;
@@ -185,14 +186,17 @@ function updateScores(s) {
     }
 }
 
-// Einstellung für Kartengröße.
+// Einstellungen für Kartengröße und Zugintervall.
 const sizeControl = document.getElementById('cardSize');
+const speedControl = document.getElementById('gameSpeed');
 
 function applySettings() {
     document.querySelector('.game-layout .table').style.setProperty('--card-scale', Number(sizeControl.value) / 100);
     document.getElementById('cardSizeValue').textContent = sizeControl.value + ' %';
+    document.getElementById('gameSpeedValue').textContent = (Number(speedControl.value) / 1000).toLocaleString('de-DE') + ' s/Zug';
     try {
         localStorage.setItem('skat-card-size', sizeControl.value);
+        localStorage.setItem('skat-game-speed', speedControl.value);
     } catch (error) {
         // Einstellungen bleiben für die aktuelle Seite wirksam.
     }
@@ -200,8 +204,16 @@ function applySettings() {
 
 try {
     sizeControl.value = localStorage.getItem('skat-card-size') || '100';
+    speedControl.value = localStorage.getItem('skat-game-speed') || '900';
 } catch (error) {
     // Standardwerte verwenden.
 }
 sizeControl.addEventListener('input', applySettings);
+speedControl.addEventListener('input', () => {
+    applySettings();
+    if (timer !== null) {
+        clearInterval(timer);
+        timer = setInterval(step, interval());
+    }
+});
 applySettings();
