@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.4.0
+ * Version:             0.4.1
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -26,7 +26,7 @@ $passed = $mode === 'auto' && $winner === null;
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Web Skat AI</title>
-        <link rel="stylesheet" href="assets/css/style.css?v=0.4.0">
+        <link rel="stylesheet" href="assets/css/style.css?v=0.4.1">
     </head>
     <body>
         <main>
@@ -87,9 +87,10 @@ $passed = $mode === 'auto' && $winner === null;
                         <button id="step" type="button">Einzelschritt</button>
                     </div>
                     <h2>Spielübersicht</h2>
+                    <p id="auctionLive" aria-live="polite"></p>
                     <p>Spielart: <strong id="actualMode"><?= htmlspecialchars($names[$result['mode']] ?? 'Eingepasst') ?></strong></p>
-                    <?php if ($winner !== null): ?><p>Alleinspieler: Bot <?= $winner + 1 ?> · Reizwert <?= $result['auction']['bid'] ?></p><?php endif; ?>
-                    <?php if ($mode === 'auto'): ?><details><summary>Reizprotokoll</summary><?php foreach ($result['auction']['log'] as $entry): ?><p>Bot <?= $entry['player'] + 1 ?>: <?= ['pass'=>'passt','bid'=>'reizt','hold'=>'hält'][$entry['action']] ?> <?= $entry['value'] ?></p><?php endforeach; ?></details><?php endif; ?>
+                    <?php if ($winner !== null): ?><p id="auctionWinner">Alleinspieler: Bot <?= $winner + 1 ?> · Reizwert <?= $result['auction']['bid'] ?></p><?php endif; ?>
+                    <?php if ($mode === 'auto'): ?><details id="auctionDetails"><summary>Reizprotokoll</summary><?php foreach ($result['auction']['log'] as $entry): ?><p>Bot <?= $entry['player'] + 1 ?>: <?= ['pass'=>'passt','bid'=>'reizt','hold'=>'hält'][$entry['action']] ?> <?= $entry['value'] ?></p><?php endforeach; ?></details><?php endif; ?>
                     <p id="activeBot"></p>
                     <p id="status" aria-live="polite"></p>
                     <table>
@@ -109,8 +110,8 @@ $passed = $mode === 'auto' && $winner === null;
                 <strong>Web Skat AI</strong><span>Version <?=htmlspecialchars($config['version'])?> – Bot gegen Bot gegen Bot</span><a href="assets/cards/README.md">Kartengrafiken: SVG-cards (LGPL-2.1)</a>
             </footer>
         </main>
-        <script type="application/json" id="auction"><?= json_encode(['winner' => $winner, 'passed' => $passed], JSON_THROW_ON_ERROR) ?></script>
+        <script type="application/json" id="auction"><?= json_encode(['winner' => $winner, 'passed' => $passed, 'log' => $result['auction']['log'] ?? [], 'automatic' => $mode === 'auto'], JSON_THROW_ON_ERROR) ?></script>
         <script type="application/json" id="frames"><?=json_encode($frames,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR)?></script>
-        <script src="assets/js/game.js?v=0.4.0"></script>
+        <script src="assets/js/game.js?v=0.4.1"></script>
     </body>
 </html>
