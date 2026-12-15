@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.7.3
+ * Version:             0.7.4
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -1018,7 +1018,8 @@ main {
 
 /* Alleinspieler und aktuelle Spielart eindeutig hervorheben. */
 .game-layout .table .bot-seat.declarer h2 {
-    color: #ffe09a;
+    color: #ffbf00;
+    font-weight: 800;
     text-shadow: 0 1px 3px #0008;
 }
 .game-layout .table #contractNotice {
@@ -1051,4 +1052,12 @@ main {
         padding: 4px 8px;
     }
     #contractNotice strong { font-size: 13px; }
+}
+
+#contractNoticePlayer:not(:empty) {
+    margin-top: 6px;
+    padding-top: 5px;
+    border-top: 1px solid #b8945280;
+    font-size: 12px;
+    font-weight: 600;
 }
