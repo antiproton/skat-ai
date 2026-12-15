@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.5.15
+ * Version:             0.7.3
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -1014,4 +1014,41 @@ main {
 /* Tischhöhe wieder an die gewählte Kartengröße koppeln. */
 .game-layout .table {
     --reserved-card-height: calc(var(--card-width) * 244.64 / 169.075);
+}
+
+/* Alleinspieler und aktuelle Spielart eindeutig hervorheben. */
+.game-layout .table .bot-seat.declarer h2 {
+    color: #ffe09a;
+    text-shadow: 0 1px 3px #0008;
+}
+.game-layout .table #contractNotice {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: max-content;
+    max-width: 22%;
+    box-sizing: border-box;
+    padding: 8px 14px;
+    border: 1px solid #b89452;
+    border-radius: 12px;
+    background: linear-gradient(145deg, #fff5d8, #e8d2a0);
+    color: #38291c;
+    box-shadow: 0 3px 10px #0003;
+    z-index: 4;
+}
+#contractNotice small, #contractNotice strong {
+    display: block;
+}
+#contractNotice small { font-size: 11px; }
+#contractNotice strong { font-size: 17px; margin-top: 3px; }
+@media (max-width: 600px) {
+    .game-layout .table #contractNotice {
+        top: 0;
+        left: 0;
+        transform: none;
+        max-width: 40%;
+        padding: 4px 8px;
+    }
+    #contractNotice strong { font-size: 13px; }
 }
