@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.5.5
+ * Version:             0.5.6
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -928,4 +928,14 @@ main {
     .game-layout .table {
         --base-card-width: 10vw;
     }
+}
+
+/* Reizfenster vor dem ersten Reizschritt nicht als Balken anzeigen. */
+.center-cards > div > #auctionDisplay {
+    width: max-content;
+    max-width: 90%;
+    margin-inline: auto;
+}
+.center-cards > div > #auctionDisplay:has(#auctionHistory:empty):not([hidden]) {
+    visibility: hidden;
 }
