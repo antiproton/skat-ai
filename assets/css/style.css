@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.4.7
+ * Version:             0.4.9
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -720,4 +720,46 @@ main {
     justify-content: center;
     align-items: flex-start;
     width: 100%;
+}
+
+/* Reizfenster im klassischen Skattisch-Design. */
+#auctionDisplay {
+    background: linear-gradient(145deg, #fff5d8, #e8d2a0);
+    color: #38291c;
+    border: 2px solid #b89452;
+    border-radius: 14px;
+    padding: 12px 20px;
+    box-shadow: 0 6px 18px #0005;
+}
+#auctionDisplay h2 {
+    color: #72552b;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin: 0 0 8px;
+}
+#auctionLive {
+    color: #173f32;
+    font-size: 19px;
+    line-height: 1.3;
+}
+#auctionHistory:not(:empty) {
+    border-top: 1px solid #b8945280;
+    padding-top: 7px;
+    margin-top: 8px;
+    color: #59472f;
+    line-height: 1.5;
+}
+.scoreboard {
+    background: #faf6eb;
+    border-color: #c9b99b;
+    box-shadow: 0 3px 12px #0001;
+}
+.scoreboard button {
+    background: linear-gradient(145deg, #f8e9c2, #dfc58c);
+    border: 1px solid #c8ad75;
+    color: #38291c;
+}
+.scoreboard button:hover:not(:disabled) {
+    background: #ead09a;
 }
