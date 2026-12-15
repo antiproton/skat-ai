@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.6.1
+ * Version:             0.6.2
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -41,16 +41,18 @@ final class SkatBot {
             return ['mode' => null, 'auction' => $auction, 'frames' => [$state]];
         }
         $mode = $ratings[$winner]['mode'];
-        $deal = SkatDiscard::apply($deal, $winner, $mode);
+        $hand = $ratings[$winner]['hand'] ?? false;
+        $auction['hand'] = $hand;
+        if (!$hand) $deal = SkatDiscard::apply($deal, $winner, $mode);
         $auction['gameValue'] = $mode === 'null' ? ['value' => 23] : SkatGameValue::calculate(
-            array_merge($deal['hands'][$winner], $deal['skat']), $mode
+            array_merge($deal['hands'][$winner], $deal['skat']), $mode, $hand
         );
         $auction['overbidAtBaseValue'] = $auction['bid'] > $auction['gameValue']['value'];
         $frames = self::simulate($mode, $dealer, $deal);
         $final = $frames[count($frames) - 1];
         $eyes = $final['points'][$winner] + SkatCards::countPoints($deal['skat']);
         $tricks = count(array_filter($final['history'], static fn(array $h): bool => $h['winner'] === $winner));
-        $auction['settlement'] = SkatSettlement::calculate(array_merge($deal['hands'][$winner], $deal['skat']), $mode, $auction['bid'], $eyes, $tricks);
+        $auction['settlement'] = SkatSettlement::calculate(array_merge($deal['hands'][$winner], $deal['skat']), $mode, $auction['bid'], $eyes, $tricks, $hand);
         return ['mode' => $mode, 'auction' => $auction, 'frames' => $frames];
     }
 }
