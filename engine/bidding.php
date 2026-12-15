@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.5.13
+ * Version:             0.6.1
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -64,6 +64,13 @@ final class SkatBidding
             }
         }
 
+        // Null nur bei fehlender geeigneter Farb- oder Grandoption.
+        if ($best['mode'] === null) {
+            $risk = array_sum(array_map(static fn(array $card): int => SkatRules::strength($card, 'null'), $hand));
+            if ($risk <= 22 && !in_array('A', array_column($hand, 'rank'), true)) {
+                return ['mode' => 'null', 'limit' => 23, 'strength' => 23 - $risk, 'estimatedValue' => 23];
+            }
+        }
         return $best;
     }
 }
