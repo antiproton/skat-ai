@@ -3,14 +3,14 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.4.0
+ * Version:             0.5.2
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/rules.php';
+require_once __DIR__ . '/game_value.php';
 
 final class SkatBidding
 {
@@ -47,8 +47,20 @@ final class SkatBidding
                 : $trumps >= 5 && $strength >= 22;
 
             if ($eligible && $strength > $best['strength']) {
-                // Nur Mindestspielwert reizen; keine garantierte Gewinnprognose.
-                $best = ['mode' => $mode, 'limit' => 2 * $base, 'strength' => $strength];
+                // Unbekannter Skat: niedrigsten möglichen Grundspielwert bestimmen.
+                $known = array_column($hand, 'id');
+                $unknown = array_values(array_filter(SkatCards::createDeck(),
+                    static fn(array $card): bool => !in_array($card['id'], $known, true)));
+                $minimum = PHP_INT_MAX;
+                for ($i = 0; $i < count($unknown) - 1; $i++) {
+                    for ($j = $i + 1; $j < count($unknown); $j++) {
+                        $value = SkatGameValue::calculate(array_merge($hand, [$unknown[$i], $unknown[$j]]), $mode);
+                        $minimum = min($minimum, $value['value']);
+                    }
+                }
+                $estimate = SkatGameValue::calculate($hand, $mode);
+                $best = ['mode' => $mode, 'limit' => $minimum, 'strength' => $strength,
+                    'estimatedValue' => $estimate['value']];
             }
         }
 
