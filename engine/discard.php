@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.5.0
+ * Version:             0.6.1
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -15,7 +15,7 @@ final class SkatDiscard
     public static function apply(array $deal, int $player, string $mode): array
     {
         new SkatGame($mode, 2, $deal);
-        if ($player < 0 || $player > 2 || $mode === 'null') {
+        if ($player < 0 || $player > 2) {
             throw new InvalidArgumentException('Ungültiger Alleinspieler oder Spieltyp');
         }
         $cards = array_merge($deal['hands'][$player], $deal['skat']);
@@ -25,6 +25,11 @@ final class SkatDiscard
             for ($j = $i + 1; $j < 12; $j++) {
                 $discard = [$cards[$i], $cards[$j]];
                 $score = 0;
+                if ($mode === 'null') {
+                    $score = array_sum(array_map(static fn(array $card): int => SkatRules::strength($card, 'null'), $discard));
+                    if ($score > $best) { $best = $score; $pair = [$i, $j]; }
+                    continue;
+                }
                 foreach ($discard as $card) {
                     $score += $card['value'];
                     if (SkatRules::isTrump($card, $mode)) {
