@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.5.14
+ * Version:             0.5.16
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -93,7 +93,7 @@ function render() {
     if (skatBox.parentElement !== destination) destination.prepend(skatBox);
     const s=frames[pos];
     document.getElementById('auctionDisplay').hidden = !auction.automatic || (auctionDone && !auction.passed);
-    document.getElementById('trickTitle').hidden = !auctionDone || auction.passed || s.finished;
+    document.getElementById('trickTitle').hidden = true;
     document.getElementById('trick').hidden = !auctionDone || auction.passed || s.finished;
     if (auctionDone && auction.passed) {
         auctionHome.prepend(auctionDisplay);
@@ -101,7 +101,7 @@ function render() {
     }
     s.hands.forEach((h,p)=> {
         renderHand(h, p, auctionDone ? auction.mode : null);
-        document.getElementById('label' + p).textContent = 'Bot ' + (p + 1) + (auctionDone && auction.winner === p ? ' · Alleinspieler' : '') + (auctionDone && s.turn === p ? ' · am Zug' : '');
+        document.getElementById('label' + p).textContent = 'Bot ' + (p + 1) + (auctionDone && s.turn === p ? ' · am Zug' : '');
     });
     document.getElementById('skat').replaceChildren(...s.skat.map(c=>card(c,!s.finished || auction.passed)));
     const last=s.history[s.history.length-1],plays=s.trick.length?s.trick:(last?last.plays:[]);
@@ -111,6 +111,24 @@ function render() {
     document.getElementById('status').textContent=auction.passed?'Alle passen – eingepasst':s.finished?'Partie beendet – 10 Stiche':('Stiche: '+s.history.length+'/10 · Zug '+pos+'/30'+(!s.trick.length&&last?' · Stich an Bot '+(last.winner+1):''));
     const endMessage = document.getElementById('endMessage');
     endMessage.hidden = !auctionDone || !s.finished || auction.passed;
+    if (!endMessage.hidden) {
+        const heading = endMessage.querySelector('strong');
+        const detail = endMessage.querySelector('small');
+        if (auction.winner !== null) {
+            const declarer = auction.winner;
+            const eyes = s.points[declarer] + s.skat.reduce((sum, c) => sum + c.value, 0);
+            const opponents = [0, 1, 2].filter(p => p !== declarer);
+            const won = auction.mode === 'null'
+                ? !s.history.some(h => h.winner === declarer)
+                : eyes >= 61;
+            heading.textContent = won ? 'Bot ' + (declarer + 1) + ' gewinnt'
+                : opponents.map(p => 'Bot ' + (p + 1)).join(' und ') + ' gewinnen';
+            detail.textContent = 'Alleinspieler: ' + eyes + ' Augen · Gegenspieler: ' + (120 - eyes) + ' Augen';
+        } else {
+            heading.textContent = 'Partie beendet';
+            detail.textContent = s.points.map((eyes, p) => 'Bot ' + (p + 1) + ': ' + eyes + ' Augen').join(' · ') + ' · Skat: ' + s.skat.reduce((sum, c) => sum + c.value, 0) + ' Augen';
+        }
+    }
     updateScores(s);
     if (!auctionDone) {
         document.getElementById('status').textContent = 'Reizphase';
