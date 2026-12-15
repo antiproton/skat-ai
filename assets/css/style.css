@@ -1,51 +1,618 @@
-/* Web Skat AI | 15.12.2026 | Version: 0.1.4 | R. Urban / ChatGPT | MIT */
-*{box-sizing:border-box}body{font-family:system-ui,sans-serif;background:#e8e5df;margin:0;text-align:center;color:#252525}main{max-width:1100px;margin:1rem auto;padding:1rem}.table{background:radial-gradient(ellipse,#28764e,#12482f);color:white;border:10px solid #795438;border-radius:28px;padding:clamp(12px,3vw,32px);box-shadow:0 6px 20px #0003}h2{font-size:1rem;font-weight:600}.opponents{display:flex;justify-content:space-around;gap:12px}.opponents section{min-width:0;width:45%}.backs,.hand{display:flex;justify-content:center}.card{display:block;width:clamp(32px,8vw,90px);height:auto;aspect-ratio:169.075/244.64;flex-shrink:0;filter:drop-shadow(1px 3px 2px #0005)}.backs .card{width:clamp(24px,4.5vw,54px)}.backs .card+.card{margin-left:clamp(-39px,-3vw,-16px)}.skat{margin:2rem auto}.skat .card{display:inline-block;width:64px;margin:0 3px}.hand{margin:1rem 0 2rem}.hand .card+.card{margin-left:clamp(-30px,-2vw,-10px)}button{padding:.75rem 1.5rem;border:0;border-radius:8px;background:#f1dfad;color:#222;font-weight:600;cursor:pointer}footer{margin-top:1rem;font-size:.8rem}footer a{color:inherit}@media(max-width:500px){.hand .card{width:9vw}.hand .card+.card{margin-left:-2vw}}
+/**
+ * Projekt:             Web Skat AI
+ * Erstellungsdatum:    15.12.2026
+ * Letzte Bearbeitung:  15.12.2026
+ * Version:             0.3.0
+ * Ersteller:           ChatGPT / Dr. R. Urban
+ * Lizenz:              MIT
+ */
+
+* {
+    box-sizing:border-box;
+}
+
+body {
+    font-family:system-ui,sans-serif;
+    background:#e8e5df;
+    margin:0;
+    text-align:center;
+    color:#252525;
+}
+
+main {
+    max-width:1100px;
+    margin:1rem auto;
+    padding:1rem;
+}
+
+.table {
+    background:radial-gradient(ellipse,#28764e,#12482f);
+    color:white;
+    border:10px solid #795438;
+    border-radius:28px;
+    padding:clamp(12px,3vw,32px);
+    box-shadow:0 6px 20px #0003;
+}
+
+h2 {
+    font-size:1rem;
+    font-weight:600;
+}
+
+.opponents {
+    display:flex;
+    justify-content:space-around;
+    gap:12px;
+}
+
+.opponents section {
+    min-width:0;
+    width:45%;
+}
+
+.backs,.hand {
+    display:flex;
+    justify-content:center;
+}
+
+.card {
+    display:block;
+    width:clamp(32px,8vw,90px);
+    height:auto;
+    aspect-ratio:169.075/244.64;
+    flex-shrink:0;
+    filter:drop-shadow(1px 3px 2px #0005);
+}
+
+.backs .card {
+    width:clamp(24px,4.5vw,54px);
+}
+
+.backs .card+.card {
+    margin-left:clamp(-39px,-3vw,-16px);
+}
+
+.skat {
+    margin:2rem auto;
+}
+
+.skat .card {
+    display:inline-block;
+    width:64px;
+    margin:0 3px;
+}
+
+.hand {
+    margin:1rem 0 2rem;
+}
+
+.hand .card+.card {
+    margin-left:clamp(-30px,-2vw,-10px);
+}
+
+button {
+    padding:.75rem 1.5rem;
+    border:0;
+    border-radius:8px;
+    background:#f1dfad;
+    color:#222;
+    font-weight:600;
+    cursor:pointer;
+}
+
+footer {
+    margin-top:1rem;
+    font-size:.8rem;
+}
+
+footer a {
+    color:inherit;
+}
+
+@media(max-width:500px) {
+    .hand .card {
+        width:9vw;
+    }
+    .hand .card+.card {
+        margin-left:-2vw;
+    }
+}
 
 /* v0.1.4: larger, curved player hand */
-.hand{align-items:flex-end;padding:24px 12px 30px;margin:1rem auto 1.5rem;isolation:isolate}.hand .card{width:clamp(35px,10.5vw,120px);transform-origin:50% 95%;transition:transform .18s ease;position:relative;transform:translateY(var(--lift,0px)) rotate(var(--angle,0deg))}.hand .card+.card{margin-left:clamp(-49px,-4vw,-14px)}
-.hand .card:nth-child(1){--angle:-15.75deg;--lift:27px}
-.hand .card:nth-child(2){--angle:-12.25deg;--lift:17px}
-.hand .card:nth-child(3){--angle:-8.75deg;--lift:8px}
-.hand .card:nth-child(4){--angle:-5.25deg;--lift:3px}
-.hand .card:nth-child(5){--angle:-1.75deg;--lift:0px}
-.hand .card:nth-child(6){--angle:1.75deg;--lift:0px}
-.hand .card:nth-child(7){--angle:5.25deg;--lift:3px}
-.hand .card:nth-child(8){--angle:8.75deg;--lift:8px}
-.hand .card:nth-child(9){--angle:12.25deg;--lift:17px}
-.hand .card:nth-child(10){--angle:15.75deg;--lift:27px}
-.hand .card:hover{transform:translateY(calc(var(--lift) - 18px)) rotate(var(--angle));z-index:2}@media(max-width:500px){.hand{padding-inline:0}.hand .card{width:11vw}.hand .card+.card{margin-left:-4vw}}
+.hand {
+    align-items:flex-end;
+    padding:24px 12px 30px;
+    margin:1rem auto 1.5rem;
+    isolation:isolate;
+}
+
+.hand .card {
+    width:clamp(35px,10.5vw,120px);
+    transform-origin:50% 95%;
+    transition:transform .18s ease;
+    position:relative;
+    transform:translateY(var(--lift,0px)) rotate(var(--angle,0deg));
+}
+
+.hand .card+.card {
+    margin-left:clamp(-49px,-4vw,-14px);
+}
+
+.hand .card:nth-child(1) {
+    --angle:-15.75deg;
+    --lift:27px;
+}
+
+.hand .card:nth-child(2) {
+    --angle:-12.25deg;
+    --lift:17px;
+}
+
+.hand .card:nth-child(3) {
+    --angle:-8.75deg;
+    --lift:8px;
+}
+
+.hand .card:nth-child(4) {
+    --angle:-5.25deg;
+    --lift:3px;
+}
+
+.hand .card:nth-child(5) {
+    --angle:-1.75deg;
+    --lift:0px;
+}
+
+.hand .card:nth-child(6) {
+    --angle:1.75deg;
+    --lift:0px;
+}
+
+.hand .card:nth-child(7) {
+    --angle:5.25deg;
+    --lift:3px;
+}
+
+.hand .card:nth-child(8) {
+    --angle:8.75deg;
+    --lift:8px;
+}
+
+.hand .card:nth-child(9) {
+    --angle:12.25deg;
+    --lift:17px;
+}
+
+.hand .card:nth-child(10) {
+    --angle:15.75deg;
+    --lift:27px;
+}
+
+.hand .card:hover {
+    transform:translateY(calc(var(--lift) - 18px)) rotate(var(--angle));
+    z-index:2;
+}
+
+@media(max-width:500px) {
+    .hand {
+        padding-inline:0;
+    }
+    .hand .card {
+        width:11vw;
+    }
+    .hand .card+.card {
+        margin-left:-4vw;
+    }
+}
 
 /* Shared card dimensions for all seats and the skat. */
-.table{--card-width:clamp(35px,10.5vw,120px)}
-.table .card,.table .backs .card,.table .skat .card,.table .hand .card{width:var(--card-width);height:auto;aspect-ratio:169.075/244.64;flex-shrink:0}
-.backs .card+.card{margin-left:calc(-1 * var(--card-width) + clamp(6px,2vw,26px))}
-@media(max-width:500px){.table{--card-width:11vw}.backs .card+.card{margin-left:calc(-1 * var(--card-width) + 2vw)}}
+.table {
+    --card-width:clamp(35px,10.5vw,120px);
+}
+
+.table .card,.table .backs .card,.table .skat .card,.table .hand .card {
+    width:var(--card-width);
+    height:auto;
+    aspect-ratio:169.075/244.64;
+    flex-shrink:0;
+}
+
+.backs .card+.card {
+    margin-left:calc(-1 * var(--card-width) + clamp(6px,2vw,26px));
+}
+
+@media(max-width:500px) {
+    .table {
+        --card-width:11vw;
+    }
+    .backs .card+.card {
+        margin-left:calc(-1 * var(--card-width) + 2vw);
+    }
+}
 
 /* Compact opponent and skat cards. */
-.table{--small-card-width:calc(var(--card-width) * 2 / 3)}
-.table .backs .card,.table .skat .card{width:var(--small-card-width)}
-.table .backs .card+.card{margin-left:calc(-1 * var(--small-card-width) + clamp(5px,1.5vw,20px))}
-.skat{margin:1.25rem auto}
+.table {
+    --small-card-width:calc(var(--card-width) * 2 / 3);
+}
 
-#trick{display:flex;justify-content:center;gap:8px;margin-top:12px;min-height:120px}#trick span{display:flex;flex-direction:column;align-items:center;font-size:.8rem}#trick .card{width:var(--small-card-width)}main>form{margin-bottom:1rem}.table button:disabled{opacity:.5;cursor:default}
+.table .backs .card,.table .skat .card {
+    width:var(--small-card-width);
+}
 
-main{max-width:1500px}.game-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}.scoreboard{background:#fff;border:1px solid #ccc;border-radius:12px;padding:16px;text-align:left}.scoreboard table{width:100%;border-collapse:collapse;font-size:.9rem}.scoreboard th,.scoreboard td{padding:8px 4px;border-bottom:1px solid #ddd;text-align:left}.active-bot{background:#dceee0;font-weight:bold}#playLog{max-height:420px;overflow:auto;padding-left:22px;font-size:.85rem}#playLog li{padding:8px 0;border-bottom:1px solid #ddd}.game-layout .table{--card-width:clamp(35px,8vw,105px)}@media(max-width:1000px){.game-layout{grid-template-columns:1fr}.game-layout .table{--card-width:clamp(30px,10.5vw,120px)}}
+.table .backs .card+.card {
+    margin-left:calc(-1 * var(--small-card-width) + clamp(5px,1.5vw,20px));
+}
 
-.table-column{min-width:0}.game-brand{padding:12px 0 0}.game-brand h1{font-size:1.5rem;margin:0 0 4px}.game-brand p{font-size:.85rem;margin:0}.scoreboard form{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-bottom:12px;border-bottom:1px solid #ddd}.scoreboard select{font:inherit;padding:5px}.scoreboard form button{padding:8px 12px}
+.skat {
+    margin:1.25rem auto;
+}
+
+#trick {
+    display:flex;
+    justify-content:center;
+    gap:8px;
+    margin-top:12px;
+    min-height:120px;
+}
+
+#trick span {
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    font-size:.8rem;
+}
+
+#trick .card {
+    width:var(--small-card-width);
+}
+
+main>form {
+    margin-bottom:1rem;
+}
+
+.table button:disabled {
+    opacity:.5;
+    cursor:default;
+}
+
+main {
+    max-width:1500px;
+}
+
+.game-layout {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 300px;
+    gap:16px;
+    align-items:start;
+}
+
+.scoreboard {
+    background:#fff;
+    border:1px solid #ccc;
+    border-radius:12px;
+    padding:16px;
+    text-align:left;
+}
+
+.scoreboard table {
+    width:100%;
+    border-collapse:collapse;
+    font-size:.9rem;
+}
+
+.scoreboard th,.scoreboard td {
+    padding:8px 4px;
+    border-bottom:1px solid #ddd;
+    text-align:left;
+}
+
+.active-bot {
+    background:#dceee0;
+    font-weight:bold;
+}
+
+#playLog {
+    max-height:420px;
+    overflow:auto;
+    padding-left:22px;
+    font-size:.85rem;
+}
+
+#playLog li {
+    padding:8px 0;
+    border-bottom:1px solid #ddd;
+}
+
+.game-layout .table {
+    --card-width:clamp(35px,8vw,105px);
+}
+
+@media(max-width:1000px) {
+    .game-layout {
+        grid-template-columns:1fr;
+    }
+    .game-layout .table {
+        --card-width:clamp(30px,10.5vw,120px);
+    }
+}
+
+.table-column {
+    min-width:0;
+}
+
+.game-brand {
+    padding:12px 0 0;
+}
+
+.game-brand h1 {
+    font-size:1.5rem;
+    margin:0 0 4px;
+}
+
+.game-brand p {
+    font-size:.85rem;
+    margin:0;
+}
+
+.scoreboard form {
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    align-items:center;
+    padding-bottom:12px;
+    border-bottom:1px solid #ddd;
+}
+
+.scoreboard select {
+    font:inherit;
+    padding:5px;
+}
+
+.scoreboard form button {
+    padding:8px 12px;
+}
 
 /* Compact table proportions, v0.2.9 */
-main{margin:0 auto;padding:10px;max-width:1450px}.game-layout .table{--card-width:clamp(34px,min(8vw,13vh),105px);padding:12px;border-width:8px}.table h2{margin:6px 0 10px}.table .skat{margin:12px 0}.center-cards{display:grid;grid-template-columns:1fr 1.5fr;gap:12px;align-items:start;max-width:620px;margin:auto}.center-cards #trick{margin:0;min-height:calc(var(--small-card-width) * 1.45 + 20px)}.center-cards #skat{white-space:nowrap}.table #status{margin:6px 0}.table .hand{margin:0 auto 8px;padding:12px 8px 26px;min-height:calc(var(--card-width) * 1.45 + 38px)}.table .hand .card+.card{margin-left:calc(var(--card-width) * -.38)}.table button{padding:8px 14px}.game-brand{padding-top:6px}.game-brand h1{font-size:1.2rem}@media(max-width:600px){.game-layout .table{--card-width:10vw}.center-cards{gap:4px}.table .hand{padding-inline:0}.table button{padding:6px 8px;font-size:.8rem}}
+main {
+    margin:0 auto;
+    padding:10px;
+    max-width:1450px;
+}
+
+.game-layout .table {
+    --card-width:clamp(34px,min(8vw,13vh),105px);
+    padding:12px;
+    border-width:8px;
+}
+
+.table h2 {
+    margin:6px 0 10px;
+}
+
+.table .skat {
+    margin:12px 0;
+}
+
+.center-cards {
+    display:grid;
+    grid-template-columns:1fr 1.5fr;
+    gap:12px;
+    align-items:start;
+    max-width:620px;
+    margin:auto;
+}
+
+.center-cards #trick {
+    margin:0;
+    min-height:calc(var(--small-card-width) * 1.45 + 20px);
+}
+
+.center-cards #skat {
+    white-space:nowrap;
+}
+
+.table #status {
+    margin:6px 0;
+}
+
+.table .hand {
+    margin:0 auto 8px;
+    padding:12px 8px 26px;
+    min-height:calc(var(--card-width) * 1.45 + 38px);
+}
+
+.table .hand .card+.card {
+    margin-left:calc(var(--card-width) * -.38);
+}
+
+.table button {
+    padding:8px 14px;
+}
+
+.game-brand {
+    padding-top:6px;
+}
+
+.game-brand h1 {
+    font-size:1.2rem;
+}
+
+@media(max-width:600px) {
+    .game-layout .table {
+        --card-width:10vw;
+    }
+    .center-cards {
+        gap:4px;
+    }
+    .table .hand {
+        padding-inline:0;
+    }
+    .table button {
+        padding:6px 8px;
+        font-size:.8rem;
+    }
+}
 
 /* v0.2.9: identical card dimensions throughout the table */
-.game-layout .table{--card-width:clamp(28px,min(7vw,10vh),80px);--small-card-width:var(--card-width)}
-.game-layout .table .card{width:var(--card-width);height:auto;aspect-ratio:169.075/244.64}
-.game-layout .table .backs .card+.card{margin-left:calc(var(--card-width) * -.65)}
-.game-layout .table .hand .card+.card{margin-left:calc(var(--card-width) * -.38)}
-@media(max-width:600px){.game-layout .table{--card-width:9vw}}
+.game-layout .table {
+    --card-width:clamp(28px,min(7vw,10vh),80px);
+    --small-card-width:var(--card-width);
+}
 
-.game-footer{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;padding:8px 0;font-size:13px}.game-footer a{font-size:inherit;padding:0}.game-footer strong{font-size:inherit}.game-footer>*{flex-shrink:0}@media(max-width:700px){.game-footer{justify-content:flex-start;font-size:11px;gap:8px}}
+.game-layout .table .card {
+    width:var(--card-width);
+    height:auto;
+    aspect-ratio:169.075/244.64;
+}
+
+.game-layout .table .backs .card+.card {
+    margin-left:calc(var(--card-width) * -.65);
+}
+
+.game-layout .table .hand .card+.card {
+    margin-left:calc(var(--card-width) * -.38);
+}
+
+@media(max-width:600px) {
+    .game-layout .table {
+        --card-width:9vw;
+    }
+}
+
+.game-footer {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+    flex-wrap:nowrap;
+    white-space:nowrap;
+    overflow-x:auto;
+    padding:8px 0;
+    font-size:13px;
+}
+
+.game-footer a {
+    font-size:inherit;
+    padding:0;
+}
+
+.game-footer strong {
+    font-size:inherit;
+}
+
+.game-footer>* {
+    flex-shrink:0;
+}
+
+@media(max-width:700px) {
+    .game-footer {
+        justify-content:flex-start;
+        font-size:11px;
+        gap:8px;
+    }
+}
 
 /* v0.2.9: larger cards, compact sidebar */
-.game-layout{grid-template-columns:minmax(0,1fr) 240px;gap:12px}.game-layout .table{--card-width:clamp(34px,min(8.5vw,12vh),100px)}.scoreboard{padding:10px;font-size:13px}.scoreboard h2{font-size:14px;margin:10px 0}.scoreboard p{margin:8px 0}.scoreboard table{font-size:12px}.scoreboard th,.scoreboard td{padding:5px 3px}.scoreboard form{gap:5px;padding-bottom:8px}.scoreboard form button{padding:6px 8px;font-size:12px}.scoreboard select{padding:3px;font-size:12px}#playLog{font-size:12px;padding-left:18px}#playLog li{padding:5px 0}.table .hand{padding-top:8px;padding-bottom:26px}.table .skat{margin:8px 0}@media(max-width:1000px){.game-layout{grid-template-columns:1fr}}@media(max-width:600px){.game-layout .table{--card-width:10vw}}
+.game-layout {
+    grid-template-columns:minmax(0,1fr) 240px;
+    gap:12px;
+}
 
-.protocol-page{max-width:1000px}.protocol-page h1{font-size:28px}.protocol-page table{width:100%;border-collapse:collapse;background:white;text-align:left}.protocol-page th,.protocol-page td{padding:10px;border-bottom:1px solid #ccc}.scoreboard #protocolLink{font-size:13px;padding:7px 10px;color:#245a40;border-color:#245a40}
+.game-layout .table {
+    --card-width:clamp(34px,min(8.5vw,12vh),100px);
+}
+
+.scoreboard {
+    padding:10px;
+    font-size:13px;
+}
+
+.scoreboard h2 {
+    font-size:14px;
+    margin:10px 0;
+}
+
+.scoreboard p {
+    margin:8px 0;
+}
+
+.scoreboard table {
+    font-size:12px;
+}
+
+.scoreboard th,.scoreboard td {
+    padding:5px 3px;
+}
+
+.scoreboard form {
+    gap:5px;
+    padding-bottom:8px;
+}
+
+.scoreboard form button {
+    padding:6px 8px;
+    font-size:12px;
+}
+
+.scoreboard select {
+    padding:3px;
+    font-size:12px;
+}
+
+#playLog {
+    font-size:12px;
+    padding-left:18px;
+}
+
+#playLog li {
+    padding:5px 0;
+}
+
+.table .hand {
+    padding-top:8px;
+    padding-bottom:26px;
+}
+
+.table .skat {
+    margin:8px 0;
+}
+
+@media(max-width:1000px) {
+    .game-layout {
+        grid-template-columns:1fr;
+    }
+}
+
+@media(max-width:600px) {
+    .game-layout .table {
+        --card-width:10vw;
+    }
+}
+
+.protocol-page {
+    max-width:1000px;
+}
+
+.protocol-page h1 {
+    font-size:28px;
+}
+
+.protocol-page table {
+    width:100%;
+    border-collapse:collapse;
+    background:white;
+    text-align:left;
+}
+
+.protocol-page th,.protocol-page td {
+    padding:10px;
+    border-bottom:1px solid #ccc;
+}
+
+.scoreboard #protocolLink {
+    font-size:13px;
+    padding:7px 10px;
+    color:#245a40;
+    border-color:#245a40;
+}
+
