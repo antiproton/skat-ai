@@ -33,5 +33,12 @@ main{max-width:1500px}.game-layout{display:grid;grid-template-columns:minmax(0,1
 
 .table-column{min-width:0}.game-brand{padding:12px 0 0}.game-brand h1{font-size:1.5rem;margin:0 0 4px}.game-brand p{font-size:.85rem;margin:0}.scoreboard form{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-bottom:12px;border-bottom:1px solid #ddd}.scoreboard select{font:inherit;padding:5px}.scoreboard form button{padding:8px 12px}
 
-/* Compact table proportions, v0.2.5 */
+/* Compact table proportions, v0.2.6 */
 main{margin:0 auto;padding:10px;max-width:1450px}.game-layout .table{--card-width:clamp(34px,min(8vw,13vh),105px);padding:12px;border-width:8px}.table h2{margin:6px 0 10px}.table .skat{margin:12px 0}.center-cards{display:grid;grid-template-columns:1fr 1.5fr;gap:12px;align-items:start;max-width:620px;margin:auto}.center-cards #trick{margin:0;min-height:calc(var(--small-card-width) * 1.45 + 20px)}.center-cards #skat{white-space:nowrap}.table #status{margin:6px 0}.table .hand{margin:0 auto 8px;padding:12px 8px 26px;min-height:calc(var(--card-width) * 1.45 + 38px)}.table .hand .card+.card{margin-left:calc(var(--card-width) * -.38)}.table button{padding:8px 14px}.game-brand{padding-top:6px}.game-brand h1{font-size:1.2rem}@media(max-width:600px){.game-layout .table{--card-width:10vw}.center-cards{gap:4px}.table .hand{padding-inline:0}.table button{padding:6px 8px;font-size:.8rem}}
+
+/* v0.2.6: identical card dimensions throughout the table */
+.game-layout .table{--card-width:clamp(28px,min(7vw,10vh),80px);--small-card-width:var(--card-width)}
+.game-layout .table .card{width:var(--card-width);height:auto;aspect-ratio:169.075/244.64}
+.game-layout .table .backs .card+.card{margin-left:calc(var(--card-width) * -.65)}
+.game-layout .table .hand .card+.card{margin-left:calc(var(--card-width) * -.38)}
+@media(max-width:600px){.game-layout .table{--card-width:9vw}}
