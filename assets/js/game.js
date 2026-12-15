@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.3.7
+ * Version:             0.4.0
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -14,6 +14,7 @@ const suits= {
 },ranks= {
     A:'1',J:'jack',Q:'queen',K:'king'
 };
+const auction = JSON.parse(document.getElementById('auction').textContent);
 let pos=0,timer=null;
 const protocolId=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
 const protocolLink=document.getElementById('protocolLink');
@@ -32,14 +33,14 @@ function render() {
     const s=frames[pos];
     s.hands.forEach((h,p)=> {
         document.getElementById('hand'+p).replaceChildren(...h.map(c=>card(c)));
-        document.getElementById('label' + p).textContent = 'Bot ' + (p + 1) + (s.turn === p ? ' · am Zug' : '');
+        document.getElementById('label' + p).textContent = 'Bot ' + (p + 1) + (auction.winner === p ? ' · Alleinspieler' : '') + (s.turn === p ? ' · am Zug' : '');
     });
-    document.getElementById('skat').replaceChildren(...s.skat.map(c=>card(c,!s.finished)));
+    document.getElementById('skat').replaceChildren(...s.skat.map(c=>card(c,!s.finished || auction.passed)));
     const last=s.history[s.history.length-1],plays=s.trick.length?s.trick:(last?last.plays:[]);
     document.getElementById('trick').replaceChildren(...plays.map(p=> {
         const el=document.createElement('span');el.append(card(p.card),document.createTextNode('Bot '+(p.player+1)));return el;
     }));
-    document.getElementById('status').textContent=s.finished?'Partie beendet – 10 Stiche':('Stiche: '+s.history.length+'/10 · Zug '+pos+'/30'+(!s.trick.length&&last?' · Stich an Bot '+(last.winner+1):''));
+    document.getElementById('status').textContent=auction.passed?'Alle passen – eingepasst':s.finished?'Partie beendet – 10 Stiche':('Stiche: '+s.history.length+'/10 · Zug '+pos+'/30'+(!s.trick.length&&last?' · Stich an Bot '+(last.winner+1):''));
     updateScores(s);
     document.getElementById('start').disabled=s.finished;
     document.getElementById('step').disabled=s.finished;
@@ -67,7 +68,7 @@ document.getElementById('step').onclick=()=> {
 };
 render();
 function updateScores(s) {
-    document.getElementById('activeBot').textContent=s.finished?'Partie beendet':'Am Zug: Bot '+(s.turn+1);
+    document.getElementById('activeBot').textContent=auction.passed?'Eingepasst':s.finished?'Partie beendet':'Am Zug: Bot '+(s.turn+1);
     const tbody=document.getElementById('scores');
     tbody.replaceChildren();
     for(let p=0;p<3;p++) {
@@ -80,7 +81,7 @@ function updateScores(s) {
         }
         tbody.append(tr);
     }
-    document.getElementById('remaining').textContent='Vergebene Augen: '+s.points.reduce((a,b)=>a+b,0)+' / 120'+(s.finished?' · Skat: '+s.skat.reduce((a,c)=>a+c.value,0):'');
+    document.getElementById('remaining').textContent='Vergebene Augen: '+s.points.reduce((a,b)=>a+b,0)+' / 120'+(s.finished && !auction.passed?' · Skat: '+s.skat.reduce((a,c)=>a+c.value,0):'');
     const symbols= {
         C:'♣',S:'♠',H:'♥',D:'♦'
     },names= {
@@ -94,7 +95,7 @@ function updateScores(s) {
     if(s.trick.length)entry(s.trick,null,0,s.history.length);
     try {
         localStorage.setItem('skat-ai-protocol:'+protocolId,JSON.stringify( {
-            mode:document.querySelector('select[name="mode"]').selectedOptions[0].textContent,status:document.getElementById('status').textContent,scores:s.points.map((p,i)=>'Bot '+(i+1)+': '+p+' Augen'),rows
+            mode:document.getElementById('actualMode').textContent,status:document.getElementById('status').textContent,scores:s.points.map((p,i)=>'Bot '+(i+1)+': '+p+' Augen'),rows
         }));
     }
     catch(e) {
