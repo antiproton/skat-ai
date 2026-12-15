@@ -3,18 +3,39 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.4.5
+ * Version:             0.4.6
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
 declare(strict_types=1);
 $config=require __DIR__.'/config.php';
 require_once __DIR__.'/engine/bot.php';
-$mode=$_GET['mode']??'auto';
+session_start();
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $requested = $_POST['mode'] ?? 'auto';
+    if (!is_string($requested) || !in_array($requested, array_merge(['auto'], SkatRules::GAMES), true)) {
+        $requested = 'auto';
+    }
+    unset($_SESSION['skat_game']);
+    $_SESSION['skat_mode'] = $requested;
+    header('Location: index.php', true, 303);
+    exit;
+}
+$mode = $_SESSION['skat_mode'] ?? $_GET['mode'] ?? 'auto';
 if (!is_string($mode) || !in_array($mode, array_merge(['auto'], SkatRules::GAMES), true)) {
     $mode = 'auto';
 }
-$result = $mode === 'auto' ? SkatBot::auctionGame() : ['mode' => $mode, 'auction' => null, 'frames' => SkatBot::simulate($mode)];
+if (!isset($_SESSION['skat_game'])) {
+    $_SESSION['skat_game'] = [
+        'id' => bin2hex(random_bytes(16)),
+        'mode' => $mode,
+        'result' => $mode === 'auto' ? SkatBot::auctionGame() : ['mode' => $mode, 'auction' => null, 'frames' => SkatBot::simulate($mode)],
+    ];
+}
+$saved = $_SESSION['skat_game'];
+session_write_close();
+$mode = $saved['mode'];
+$result = $saved['result'];
 $frames = $result['frames'];
 $winner = $result['auction']['declarer'] ?? null;
 $names = ['C'=>'Kreuz','S'=>'Pik','H'=>'Herz','D'=>'Karo','grand'=>'Grand','null'=>'Null'];
@@ -26,7 +47,7 @@ $passed = $mode === 'auto' && $winner === null;
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Web Skat AI</title>
-        <link rel="stylesheet" href="assets/css/style.css?v=0.4.5">
+        <link rel="stylesheet" href="assets/css/style.css?v=0.4.6">
     </head>
     <body>
         <main>
@@ -65,7 +86,7 @@ $passed = $mode === 'auto' && $winner === null;
                     </div>
                 </div>
                 <aside class="scoreboard">
-                    <form method="get">
+                    <form method="post">
                         <label>Spielart
                         <select name="mode">
                             <option value="auto" <?= $mode === 'auto' ? 'selected' : '' ?>>Automatisch reizen</option>
@@ -111,8 +132,8 @@ $passed = $mode === 'auto' && $winner === null;
                 <strong>Web Skat AI</strong><span>Version <?=htmlspecialchars($config['version'])?> – Bot gegen Bot gegen Bot</span><a href="assets/cards/README.md">Kartengrafiken: SVG-cards (LGPL-2.1)</a>
             </footer>
         </main>
-        <script type="application/json" id="auction"><?= json_encode(['winner' => $winner, 'passed' => $passed, 'log' => $result['auction']['log'] ?? [], 'automatic' => $mode === 'auto'], JSON_THROW_ON_ERROR) ?></script>
+        <script type="application/json" id="auction"><?= json_encode(['winner' => $winner, 'passed' => $passed, 'log' => $result['auction']['log'] ?? [], 'automatic' => $mode === 'auto', 'id' => $saved['id']], JSON_THROW_ON_ERROR) ?></script>
         <script type="application/json" id="frames"><?=json_encode($frames,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR)?></script>
-        <script src="assets/js/game.js?v=0.4.5"></script>
+        <script src="assets/js/game.js?v=0.4.6"></script>
     </body>
 </html>
