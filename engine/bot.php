@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.4.0
+ * Version:             0.5.0
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -12,6 +12,7 @@ declare(strict_types=1);
 require_once __DIR__.'/game.php';
 require_once __DIR__ . '/bidding.php';
 require_once __DIR__ . '/auction.php';
+require_once __DIR__ . '/discard.php';
 final class SkatBot {
     public static function choose(array $legal): string {
         if(!$legal) throw new LogicException('Keine zulässige Karte');
@@ -39,6 +40,7 @@ final class SkatBot {
             return ['mode' => null, 'auction' => $auction, 'frames' => [$state]];
         }
         $mode = $ratings[$winner]['mode'];
+        $deal = SkatDiscard::apply($deal, $winner, $mode);
         return ['mode' => $mode, 'auction' => $auction, 'frames' => self::simulate($mode, $dealer, $deal)];
     }
 }
