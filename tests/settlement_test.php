@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.6.1
+ * Version:             0.6.2
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -35,4 +35,9 @@ foreach ([[0, 23], [1, -46], [10, -46]] as [$tricks, $score]) {
         throw new RuntimeException('Nullabrechnung fehlerhaft');
     }
     echo "OK: Nullspiel mit $tricks Stichen\n";
+}
+
+foreach ([['C', 36, 61, 5, 36], ['null', 35, 0, 0, 35], ['null', 35, 0, 1, -70]] as [$mode, $bid, $eyes, $tricks, $score]) {
+    if (SkatSettlement::calculate($cards, $mode, $bid, $eyes, $tricks, true)['score'] !== $score) throw new RuntimeException('Handspielabrechnung fehlerhaft');
+    echo "OK: Handspiel $mode $score\n";
 }
