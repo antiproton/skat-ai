@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.5.2
+ * Version:             0.5.13
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -44,7 +44,7 @@ final class SkatBidding
             $strength = 3 * $trumps + 2 * $aces + $jacks;
             $eligible = $mode === 'grand'
                 ? $jacks >= 3 && $aces >= 3
-                : $trumps >= 5 && $strength >= 22;
+                : ($trumps >= 5 || ($trumps >= 4 && $aces >= 2)) && $strength >= 16;
 
             if ($eligible && $strength > $best['strength']) {
                 // Unbekannter Skat: niedrigsten möglichen Grundspielwert bestimmen.
