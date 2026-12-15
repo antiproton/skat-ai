@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.6.0
+ * Version:             0.6.1
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -16,6 +16,13 @@ final class SkatSettlement
     {
         if ($eyes < 0 || $eyes > 120 || $tricks < 0 || $tricks > 10 || $bid < 18 || count($cards) !== 12) {
             throw new InvalidArgumentException('Ungültige Abrechnungsdaten');
+        }
+        if ($mode === 'null') {
+            $overbid = $bid > 23;
+            $won = $tricks === 0 && !$overbid;
+            return ['won' => $won, 'eyes' => $eyes, 'opponentEyes' => 120 - $eyes,
+                'schneider' => false, 'schwarz' => false, 'overbid' => $overbid,
+                'gameValue' => 23, 'chargedValue' => 23, 'score' => $won ? 23 : -46];
         }
         $schwarz = $tricks === 0 || $tricks === 10;
         $schneider = $eyes <= 30 || $eyes >= 90;
