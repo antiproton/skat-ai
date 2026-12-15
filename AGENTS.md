@@ -8,3 +8,7 @@
 - JavaScript, PHP, SQL; MIT license; German/English UI.
 - Include creation date, version and author in source headers.
 - Separate rules, UI, bot and training. Report actual tests and limitations.
+
+## Quellcode-Standard
+
+Eigene PHP-, JavaScript-, CSS- und SQL-Dateien: UTF-8 ohne BOM, vier Leerzeichen, lesbare mehrzeilige Formatierung, deutsche Kommentare. Dateikopf: Projekt, Erstellungsdatum, Letzte Bearbeitung, Version, Ersteller: ChatGPT / Dr. R. Urban, Lizenz: MIT. Erstellungsdatum erhalten; Bearbeitungsdatum und Dateiversion bei Änderungen aktualisieren. Fremdassets unverändert lassen.
