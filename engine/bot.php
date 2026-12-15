@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.5.0
+ * Version:             0.5.2
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -41,6 +41,10 @@ final class SkatBot {
         }
         $mode = $ratings[$winner]['mode'];
         $deal = SkatDiscard::apply($deal, $winner, $mode);
+        $auction['gameValue'] = SkatGameValue::calculate(
+            array_merge($deal['hands'][$winner], $deal['skat']), $mode
+        );
+        $auction['overbidAtBaseValue'] = $auction['bid'] > $auction['gameValue']['value'];
         return ['mode' => $mode, 'auction' => $auction, 'frames' => self::simulate($mode, $dealer, $deal)];
     }
 }
