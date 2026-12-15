@@ -3,18 +3,22 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.3.9
+ * Version:             0.4.0
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
 declare(strict_types=1);
 $config=require __DIR__.'/config.php';
 require_once __DIR__.'/engine/bot.php';
-$mode=$_GET['mode']??'grand';
-if (!is_string($mode) || !in_array($mode, SkatRules::GAMES, true)) {
-    $mode = 'grand';
+$mode=$_GET['mode']??'auto';
+if (!is_string($mode) || !in_array($mode, array_merge(['auto'], SkatRules::GAMES), true)) {
+    $mode = 'auto';
 }
-$frames=SkatBot::simulate($mode);
+$result = $mode === 'auto' ? SkatBot::auctionGame() : ['mode' => $mode, 'auction' => null, 'frames' => SkatBot::simulate($mode)];
+$frames = $result['frames'];
+$winner = $result['auction']['declarer'] ?? null;
+$names = ['C'=>'Kreuz','S'=>'Pik','H'=>'Herz','D'=>'Karo','grand'=>'Grand','null'=>'Null'];
+$passed = $mode === 'auto' && $winner === null;
 ?>
 <!doctype html>
 <html lang="de">
@@ -22,7 +26,7 @@ $frames=SkatBot::simulate($mode);
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Web Skat AI</title>
-        <link rel="stylesheet" href="assets/css/style.css?v=0.3.9">
+        <link rel="stylesheet" href="assets/css/style.css?v=0.4.0">
     </head>
     <body>
         <main>
@@ -34,6 +38,7 @@ $frames=SkatBot::simulate($mode);
                             <section>
 
                                 <h2 id="label<?= $p ?>">Bot <?= $p + 1 ?></h2>
+                                <?php if ($winner === $p): ?><div id="skatBox"><span>Skat</span><div id="skat"></div></div><?php endif; ?>
                                 <div class="backs" id="hand<?= $p ?>">
                                 </div>
                             </section>
@@ -41,11 +46,7 @@ $frames=SkatBot::simulate($mode);
                         </div>
                         <section class="skat">
                             <div class="center-cards">
-                                <div>
-                                    <h2>Skat</h2>
-                                    <div id="skat">
-                                    </div>
-                                </div>
+                                <?php if ($winner === null): ?><div id="skatBox"><h2>Skat</h2><div id="skat"></div></div><?php endif; ?>
                                 <div>
                                     <h2>Aktueller Stich</h2>
                                     <div id="trick">
@@ -56,6 +57,7 @@ $frames=SkatBot::simulate($mode);
                         </section>
 
                         <h2 id="label0">Bot 1</h2>
+                        <?php if ($winner === 0): ?><div id="skatBox"><span>Skat</span><div id="skat"></div></div><?php endif; ?>
                         <div class="hand" id="hand0">
                         </div>
 
@@ -65,6 +67,7 @@ $frames=SkatBot::simulate($mode);
                     <form method="get">
                         <label>Spielart
                         <select name="mode">
+                            <option value="auto" <?= $mode === 'auto' ? 'selected' : '' ?>>Automatisch reizen</option>
                             <?php foreach(['C'=>'Kreuz','S'=>'Pik','H'=>'Herz','D'=>'Karo','grand'=>'Grand','null'=>'Null'] as $key=>$name):?>
                             <option value="<?=$key?>" <?=$mode===$key?'selected':''?>><?=$name?></option>
                             <?php endforeach;?>
@@ -84,7 +87,9 @@ $frames=SkatBot::simulate($mode);
                         <button id="step" type="button">Einzelschritt</button>
                     </div>
                     <h2>Spielübersicht</h2>
-                    <p>Spielart: <strong><?=htmlspecialchars(['C'=>'Kreuz','S'=>'Pik','H'=>'Herz','D'=>'Karo','grand'=>'Grand','null'=>'Null'][$mode])?></strong></p>
+                    <p>Spielart: <strong id="actualMode"><?= htmlspecialchars($names[$result['mode']] ?? 'Eingepasst') ?></strong></p>
+                    <?php if ($winner !== null): ?><p>Alleinspieler: Bot <?= $winner + 1 ?> · Reizwert <?= $result['auction']['bid'] ?></p><?php endif; ?>
+                    <?php if ($mode === 'auto'): ?><details><summary>Reizprotokoll</summary><?php foreach ($result['auction']['log'] as $entry): ?><p>Bot <?= $entry['player'] + 1 ?>: <?= ['pass'=>'passt','bid'=>'reizt','hold'=>'hält'][$entry['action']] ?> <?= $entry['value'] ?></p><?php endforeach; ?></details><?php endif; ?>
                     <p id="activeBot"></p>
                     <p id="status" aria-live="polite"></p>
                     <table>
@@ -104,7 +109,8 @@ $frames=SkatBot::simulate($mode);
                 <strong>Web Skat AI</strong><span>Version <?=htmlspecialchars($config['version'])?> – Bot gegen Bot gegen Bot</span><a href="assets/cards/README.md">Kartengrafiken: SVG-cards (LGPL-2.1)</a>
             </footer>
         </main>
+        <script type="application/json" id="auction"><?= json_encode(['winner' => $winner, 'passed' => $passed], JSON_THROW_ON_ERROR) ?></script>
         <script type="application/json" id="frames"><?=json_encode($frames,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR)?></script>
-        <script src="assets/js/game.js?v=0.3.9"></script>
+        <script src="assets/js/game.js?v=0.4.0"></script>
     </body>
 </html>
