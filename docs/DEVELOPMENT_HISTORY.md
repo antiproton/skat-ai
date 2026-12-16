@@ -117,3 +117,6 @@ Alleinspieler im Mensch-Modus nach Abschluss des Reizens mit goldener Sitzumrand
 
 ## 0.9.6.3 – Spielart dauerhaft anzeigen
 Angesagte Spielart inklusive Hand-Zusatz am Sitz des Alleinspielers und in der Spielübersicht anzeigen. Deutsche und englische Bezeichnung. Anzeige bleibt bei Zugnavigation bestehen. Browserabnahme offen.
+
+## 0.9.6.4 – Größere ausgespielte Karten
+Karten im aktuellen Stich von 82 auf 110 CSS-Pixel Breite vergrößert; Mindesthöhe des Stichbereichs auf 165 Pixel angepasst. Browserabnahme offen.
