@@ -3,7 +3,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 16.12.2026
- * Version: 0.9.3.1
+ * Version: 0.9.3.2
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -126,7 +126,7 @@ function humanCard(?array $card, int $i, int $count): void {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Web Skat AI</title>
-    <link rel="stylesheet" href="assets/css/style.css?v=0.9.3.1">
+    <link rel="stylesheet" href="assets/css/style.css?v=0.9.3.2">
 <style>
 .human-bubble { background:#f7e8c5; color:#392c18; border:1px solid #c6aa72; border-radius:14px; padding:8px 14px; width:max-content; max-width:95%; margin:4px auto; text-align:center; font-size:14px; }
 .human-bubble p { margin:0 0 5px; }
@@ -205,7 +205,8 @@ function humanCard(?array $card, int $i, int $count): void {
                         <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf) ?>">
                         <div class="human-bubble">
                             <p><?= humanText('Wähle zwei Karten zum Drücken.','Select two cards to discard.') ?></p>
-                            <button name="action" value="discard" id="discardButton" disabled><?= humanText('Drücken','Discard') ?> (0/2)</button>
+                            <input type="hidden" name="action" value="discard">
+                            <span id="discardButton" aria-live="polite"><?= humanText('Ausgewählt','Selected') ?> (0/2)</span>
                         </div>
                         <div class="discard-grid">
                         <?php foreach ($hand as $i=>$card): ?>
@@ -254,7 +255,7 @@ function humanCard(?array $card, int $i, int $count): void {
             <?php endforeach; ?></details>
         </aside>
     </div>
-    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.3.1 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
+    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.3.2 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
 </main>
 <script>
 document.getElementById('botMode').addEventListener('change', () => location.href='?play=bot');
@@ -276,10 +277,14 @@ if (discardForm) {
     function updateDiscard() {
         const count = cards.filter(c=>c.checked).length;
         cards.forEach(c=>c.disabled=count===2 && !c.checked);
-        button.disabled=count!==2;
         button.textContent=label+' ('+count+'/2)';
     }
-    cards.forEach(c=>c.addEventListener('change',updateDiscard));
+    cards.forEach(c=>c.addEventListener('change', () => {
+        updateDiscard();
+        if (cards.filter(c=>c.checked).length===2) {
+            discardForm.requestSubmit();
+        }
+    }));
     updateDiscard();
 }
 <?php if (!$auction['done'] && $turn!==0): ?>
