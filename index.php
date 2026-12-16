@@ -75,7 +75,7 @@ $passed = $mode === 'auto' && $winner === null;
                                 <div id="skatBox"><span>Skat</span><div id="skat"></div></div>
                                 <div>
                                     <div id="auctionDisplay" hidden><p id="auctionLive" aria-live="polite"></p><div id="auctionHistory"></div></div><h2 id="trickTitle"><?= tr('Aktueller Stich') ?></h2>
-                                    <div id="endMessage" role="status" hidden><strong><?= tr('Partie beendet') ?></strong><small><?= tr('Alle zehn <?= tr('Stiche') ?> sind gespielt. Eine neue Partie kann gestartet werden.') ?></small></div>
+                                    <div id="endMessage" role="status" hidden><strong><?= tr('Partie beendet') ?></strong><small><?= tr('Alle zehn Stiche sind gespielt. Eine neue Partie kann gestartet werden.') ?></small></div>
                                     <div id="trick">
                                     </div>
                                 </div>
