@@ -48,3 +48,6 @@ Vor der Spielansage kann der Mensch zur Auswahl der zwölf Karten bzw. bei Handw
 
 ## 0.9.4 – Spielansage
 Zwei Schaltflächen Zurück/Spielansage; separate Auswahlphase für sechs Grundspielarten, serverseitig validierte Auswahl und Speicherung. Reizwertprüfung, Zusatzansagen, Spielbeginn und Browserabnahme noch offen.
+
+## 0.9.4.1 – Handkartensortierung
+Sortierung in allen menschlichen Spielphasen; bei Spielartwahl dynamische Trumpf- und Rangsortierung ohne Neuladen. Null mit eigener Rangfolge. Browserabnahme offen.
