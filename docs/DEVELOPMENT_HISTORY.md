@@ -66,3 +66,6 @@ Gedrückter Skat verdeckt und klein am Sitz des Alleinspielers (Mensch oder Bot)
 
 ## 0.9.4.6 – Skatstapel
 Verdeckte Skatkarten am Alleinspieler überlappend und leicht versetzt, Breite 42 statt 27 Pixel. Browserabnahme offen.
+
+## 0.9.4.7 – Lockere Kartenablage
+Skatkarten nach Benutzervorlage überlappend und gegeneinander gedreht (-17/+14 Grad), Breite 46 Pixel. Originalgrafiken unverändert. Browserabnahme offen; Stichablage folgt mit Spielphase.
