@@ -3,7 +3,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 16.12.2026
- * Version: 0.9.5.8
+ * Version: 0.9.5.9
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -189,7 +189,6 @@ if ($playing) {
     foreach ($state['history'] as $entry) {
         $wonTricks[$entry['winner']]++;
     }
-    $visibleTrick = $state['trick'];
 }
 $hand = $playing ? $state['hands'][0] : $_SESSION['human_deal']['hands'][0];
 if (($contract['phase'] ?? null)==='discard') {
@@ -229,7 +228,7 @@ function humanCard(?array $card, int $i, int $count, bool $playable=false): void
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Web Skat AI</title>
-    <link rel="stylesheet" href="assets/css/style.css?v=0.9.5.8">
+    <link rel="stylesheet" href="assets/css/style.css?v=0.9.5.9">
 <style>
 .human-bubble { background:#f7e8c5; color:#392c18; border:1px solid #c6aa72; border-radius:14px; padding:8px 14px; width:max-content; max-width:95%; margin:4px auto; text-align:center; font-size:14px; }
 .human-bubble p { margin:0 0 5px; }
@@ -471,7 +470,7 @@ function humanCard(?array $card, int $i, int $count, bool $playable=false): void
             <?php endforeach; ?></details>
         </aside>
     </div>
-    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.5.8 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
+    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.5.9 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
 </main>
 <script>
 document.getElementById('botMode').addEventListener('change', () => location.href='?play=bot');
@@ -564,7 +563,7 @@ if (playForm) {
         });
     });
     if (playForm.elements.namedItem('action').value==='botplay' && <?= $paused ? 'false' : 'true' ?>) {
-        setTimeout(()=>submitCard(''),<?= $completedTrick ? 1800 : 1100 ?>);
+        setTimeout(()=>submitCard(''),<?= $completedTrick ? 2500 : 1100 ?>);
     }
 }
 const discardForm = document.getElementById('discardForm');
