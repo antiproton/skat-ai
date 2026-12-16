@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  16.12.2026
- * Version:             0.7.14
+ * Version:             0.7.15
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -11,6 +11,11 @@ declare(strict_types=1);
 $config=require __DIR__.'/config.php';
 require_once __DIR__.'/engine/bot.php';
 session_start();
+if (isset($_GET['lang']) && in_array($_GET['lang'], ['de', 'en'], true)) {
+    $_SESSION['skat_lang'] = $_GET['lang'];
+}
+$lang = $_SESSION['skat_lang'] ?? 'de';
+require_once __DIR__ . '/language.php';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $requested = $_POST['mode'] ?? 'auto';
     if (!is_string($requested) || !in_array($requested, array_merge(['auto'], SkatRules::GAMES), true)) {
@@ -42,12 +47,12 @@ $names = ['C'=>'Kreuz','S'=>'Pik','H'=>'Herz','D'=>'Karo','grand'=>'Grand','null
 $passed = $mode === 'auto' && $winner === null;
 ?>
 <!doctype html>
-<html lang="de">
+<html lang="<?= $lang ?>">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Web Skat AI</title>
-        <link rel="stylesheet" href="assets/css/style.css?v=0.7.14">
+        <link rel="stylesheet" href="assets/css/style.css?v=0.7.15">
     </head>
     <body>
         <main>
@@ -66,11 +71,11 @@ $passed = $mode === 'auto' && $winner === null;
                         </div>
                         <section class="skat">
                             <div class="center-cards">
-                                <div id="contractNotice" role="status" hidden><small>Aktuelles Spiel</small><strong id="contractNoticeName"></strong><small id="contractNoticePlayer"></small></div>
+                                <div id="contractNotice" role="status" hidden><small><?= tr('Aktuelles Spiel') ?></small><strong id="contractNoticeName"></strong><small id="contractNoticePlayer"></small></div>
                                 <div id="skatBox"><span>Skat</span><div id="skat"></div></div>
                                 <div>
-                                    <div id="auctionDisplay" hidden><p id="auctionLive" aria-live="polite"></p><div id="auctionHistory"></div></div><h2 id="trickTitle">Aktueller Stich</h2>
-                                    <div id="endMessage" role="status" hidden><strong>Partie beendet</strong><small>Alle zehn Stiche sind gespielt. Eine neue Partie kann gestartet werden.</small></div>
+                                    <div id="auctionDisplay" hidden><p id="auctionLive" aria-live="polite"></p><div id="auctionHistory"></div></div><h2 id="trickTitle"><?= tr('Aktueller Stich') ?></h2>
+                                    <div id="endMessage" role="status" hidden><strong><?= tr('Partie beendet') ?></strong><small><?= tr('Alle zehn <?= tr('Stiche') ?> sind gespielt. Eine neue Partie kann gestartet werden.') ?></small></div>
                                     <div id="trick">
                                     </div>
                                 </div>
@@ -88,57 +93,58 @@ $passed = $mode === 'auto' && $winner === null;
                     </div>
                 </div>
                 <aside class="scoreboard">
+                    <nav aria-label="Language" style="text-align:right;font-size:12px;margin-bottom:6px"><a href="?lang=de" <?= $lang === 'de' ? 'aria-current="true"' : '' ?>>Deutsch</a> | <a href="?lang=en" <?= $lang === 'en' ? 'aria-current="true"' : '' ?>>English</a></nav>
                     <form method="post" id="newGameForm">
                         <fieldset class="play-mode">
-                            <legend>Spielmodus</legend>
+                            <legend><?= tr('Spielmodus') ?></legend>
                             <label><input type="checkbox" id="botMode" checked> Bot vs. Bot</label>
-                            <label><input type="checkbox" id="humanMode"> Mensch vs. Bot</label>
-                            <p id="humanNotice" role="status" hidden>Mensch vs. Bot – noch nicht implementiert.</p>
+                            <label><input type="checkbox" id="humanMode"> <?= tr('Mensch vs. Bot') ?></label>
+                            <p id="humanNotice" role="status" hidden><?= tr('Mensch vs. Bot – noch nicht implementiert.') ?></p>
                         </fieldset>
                         <input type="hidden" name="mode" value="auto">
                     </form>
                     <div class="game-settings">
-                        <label class="sound-setting"><input type="checkbox" id="auctionSound" checked> Ton <span id="soundState">an</span></label>
-                        <label for="cardSize">Kartengröße: <output id="cardSizeValue">100 %</output></label>
+                        <label class="sound-setting"><input type="checkbox" id="auctionSound" checked> <?= tr('Ton') ?> <span id="soundState"><?= tr('an') ?></span></label>
+                        <label for="cardSize"><?= tr('Kartengröße:') ?> <output id="cardSizeValue">100 %</output></label>
                         <input type="range" id="cardSize" min="70" max="130" step="5" value="100">
-                        <label for="gameSpeed">Spielgeschwindigkeit: <output id="gameSpeedValue">0,9 s/Zug</output></label>
+                        <label for="gameSpeed"><?= tr('Spielgeschwindigkeit:') ?> <output id="gameSpeedValue"><?= tr('0,9 s/Zug') ?></output></label>
                         <input type="range" id="gameSpeed" min="100" max="5400" step="100" value="900">
 
                     </div>
                     <div class="game-controls">
-                        <button id="newGame" type="submit" form="newGameForm">Neue Partie</button>
-                        <button id="start" type="button">Start / Fortsetzen</button>
-                        <button id="step" type="button">Einzelschritt</button>
-                        <button id="pause" type="button">Pause</button>
+                        <button id="newGame" type="submit" form="newGameForm"><?= tr('Neue Partie') ?></button>
+                        <button id="start" type="button"><?= tr('Start / Fortsetzen') ?></button>
+                        <button id="step" type="button"><?= tr('Einzelschritt') ?></button>
+                        <button id="pause" type="button"><?= tr('Pause') ?></button>
                         
                     </div>
-                    <h2>Spielübersicht</h2>
+                    <h2><?= tr('Spielübersicht') ?></h2>
                     
-                    <p>Spielart: <strong id="actualMode"><?= htmlspecialchars(($names[$result['mode']] ?? 'Eingepasst') . (!empty($result['auction']['hand']) ? ' Hand' : '')) ?></strong></p>
-                    <?php if ($winner !== null): ?><p id="auctionWinner">Alleinspieler: Bot <?= $winner + 1 ?> · Reizwert <?= $result['auction']['bid'] ?></p><?php endif; ?>
-                    <?php if ($mode === 'auto'): ?><details id="auctionDetails"><summary>Reizprotokoll</summary><?php foreach ($result['auction']['log'] as $entry): ?><p>Bot <?= $entry['player'] + 1 ?>: <?= ['pass'=>'passt','bid'=>'reizt','hold'=>'hält'][$entry['action']] ?> <?= $entry['value'] ?></p><?php endforeach; ?></details><?php endif; ?>
+                    <p><?= tr('Spielart:') ?> <strong id="actualMode"><?= tr($names[$result['mode']] ?? 'Eingepasst') . (!empty($result['auction']['hand']) ? ' Hand' : '') ?></strong></p>
+                    <?php if ($winner !== null): ?><p id="auctionWinner"><?= tr('Alleinspieler:') ?> Bot <?= $winner + 1 ?> · <?= tr('Reizwert') ?> <?= $result['auction']['bid'] ?></p><?php endif; ?>
+                    <?php if ($mode === 'auto'): ?><details id="auctionDetails"><summary><?= tr('Reizprotokoll') ?></summary><?php foreach ($result['auction']['log'] as $entry): ?><p>Bot <?= $entry['player'] + 1 ?>: <?= tr(['pass'=>'passt','bid'=>'reizt','hold'=>'hält'][$entry['action']]) ?> <?= $entry['value'] ?></p><?php endforeach; ?></details><?php endif; ?>
                     <p id="activeBot"></p>
                     <p id="status" aria-live="polite"></p>
                     <table>
                         <thead>
                             <tr>
-                                <th>Spieler</th><th>Stiche</th><th>Augen</th>
+                                <th><?= tr('Spieler') ?></th><th><?= tr('Stiche') ?></th><th><?= tr('Augen') ?></th>
                             </tr>
                         </thead>
                         <tbody id="scores">
                         </tbody>
                     </table>
                     <p id="remaining"></p>
-                    <p><a id="protocolLink" href="protokoll.php" target="_blank" rel="noopener">Spielprotokoll öffnen</a></p>
+                    <p><a id="protocolLink" href="protokoll.php" target="_blank" rel="noopener"><?= tr('Spielprotokoll öffnen') ?></a></p>
                 </aside>
             </div>
             <footer class="game-footer">
-                <strong>Web Skat AI</strong><span>Version <?=htmlspecialchars($config['version'])?> – Entwicklung: ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md">Kartengrafiken: SVG-cards (LGPL-2.1)</a>
+                <strong>Web Skat AI</strong><span>Version <?=htmlspecialchars($config['version'])?> – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a>
             </footer>
         </main>
         <script type="application/json" id="auction"><?= json_encode(['originalDeal' => $result['auction']['originalDeal'] ?? null, 'hand' => $result['auction']['hand'] ?? false, 'winner' => $winner, 'passed' => $passed, 'log' => $result['auction']['log'] ?? [], 'automatic' => $mode === 'auto', 'mode' => $result['mode'], 'settlement' => $result['auction']['settlement'] ?? null, 'id' => $saved['id']], JSON_THROW_ON_ERROR) ?></script>
         <script type="application/json" id="frames"><?=json_encode($frames,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR)?></script>
-        <script src="assets/js/game.js?v=0.7.14"></script>
+        <script src="assets/js/game.js?v=0.7.15"></script>
         <script>
             (() => {
                 const bot = document.getElementById('botMode');
