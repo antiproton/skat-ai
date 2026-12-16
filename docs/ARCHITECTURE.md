@@ -9,3 +9,6 @@ Bot-vs-Bot darf offene Karten zeigen. Mensch-vs-Bot benötigt serverseitige Zust
 0.9.0: human.php rendert ausschließlich eigene Karten und generische Kartenrückseiten; keine Bot-Frames im Mensch-Modus. Separate Sitzungsdaten human_deal; CSRF-geschütztes Neugeben. Noch keine interaktive Zustandsmaschine.
 
 0.9.1: Reizzustand und Bot-Limits in PHP-Sitzung, CSRF und Log-Revisionsprüfung für Reizaktionen. Bestehende Reizwerttabelle wiederverwendet; vollständige Regelvalidierung offen.
+
+## 0.9.3 – Skataufnahme und Drücken
+Mensch: Wahl Aufnahme/Hand, zwölf Karten bei Aufnahme, zwei eindeutige Karten serverseitig validiert und gespeichert. Bots: bestehende Bewertungs- und Drückheuristik, Handoption. Separate Sitzungsphase choice/discard/announce. Spielansage folgt in 0.9.4. Browser- und Systemabnahme ausstehend; Bot-Vorgang zunächst ohne Animation.
