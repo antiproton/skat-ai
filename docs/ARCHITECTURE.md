@@ -12,3 +12,6 @@ Bot-vs-Bot darf offene Karten zeigen. Mensch-vs-Bot benötigt serverseitige Zust
 
 ## 0.9.3 – Skataufnahme und Drücken
 Mensch: Wahl Aufnahme/Hand, zwölf Karten bei Aufnahme, zwei eindeutige Karten serverseitig validiert und gespeichert. Bots: bestehende Bewertungs- und Drückheuristik, Handoption. Separate Sitzungsphase choice/discard/announce. Spielansage folgt in 0.9.4. Browser- und Systemabnahme ausstehend; Bot-Vorgang zunächst ohne Animation.
+
+## 0.9.5 – Interaktives Ausspielen
+Mensch und Bots spielen über SkatGame; serverseitiger Replay der Zugliste, CSRF, Partie-ID und Zugrevision, nur erlaubte Karten. Bots vorerst Zufallszüge. Stichanzeige und Augen, zehn Stiche; Null-Frühabbruch und Abrechnung noch offen. Browser- und Systemabnahme ausstehend.
