@@ -1,0 +1,17 @@
+# Forschungsprotokoll
+
+Stand 16.12.2026. Ergebnisse aus vom Nutzer gemeldeten lokalen Tests.
+
+- 0.8.0: regelbasierte Kartenauswahl verbessert Zufallsreferenz.
+- 0.8.1: öffentliches Kartengedächtnis verbessert Heuristik.
+- 0.8.2: exakte bedingte Kartenwahrscheinlichkeiten mittels dynamischer Programmierung; Funktionstest OK. Gleichverteilung kompatibler Belegungen, keine Reizinferenz.
+- 0.8.3: Monte-Carlo-Rollouts mit heuristischen Folgezügen; kein vollständiges ISMCTS. 32 Samples besser als 8 im Referenztest, 128 nicht besser als 32.
+- 0.8.4: sechs Prozesse reproduzieren aggregierte Ergebnisse; unabhängiger Seed bestätigt Vorteil gegen zufällige Gegner. Referenz bleibt MC32.
+- 0.8.5: starre Halbierung verschlechtert Gewinnquote. Nicht übernommen.
+- 0.8.6: konservative Hoeffding-Prüfung erreicht gleiche Gewinnquote, kein nachgewiesener Vorteil.
+- 0.8.7: Memory-Rollouts erreichen +0,8 Prozentpunkte im Referenztest, etwa doppelter Prozesszeitaufwand. Unabhängige Validierung offen.
+- 0.8.8: selektive Benchmarks, Zeitmessung, JSON/CSV und gepaarte Ergebniszählung. Export gemeldet, Dateiinhalte und historischer Vergleich noch ungeprüft.
+
+## Methodik
+
+Identische zufällige Kartenverteilungen pro Vergleich, feste Seeds, keine verdeckten Gegnerkarten als Strategieeingabe. Farb/Grand und Alleinspieler vorgegeben, keine Reizselektion, Gegner zufällig. Kein Nachweis menschlicher Spielstärke. Neue Seeds, gepaarte Signifikanztests und stärkere Gegner erforderlich. Evolutionäres Lernen noch nicht implementiert.
