@@ -3,7 +3,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 16.12.2026
- * Version: 0.9.5
+ * Version: 0.9.5.1
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -25,6 +25,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($action === 'new') {
         unset($_SESSION['human_deal'], $_SESSION['human_auction'], $_SESSION['human_limits'], $_SESSION['human_contract'], $_SESSION['human_speech_id'], $_SESSION['human_moves']);
         $_SESSION['human_dealer'] = (($_SESSION['human_dealer'] ?? 2)+1)%3;
+    } elseif ($action === 'undo') {
+        $moves = $_SESSION['human_moves'] ?? [];
+        if (($_SESSION['human_contract']['phase'] ?? '') !== 'declared' || ($_POST['game'] ?? '') !== ($_SESSION['human_speech_id'] ?? null) || (string)count($moves) !== ($_POST['revision'] ?? '')) {
+            http_response_code(409);
+            exit;
+        }
+        for ($i=count($moves)-1;$i>=0;$i--) {
+            if ($moves[$i]['player']===0) {
+                $_SESSION['human_moves']=array_slice($moves,0,$i);
+                break;
+            }
+        }
+        // Alte automatische Anfragen nach dem Rücksprung ungültig machen.
+        $_SESSION['human_speech_id']=bin2hex(random_bytes(12));
     } elseif (in_array($action, ['play','botplay'], true)) {
         $contract = $_SESSION['human_contract'] ?? [];
         $moves = $_SESSION['human_moves'] ?? [];
@@ -194,7 +208,7 @@ function humanCard(?array $card, int $i, int $count, bool $playable=false): void
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Web Skat AI</title>
-    <link rel="stylesheet" href="assets/css/style.css?v=0.9.5">
+    <link rel="stylesheet" href="assets/css/style.css?v=0.9.5.1">
 <style>
 .human-bubble { background:#f7e8c5; color:#392c18; border:1px solid #c6aa72; border-radius:14px; padding:8px 14px; width:max-content; max-width:95%; margin:4px auto; text-align:center; font-size:14px; }
 .human-bubble p { margin:0 0 5px; }
@@ -365,6 +379,14 @@ function humanCard(?array $card, int $i, int $count, bool $playable=false): void
                 <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf) ?>">
                 <button type="submit"><?= tr('Neue Partie') ?></button>
             </form>
+            <?php if ($playing && in_array(0,array_column($moves,'player'),true)): ?>
+            <form method="post" action="index.php" class="game-controls" id="undoForm">
+                <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf) ?>">
+                <input type="hidden" name="game" value="<?= htmlspecialchars($_SESSION['human_speech_id']) ?>">
+                <input type="hidden" name="revision" value="<?= count($moves) ?>">
+                <button name="action" value="undo"><?= humanText('Spielzug zurück','Undo turn') ?></button>
+            </form>
+            <?php endif; ?>
             <h2><?= tr('Spielübersicht') ?></h2>
             <?php if ($playing): ?>
             <p><?= humanText('Stiche','Tricks') ?>: <?= count($state['history']) ?>/10</p>
@@ -387,7 +409,7 @@ function humanCard(?array $card, int $i, int $count, bool $playable=false): void
             <?php endforeach; ?></details>
         </aside>
     </div>
-    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.5 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
+    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.5.1 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
 </main>
 <script>
 document.getElementById('botMode').addEventListener('change', () => location.href='?play=bot');
@@ -422,7 +444,7 @@ const speechKey = JSON.stringify([speechState.game,speechState.log.length,speech
 let fresh=true;
 try { fresh=sessionStorage.getItem('skat-human-spoken')!==speechKey; sessionStorage.setItem('skat-human-spoken',speechKey); } catch(e) {}
 if (fresh) {
-    if (speechState.phase==='declared') {
+    if (speechState.phase==='declared' && <?= count($moves) ?>===0) {
         const names=english?{C:'Clubs',S:'Spades',H:'Hearts',D:'Diamonds',grand:'Grand',null:'Null'}:{C:'Kreuz',S:'Pik',H:'Herz',D:'Karo',grand:'Grand',null:'Null'};
         speakHuman((english?'I play ':'Ich spiele ')+names[speechState.mode]+(speechState.hand?' Hand':''),speechState.winner);
     } else if (!speechState.done && last) {
@@ -466,6 +488,7 @@ if (contractMode) {
 const playForm = document.getElementById('playForm');
 if (playForm) {
     let submitted=false;
+    document.getElementById('undoForm')?.addEventListener('submit',()=>{ submitted=true; });
     function submitCard(card) {
         if (submitted) return;
         submitted=true;
