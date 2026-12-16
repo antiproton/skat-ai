@@ -63,3 +63,6 @@ Browser-Sprachausgabe für laufende Reizaktionen und menschliche Spielansage, To
 
 ## 0.9.4.5 – Position des gedrückten Skats
 Gedrückter Skat verdeckt und klein am Sitz des Alleinspielers (Mensch oder Bot); während Drückphase ausgeblendet. Unaufgenommener Skat bei Hand bleibt mittig. Browserabnahme offen.
+
+## 0.9.4.6 – Skatstapel
+Verdeckte Skatkarten am Alleinspieler überlappend und leicht versetzt, Breite 42 statt 27 Pixel. Browserabnahme offen.
