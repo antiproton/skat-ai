@@ -3,7 +3,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 16.12.2026
- * Version: 0.9.2
+ * Version: 0.9.3
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -14,6 +14,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     exit;
 }
 require_once __DIR__.'/engine/human_auction.php';
+require_once __DIR__.'/engine/discard.php';
 $_SESSION['human_csrf'] ??= bin2hex(random_bytes(32));
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!is_string($_POST['csrf'] ?? null) || !hash_equals($_SESSION['human_csrf'], $_POST['csrf'])) {
@@ -22,8 +23,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     $action = $_POST['action'] ?? 'new';
     if ($action === 'new') {
-        unset($_SESSION['human_deal'], $_SESSION['human_auction'], $_SESSION['human_limits']);
+        unset($_SESSION['human_deal'], $_SESSION['human_auction'], $_SESSION['human_limits'], $_SESSION['human_contract']);
         $_SESSION['human_dealer'] = (($_SESSION['human_dealer'] ?? 2)+1)%3;
+    } elseif (in_array($action, ['pickup','hand','discard'], true)) {
+        $contract = &$_SESSION['human_contract'];
+        if (($_SESSION['human_auction']['winner'] ?? null) !== 0 || !is_array($contract)) {
+            http_response_code(409);
+            exit;
+        }
+        if ($contract['phase'] === 'choice' && $action === 'pickup') {
+            $contract['phase'] = 'discard';
+        } elseif ($contract['phase'] === 'choice' && $action === 'hand') {
+            $contract['hand'] = true;
+            $contract['phase'] = 'announce';
+        } elseif ($contract['phase'] === 'discard' && $action === 'discard') {
+            $ids = $_POST['cards'] ?? [];
+            $cards = array_merge($_SESSION['human_deal']['hands'][0], $_SESSION['human_deal']['skat']);
+            if (!is_array($ids) || count($ids)!==2 || !is_string($ids[0] ?? null) || !is_string($ids[1] ?? null) || $ids[0]===$ids[1] || array_diff($ids,array_column($cards,'id'))) {
+                http_response_code(400);
+                exit;
+            }
+            $_SESSION['human_deal']['skat'] = array_values(array_filter($cards, static fn($c)=>in_array($c['id'],$ids,true)));
+            $_SESSION['human_deal']['hands'][0] = array_values(array_filter($cards, static fn($c)=>!in_array($c['id'],$ids,true)));
+            $contract['phase'] = 'announce';
+        } else {
+            http_response_code(409);
+            exit;
+        }
     } else {
         $s = &$_SESSION['human_auction'];
         if (!is_array($s) || $s['done'] || (string)count($s['log']) !== ($_POST['revision'] ?? '')) {
@@ -53,7 +79,26 @@ $turn = HumanAuction::turn($auction);
 $next = HumanAuction::value($auction);
 $actions = HumanAuction::actions($auction);
 $positions = [humanText('Vorhand','Forehand'),humanText('Mittelhand','Middlehand'),humanText('Hinterhand','Rearhand')];
+if ($auction['done'] && $auction['winner'] !== null && !isset($_SESSION['human_contract'])) {
+    $winner = $auction['winner'];
+    $contract = ['phase'=>'choice','hand'=>false,'mode'=>null];
+    if ($winner !== 0) {
+        $rating = SkatBidding::evaluate($_SESSION['human_deal']['hands'][$winner]);
+        $contract['mode'] = $rating['mode'] ?? 'grand';
+        $contract['hand'] = !empty($rating['hand']);
+        if (!$contract['hand']) {
+            $_SESSION['human_deal'] = SkatDiscard::apply($_SESSION['human_deal'],$winner,$contract['mode']);
+        }
+        $contract['phase'] = 'announce';
+    }
+    $_SESSION['human_contract'] = $contract;
+}
+$contract = $_SESSION['human_contract'] ?? null;
 $hand = $_SESSION['human_deal']['hands'][0];
+if (($contract['phase'] ?? null)==='discard') {
+    $hand = array_merge($hand,$_SESSION['human_deal']['skat']);
+}
+$discarding = ($contract['phase'] ?? null)==='discard';
 $csrf = $_SESSION['human_csrf'];
 session_write_close();
 function humanText(string $de, string $en): string {
@@ -76,12 +121,16 @@ function humanCard(?array $card, int $i, int $count): void {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Web Skat AI</title>
-    <link rel="stylesheet" href="assets/css/style.css?v=0.9.2">
+    <link rel="stylesheet" href="assets/css/style.css?v=0.9.3">
 <style>
 .human-bubble { background:#f7e8c5; color:#392c18; border:1px solid #c6aa72; border-radius:14px; padding:8px 14px; width:max-content; max-width:95%; margin:4px auto; text-align:center; font-size:14px; }
 .human-bubble p { margin:0 0 5px; }
 .human-question .game-controls { display:flex; justify-content:center; gap:8px; margin:0; }
 .human-question { position:relative; z-index:20; }
+.discard-card { position:relative; cursor:pointer; display:inline-flex; min-width:0; }
+.discard-card input { position:absolute; opacity:0; }
+.discard-card input:checked + svg { outline:3px solid #e6b83d; filter:brightness(1.15); }
+.discard-card input:focus-visible + svg { outline:3px solid white; }
 </style>
 </head>
 <body>
@@ -104,7 +153,7 @@ function humanCard(?array $card, int $i, int $count): void {
                 </div>
                 <section class="skat">
                     <div class="center-cards">
-                        <div id="skatBox"><span>Skat</span><div id="skat"><?php humanCard(null,0,2); humanCard(null,1,2); ?></div></div>
+                        <div id="skatBox" <?= $discarding ? 'hidden' : '' ?>><span>Skat</span><div id="skat"><?php humanCard(null,0,2); humanCard(null,1,2); ?></div></div>
                         <div id="trick"></div>
 
                     </div>
@@ -135,7 +184,32 @@ function humanCard(?array $card, int $i, int $count): void {
                     <?php endif; ?>
                 </form>
                     <?php endif; ?>
-                    <div class="hand"><?php foreach ($hand as $i=>$card) humanCard($card,$i,10); ?></div>
+                    <?php if (($contract['phase'] ?? null)==='choice'): ?>
+                    <form method="post" class="human-bubble game-controls">
+                        <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf) ?>">
+                        <button name="action" value="pickup"><?= humanText('Skat aufnehmen','Pick up skat') ?></button>
+                        <button name="action" value="hand"><?= humanText('Hand spielen','Play hand') ?></button>
+                    </form>
+                    <?php endif; ?>
+                    <?php if ($discarding): ?>
+                    <form method="post" id="discardForm">
+                        <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf) ?>">
+                        <div class="human-bubble">
+                            <p><?= humanText('Wähle zwei Karten zum Drücken.','Select two cards to discard.') ?></p>
+                            <button name="action" value="discard" id="discardButton" disabled><?= humanText('Drücken','Discard') ?> (0/2)</button>
+                        </div>
+                        <div class="hand">
+                        <?php foreach ($hand as $i=>$card): ?>
+                            <label class="discard-card">
+                                <input type="checkbox" name="cards[]" value="<?= htmlspecialchars($card['id']) ?>">
+                                <?php humanCard($card,$i,count($hand)); ?>
+                            </label>
+                        <?php endforeach; ?>
+                        </div>
+                    </form>
+                    <?php else: ?>
+                    <div class="hand"><?php foreach ($hand as $i=>$card) humanCard($card,$i,count($hand)); ?></div>
+                    <?php endif; ?>
                 </section>
             </div>
         </div>
@@ -158,7 +232,9 @@ function humanCard(?array $card, int $i, int $count): void {
             <p><?= tr('Reizwert') ?>: <?= $auction['bid'] ?></p>
             <?php if ($auction['done']): ?>
                 <p role="status"><?= $auction['winner']===null ? humanText('Alle passen','All pass') : tr('Alleinspieler:').' '.($auction['winner']===0 ? humanText('Mensch','Human') : 'Bot '.($auction['winner']+1)) ?></p>
-                <p><?= humanText('Skataufnahme folgt im nächsten Schritt.','Skat pickup follows in the next step.') ?></p>
+                <?php if (($contract['phase'] ?? null)==='announce'): ?>
+                <p><?= humanText('Bereit zur Spielansage.','Ready to announce contract.') ?> <?= $contract['hand'] ? 'Hand' : '' ?></p>
+                <?php endif; ?>
             <?php else: ?>
                 <p role="status"><?= $turn===0 ? humanText('Du bist am Zug','Your turn') : 'Bot '.($turn+1) ?></p>
 
@@ -169,7 +245,7 @@ function humanCard(?array $card, int $i, int $count): void {
             <?php endforeach; ?></details>
         </aside>
     </div>
-    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.2 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
+    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.3 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
 </main>
 <script>
 document.getElementById('botMode').addEventListener('change', () => location.href='?play=bot');
@@ -183,6 +259,20 @@ function resize() {
 try { size.value=localStorage.getItem('skat-card-size') || '100'; } catch (e) {}
 size.addEventListener('input',resize);
 resize();
+const discardForm = document.getElementById('discardForm');
+if (discardForm) {
+    const cards = [...discardForm.querySelectorAll('input[type=checkbox]')];
+    const button = document.getElementById('discardButton');
+    const label = button.textContent.split(' (')[0];
+    function updateDiscard() {
+        const count = cards.filter(c=>c.checked).length;
+        cards.forEach(c=>c.disabled=count===2 && !c.checked);
+        button.disabled=count!==2;
+        button.textContent=label+' ('+count+'/2)';
+    }
+    cards.forEach(c=>c.addEventListener('change',updateDiscard));
+    updateDiscard();
+}
 <?php if (!$auction['done'] && $turn!==0): ?>
 setTimeout(() => document.getElementById('bidForm').submit(), 1000);
 <?php endif; ?>
