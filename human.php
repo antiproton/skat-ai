@@ -3,7 +3,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 16.12.2026
- * Version: 0.9.3
+ * Version: 0.9.3.1
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -99,6 +99,11 @@ if (($contract['phase'] ?? null)==='discard') {
     $hand = array_merge($hand,$_SESSION['human_deal']['skat']);
 }
 $discarding = ($contract['phase'] ?? null)==='discard';
+if ($discarding) {
+    $suitOrder = array_flip(['C','S','H','D']);
+    $rankOrder = array_flip(['A','10','K','Q','J','9','8','7']);
+    usort($hand, static fn($a,$b) => [$suitOrder[$a['suit']],$rankOrder[$a['rank']]] <=> [$suitOrder[$b['suit']],$rankOrder[$b['rank']]]);
+}
 $csrf = $_SESSION['human_csrf'];
 session_write_close();
 function humanText(string $de, string $en): string {
@@ -121,13 +126,17 @@ function humanCard(?array $card, int $i, int $count): void {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Web Skat AI</title>
-    <link rel="stylesheet" href="assets/css/style.css?v=0.9.3">
+    <link rel="stylesheet" href="assets/css/style.css?v=0.9.3.1">
 <style>
 .human-bubble { background:#f7e8c5; color:#392c18; border:1px solid #c6aa72; border-radius:14px; padding:8px 14px; width:max-content; max-width:95%; margin:4px auto; text-align:center; font-size:14px; }
 .human-bubble p { margin:0 0 5px; }
 .human-question .game-controls { display:flex; justify-content:center; gap:8px; margin:0; }
 .human-question { position:relative; z-index:20; }
-.discard-card { position:relative; cursor:pointer; display:inline-flex; min-width:0; }
+#discardForm { width:100%; min-width:0; }
+.discard-grid { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:5px; width:100%; padding:8px; box-sizing:border-box; }
+.discard-card { position:relative; cursor:pointer; display:block; min-width:0; }
+.discard-grid .discard-card svg.card { display:block; width:100% !important; height:auto !important; max-width:100%; margin:0 !important; transform:none !important; position:static !important; }
+@media(max-width:850px) { .discard-grid { grid-template-columns:repeat(6,minmax(0,1fr)); max-width:650px; margin:auto; } }
 .discard-card input { position:absolute; opacity:0; }
 .discard-card input:checked + svg { outline:3px solid #e6b83d; filter:brightness(1.15); }
 .discard-card input:focus-visible + svg { outline:3px solid white; }
@@ -198,7 +207,7 @@ function humanCard(?array $card, int $i, int $count): void {
                             <p><?= humanText('Wähle zwei Karten zum Drücken.','Select two cards to discard.') ?></p>
                             <button name="action" value="discard" id="discardButton" disabled><?= humanText('Drücken','Discard') ?> (0/2)</button>
                         </div>
-                        <div class="hand">
+                        <div class="discard-grid">
                         <?php foreach ($hand as $i=>$card): ?>
                             <label class="discard-card">
                                 <input type="checkbox" name="cards[]" value="<?= htmlspecialchars($card['id']) ?>">
@@ -245,7 +254,7 @@ function humanCard(?array $card, int $i, int $count): void {
             <?php endforeach; ?></details>
         </aside>
     </div>
-    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.3 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
+    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.3.1 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
 </main>
 <script>
 document.getElementById('botMode').addEventListener('change', () => location.href='?play=bot');
