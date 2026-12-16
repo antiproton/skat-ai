@@ -93,3 +93,6 @@ Skat und gewonnene Stiche als kleine, nahezu deckungsgleiche Kartenstapel rechts
 
 ## 0.9.5.7 – Menschliche Eckablage
 Skat und Stichstapel am menschlichen Sitz unten rechts verankert; Bot-Ablagen unverändert. Browserabnahme offen.
+
+## 0.9.5.8 – Längere Herkunftspfeile
+Herkunftspfeile entlang ihrer Achse um 45 Prozent gestreckt. Farbe und übrige Oberfläche unverändert. Browserabnahme offen.
