@@ -3,35 +3,39 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.3.0
+ * Version:             0.7.15
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
 declare(strict_types=1);
+session_start();
+$lang = $_SESSION['skat_lang'] ?? 'de';
+session_write_close();
+require_once __DIR__ . '/language.php';
 ?>
 <!doctype html>
-<html lang="de">
+<html lang="<?= $lang ?>">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Web Skat AI – Spielprotokoll</title>
-        <link rel="stylesheet" href="assets/css/style.css?v=0.3.0">
+        <title>Web Skat AI – <?= tr('Spielprotokoll') ?></title>
+        <link rel="stylesheet" href="assets/css/style.css?v=0.7.15">
     </head>
     <body>
         <main class="protocol-page">
-            <h1>Spielprotokoll</h1>
-            <p id="protocolStatus">Warte auf eine Partie …</p>
+            <h1><?= tr('Spielprotokoll') ?></h1>
+            <p id="protocolStatus"><?= tr('Warte auf eine Partie …') ?></p>
             <table>
                 <thead>
                     <tr>
-                        <th>Stich</th><th>Ausgespielte Karten</th><th>Gewinner</th><th>Augen</th>
+                        <th><?= tr('Stich') ?></th><th><?= tr('Ausgespielte Karten') ?></th><th><?= tr('Gewinner') ?></th><th><?= tr('Augen') ?></th>
                     </tr>
                 </thead>
                 <tbody id="protocolRows">
                 </tbody>
             </table>
-            <p>Web Skat AI · Version 0.3.0</p>
+            <p>Web Skat AI · Version 0.7.15</p>
         </main>
-        <script src="assets/js/protocol.js?v=0.3.0"></script>
+        <script src="assets/js/protocol.js?v=0.7.15"></script>
     </body>
 </html>
