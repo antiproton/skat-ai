@@ -3,7 +3,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 16.12.2026
- * Version: 0.9.3.3
+ * Version: 0.9.3.4
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -25,13 +25,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($action === 'new') {
         unset($_SESSION['human_deal'], $_SESSION['human_auction'], $_SESSION['human_limits'], $_SESSION['human_contract']);
         $_SESSION['human_dealer'] = (($_SESSION['human_dealer'] ?? 2)+1)%3;
-    } elseif (in_array($action, ['pickup','hand','discard'], true)) {
+    } elseif (in_array($action, ['pickup','hand','discard','back'], true)) {
         $contract = &$_SESSION['human_contract'];
         if (($_SESSION['human_auction']['winner'] ?? null) !== 0 || !is_array($contract)) {
             http_response_code(409);
             exit;
         }
-        if ($contract['phase'] === 'choice' && $action === 'pickup') {
+        if ($contract['phase'] === 'announce' && $action === 'back') {
+            $contract['phase'] = $contract['hand'] ? 'choice' : 'discard';
+            $contract['hand'] = false;
+        } elseif ($contract['phase'] === 'choice' && $action === 'pickup') {
             $contract['phase'] = 'discard';
         } elseif ($contract['phase'] === 'choice' && $action === 'hand') {
             $contract['hand'] = true;
@@ -126,7 +129,7 @@ function humanCard(?array $card, int $i, int $count): void {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Web Skat AI</title>
-    <link rel="stylesheet" href="assets/css/style.css?v=0.9.3.3">
+    <link rel="stylesheet" href="assets/css/style.css?v=0.9.3.4">
 <style>
 .human-bubble { background:#f7e8c5; color:#392c18; border:1px solid #c6aa72; border-radius:14px; padding:8px 14px; width:max-content; max-width:95%; margin:4px auto; text-align:center; font-size:14px; }
 .human-bubble p { margin:0 0 5px; }
@@ -196,6 +199,10 @@ function humanCard(?array $card, int $i, int $count): void {
                     <?php if (($contract['phase'] ?? null)==='announce' && $auction['winner']===0): ?>
                     <div class="human-bubble human-question" role="status">
                         <p><?= humanText('Zur Spielansage','Proceed to game announcement') ?></p>
+                        <form method="post" class="game-controls">
+                            <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf) ?>">
+                            <button name="action" value="back"><?= humanText('Zurück','Back') ?></button>
+                        </form>
                     </div>
                     <?php endif; ?>
                     <?php if (($contract['phase'] ?? null)==='choice'): ?>
@@ -260,7 +267,7 @@ function humanCard(?array $card, int $i, int $count): void {
             <?php endforeach; ?></details>
         </aside>
     </div>
-    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.3.3 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
+    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.3.4 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
 </main>
 <script>
 document.getElementById('botMode').addEventListener('change', () => location.href='?play=bot');
