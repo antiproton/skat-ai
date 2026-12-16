@@ -159,3 +159,6 @@ Mensch und Bots spielen über SkatGame; serverseitiger Replay der Zugliste, CSRF
 
 ## 0.9.5.1 – Spielzug zurück
 Letzten menschlichen Zug samt nachfolgenden Bot-Zügen aus Zugliste entfernen; Replay stellt Karten, Stiche, Augen und Zugrecht wieder her. Mehrfach möglich, auch nach Spielende. Neue Partie-ID invalidiert alte automatische Anfragen. Zufallsbots können bei Wiederholung anders spielen. Browser- und Systemabnahme offen.
+
+## 0.9.5.2 – Einzelzug zurück
+Benutzerkorrektur: pro Rücksprung genau die letzte Karte eines beliebigen Spielers entfernen. Replay stellt Zustand wieder her; automatische Bot-Züge pausieren bis Fortsetzen oder menschlichem Zug. Browserabnahme offen.
