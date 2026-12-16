@@ -87,3 +87,6 @@ Richtungspfeile an Zurück/Vorwärts. Abgeschlossene Stiche als verdeckter symbo
 
 ## 0.9.5.5 – Herkunftspfeile
 Benutzerpräzisierung: Pfeile an ausgespielten Karten zeigen die Herkunft vom jeweiligen Sitz (Mensch unten, Bot 2 oben links, Bot 3 oben rechts). Navigation unverändert. Statische Pfeile, Browserabnahme offen.
+
+## 0.9.5.6 – Kompakte Eckablage
+Skat und gewonnene Stiche als kleine, nahezu deckungsgleiche Kartenstapel rechts am Spielerplatz, bei beiden Ablagen vertikal untereinander. Browserabnahme offen.
