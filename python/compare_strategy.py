@@ -1,10 +1,15 @@
-"""Web Skat AI | 16.12.2026 | 0.8.7
+"""Web Skat AI | 16.12.2026 | 0.8.8
 ChatGPT / Dr. R. Urban | MIT
 """
 import argparse
 import random
 import time
 import os
+import json
+import csv
+from pathlib import Path
+from datetime import datetime, timezone
+from itertools import combinations
 from concurrent.futures import ProcessPoolExecutor
 from skat_engine import DECK, Game, POINTS
 from strategy import choose
@@ -40,10 +45,18 @@ def play(deck, mode, dealer, declarer, strategy, rng, samples):
     return game.points[declarer] + sum(POINTS[c[1:]] for c in game.skat)
 
 
+NAMES = ("Random", "Heuristic", "Memory", "Monte Carlo", "Adaptive MC", "Confidence MC", "Memory MC")
+KEYS = ("random", "heuristic", "memory", "mc", "adaptive", "confidence", "memory-mc")
+
+
 def evaluate(task):
-    deck, mode, dealer, declarer, seed, samples = task
-    return [play(deck, mode, dealer, declarer, j, random.Random(seed), samples)
-            for j in range(7)]
+    deck, mode, dealer, declarer, seed, samples, selected = task
+    results = []
+    for j in selected:
+        start = time.perf_counter()
+        eyes = play(deck, mode, dealer, declarer, j, random.Random(seed), samples)
+        results.append((eyes, time.perf_counter() - start))
+    return results
 
 
 def tasks(args):
@@ -51,17 +64,24 @@ def tasks(args):
     for i in range(args.games):
         deck = rng.sample(DECK, len(DECK))
         mode = ("C", "S", "H", "D", "grand")[i % 5]
-        yield deck, mode, i % 3, (i // 3) % 3, rng.randrange(2**32), args.samples
+        yield deck, mode, i % 3, (i // 3) % 3, rng.randrange(2**32), args.samples, args.selected
 
 
 def report(results, args, start):
-    wins = [0] * 7
-    eyes = [0] * 7
+    n = len(args.selected)
+    wins = [0] * n
+    eyes = [0] * n
+    times = [0.0] * n
+    pairs = {(a,b): [0,0] for a,b in combinations(range(n), 2)}
     last_update = start
-    for done, results_row in enumerate(results, 1):
-        for j, result in enumerate(results_row):
+    for done, row in enumerate(results, 1):
+        for j, (result, seconds) in enumerate(row):
             wins[j] += result >= 61
             eyes[j] += result
+            times[j] += seconds
+        for (a,b), counts in pairs.items():
+            counts[0] += row[a][0] >= 61 and row[b][0] < 61
+            counts[1] += row[b][0] >= 61 and row[a][0] < 61
         now = time.perf_counter()
         if done == args.games or now - last_update >= 1:
             elapsed = now - start
@@ -70,13 +90,48 @@ def report(results, args, start):
             bar = "#" * filled + "-" * (30 - filled)
             print(f"\r[{bar}] {done/args.games:6.1%} | {done:,}/{args.games:,} | "
                   f"Laufzeit: {elapsed:.0f}s | Rest: ca. {eta:.0f}s | "
-                  f"MC: {wins[3]/done:.2%} | Memory MC: {wins[6]/done:.2%}", end="", flush=True)
+                  f"{NAMES[args.selected[-1]]}: {wins[-1]/done:.2%}", end="", flush=True)
             last_update = now
+    elapsed = time.perf_counter()-start
     print()
-    print(f"Gesamtlaufzeit: {time.perf_counter()-start:.2f}s")
+    print(f"Gesamtlaufzeit: {elapsed:.2f}s")
     print(f"Paired deals: {args.games:,} | Seed: {args.seed}")
-    for j, name in enumerate(("Random", "Heuristic", "Memory", "Monte Carlo", "Adaptive MC", "Confidence MC", "Memory MC")):
-        print(f"{name}: {wins[j]/args.games:.2%} wins | {eyes[j]/args.games:.2f} mean eyes")
+    rows = []
+    for j, strategy in enumerate(args.selected):
+        row = dict(strategy=KEYS[strategy], wins=wins[j], win_rate=wins[j]/args.games,
+                   mean_eyes=eyes[j]/args.games, worker_seconds=times[j])
+        rows.append(row)
+        print(f"{NAMES[strategy]}: {row['win_rate']:.2%} wins | {row['mean_eyes']:.2f} mean eyes | {times[j]:.2f}s worker time")
+    folder = Path(args.output)
+    folder.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    base = folder / ("benchmark-" + stamp)
+    payload = dict(version="0.8.8", games=args.games, seed=args.seed, samples=args.samples,
+                   workers=args.workers, elapsed_seconds=elapsed, results=rows,
+                   paired=[dict(a=KEYS[args.selected[a]], b=KEYS[args.selected[b]],
+                                a_only=v[0], b_only=v[1]) for (a,b),v in pairs.items()])
+    for old in sorted(folder.glob("benchmark-*.json"), reverse=True):
+        try:
+            previous = json.loads(old.read_text(encoding="utf-8"))
+            if any(previous.get(k) != payload[k] for k in ("games","seed","samples")):
+                continue
+            lookup = {r["strategy"]: r for r in previous["results"]}
+            shared = [r for r in rows if r["strategy"] in lookup]
+            if shared:
+                print(f"Previous comparable run: {old.name}")
+                for r in shared:
+                    delta = 100*(r["win_rate"]-lookup[r["strategy"]]["win_rate"])
+                    print(f"  {r['strategy']}: {delta:+.2f} percentage points")
+                break
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+    base.with_suffix(".json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    with base.with_suffix(".csv").open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=["games","seed","samples","workers",*rows[0]])
+        writer.writeheader()
+        for row in rows:
+            writer.writerow(dict(games=args.games, seed=args.seed, samples=args.samples, workers=args.workers, **row))
+    print(f"Results: {base}.json / .csv")
 
 
 def main():
@@ -85,7 +140,10 @@ def main():
     parser.add_argument("--seed", type=int, default=20261216)
     parser.add_argument("--samples", type=int, default=8)
     parser.add_argument("--workers", type=int, default=1)
+    parser.add_argument("--strategies", nargs="+", choices=KEYS, default=list(KEYS))
+    parser.add_argument("--output", default="benchmark-results")
     args = parser.parse_args()
+    args.selected = tuple(KEYS.index(k) for k in dict.fromkeys(args.strategies))
     if args.games < 1 or args.samples < 1 or not 1 <= args.workers <= (os.cpu_count() or 1):
         parser.error("Invalid games, samples or workers")
     print(f"Verteilungen: {args.games:,} | Simulationen/Karte: {args.samples} | "
