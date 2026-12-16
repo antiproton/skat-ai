@@ -114,3 +114,6 @@ Stand: 16.12.2026, vor 0.9.0. Automatisch aus den abrufbaren GitHub-Commit-Metad
 
 ## 0.9.2 – Reizdialog
 Reizfrage und Schaltflächen am menschlichen Spielerplatz, letzte Bot-Reizaktion am Bot-Sitz. 0.9.1 Screenshot bestätigt einen Reizzustand mit menschlicher Aktion; vollständige Abnahme offen. 0.9.2 ist eine zusätzliche UI-Stufe; Skataufnahme auf nächste Version verschoben. Browserprüfung und Sprachausgabe offen.
+
+## 0.9.3 – Skataufnahme und Drücken
+Mensch: Wahl Aufnahme/Hand, zwölf Karten bei Aufnahme, zwei eindeutige Karten serverseitig validiert und gespeichert. Bots: bestehende Bewertungs- und Drückheuristik, Handoption. Separate Sitzungsphase choice/discard/announce. Spielansage folgt in 0.9.4. Browser- und Systemabnahme ausstehend; Bot-Vorgang zunächst ohne Animation.
