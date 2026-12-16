@@ -24,3 +24,6 @@ Rekonstruktion aus bisherigen Projektgesprächen und abrufbaren Commit-Metadaten
 Separater Mensch-Modus mit serverseitiger Kartenverteilung, eigener Sitzungspartie, verdeckten Gegnerkarten und Skat, Sprachwahl und Kartengrößenregler. Bot-Partie bleibt separat erhalten. Reizen und Ausspielen noch nicht implementiert. Lokale Abnahme ausstehend.
 
 Abnahme 0.9.0: Nutzer meldet am 16.12.2026 „alles in ordnung“. Funktionale Browserabnahme bestätigt; separate Sicherheitsprüfung nicht nachgewiesen.
+
+## 0.9.1 – Interaktives Reizen
+Serverseitige Reizzustandsmaschine, Bot-Limits, rotierender Geber, menschliche Aktionen, Reizprotokoll. Bot-Aktionen nach 1 s mittels POST/Redirect. Sprachausgabe und wandernde Sprechblasen noch offen. Abnahme ausstehend.
