@@ -36,3 +36,6 @@ Mensch: Wahl Aufnahme/Hand, zwölf Karten bei Aufnahme, zwei eindeutige Karten s
 
 ## 0.9.3.1 – Lesbarkeit beim Drücken
 Browser-Screenshot bestätigt Erreichen der Drückphase, zeigt aber abgeschnittene Karten. Gerade, nach Farbe und Rang sortierte Rasteranordnung ohne Überlappung; bei schmalen Fenstern sechs Spalten. Browserabnahme offen.
+
+## 0.9.3.2 – Automatisches Drücken
+Zweite Kartenauswahl löst unmittelbar das serverseitig validierte Drücken aus; Bestätigungsschaltfläche durch Zähler ersetzt. Screenshot der Vorversion bestätigt Markierung und Auswahlzähler. Browserabnahme der Automatik offen.
