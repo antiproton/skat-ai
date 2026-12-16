@@ -60,3 +60,6 @@ Benutzerkorrektur: Zurück entfällt ausschließlich in der Spielartwahl, einsch
 
 ## 0.9.4.4 – Sprachausgabe
 Browser-Sprachausgabe für laufende Reizaktionen und menschliche Spielansage, Ton-Schalter, DE/EN, begrenztes Warten vor Bot-Aktion. Browser-Autoplay und Stimmen abhängig vom System; Bot-Spielansage und letzte Reizaktion bei Abschluss noch offen. Screenshot bestätigt menschliche Kreuzansage und Sortierung in Vorversion. Browserabnahme offen.
+
+## 0.9.4.5 – Position des gedrückten Skats
+Gedrückter Skat verdeckt und klein am Sitz des Alleinspielers (Mensch oder Bot); während Drückphase ausgeblendet. Unaufgenommener Skat bei Hand bleibt mittig. Browserabnahme offen.
