@@ -69,3 +69,6 @@ Verdeckte Skatkarten am Alleinspieler überlappend und leicht versetzt, Breite 4
 
 ## 0.9.4.7 – Lockere Kartenablage
 Skatkarten nach Benutzervorlage überlappend und gegeneinander gedreht (-17/+14 Grad), Breite 46 Pixel. Originalgrafiken unverändert. Browserabnahme offen; Stichablage folgt mit Spielphase.
+
+## 0.9.5 – Interaktives Ausspielen
+Mensch und Bots spielen über SkatGame; serverseitiger Replay der Zugliste, CSRF, Partie-ID und Zugrevision, nur erlaubte Karten. Bots vorerst Zufallszüge. Stichanzeige und Augen, zehn Stiche; Null-Frühabbruch und Abrechnung noch offen. Browser- und Systemabnahme ausstehend.
