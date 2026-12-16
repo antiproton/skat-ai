@@ -1,9 +1,11 @@
-"""Web Skat AI | 16.12.2026 | 0.8.3.1
+"""Web Skat AI | 16.12.2026 | 0.8.4
 ChatGPT / Dr. R. Urban | MIT
 """
 import argparse
 import random
 import time
+import os
+from concurrent.futures import ProcessPoolExecutor
 from skat_engine import DECK, Game, POINTS
 from strategy import choose
 from memory_strategy import choose as choose_memory
@@ -29,33 +31,29 @@ def play(deck, mode, dealer, declarer, strategy, rng, samples):
     return game.points[declarer] + sum(POINTS[c[1:]] for c in game.skat)
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--games", type=int, default=10000)
-    parser.add_argument("--seed", type=int, default=20261216)
-    parser.add_argument("--samples", type=int, default=8)
-    args = parser.parse_args()
-    if args.samples < 1:
-        parser.error("--samples must be positive")
-    if args.games < 1:
-        parser.error("--games must be positive")
+def evaluate(task):
+    deck, mode, dealer, declarer, seed, samples = task
+    return [play(deck, mode, dealer, declarer, j, random.Random(seed), samples)
+            for j in range(4)]
+
+
+def tasks(args):
     rng = random.Random(args.seed)
-    wins = [0, 0, 0, 0]
-    eyes = [0, 0, 0, 0]
-    start = time.perf_counter()
-    last_update = start
-    print(f'Verteilungen: {args.games:,} | Simulationen/Karte: {args.samples} | Seed: {args.seed}', flush=True)
     for i in range(args.games):
         deck = rng.sample(DECK, len(DECK))
         mode = ("C", "S", "H", "D", "grand")[i % 5]
-        dealer, declarer = i % 3, (i // 3) % 3
-        seed = rng.randrange(2**32)
-        for j in range(4):
-            result = play(deck, mode, dealer, declarer, j, random.Random(seed), args.samples)
+        yield deck, mode, i % 3, (i // 3) % 3, rng.randrange(2**32), args.samples
+
+
+def report(results, args, start):
+    wins = [0] * 4
+    eyes = [0] * 4
+    last_update = start
+    for done, results_row in enumerate(results, 1):
+        for j, result in enumerate(results_row):
             wins[j] += result >= 61
             eyes[j] += result
         now = time.perf_counter()
-        done = i + 1
         if done == args.games or now - last_update >= 1:
             elapsed = now - start
             eta = elapsed / done * (args.games - done)
@@ -70,6 +68,25 @@ def main():
     print(f"Paired deals: {args.games:,} | Seed: {args.seed}")
     for j, name in enumerate(("Random", "Heuristic", "Memory", "Monte Carlo")):
         print(f"{name}: {wins[j]/args.games:.2%} wins | {eyes[j]/args.games:.2f} mean eyes")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--games", type=int, default=10000)
+    parser.add_argument("--seed", type=int, default=20261216)
+    parser.add_argument("--samples", type=int, default=8)
+    parser.add_argument("--workers", type=int, default=1)
+    args = parser.parse_args()
+    if args.games < 1 or args.samples < 1 or not 1 <= args.workers <= (os.cpu_count() or 1):
+        parser.error("Invalid games, samples or workers")
+    print(f"Verteilungen: {args.games:,} | Simulationen/Karte: {args.samples} | "
+          f"Prozesse: {args.workers} | Seed: {args.seed}", flush=True)
+    start = time.perf_counter()
+    if args.workers == 1:
+        report(map(evaluate, tasks(args)), args, start)
+    else:
+        with ProcessPoolExecutor(max_workers=args.workers) as pool:
+            report(pool.map(evaluate, tasks(args), chunksize=4), args, start)
 
 
 if __name__ == "__main__":
