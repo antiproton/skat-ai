@@ -1,0 +1,9 @@
+# Roadmap
+
+Stand 16.12.2026. Vorläufige Planung.
+
+Abgeschlossen: Bot-Demonstration, Regelengine, Python-Abgleich, experimentelle MC32-Referenz und Benchmark-Infrastruktur.
+
+Nächste Phase: 0.9.0 Modus Mensch gegen zwei Bots und verdeckte Karten; 0.9.1 interaktives Reizen; 0.9.2 Skataufnahme/Drücken; 0.9.3 Spielansage; 0.9.4 Kartenauswahl; 0.9.5 Bot-Züge; 0.9.6 Abrechnung; 0.9.7 strategische KI; 0.9.8 Monte Carlo; 0.9.9 Systemtests; 1.0.0 erste vollständig spielbare Version. Nummern können sich ändern.
+
+Forschung parallel: Memory MC unabhängig validieren, stärkere Gegner, Reizselektion, adaptive und evolutionäre Verfahren, neue Hardware benchmarken.
