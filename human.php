@@ -3,7 +3,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 16.12.2026
- * Version: 0.9.5.11
+ * Version: 0.9.6.0
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -132,8 +132,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try { HumanAuction::act($s,$p,$action); }
         catch (InvalidArgumentException $e) { http_response_code(400); exit; }
     }
-    header('Location: index.php', true, 303);
-    exit;
+    if (($_SERVER['HTTP_X_SKAT_ASYNC'] ?? '') !== '1') {
+        header('Location: index.php', true, 303);
+        exit;
+    }
 }
 $_SESSION['human_deal'] ??= SkatCards::deal();
 $_SESSION['human_speech_id'] ??= bin2hex(random_bytes(12));
@@ -226,6 +228,10 @@ function humanCard(?array $card, int $i, int $count, bool $playable=false): void
     $lift = 27 * ($offset/4.5)**2;
     echo '<svg class="card'.($playable?' playable':'').'" '.($playable?'tabindex="0" role="button"':'role="img"').' aria-label="'.htmlspecialchars($card['id'] ?? humanText('Verdeckte Karte','Face-down card'), ENT_QUOTES, 'UTF-8').'" viewBox="0 0 169.075 244.64" style="--angle:'.$angle.'deg;--lift:'.$lift.'px"><use href="assets/cards/svg-cards.svg#'.$symbol.'"/></svg>';
 }
+$async = ($_SERVER['HTTP_X_SKAT_ASYNC'] ?? '') === '1';
+if ($async) {
+    ob_start();
+}
 ?>
 <!doctype html>
 <html lang="<?= htmlspecialchars($lang) ?>">
@@ -233,7 +239,7 @@ function humanCard(?array $card, int $i, int $count, bool $playable=false): void
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Web Skat AI</title>
-    <link rel="stylesheet" href="assets/css/style.css?v=0.9.5.11">
+    <link rel="stylesheet" href="assets/css/style.css?v=0.9.6.0">
 <style>
 .human-bubble { background:#f7e8c5; color:#392c18; border:1px solid #c6aa72; border-radius:14px; padding:8px 14px; width:max-content; max-width:95%; margin:4px auto; text-align:center; font-size:14px; }
 .human-bubble p { margin:0 0 5px; }
@@ -497,18 +503,9 @@ function humanCard(?array $card, int $i, int $count, bool $playable=false): void
             <?php endforeach; ?></details>
         </aside>
     </div>
-    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.5.11 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
+    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.6.0 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
 </main>
-<script>
-document.getElementById('botMode').addEventListener('change', () => location.href='?play=bot');
-document.getElementById('humanMode').addEventListener('change', () => location.href='?play=bot');
-const sound = document.getElementById('humanSound');
-try { sound.checked = localStorage.getItem('skat-human-sound') !== 'off'; } catch(e) {}
-sound.addEventListener('change',()=>{
-    try { localStorage.setItem('skat-human-sound',sound.checked?'on':'off'); } catch(e) {}
-    if (!sound.checked && window.speechSynthesis) speechSynthesis.cancel();
-});
-const speechState = <?= json_encode([
+<script type="application/json" id="humanState"><?= json_encode(['speech'=>json_decode(json_encode([
     'game'=>$_SESSION['human_speech_id'],
     'log'=>$auction['log'],
     'phase'=>$contract['phase'] ?? '',
@@ -518,111 +515,15 @@ const speechState = <?= json_encode([
     'turn'=>$turn,
     'done'=>$auction['done'],
     'next'=>$next
-], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?>;
-const english = document.documentElement.lang==='en';
-function speakHuman(text, player=0) {
-    if (!sound.checked || !window.speechSynthesis || !text) return;
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang=english?'en-GB':'de-DE';
-    utterance.pitch=player===1?0.85:player===2?1.12:1;
-    speechSynthesis.speak(utterance);
-}
-const last = speechState.log[speechState.log.length-1];
-const speechKey = JSON.stringify([speechState.game,speechState.log.length,speechState.phase,speechState.mode]);
-let fresh=true;
-try { fresh=sessionStorage.getItem('skat-human-spoken')!==speechKey; sessionStorage.setItem('skat-human-spoken',speechKey); } catch(e) {}
-if (fresh) {
-    if (speechState.phase==='declared' && <?= count($moves) ?>===0) {
-        const names=english?{C:'Clubs',S:'Spades',H:'Hearts',D:'Diamonds',grand:'Grand',null:'Null'}:{C:'Kreuz',S:'Pik',H:'Herz',D:'Karo',grand:'Grand',null:'Null'};
-        speakHuman((english?'I play ':'Ich spiele ')+names[speechState.mode]+(speechState.hand?' Hand':''),speechState.winner);
-    } else if (!speechState.done && last) {
-        const words=english?{bid:'bids',hold:'holds',pass:'passes'}:{bid:'reizt',hold:'hält',pass:'passt'};
-        speakHuman((last.player===0?(english?'Human':'Mensch'):'Bot '+(last.player+1))+' '+words[last.action]+(last.action==='pass'?'':' '+last.value),last.player);
-    }
-}
-const size = document.getElementById('cardSize');
-function resize() {
-    document.documentElement.style.setProperty('--card-scale', Number(size.value)/100);
-    document.getElementById('cardSizeValue').textContent = size.value+' %';
-    try { localStorage.setItem('skat-card-size',size.value); } catch (e) {}
-}
-try { size.value=localStorage.getItem('skat-card-size') || '100'; } catch (e) {}
-size.addEventListener('input',resize);
-resize();
-const contractMode = document.getElementById('contractMode');
-if (contractMode) {
-    const hand = document.getElementById('humanHand');
-    const suits = ['C','S','H','D'];
-    function sortContract() {
-        const mode = contractMode.value;
-        const ranks = mode==='null' ? ['A','K','Q','J','10','9','8','7'] : ['A','10','K','Q','J','9','8','7'];
-        function key(card) {
-            const id = card.getAttribute('aria-label');
-            const suit = id[0], rank = id.slice(1);
-            if (mode!=='null' && rank==='J') return suits.indexOf(suit);
-            return (suit===mode ? 10 : 50)+suits.indexOf(suit)*8+ranks.indexOf(rank);
-        }
-        const cards = [...hand.querySelectorAll('svg.card')].sort((a,b)=>key(a)-key(b));
-        cards.forEach((card,i)=>{
-            const offset=i-(cards.length-1)/2;
-            card.style.setProperty('--angle',offset*3.5+'deg');
-            card.style.setProperty('--lift',27*(offset/4.5)**2+'px');
-            hand.appendChild(card);
-        });
-    }
-    contractMode.addEventListener('change',sortContract);
-    sortContract();
-}
-const lastTrickDialog = document.getElementById('lastTrickDialog');
-document.getElementById('showLastTrick')?.addEventListener('click',()=>lastTrickDialog.showModal());
-const playForm = document.getElementById('playForm');
-if (playForm) {
-    let submitted=false;
-    document.getElementById('undoForm')?.addEventListener('submit',()=>{ submitted=true; });
-    function submitCard(card) {
-        if (submitted) return;
-        submitted=true;
-        document.getElementById('playCard').value=card;
-        playForm.requestSubmit();
-    }
-    document.querySelectorAll('#humanHand .playable').forEach(card=>{
-        card.addEventListener('click',()=>submitCard(card.getAttribute('aria-label')));
-        card.addEventListener('keydown',e=>{
-            if (e.key==='Enter'||e.key===' ') { e.preventDefault(); submitCard(card.getAttribute('aria-label')); }
-        });
-    });
-    if (playForm.elements.namedItem('action').value==='botplay' && <?= $paused ? 'false' : 'true' ?>) {
-        setTimeout(function nextBotCard(){ if (lastTrickDialog?.open) { setTimeout(nextBotCard,200); return; } submitCard(''); },<?= $completedTrick ? 2500 : 1100 ?>);
-    }
-}
-const discardForm = document.getElementById('discardForm');
-if (discardForm) {
-    const cards = [...discardForm.querySelectorAll('input[type=checkbox]')];
-    const button = document.getElementById('discardButton');
-    const label = button.textContent.split(' (')[0];
-    function updateDiscard() {
-        const count = cards.filter(c=>c.checked).length;
-        cards.forEach(c=>c.disabled=count===2 && !c.checked);
-        button.textContent=label+' ('+count+'/2)';
-    }
-    cards.forEach(c=>c.addEventListener('change', () => {
-        updateDiscard();
-        if (cards.filter(c=>c.checked).length===2) {
-            discardForm.requestSubmit();
-        }
-    }));
-    updateDiscard();
-}
-<?php if (!$auction['done'] && $turn!==0): ?>
-const speechDeadline=Date.now()+8000;
-setTimeout(function waitForSpeech(){
-    if (sound.checked && window.speechSynthesis && speechSynthesis.speaking && Date.now()<speechDeadline) {
-        setTimeout(waitForSpeech,200);
-    } else {
-        document.getElementById('bidForm').submit();
-    }
-}, 1000);
-<?php endif; ?>
-</script>
+], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT),true),'moveCount'=>count($moves),'paused'=>$paused,'completedTrick'=>$completedTrick],JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?></script>
+<script src="assets/js/human.js?v=0.9.6.0" defer></script>
 </body>
 </html>
+<?php
+if ($async) {
+    $html = ob_get_clean();
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    echo json_encode(['html'=>$html], JSON_INVALID_UTF8_SUBSTITUTE);
+}
+?>
