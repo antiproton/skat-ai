@@ -3,7 +3,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 16.12.2026
- * Version: 0.9.5.2
+ * Version: 0.9.5.3
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -23,15 +23,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     $action = $_POST['action'] ?? 'new';
     if ($action === 'new') {
-        unset($_SESSION['human_deal'], $_SESSION['human_auction'], $_SESSION['human_limits'], $_SESSION['human_contract'], $_SESSION['human_speech_id'], $_SESSION['human_moves'], $_SESSION['human_paused']);
+        unset($_SESSION['human_deal'], $_SESSION['human_auction'], $_SESSION['human_limits'], $_SESSION['human_contract'], $_SESSION['human_speech_id'], $_SESSION['human_moves'], $_SESSION['human_paused'], $_SESSION['human_redo']);
         $_SESSION['human_dealer'] = (($_SESSION['human_dealer'] ?? 2)+1)%3;
-    } elseif ($action === 'undo') {
+    } elseif (in_array($action, ['undo','redo'], true)) {
         $moves = $_SESSION['human_moves'] ?? [];
         if (($_SESSION['human_contract']['phase'] ?? '') !== 'declared' || ($_POST['game'] ?? '') !== ($_SESSION['human_speech_id'] ?? null) || (string)count($moves) !== ($_POST['revision'] ?? '')) {
             http_response_code(409);
             exit;
         }
-        array_pop($moves);
+        $redo = $_SESSION['human_redo'] ?? [];
+        if ($action === 'undo' && $moves) {
+            $redo[] = array_pop($moves);
+        } elseif ($action === 'redo' && $redo) {
+            $moves[] = array_pop($redo);
+        } else {
+            http_response_code(409);
+            exit;
+        }
+        $_SESSION['human_redo']=$redo;
         $_SESSION['human_moves']=$moves;
         $_SESSION['human_paused']=true;
         // Alte automatische Anfragen nach dem Rücksprung ungültig machen.
@@ -65,7 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
         $game->play($player,$id);
-        unset($_SESSION['human_paused']);
+        unset($_SESSION['human_paused'], $_SESSION['human_redo']);
         $moves[] = ['player'=>$player,'id'=>$id];
         $_SESSION['human_moves'] = $moves;
     } elseif (in_array($action, ['pickup','hand','discard','back','announce','contract'], true)) {
@@ -213,7 +222,7 @@ function humanCard(?array $card, int $i, int $count, bool $playable=false): void
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Web Skat AI</title>
-    <link rel="stylesheet" href="assets/css/style.css?v=0.9.5.2">
+    <link rel="stylesheet" href="assets/css/style.css?v=0.9.5.3">
 <style>
 .human-bubble { background:#f7e8c5; color:#392c18; border:1px solid #c6aa72; border-radius:14px; padding:8px 14px; width:max-content; max-width:95%; margin:4px auto; text-align:center; font-size:14px; }
 .human-bubble p { margin:0 0 5px; }
@@ -384,12 +393,13 @@ function humanCard(?array $card, int $i, int $count, bool $playable=false): void
                 <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf) ?>">
                 <button type="submit"><?= tr('Neue Partie') ?></button>
             </form>
-            <?php if ($playing && count($moves)>0): ?>
+            <?php if ($playing): ?>
             <form method="post" action="index.php" class="game-controls" id="undoForm">
                 <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf) ?>">
                 <input type="hidden" name="game" value="<?= htmlspecialchars($_SESSION['human_speech_id']) ?>">
                 <input type="hidden" name="revision" value="<?= count($moves) ?>">
-                <button name="action" value="undo"><?= humanText('Letzter Zug zurück','Undo last card') ?></button>
+                <button name="action" value="undo" <?= !$moves ? 'disabled' : '' ?>><?= humanText('Zurück','Back') ?></button>
+                <button name="action" value="redo" <?= empty($_SESSION['human_redo']) ? 'disabled' : '' ?>><?= humanText('Vorwärts','Forward') ?></button>
             </form>
             <?php endif; ?>
             <?php if ($playing && $paused && !$state['finished']): ?>
@@ -421,7 +431,7 @@ function humanCard(?array $card, int $i, int $count, bool $playable=false): void
             <?php endforeach; ?></details>
         </aside>
     </div>
-    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.5.2 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
+    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.5.3 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
 </main>
 <script>
 document.getElementById('botMode').addEventListener('change', () => location.href='?play=bot');
