@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  16.12.2026
- * Version:             0.7.15
+ * Version:             0.9.0
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -16,6 +16,13 @@ if (isset($_GET['lang']) && in_array($_GET['lang'], ['de', 'en'], true)) {
 }
 $lang = $_SESSION['skat_lang'] ?? 'de';
 require_once __DIR__ . '/language.php';
+if (isset($_GET['play']) && in_array($_GET['play'], ['human', 'bot'], true)) {
+    $_SESSION['skat_play'] = $_GET['play'];
+}
+if (($_SESSION['skat_play'] ?? 'bot') === 'human') {
+    require __DIR__ . '/human.php';
+    exit;
+}
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $requested = $_POST['mode'] ?? 'auto';
     if (!is_string($requested) || !in_array($requested, array_merge(['auto'], SkatRules::GAMES), true)) {
@@ -52,7 +59,7 @@ $passed = $mode === 'auto' && $winner === null;
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Web Skat AI</title>
-        <link rel="stylesheet" href="assets/css/style.css?v=0.7.15">
+        <link rel="stylesheet" href="assets/css/style.css?v=0.9.0">
     </head>
     <body>
         <main>
@@ -144,7 +151,7 @@ $passed = $mode === 'auto' && $winner === null;
         </main>
         <script type="application/json" id="auction"><?= json_encode(['originalDeal' => $result['auction']['originalDeal'] ?? null, 'hand' => $result['auction']['hand'] ?? false, 'winner' => $winner, 'passed' => $passed, 'log' => $result['auction']['log'] ?? [], 'automatic' => $mode === 'auto', 'mode' => $result['mode'], 'settlement' => $result['auction']['settlement'] ?? null, 'id' => $saved['id']], JSON_THROW_ON_ERROR) ?></script>
         <script type="application/json" id="frames"><?=json_encode($frames,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR)?></script>
-        <script src="assets/js/game.js?v=0.7.15"></script>
+        <script src="assets/js/game.js?v=0.9.0"></script>
         <script>
             (() => {
                 const bot = document.getElementById('botMode');
@@ -154,8 +161,7 @@ $passed = $mode === 'auto' && $winner === null;
                 function selectHuman(selected) {
                     human.checked = selected;
                     bot.checked = !selected;
-                    notice.hidden = !selected;
-                    button.disabled = selected;
+                    if (selected) window.location.href = '?play=human';
                 }
                 bot.addEventListener('change', () => selectHuman(!bot.checked));
                 human.addEventListener('change', () => selectHuman(human.checked));
