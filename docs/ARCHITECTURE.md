@@ -7,3 +7,5 @@ PHP: Karten, Regeln, Spielzustand, Reizen, Bewertung, Drücken, Abrechnung und B
 Bot-vs-Bot darf offene Karten zeigen. Mensch-vs-Bot benötigt serverseitige Zustandsmaschine, gefilterte öffentliche Antworten, serverseitige Zugvalidierung, CSRF-Schutz und Wiederaufnahme. Keine verdeckten Karten im Client. Python-KI ist noch nicht in den Webspielbetrieb integriert. Keine Behauptung vollständiger Regelkonformität oder Sicherheitsprüfung.
 
 0.9.0: human.php rendert ausschließlich eigene Karten und generische Kartenrückseiten; keine Bot-Frames im Mensch-Modus. Separate Sitzungsdaten human_deal; CSRF-geschütztes Neugeben. Noch keine interaktive Zustandsmaschine.
+
+0.9.1: Reizzustand und Bot-Limits in PHP-Sitzung, CSRF und Log-Revisionsprüfung für Reizaktionen. Bestehende Reizwerttabelle wiederverwendet; vollständige Regelvalidierung offen.
