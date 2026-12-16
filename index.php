@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  16.12.2026
- * Version:             0.7.6
+ * Version:             0.7.7
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -47,7 +47,7 @@ $passed = $mode === 'auto' && $winner === null;
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Web Skat AI</title>
-        <link rel="stylesheet" href="assets/css/style.css?v=0.7.6">
+        <link rel="stylesheet" href="assets/css/style.css?v=0.7.7">
     </head>
     <body>
         <main>
@@ -88,7 +88,7 @@ $passed = $mode === 'auto' && $winner === null;
                     </div>
                 </div>
                 <aside class="scoreboard">
-                    <form method="post">
+                    <form method="post" id="newGameForm">
                         <fieldset class="play-mode">
                             <legend>Spielmodus</legend>
                             <label><input type="checkbox" id="botMode" checked> Bot vs. Bot</label>
@@ -96,7 +96,6 @@ $passed = $mode === 'auto' && $winner === null;
                             <p id="humanNotice" role="status" hidden>Mensch vs. Bot – noch nicht implementiert.</p>
                         </fieldset>
                         <input type="hidden" name="mode" value="auto">
-                        <button id="newGame">Neue Partie</button>
                     </form>
                     <div class="game-settings">
                         <label for="cardSize">Kartengröße: <output id="cardSizeValue">100 %</output></label>
@@ -106,6 +105,7 @@ $passed = $mode === 'auto' && $winner === null;
 
                     </div>
                     <div class="game-controls">
+                        <button id="newGame" type="submit" form="newGameForm">Neue Partie</button>
                         <button id="start" type="button">Start / Fortsetzen</button>
                         <button id="pause" type="button">Pause</button>
                         <button id="step" type="button">Einzelschritt</button>
@@ -137,7 +137,7 @@ $passed = $mode === 'auto' && $winner === null;
         </main>
         <script type="application/json" id="auction"><?= json_encode(['winner' => $winner, 'passed' => $passed, 'log' => $result['auction']['log'] ?? [], 'automatic' => $mode === 'auto', 'mode' => $result['mode'], 'settlement' => $result['auction']['settlement'] ?? null, 'id' => $saved['id']], JSON_THROW_ON_ERROR) ?></script>
         <script type="application/json" id="frames"><?=json_encode($frames,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR)?></script>
-        <script src="assets/js/game.js?v=0.7.6"></script>
+        <script src="assets/js/game.js?v=0.7.7"></script>
         <script>
             (() => {
                 const bot = document.getElementById('botMode');
