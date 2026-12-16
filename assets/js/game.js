@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.7.10
+ * Version:             0.7.11
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -16,6 +16,7 @@ const suits= {
 };
 const auction = JSON.parse(document.getElementById('auction').textContent);
 let pos=0,timer=null;
+let autoStartTimer = null;
 let auctionPos = 0;
 let auctionDone = !auction.automatic;
 let announcing = false;
@@ -242,7 +243,12 @@ function showPlayArrow(player) {
     }
     arrowTimer = setTimeout(() => svg.remove(), 750);
 }
+function cancelAutoStart() {
+    clearTimeout(autoStartTimer);
+    autoStartTimer = null;
+}
 function pause() {
+    cancelAutoStart();
     if (speech) speech.cancel();
     if(timer!==null) {
         clearInterval(timer);
@@ -295,6 +301,7 @@ function step() {
     if(pos===frames.length-1)pause();
 }
 document.getElementById('start').onclick=()=> {
+    cancelAutoStart();
     if (timer !== null || (auctionDone && !announcing && pos >= frames.length - 1)) return;
     // Erste Aktion unmittelbar durch die Benutzerinteraktion auslösen.
     step();
@@ -388,3 +395,13 @@ speedControl.addEventListener('input', () => {
     }
 });
 applySettings();
+
+// Neue, noch nicht begonnene Reizphase automatisch starten.
+if (auction.automatic && !auctionDone && auctionPos === 0 && pos === 0) {
+    autoStartTimer = setTimeout(() => {
+        autoStartTimer = null;
+        if (!document.getElementById('humanMode').checked) {
+            document.getElementById('start').click();
+        }
+    }, 1000);
+}
