@@ -186,3 +186,6 @@ Herkunftspfeile entlang ihrer Achse um 45 Prozent gestreckt. Farbe und übrige O
 
 ## 0.9.5.10 – Stichgewinner hervorheben
 Stichgewinner-Meldung goldgelb mit dunkler Fettschrift; übrige Meldungen unverändert. Browserabnahme offen.
+
+## 0.9.5.11 – Letzter Stich
+Menschlich gewonnene Stiche sofort aus Tischmitte entfernen. Dialog Letzter Stich zeigt drei Karten, Spieler, Gewinner und Augen aus aktueller Replay-Historie. Automatischer Bot-Zug wartet bei offenem Dialog. Browserabnahme offen.
