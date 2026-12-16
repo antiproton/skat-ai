@@ -3,7 +3,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 16.12.2026
- * Version: 0.9.4.3
+ * Version: 0.9.4.4
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     $action = $_POST['action'] ?? 'new';
     if ($action === 'new') {
-        unset($_SESSION['human_deal'], $_SESSION['human_auction'], $_SESSION['human_limits'], $_SESSION['human_contract']);
+        unset($_SESSION['human_deal'], $_SESSION['human_auction'], $_SESSION['human_limits'], $_SESSION['human_contract'], $_SESSION['human_speech_id']);
         $_SESSION['human_dealer'] = (($_SESSION['human_dealer'] ?? 2)+1)%3;
     } elseif (in_array($action, ['pickup','hand','discard','back','announce','contract'], true)) {
         $contract = &$_SESSION['human_contract'];
@@ -84,6 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exit;
 }
 $_SESSION['human_deal'] ??= SkatCards::deal();
+$_SESSION['human_speech_id'] ??= bin2hex(random_bytes(12));
 $_SESSION['human_dealer'] ??= 2;
 $_SESSION['human_auction'] ??= HumanAuction::start($_SESSION['human_dealer']);
 $_SESSION['human_limits'] ??= [0, SkatBidding::evaluate($_SESSION['human_deal']['hands'][1])['limit'], SkatBidding::evaluate($_SESSION['human_deal']['hands'][2])['limit']];
@@ -144,7 +145,7 @@ function humanCard(?array $card, int $i, int $count): void {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Web Skat AI</title>
-    <link rel="stylesheet" href="assets/css/style.css?v=0.9.4.3">
+    <link rel="stylesheet" href="assets/css/style.css?v=0.9.4.4">
 <style>
 .human-bubble { background:#f7e8c5; color:#392c18; border:1px solid #c6aa72; border-radius:14px; padding:8px 14px; width:max-content; max-width:95%; margin:4px auto; text-align:center; font-size:14px; }
 .human-bubble p { margin:0 0 5px; }
@@ -273,6 +274,7 @@ function humanCard(?array $card, int $i, int $count): void {
                 <label><input type="checkbox" checked id="humanMode"> <?= tr('Mensch vs. Bot') ?></label>
             </fieldset>
             <div class="game-settings">
+                <label><input type="checkbox" id="humanSound" checked> <?= humanText('Ton','Sound') ?></label>
                 <label for="cardSize"><?= tr('Kartengröße:') ?> <output id="cardSizeValue">100 %</output></label>
                 <input type="range" id="cardSize" min="70" max="130" step="5" value="100">
             </div>
@@ -297,11 +299,49 @@ function humanCard(?array $card, int $i, int $count): void {
             <?php endforeach; ?></details>
         </aside>
     </div>
-    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.4.3 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
+    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.4.4 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
 </main>
 <script>
 document.getElementById('botMode').addEventListener('change', () => location.href='?play=bot');
 document.getElementById('humanMode').addEventListener('change', () => location.href='?play=bot');
+const sound = document.getElementById('humanSound');
+try { sound.checked = localStorage.getItem('skat-human-sound') !== 'off'; } catch(e) {}
+sound.addEventListener('change',()=>{
+    try { localStorage.setItem('skat-human-sound',sound.checked?'on':'off'); } catch(e) {}
+    if (!sound.checked && window.speechSynthesis) speechSynthesis.cancel();
+});
+const speechState = <?= json_encode([
+    'game'=>$_SESSION['human_speech_id'],
+    'log'=>$auction['log'],
+    'phase'=>$contract['phase'] ?? '',
+    'winner'=>$auction['winner'],
+    'mode'=>$contract['mode'] ?? null,
+    'hand'=>$contract['hand'] ?? false,
+    'turn'=>$turn,
+    'done'=>$auction['done'],
+    'next'=>$next
+], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?>;
+const english = document.documentElement.lang==='en';
+function speakHuman(text, player=0) {
+    if (!sound.checked || !window.speechSynthesis || !text) return;
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang=english?'en-GB':'de-DE';
+    utterance.pitch=player===1?0.85:player===2?1.12:1;
+    speechSynthesis.speak(utterance);
+}
+const last = speechState.log[speechState.log.length-1];
+const speechKey = JSON.stringify([speechState.game,speechState.log.length,speechState.phase,speechState.mode]);
+let fresh=true;
+try { fresh=sessionStorage.getItem('skat-human-spoken')!==speechKey; sessionStorage.setItem('skat-human-spoken',speechKey); } catch(e) {}
+if (fresh) {
+    if (speechState.phase==='declared') {
+        const names=english?{C:'Clubs',S:'Spades',H:'Hearts',D:'Diamonds',grand:'Grand',null:'Null'}:{C:'Kreuz',S:'Pik',H:'Herz',D:'Karo',grand:'Grand',null:'Null'};
+        speakHuman((english?'I play ':'Ich spiele ')+names[speechState.mode]+(speechState.hand?' Hand':''));
+    } else if (!speechState.done && last) {
+        const words=english?{bid:'bids',hold:'holds',pass:'passes'}:{bid:'reizt',hold:'hält',pass:'passt'};
+        speakHuman((last.player===0?(english?'Human':'Mensch'):'Bot '+(last.player+1))+' '+words[last.action]+(last.action==='pass'?'':' '+last.value),last.player);
+    }
+}
 const size = document.getElementById('cardSize');
 function resize() {
     document.documentElement.style.setProperty('--card-scale', Number(size.value)/100);
@@ -354,7 +394,14 @@ if (discardForm) {
     updateDiscard();
 }
 <?php if (!$auction['done'] && $turn!==0): ?>
-setTimeout(() => document.getElementById('bidForm').submit(), 1000);
+const speechDeadline=Date.now()+8000;
+setTimeout(function waitForSpeech(){
+    if (sound.checked && window.speechSynthesis && speechSynthesis.speaking && Date.now()<speechDeadline) {
+        setTimeout(waitForSpeech,200);
+    } else {
+        document.getElementById('bidForm').submit();
+    }
+}, 1000);
 <?php endif; ?>
 </script>
 </body>
