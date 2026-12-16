@@ -3,7 +3,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 16.12.2026
- * Version: 0.9.5.3
+ * Version: 0.9.5.4
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -184,6 +184,13 @@ if ($playing) {
         $completedTrick = true;
     }
 }
+$wonTricks = [0,0,0];
+if ($playing) {
+    foreach ($state['history'] as $entry) {
+        $wonTricks[$entry['winner']]++;
+    }
+    $visibleTrick = $state['trick'];
+}
 $hand = $playing ? $state['hands'][0] : $_SESSION['human_deal']['hands'][0];
 if (($contract['phase'] ?? null)==='discard') {
     $hand = array_merge($hand,$_SESSION['human_deal']['skat']);
@@ -222,7 +229,7 @@ function humanCard(?array $card, int $i, int $count, bool $playable=false): void
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Web Skat AI</title>
-    <link rel="stylesheet" href="assets/css/style.css?v=0.9.5.3">
+    <link rel="stylesheet" href="assets/css/style.css?v=0.9.5.4">
 <style>
 .human-bubble { background:#f7e8c5; color:#392c18; border:1px solid #c6aa72; border-radius:14px; padding:8px 14px; width:max-content; max-width:95%; margin:4px auto; text-align:center; font-size:14px; }
 .human-bubble p { margin:0 0 5px; }
@@ -249,6 +256,11 @@ function humanCard(?array $card, int $i, int $count, bool $playable=false): void
 .table-play { display:flex; flex-direction:column; align-items:center; margin:0 -6px; }
 .table-play svg.card { width:82px !important; height:auto !important; margin:0 !important; transform:rotate(var(--rotation)) !important; position:static !important; }
 .table-play span { font-size:12px; }
+.won-stack { position:absolute; left:5px; top:5px; z-index:5; text-align:center; font-size:11px; }
+.won-stack > div { position:relative; width:78px; height:75px; }
+.won-stack svg.card { position:absolute !important; width:46px !important; height:auto !important; margin:0 !important; top:7px; left:4px; transform:rotate(-16deg) !important; }
+.won-stack svg.card:nth-child(2) { left:16px; top:4px; transform:rotate(3deg) !important; }
+.won-stack svg.card:nth-child(3) { left:28px; top:9px; transform:rotate(16deg) !important; }
 </style>
 </head>
 <body>
@@ -260,6 +272,7 @@ function humanCard(?array $card, int $i, int $count, bool $playable=false): void
                     <?php foreach ([1,2] as $p): ?>
                     <section class="bot-seat <?= $playing && $state['turn']===$p ? 'human-active' : '' ?>" id="seat<?= $p ?>">
                         <?php if ($skatOwner===$p): ?><div class="pressed-skat" aria-label="<?= humanText('Gedrückter Skat','Discarded skat') ?>"><span>Skat</span><div><?php humanCard(null,0,2); humanCard(null,1,2); ?></div></div><?php endif; ?>
+                        <?php if ($wonTricks[$p]>0): ?><div class="won-stack" aria-label="<?= humanText('Gewonnene Stiche','Won tricks') ?>: <?= $wonTricks[$p] ?>"><span><?= $wonTricks[$p] ?> <?= humanText('Stiche','Tricks') ?></span><div><?php for ($j=0;$j<min(3,$wonTricks[$p]*3);$j++) humanCard(null,$j,3); ?></div></div><?php endif; ?>
                         <h2>Bot <?= $p+1 ?> · <?= $positions[($p-$auction['dealer']+2+3)%3] ?></h2>
                         <div class="hand"><?php for ($i=0,$n=$playing?count($state['hands'][$p]):10;$i<$n;$i++) humanCard(null,$i,$n); ?></div>
                         <?php if (!$auction['done'] && $auction['log'] && end($auction['log'])['player']===$p): ?>
@@ -289,6 +302,7 @@ function humanCard(?array $card, int $i, int $count, bool $playable=false): void
                 </section>
                 <section class="bot-seat <?= $playing && $state['turn']===0 ? 'human-active' : '' ?>" id="seat0">
                     <?php if ($skatOwner===0): ?><div class="pressed-skat" aria-label="<?= humanText('Gedrückter Skat','Discarded skat') ?>"><span>Skat</span><div><?php humanCard(null,0,2); humanCard(null,1,2); ?></div></div><?php endif; ?>
+                    <?php if ($wonTricks[0]>0): ?><div class="won-stack" aria-label="<?= humanText('Gewonnene Stiche','Won tricks') ?>: <?= $wonTricks[0] ?>"><span><?= $wonTricks[0] ?> <?= humanText('Stiche','Tricks') ?></span><div><?php for ($j=0;$j<min(3,$wonTricks[0]*3);$j++) humanCard(null,$j,3); ?></div></div><?php endif; ?>
                     <h2><?= humanText('Mensch','Human') ?> · <?= $positions[(2-$auction['dealer']+3)%3] ?></h2>
                     <?php if (!$auction['done'] && $turn===0): ?>
                     <div class="human-bubble human-question" role="status">
@@ -398,8 +412,8 @@ function humanCard(?array $card, int $i, int $count, bool $playable=false): void
                 <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf) ?>">
                 <input type="hidden" name="game" value="<?= htmlspecialchars($_SESSION['human_speech_id']) ?>">
                 <input type="hidden" name="revision" value="<?= count($moves) ?>">
-                <button name="action" value="undo" <?= !$moves ? 'disabled' : '' ?>><?= humanText('Zurück','Back') ?></button>
-                <button name="action" value="redo" <?= empty($_SESSION['human_redo']) ? 'disabled' : '' ?>><?= humanText('Vorwärts','Forward') ?></button>
+                <button name="action" value="undo" <?= !$moves ? 'disabled' : '' ?>>← <?= humanText('Zurück','Back') ?></button>
+                <button name="action" value="redo" <?= empty($_SESSION['human_redo']) ? 'disabled' : '' ?>><?= humanText('Vorwärts','Forward') ?> →</button>
             </form>
             <?php endif; ?>
             <?php if ($playing && $paused && !$state['finished']): ?>
@@ -431,7 +445,7 @@ function humanCard(?array $card, int $i, int $count, bool $playable=false): void
             <?php endforeach; ?></details>
         </aside>
     </div>
-    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.5.3 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
+    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.5.4 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
 </main>
 <script>
 document.getElementById('botMode').addEventListener('change', () => location.href='?play=bot');
