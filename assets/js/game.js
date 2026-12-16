@@ -2,12 +2,58 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.7.13
+ * Version:             0.7.15
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
 
 'use strict';
+const english = document.documentElement.lang === 'en';
+const translations = {
+    "Verdeckte Karte": "Face-down card",
+    "Alle drei Bots passen – neue Partie erforderlich": "All three bots pass – start a new game",
+    "Alleinspieler: Bot ": "Declarer: Bot ",
+    " · am Zug": " · to play",
+    "Aufgedeckter Skat": "Revealed skat",
+    "Gedrückte Karten": "Discarded cards",
+    "Alle passen – eingepasst": "All pass – passed in",
+    "Partie beendet – 10 Stiche": "Game over – 10 tricks",
+    "Stiche: ": "Tricks: ",
+    "/10 · Zug ": "/10 · Move ",
+    " · Stich an Bot ": " · Trick to Bot ",
+    " gewinnt": " wins",
+    " und ": " and ",
+    " gewinnen": " win",
+    "Alleinspieler: ": "Declarer: ",
+    " Augen · Gegenspieler: ": " card points · Defenders: ",
+    " Augen": " card points",
+    " · Spielpunkte: ": " · Game score: ",
+    " · Überreizt": " · Overbid",
+    "Partie beendet": "Game over",
+    "Reizphase": "Bidding",
+    "Die Bots reizen": "Bots are bidding",
+    "an": "on",
+    "aus": "off",
+    "Passe.": "Pass.",
+    "Ja.": "Yes.",
+    " drückt diese Karten": " discards these cards",
+    "Ich spiele ": "I play ",
+    "reizt": "bids",
+    "hält": "holds",
+    "passt": "passes",
+    "Alle passen": "All pass",
+    "Reizen beendet – Bot ": "Bidding over – Bot ",
+    " nimmt den Skat auf": " picks up the skat",
+    " beginnt mit dem Reizen": " starts bidding",
+    "Keine Reizaktion vorhanden": "No bidding action",
+    "Eingepasst": "Passed in",
+    "Am Zug: Bot ": "To play: Bot ",
+    "Vergebene Augen: ": "Card points played: ",
+    "Offen": "Open",
+    "Spielprotokoll nicht verfügbar (Browserspeicher)": "Game log unavailable (browser storage)",
+    " s/Zug": " s/move"
+};
+const tr = value => english ? (translations[value] ?? value) : value;
 const frames=JSON.parse(document.getElementById('frames').textContent);
 const suits= {
     C:'club',S:'spade',H:'heart',D:'diamond'
@@ -62,7 +108,7 @@ function card(c,back=false) {
     svg.setAttribute('class','card');
     svg.setAttribute('viewBox','0 0 169.075 244.64');
     svg.setAttribute('role','img');
-    svg.setAttribute('aria-label',back?'Verdeckte Karte':c.id);
+    svg.setAttribute('aria-label',back?tr('Verdeckte Karte'):c.id);
     use.setAttribute('href','assets/cards/svg-cards.svg#'+(back?'back':suits[c.suit]+'_'+(ranks[c.rank]||c.rank)));
     svg.append(use);
     return svg;
@@ -105,24 +151,24 @@ function render() {
     document.getElementById('trick').hidden = !auctionDone || !!skatPhase || auction.passed || s.finished;
     if (auctionDone && auction.passed) {
         auctionHome.prepend(auctionDisplay);
-        auctionLive.textContent = 'Alle drei Bots passen – neue Partie erforderlich';
+        auctionLive.textContent = tr('Alle drei Bots passen – neue Partie erforderlich');
     }
     const notice = document.getElementById('contractNotice');
     notice.hidden = !auctionDone || auction.passed || s.finished;
     document.getElementById('contractNoticeName').textContent = contractName;
-    document.getElementById('contractNoticePlayer').textContent = auctionDone && auction.winner !== null ? 'Alleinspieler: Bot ' + (auction.winner + 1) : '';
+    document.getElementById('contractNoticePlayer').textContent = auctionDone && auction.winner !== null ? tr('Alleinspieler: Bot ') + (auction.winner + 1) : '';
     visibleHands.forEach((h,p)=> {
         document.getElementById('seat' + p).classList.toggle('declarer', auctionDone && !auction.passed && auction.winner === p);
         renderHand(h, p, auctionDone ? auction.mode : null);
-        document.getElementById('label' + p).textContent = 'Bot ' + (p + 1) + (auctionDone && s.turn === p ? ' · am Zug' : '');
+        document.getElementById('label' + p).textContent = 'Bot ' + (p + 1) + (auctionDone && s.turn === p ? tr(' · am Zug') : '');
     });
     document.getElementById('skat').replaceChildren(...(original && (!auctionDone || skatPhase === 1) ? original.skat : s.skat).map(c=>card(c, !skatPhase && (!auctionDone || auction.passed || !original || auction.hand))));
-    skatBox.querySelector('span').textContent = skatPhase === 1 ? 'Aufgedeckter Skat' : auctionDone && !auction.hand && original ? 'Gedrückte Karten' : 'Skat';
+    skatBox.querySelector('span').textContent = skatPhase === 1 ? tr('Aufgedeckter Skat') : auctionDone && !auction.hand && original ? tr('Gedrückte Karten') : 'Skat';
     const last=s.history[s.history.length-1],plays=s.trick.length?s.trick:(last?last.plays:[]);
     document.getElementById('trick').replaceChildren(...plays.map(p=> {
         const el=document.createElement('span');el.append(card(p.card),document.createTextNode('Bot '+(p.player+1)));return el;
     }));
-    document.getElementById('status').textContent=auction.passed?'Alle passen – eingepasst':s.finished?'Partie beendet – 10 Stiche':('Stiche: '+s.history.length+'/10 · Zug '+pos+'/30'+(!s.trick.length&&last?' · Stich an Bot '+(last.winner+1):''));
+    document.getElementById('status').textContent=auction.passed?tr('Alle passen – eingepasst'):s.finished?tr('Partie beendet – 10 Stiche'):(tr('Stiche: ')+s.history.length+tr('/10 · Zug ')+pos+'/30'+(!s.trick.length&&last?tr(' · Stich an Bot ')+(last.winner+1):''));
     const endMessage = document.getElementById('endMessage');
     endMessage.hidden = !auctionDone || !s.finished || auction.passed;
     if (!endMessage.hidden) {
@@ -135,25 +181,25 @@ function render() {
             const won = auction.settlement ? auction.settlement.won : auction.mode === 'null'
                 ? !s.history.some(h => h.winner === declarer)
                 : eyes >= 61;
-            heading.textContent = won ? 'Bot ' + (declarer + 1) + ' gewinnt'
-                : opponents.map(p => 'Bot ' + (p + 1)).join(' und ') + ' gewinnen';
-            detail.textContent = 'Alleinspieler: ' + eyes + ' Augen · Gegenspieler: ' + (120 - eyes) + ' Augen';
+            heading.textContent = won ? 'Bot ' + (declarer + 1) + tr(' gewinnt')
+                : opponents.map(p => 'Bot ' + (p + 1)).join(tr(' und ')) + tr(' gewinnen');
+            detail.textContent = tr('Alleinspieler: ') + eyes + tr(' Augen · Gegenspieler: ') + (120 - eyes) + tr(' Augen');
             if (auction.settlement) {
                 const result = auction.settlement;
-                detail.textContent += ' · Spielpunkte: ' + (result.score > 0 ? '+' : '') + result.score;
-                if (result.overbid) detail.textContent += ' · Überreizt';
+                detail.textContent += tr(' · Spielpunkte: ') + (result.score > 0 ? '+' : '') + result.score;
+                if (result.overbid) detail.textContent += tr(' · Überreizt');
                 if (result.schwarz) detail.textContent += ' · Schwarz';
                 else if (result.schneider) detail.textContent += ' · Schneider';
             }
         } else {
-            heading.textContent = 'Partie beendet';
-            detail.textContent = s.points.map((eyes, p) => 'Bot ' + (p + 1) + ': ' + eyes + ' Augen').join(' · ') + ' · Skat: ' + s.skat.reduce((sum, c) => sum + c.value, 0) + ' Augen';
+            heading.textContent = tr('Partie beendet');
+            detail.textContent = s.points.map((eyes, p) => 'Bot ' + (p + 1) + ': ' + eyes + tr(' Augen')).join(' · ') + ' · Skat: ' + s.skat.reduce((sum, c) => sum + c.value, 0) + tr(' Augen');
         }
     }
     updateScores(s);
     if (!auctionDone) {
-        document.getElementById('status').textContent = 'Reizphase';
-        document.getElementById('activeBot').textContent = 'Die Bots reizen';
+        document.getElementById('status').textContent = tr('Reizphase');
+        document.getElementById('activeBot').textContent = tr('Die Bots reizen');
     }
     for (const id of ['skatBox', 'auctionWinner', 'auctionDetails', 'actualMode']) {
         const el = document.getElementById(id);
@@ -172,7 +218,7 @@ try {
 function updateSoundButton() {
     soundButton.disabled = !speech || !window.SpeechSynthesisUtterance;
     soundButton.checked = soundEnabled;
-    document.getElementById('soundState').textContent = soundEnabled ? 'an' : 'aus';
+    document.getElementById('soundState').textContent = soundEnabled ? tr('an') : tr('aus');
 }
 soundButton.addEventListener('change', () => {
     soundEnabled = soundButton.checked;
@@ -184,10 +230,10 @@ updateSoundButton();
 function speakAuction(entry, message = null) {
     if (!soundEnabled) return;
     try {
-        const voices = speech.getVoices().filter(v => /^de(?:[-_]|$)/i.test(v.lang));
-        const phrase = message ?? (entry.action === 'pass' ? 'Passe.' : entry.action === 'hold' ? 'Ja.' : String(entry.value));
+        const voices = speech.getVoices().filter(v => (english ? /^en(?:[-_]|$)/i : /^de(?:[-_]|$)/i).test(v.lang));
+        const phrase = message ?? (entry.action === 'pass' ? tr('Passe.') : entry.action === 'hold' ? tr('Ja.') : String(entry.value));
         const utterance = new SpeechSynthesisUtterance(phrase);
-        utterance.lang = 'de-DE';
+        utterance.lang = english ? 'en-GB' : 'de-DE';
         if (voices.length) utterance.voice = voices[entry.player % voices.length];
         utterance.pitch = [0.8, 1.15, 1.0][entry.player];
         utterance.rate = [0.95, 1.05, 1.0][entry.player];
@@ -261,13 +307,13 @@ function pause() {
 function step() {
     if (skatPhase === 1) {
         skatPhase = 2;
-        auctionLive.textContent = 'Bot ' + (auction.winner + 1) + ' drückt diese Karten';
+        auctionLive.textContent = 'Bot ' + (auction.winner + 1) + tr(' drückt diese Karten');
         render();
         return;
     }
     if (skatPhase === 2) {
         skatPhase = 0;
-        auctionLive.textContent = 'Ich spiele ' + contractName + '.';
+        auctionLive.textContent = tr('Ich spiele ') + contractName + '.';
         speakAuction({player: auction.winner}, auctionLive.textContent);
         render();
         return;
@@ -284,7 +330,7 @@ function step() {
         if (entry) {
             moveAuction(entry.player);
             speakAuction(entry);
-            auctionLive.textContent = 'Bot ' + (entry.player + 1) + ': ' + ({bid:'reizt',hold:'hält',pass:'passt'}[entry.action]) + (entry.action === 'pass' ? '' : ' ' + entry.value);
+            auctionLive.textContent = 'Bot ' + (entry.player + 1) + ': ' + ({bid:tr('reizt'),hold:tr('hält'),pass:tr('passt')}[entry.action]) + (entry.action === 'pass' ? '' : ' ' + entry.value);
             const line = document.createElement('div');
             line.textContent = auctionLive.textContent;
             auctionHistory.append(line);
@@ -295,18 +341,18 @@ function step() {
         auctionDone = true;
         if (auction.winner !== null) moveAuction(auction.winner);
         else auctionHome.prepend(auctionDisplay);
-        auctionLive.textContent = auction.passed ? 'Alle passen' : 'Reizen beendet – Bot ' + (auction.winner + 1) + ' gewinnt';
+        auctionLive.textContent = auction.passed ? tr('Alle passen') : tr('Reizen beendet – Bot ') + (auction.winner + 1) + tr(' gewinnt');
         announcing = !auction.passed && auction.winner !== null;
         if (announcing) {
             auctionHistory.replaceChildren();
             if (auction.originalDeal && !auction.hand) {
                 skatPhase = 1;
-                auctionLive.textContent = 'Bot ' + (auction.winner + 1) + ' nimmt den Skat auf';
+                auctionLive.textContent = 'Bot ' + (auction.winner + 1) + tr(' nimmt den Skat auf');
                 render();
                 if (timer !== null) { clearInterval(timer); timer = setInterval(step, interval()); }
                 return;
             }
-            auctionLive.textContent = 'Ich spiele ' + contractName + '.';
+            auctionLive.textContent = tr('Ich spiele ') + contractName + '.';
             speakAuction({player: auction.winner}, auctionLive.textContent);
         }
         render();
@@ -340,11 +386,11 @@ document.getElementById('step').onclick=()=> {
 if (!auctionDone) {
     const firstBidder = auction.log[0]?.player;
     auctionLive.textContent = Number.isInteger(firstBidder)
-        ? 'Bot ' + (firstBidder + 1) + ' beginnt mit dem Reizen'
-        : 'Keine Reizaktion vorhanden';
+        ? 'Bot ' + (firstBidder + 1) + tr(' beginnt mit dem Reizen')
+        : tr('Keine Reizaktion vorhanden');
     for (const entry of auction.log.slice(0, auctionPos)) {
         moveAuction(entry.player);
-        auctionLive.textContent = 'Bot ' + (entry.player + 1) + ': ' + ({bid:'reizt',hold:'hält',pass:'passt'}[entry.action]) + (entry.action === 'pass' ? '' : ' ' + entry.value);
+        auctionLive.textContent = 'Bot ' + (entry.player + 1) + ': ' + ({bid:tr('reizt'),hold:tr('hält'),pass:tr('passt')}[entry.action]) + (entry.action === 'pass' ? '' : ' ' + entry.value);
         const line = document.createElement('div');
         line.textContent = auctionLive.textContent;
         auctionHistory.append(line);
@@ -352,7 +398,7 @@ if (!auctionDone) {
 }
 render();
 function updateScores(s) {
-    document.getElementById('activeBot').textContent=auction.passed?'Eingepasst':s.finished?'Partie beendet':'Am Zug: Bot '+(s.turn+1);
+    document.getElementById('activeBot').textContent=auction.passed?tr('Eingepasst'):s.finished?tr('Partie beendet'):tr('Am Zug: Bot ')+(s.turn+1);
     const tbody=document.getElementById('scores');
     tbody.replaceChildren();
     for(let p=0;p<3;p++) {
@@ -365,25 +411,25 @@ function updateScores(s) {
         }
         tbody.append(tr);
     }
-    document.getElementById('remaining').textContent='Vergebene Augen: '+s.points.reduce((a,b)=>a+b,0)+' / 120'+(s.finished && !auction.passed?' · Skat: '+s.skat.reduce((a,c)=>a+c.value,0):'');
+    document.getElementById('remaining').textContent=tr('Vergebene Augen: ')+s.points.reduce((a,b)=>a+b,0)+' / 120'+(s.finished && !auction.passed?' · Skat: '+s.skat.reduce((a,c)=>a+c.value,0):'');
     const symbols= {
         C:'♣',S:'♠',H:'♥',D:'♦'
     },names= {
-        J:'B',Q:'D'
+        J:english ? 'J' : 'B',Q:english ? 'Q' : 'D'
     };
     const rows=[];
     function entry(plays,winner,points,i) {
-        rows.push([i+1,plays.map(p=>'Bot '+(p.player+1)+' '+symbols[p.card.suit]+(names[p.card.rank]||p.card.rank)).join(' · '),winner===null?'Offen':'Bot '+(winner+1),winner===null?'–':points]);
+        rows.push([i+1,plays.map(p=>'Bot '+(p.player+1)+' '+symbols[p.card.suit]+(names[p.card.rank]||p.card.rank)).join(' · '),winner===null?tr('Offen'):'Bot '+(winner+1),winner===null?'–':points]);
     }
     s.history.forEach((h,i)=>entry(h.plays,h.winner,h.points,i));
     if(s.trick.length)entry(s.trick,null,0,s.history.length);
     try {
         localStorage.setItem('skat-ai-protocol:'+protocolId,JSON.stringify( {
-            mode:document.getElementById('actualMode').textContent,status:document.getElementById('status').textContent,scores:s.points.map((p,i)=>'Bot '+(i+1)+': '+p+' Augen'),rows
+            mode:document.getElementById('actualMode').textContent,status:document.getElementById('status').textContent,scores:s.points.map((p,i)=>'Bot '+(i+1)+': '+p+tr(' Augen')),rows
         }));
     }
     catch(e) {
-        protocolLink.textContent='Spielprotokoll nicht verfügbar (Browserspeicher)';
+        protocolLink.textContent=tr('Spielprotokoll nicht verfügbar (Browserspeicher)');
     }
 }
 
@@ -394,7 +440,7 @@ const speedControl = document.getElementById('gameSpeed');
 function applySettings() {
     document.querySelector('.game-layout .table').style.setProperty('--card-scale', Number(sizeControl.value) / 100);
     document.getElementById('cardSizeValue').textContent = sizeControl.value + ' %';
-    document.getElementById('gameSpeedValue').textContent = (Number(speedControl.value) / 1000).toLocaleString('de-DE') + ' s/Zug';
+    document.getElementById('gameSpeedValue').textContent = (Number(speedControl.value) / 1000).toLocaleString(english ? 'en-GB' : 'de-DE') + tr(' s/Zug');
     try {
         localStorage.setItem('skat-card-size', sizeControl.value);
         localStorage.setItem('skat-game-speed', speedControl.value);
