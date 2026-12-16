@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  16.12.2026
- * Version:             0.7.13
+ * Version:             0.7.14
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -47,7 +47,7 @@ $passed = $mode === 'auto' && $winner === null;
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Web Skat AI</title>
-        <link rel="stylesheet" href="assets/css/style.css?v=0.7.13">
+        <link rel="stylesheet" href="assets/css/style.css?v=0.7.14">
     </head>
     <body>
         <main>
@@ -108,8 +108,8 @@ $passed = $mode === 'auto' && $winner === null;
                     <div class="game-controls">
                         <button id="newGame" type="submit" form="newGameForm">Neue Partie</button>
                         <button id="start" type="button">Start / Fortsetzen</button>
-                        <button id="pause" type="button">Pause</button>
                         <button id="step" type="button">Einzelschritt</button>
+                        <button id="pause" type="button">Pause</button>
                         
                     </div>
                     <h2>Spielübersicht</h2>
@@ -138,7 +138,7 @@ $passed = $mode === 'auto' && $winner === null;
         </main>
         <script type="application/json" id="auction"><?= json_encode(['originalDeal' => $result['auction']['originalDeal'] ?? null, 'hand' => $result['auction']['hand'] ?? false, 'winner' => $winner, 'passed' => $passed, 'log' => $result['auction']['log'] ?? [], 'automatic' => $mode === 'auto', 'mode' => $result['mode'], 'settlement' => $result['auction']['settlement'] ?? null, 'id' => $saved['id']], JSON_THROW_ON_ERROR) ?></script>
         <script type="application/json" id="frames"><?=json_encode($frames,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR)?></script>
-        <script src="assets/js/game.js?v=0.7.13"></script>
+        <script src="assets/js/game.js?v=0.7.14"></script>
         <script>
             (() => {
                 const bot = document.getElementById('botMode');
