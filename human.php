@@ -3,7 +3,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 16.12.2026
- * Version: 0.9.4.4
+ * Version: 0.9.4.5
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -113,6 +113,7 @@ if (($contract['phase'] ?? null)==='discard') {
     $hand = array_merge($hand,$_SESSION['human_deal']['skat']);
 }
 $discarding = ($contract['phase'] ?? null)==='discard';
+$skatOwner = !$discarding && $contract !== null && $contract['phase'] !== 'choice' && !$contract['hand'] ? $auction['winner'] : null;
 $sortMode = ($contract['phase'] ?? null)==='select' ? 'C' : (($auction['winner']===0) ? ($contract['mode'] ?? '') : '');
 $suitOrder = array_flip(['C','S','H','D']);
 $rankOrder = array_flip($sortMode==='null' ? ['A','K','Q','J','10','9','8','7'] : ['A','10','K','Q','J','9','8','7']);
@@ -145,7 +146,7 @@ function humanCard(?array $card, int $i, int $count): void {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Web Skat AI</title>
-    <link rel="stylesheet" href="assets/css/style.css?v=0.9.4.4">
+    <link rel="stylesheet" href="assets/css/style.css?v=0.9.4.5">
 <style>
 .human-bubble { background:#f7e8c5; color:#392c18; border:1px solid #c6aa72; border-radius:14px; padding:8px 14px; width:max-content; max-width:95%; margin:4px auto; text-align:center; font-size:14px; }
 .human-bubble p { margin:0 0 5px; }
@@ -159,6 +160,10 @@ function humanCard(?array $card, int $i, int $count): void {
 .discard-card input { position:absolute; opacity:0; }
 .discard-card input:checked + svg { outline:3px solid #e6b83d; filter:brightness(1.15); }
 .discard-card input:focus-visible + svg { outline:3px solid white; }
+.bot-seat { position:relative; }
+.pressed-skat { position:absolute; right:4px; top:4px; z-index:5; text-align:center; font-size:10px; }
+.pressed-skat > div { display:flex; gap:3px; }
+.pressed-skat svg.card { width:27px !important; height:auto !important; margin:0 !important; transform:none !important; position:static !important; }
 </style>
 </head>
 <body>
@@ -169,6 +174,7 @@ function humanCard(?array $card, int $i, int $count): void {
                 <div class="opponents">
                     <?php foreach ([1,2] as $p): ?>
                     <section class="bot-seat" id="seat<?= $p ?>">
+                        <?php if ($skatOwner===$p): ?><div class="pressed-skat" aria-label="<?= humanText('Gedrückter Skat','Discarded skat') ?>"><span>Skat</span><div><?php humanCard(null,0,2); humanCard(null,1,2); ?></div></div><?php endif; ?>
                         <h2>Bot <?= $p+1 ?> · <?= $positions[($p-$auction['dealer']+2+3)%3] ?></h2>
                         <div class="hand"><?php for ($i=0;$i<10;$i++) humanCard(null,$i,10); ?></div>
                         <?php if ($auction['log'] && end($auction['log'])['player']===$p): ?>
@@ -181,12 +187,13 @@ function humanCard(?array $card, int $i, int $count): void {
                 </div>
                 <section class="skat">
                     <div class="center-cards">
-                        <div id="skatBox" <?= $discarding ? 'hidden' : '' ?>><span>Skat</span><div id="skat"><?php humanCard(null,0,2); humanCard(null,1,2); ?></div></div>
+                        <div id="skatBox" <?= ($discarding || $skatOwner !== null) ? 'hidden' : '' ?> style="<?= ($discarding || $skatOwner !== null) ? 'display:none' : '' ?>"><span>Skat</span><div id="skat"><?php humanCard(null,0,2); humanCard(null,1,2); ?></div></div>
                         <div id="trick"></div>
 
                     </div>
                 </section>
                 <section class="bot-seat" id="seat0">
+                    <?php if ($skatOwner===0): ?><div class="pressed-skat" aria-label="<?= humanText('Gedrückter Skat','Discarded skat') ?>"><span>Skat</span><div><?php humanCard(null,0,2); humanCard(null,1,2); ?></div></div><?php endif; ?>
                     <h2><?= humanText('Mensch','Human') ?> · <?= $positions[(2-$auction['dealer']+3)%3] ?></h2>
                     <?php if (!$auction['done'] && $turn===0): ?>
                     <div class="human-bubble human-question" role="status">
@@ -299,7 +306,7 @@ function humanCard(?array $card, int $i, int $count): void {
             <?php endforeach; ?></details>
         </aside>
     </div>
-    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.4.4 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
+    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.4.5 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
 </main>
 <script>
 document.getElementById('botMode').addEventListener('change', () => location.href='?play=bot');
