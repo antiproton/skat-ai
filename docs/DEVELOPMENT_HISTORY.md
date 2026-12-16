@@ -81,3 +81,6 @@ Benutzerkorrektur: pro Rücksprung genau die letzte Karte eines beliebigen Spiel
 
 ## 0.9.5.3 – Vorwärts
 Rückgängig gemachte Einzelzüge werden serverseitig auf einem LIFO-Stapel gespeichert und exakt wiederhergestellt. Beide Schaltflächen bleiben sichtbar und sind bei fehlenden Zügen deaktiviert. Navigation pausiert; ein neuer tatsächlicher Zug verwirft den Vorwärtsverlauf. Neue Partie löscht den Stapel. Browser- und Systemabnahme offen.
+
+## 0.9.5.4 – Stichablage und Navigation
+Richtungspfeile an Zurück/Vorwärts. Abgeschlossene Stiche als verdeckter symbolischer Dreikartenstapel links am Gewinner mit Stichanzahl; aktueller Stich mittig. Ablage aus Replay-Historie abgeleitet, daher bei Rück-/Vorwärtsnavigation aktualisiert. Keine Sammelanimation; Browserabnahme offen.
