@@ -19,3 +19,6 @@ Ziel: autonome Programmierung unter menschlicher Aufsicht, adaptive Skat-KI und 
 ## Quellen und Grenzen
 
 Rekonstruktion aus bisherigen Projektgesprächen und abrufbaren Commit-Metadaten. Einzelne frühe Entscheidungen und Testprotokolle sind nicht vollständig rekonstruiert. Siehe [Commit-Chronik](CHANGELOG.md), [Forschungsprotokoll](RESEARCH_LOG.md) und [Benchmarks](BENCHMARK_HISTORY.md). Keine Behauptung einer lückenlosen Historie.
+
+## 0.9.0 – 16.12.2026
+Separater Mensch-Modus mit serverseitiger Kartenverteilung, eigener Sitzungspartie, verdeckten Gegnerkarten und Skat, Sprachwahl und Kartengrößenregler. Bot-Partie bleibt separat erhalten. Reizen und Ausspielen noch nicht implementiert. Lokale Abnahme ausstehend.
