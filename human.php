@@ -3,7 +3,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 16.12.2026
- * Version: 0.9.5.6
+ * Version: 0.9.5.7
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -229,7 +229,7 @@ function humanCard(?array $card, int $i, int $count, bool $playable=false): void
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Web Skat AI</title>
-    <link rel="stylesheet" href="assets/css/style.css?v=0.9.5.6">
+    <link rel="stylesheet" href="assets/css/style.css?v=0.9.5.7">
 <style>
 .human-bubble { background:#f7e8c5; color:#392c18; border:1px solid #c6aa72; border-radius:14px; padding:8px 14px; width:max-content; max-width:95%; margin:4px auto; text-align:center; font-size:14px; }
 .human-bubble p { margin:0 0 5px; }
@@ -278,6 +278,10 @@ function humanCard(?array $card, int $i, int $count, bool $playable=false): void
 .pressed-skat > div svg.card + svg.card,
 .won-stack svg.card:nth-child(2) { left:9px; top:2px; }
 .won-stack svg.card:nth-child(3) { left:11px; top:4px; }
+/* Beim Menschen liegt die Ablage unten rechts. */
+#seat0 .pressed-skat, #seat0 .won-stack { top:auto; bottom:4px; right:5px; }
+#seat0 .pressed-skat:has(+ .won-stack) { bottom:67px; }
+#seat0 .pressed-skat + .won-stack { top:auto; bottom:4px; }
 </style>
 </head>
 <body>
@@ -463,7 +467,7 @@ function humanCard(?array $card, int $i, int $count, bool $playable=false): void
             <?php endforeach; ?></details>
         </aside>
     </div>
-    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.5.6 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
+    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.5.7 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
 </main>
 <script>
 document.getElementById('botMode').addEventListener('change', () => location.href='?play=bot');
