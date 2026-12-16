@@ -15,3 +15,6 @@ Mensch: Wahl Aufnahme/Hand, zwölf Karten bei Aufnahme, zwei eindeutige Karten s
 
 ## 0.9.5 – Interaktives Ausspielen
 Mensch und Bots spielen über SkatGame; serverseitiger Replay der Zugliste, CSRF, Partie-ID und Zugrevision, nur erlaubte Karten. Bots vorerst Zufallszüge. Stichanzeige und Augen, zehn Stiche; Null-Frühabbruch und Abrechnung noch offen. Browser- und Systemabnahme ausstehend.
+
+## 0.9.6.0 – Asynchroner Mensch-Modus
+Fetch POST mit X-Skat-Async, JSON-Hülle um serverseitig gerenderte HTML-Ansicht. Main-Bereich wird ohne Dokumentnavigation ersetzt; externe human.js initialisiert Interaktionen und verwaltet Timer, verhindert parallele POSTs. Fehler führen zu GET-Reload ohne POST-Wiederholung. Noch keine feingranulare DOM-Aktualisierung oder reine Zustands-API. Browser-/Systemabnahme offen.
