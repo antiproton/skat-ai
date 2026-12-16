@@ -120,3 +120,6 @@ Angesagte Spielart inklusive Hand-Zusatz am Sitz des Alleinspielers und in der S
 
 ## 0.9.6.4 – Größere ausgespielte Karten
 Karten im aktuellen Stich von 82 auf 110 CSS-Pixel Breite vergrößert; Mindesthöhe des Stichbereichs auf 165 Pixel angepasst. Browserabnahme offen.
+
+## 0.9.6.5 – Parallele Stichkarten
+Ausgespielte Karten gerade und parallel in einer Reihe, 14 Pixel Abstand, keine Drehung oder Überlappung. Breite 110 Pixel und Herkunftspfeile unverändert. Browserabnahme offen.
