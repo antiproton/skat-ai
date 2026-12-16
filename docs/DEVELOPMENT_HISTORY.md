@@ -72,3 +72,6 @@ Skatkarten nach Benutzervorlage überlappend und gegeneinander gedreht (-17/+14 
 
 ## 0.9.5 – Interaktives Ausspielen
 Mensch und Bots spielen über SkatGame; serverseitiger Replay der Zugliste, CSRF, Partie-ID und Zugrevision, nur erlaubte Karten. Bots vorerst Zufallszüge. Stichanzeige und Augen, zehn Stiche; Null-Frühabbruch und Abrechnung noch offen. Browser- und Systemabnahme ausstehend.
+
+## 0.9.5.1 – Spielzug zurück
+Letzten menschlichen Zug samt nachfolgenden Bot-Zügen aus Zugliste entfernen; Replay stellt Karten, Stiche, Augen und Zugrecht wieder her. Mehrfach möglich, auch nach Spielende. Neue Partie-ID invalidiert alte automatische Anfragen. Zufallsbots können bei Wiederholung anders spielen. Browser- und Systemabnahme offen.
