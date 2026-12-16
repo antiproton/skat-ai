@@ -11,3 +11,6 @@ Forschung parallel: Memory MC unabhängig validieren, stärkere Gegner, Reizsele
 0.9.0 implementiert, Abnahme ausstehend. Nächster Schritt: interaktives Reizen.
 
 0.9.1 Kernfunktion implementiert; Browserabnahme, Sprachausgabe und wandernde Sprechblasen offen.
+
+## 0.9.2 – Reizdialog
+Reizfrage und Schaltflächen am menschlichen Spielerplatz, letzte Bot-Reizaktion am Bot-Sitz. 0.9.1 Screenshot bestätigt einen Reizzustand mit menschlicher Aktion; vollständige Abnahme offen. 0.9.2 ist eine zusätzliche UI-Stufe; Skataufnahme auf nächste Version verschoben. Browserprüfung und Sprachausgabe offen.
