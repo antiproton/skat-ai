@@ -1,0 +1,21 @@
+# Entwicklungsgeschichte
+
+Web Skat AI — ChatGPT / Dr. R. Urban. Stand 16.12.2026.
+
+Ziel: autonome Programmierung unter menschlicher Aufsicht, adaptive Skat-KI und reproduzierbare Forschung. Live: https://netreal.de/skat-ai/.
+
+## Chronologie
+
+- 0.1: Kartenmodell, Verteilung, SVG-Karten, grafische Grundlage.
+- 0.2: Regelengine, Stichlogik, drei Bots, Spielübersicht und Protokoll.
+- 0.3: Quellcodekonventionen, Layout, Regler und Bedienung.
+- 0.4: Reizen, Kartenbewertung, Sitzanzeigen, Sitzungspersistenz und grafische Verbesserungen.
+- 0.5: Drücken, Spitzen und Spielwertberechnung.
+- 0.6: Abrechnung, Sprachausgabe und Integrationstests.
+- 0.7: unabhängige Python-Engine, PHP/Python-Abgleich, parallele Benchmarks, weitere UI-Verbesserungen; 0.7.15 Deutsch/Englisch.
+- 0.8: Heuristik, Kartengedächtnis, Wahrscheinlichkeitsmodell, Monte Carlo, Parallelisierung und experimentelle Varianten. 0.8.8 selektive Benchmarks mit Export.
+- 0.9: Mensch gegen zwei Bots geplant, noch nicht implementiert.
+
+## Quellen und Grenzen
+
+Rekonstruktion aus bisherigen Projektgesprächen und abrufbaren Commit-Metadaten. Einzelne frühe Entscheidungen und Testprotokolle sind nicht vollständig rekonstruiert. Siehe [Commit-Chronik](CHANGELOG.md), [Forschungsprotokoll](RESEARCH_LOG.md) und [Benchmarks](BENCHMARK_HISTORY.md). Keine Behauptung einer lückenlosen Historie.
