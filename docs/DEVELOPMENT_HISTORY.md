@@ -57,3 +57,6 @@ Zurück aus der Spielartwahl führt direkt zur Drückphase bzw. bei Hand zur Auf
 
 ## 0.9.4.3 – Spielartwahl ohne Zurück
 Benutzerkorrektur: Zurück entfällt ausschließlich in der Spielartwahl, einschließlich serverseitigem Rücksprung. Vorheriges Fenster behält Zurück und Spielansage. Ersetzt 0.9.4.2; Browserabnahme offen.
+
+## 0.9.4.4 – Sprachausgabe
+Browser-Sprachausgabe für laufende Reizaktionen und menschliche Spielansage, Ton-Schalter, DE/EN, begrenztes Warten vor Bot-Aktion. Browser-Autoplay und Stimmen abhängig vom System; Bot-Spielansage und letzte Reizaktion bei Abschluss noch offen. Screenshot bestätigt menschliche Kreuzansage und Sortierung in Vorversion. Browserabnahme offen.
