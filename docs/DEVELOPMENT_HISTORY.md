@@ -99,3 +99,6 @@ Herkunftspfeile entlang ihrer Achse um 45 Prozent gestreckt. Farbe und übrige O
 
 ## 0.9.5.9 – Vollständigen Stich anzeigen
 Überschreiben der Anzeige des letzten abgeschlossenen Stichs entfernt. Drei Karten bleiben bis zum nächsten Zug sichtbar; Bot-Folgezug nach 2,5 Sekunden. Stichstapel zählt bereits abgeschlossene Stiche. Browserabnahme offen.
+
+## 0.9.5.10 – Stichgewinner hervorheben
+Stichgewinner-Meldung goldgelb mit dunkler Fettschrift; übrige Meldungen unverändert. Browserabnahme offen.
