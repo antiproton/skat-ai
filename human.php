@@ -3,7 +3,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 16.12.2026
- * Version: 0.9.5.10
+ * Version: 0.9.5.11
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -184,6 +184,11 @@ if ($playing) {
         $completedTrick = true;
     }
 }
+$lastCompleted = $playing && $state['history'] ? $state['history'][count($state['history'])-1] : null;
+if ($completedTrick && $lastCompleted['winner']===0) {
+    $visibleTrick=[];
+    $completedTrick=false;
+}
 $wonTricks = [0,0,0];
 if ($playing) {
     foreach ($state['history'] as $entry) {
@@ -228,7 +233,7 @@ function humanCard(?array $card, int $i, int $count, bool $playable=false): void
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Web Skat AI</title>
-    <link rel="stylesheet" href="assets/css/style.css?v=0.9.5.10">
+    <link rel="stylesheet" href="assets/css/style.css?v=0.9.5.11">
 <style>
 .human-bubble { background:#f7e8c5; color:#392c18; border:1px solid #c6aa72; border-radius:14px; padding:8px 14px; width:max-content; max-width:95%; margin:4px auto; text-align:center; font-size:14px; }
 .human-bubble p { margin:0 0 5px; }
@@ -286,6 +291,11 @@ function humanCard(?array $card, int $i, int $count, bool $playable=false): void
 .origin-1 .origin-arrow { transform:rotate(-45deg) scaleX(1.45) rotate(45deg); transform-origin:100% 100%; }
 .origin-2 .origin-arrow { transform:rotate(45deg) scaleX(1.45) rotate(-45deg); transform-origin:0 100%; }
 .human-bubble.trick-winner { background:#e9bd50; color:#382708; border:1px solid #f7d879; font-weight:700; box-shadow:0 2px 6px #0003; }
+#lastTrickDialog { border:1px solid #c6aa72; border-radius:14px; padding:20px; background:#205b43; color:white; text-align:center; max-width:90vw; }
+#lastTrickDialog::backdrop { background:#0008; }
+.last-trick-cards { display:flex; justify-content:center; gap:10px; }
+.last-trick-card { display:flex; flex-direction:column; align-items:center; gap:6px; }
+.last-trick-card svg.card { width:80px !important; height:auto !important; position:static !important; margin:0 !important; transform:none !important; }
 </style>
 </head>
 <body>
@@ -449,6 +459,22 @@ function humanCard(?array $card, int $i, int $count, bool $playable=false): void
                 <button name="action" value="resume"><?= humanText('Fortsetzen','Resume') ?></button>
             </form>
             <?php endif; ?>
+            <?php if ($lastCompleted !== null): ?>
+            <div class="game-controls"><button type="button" id="showLastTrick"><?= humanText('Letzter Stich','Last trick') ?></button></div>
+            <dialog id="lastTrickDialog">
+                <h2><?= humanText('Letzter Stich','Last trick') ?></h2>
+                <div class="last-trick-cards">
+                    <?php foreach ($lastCompleted['plays'] as $i=>$play): ?>
+                    <div class="last-trick-card">
+                        <span><?= $play['player']===0 ? humanText('Mensch','Human') : 'Bot '.($play['player']+1) ?></span>
+                        <?php humanCard($play['card'],0,1); ?>
+                    </div>
+                    <?php endforeach; ?>
+                </div>
+                <p class="human-bubble trick-winner"><?= humanText('Stich an','Trick to') ?> <?= $lastCompleted['winner']===0 ? humanText('Mensch','Human') : 'Bot '.($lastCompleted['winner']+1) ?> · <?= $lastCompleted['points'] ?> <?= humanText('Augen','Points') ?></p>
+                <form method="dialog"><button><?= humanText('Schließen','Close') ?></button></form>
+            </dialog>
+            <?php endif; ?>
             <h2><?= tr('Spielübersicht') ?></h2>
             <?php if ($playing): ?>
             <p><?= humanText('Stiche','Tricks') ?>: <?= count($state['history']) ?>/10</p>
@@ -471,7 +497,7 @@ function humanCard(?array $card, int $i, int $count, bool $playable=false): void
             <?php endforeach; ?></details>
         </aside>
     </div>
-    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.5.10 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
+    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.5.11 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
 </main>
 <script>
 document.getElementById('botMode').addEventListener('change', () => location.href='?play=bot');
@@ -547,6 +573,8 @@ if (contractMode) {
     contractMode.addEventListener('change',sortContract);
     sortContract();
 }
+const lastTrickDialog = document.getElementById('lastTrickDialog');
+document.getElementById('showLastTrick')?.addEventListener('click',()=>lastTrickDialog.showModal());
 const playForm = document.getElementById('playForm');
 if (playForm) {
     let submitted=false;
@@ -564,7 +592,7 @@ if (playForm) {
         });
     });
     if (playForm.elements.namedItem('action').value==='botplay' && <?= $paused ? 'false' : 'true' ?>) {
-        setTimeout(()=>submitCard(''),<?= $completedTrick ? 2500 : 1100 ?>);
+        setTimeout(function nextBotCard(){ if (lastTrickDialog?.open) { setTimeout(nextBotCard,200); return; } submitCard(''); },<?= $completedTrick ? 2500 : 1100 ?>);
     }
 }
 const discardForm = document.getElementById('discardForm');
