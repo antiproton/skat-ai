@@ -3,7 +3,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 16.12.2026
- * Version: 0.9.6.2
+ * Version: 0.9.6.3
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -203,6 +203,16 @@ if (($contract['phase'] ?? null)==='discard') {
 }
 $discarding = ($contract['phase'] ?? null)==='discard';
 $skatOwner = !$discarding && $contract !== null && $contract['phase'] !== 'choice' && !$contract['hand'] ? $auction['winner'] : null;
+$contractLabel = '';
+if ($playing) {
+    $contractLabel = humanText(
+        ['C'=>'Kreuz','S'=>'Pik','H'=>'Herz','D'=>'Karo','grand'=>'Grand','null'=>'Null'][$contract['mode']],
+        ['C'=>'Clubs','S'=>'Spades','H'=>'Hearts','D'=>'Diamonds','grand'=>'Grand','null'=>'Null'][$contract['mode']]
+    );
+    if ($contract['hand']) {
+        $contractLabel .= ' Hand';
+    }
+}
 $sortMode = ($contract['phase'] ?? null)==='select' ? 'C' : (($playing || $auction['winner']===0) ? ($contract['mode'] ?? '') : '');
 $suitOrder = array_flip(['C','S','H','D']);
 $rankOrder = array_flip($sortMode==='null' ? ['A','K','Q','J','10','9','8','7'] : ['A','10','K','Q','J','9','8','7']);
@@ -239,7 +249,7 @@ if ($async) {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Web Skat AI</title>
-    <link rel="stylesheet" href="assets/css/style.css?v=0.9.6.2">
+    <link rel="stylesheet" href="assets/css/style.css?v=0.9.6.3">
 <style>
 .human-bubble { background:#f7e8c5; color:#392c18; border:1px solid #c6aa72; border-radius:14px; padding:8px 14px; width:max-content; max-width:95%; margin:4px auto; text-align:center; font-size:14px; }
 .human-bubble p { margin:0 0 5px; }
@@ -305,6 +315,8 @@ if ($async) {
 .bot-seat.human-declarer { outline:2px solid #e9bd50; outline-offset:-2px; border-radius:14px; }
 .bot-seat.human-declarer h2 { color:#ffe18a; font-weight:800; text-shadow:0 1px 3px #0007; }
 .bot-seat.human-declarer h2::after { content:' · ★'; color:#f7d879; }
+.declarer-contract { color:#ffe18a; font-weight:800; }
+.contract-summary { background:#f7e8c5; color:#392c18; border:1px solid #c6aa72; border-radius:8px; padding:8px 10px; }
 </style>
 </head>
 <body>
@@ -317,7 +329,7 @@ if ($async) {
                     <section class="bot-seat <?= $playing && $state['turn']===$p ? 'human-active' : '' ?> <?= $auction['done'] && $auction['winner']===$p ? 'human-declarer' : '' ?>" id="seat<?= $p ?>">
                         <?php if ($skatOwner===$p): ?><div class="pressed-skat" aria-label="<?= humanText('Gedrückter Skat','Discarded skat') ?>"><span>Skat</span><div><?php humanCard(null,0,2); humanCard(null,1,2); ?></div></div><?php endif; ?>
                         <?php if ($wonTricks[$p]>0): ?><div class="won-stack" aria-label="<?= humanText('Gewonnene Stiche','Won tricks') ?>: <?= $wonTricks[$p] ?>"><span><?= $wonTricks[$p] ?> <?= humanText('Stiche','Tricks') ?></span><div><?php for ($j=0;$j<min(3,$wonTricks[$p]*3);$j++) humanCard(null,$j,3); ?></div></div><?php endif; ?>
-                        <h2>Bot <?= $p+1 ?> · <?= $positions[($p-$auction['dealer']+2+3)%3] ?></h2>
+                        <h2>Bot <?= $p+1 ?> · <?= $positions[($p-$auction['dealer']+2+3)%3] ?><?php if ($playing && $auction['winner']===$p): ?> · <span class="declarer-contract"><?= $contractLabel ?></span><?php endif; ?></h2>
                         <div class="hand"><?php for ($i=0,$n=$playing?count($state['hands'][$p]):10;$i<$n;$i++) humanCard(null,$i,$n); ?></div>
                         <?php if (!$auction['done'] && $auction['log'] && end($auction['log'])['player']===$p): ?>
                         <?php if ($auction['log']): $last=end($auction['log']); ?>
@@ -348,7 +360,7 @@ if ($async) {
                 <section class="bot-seat <?= $playing && $state['turn']===0 ? 'human-active' : '' ?> <?= $auction['done'] && $auction['winner']===0 ? 'human-declarer' : '' ?>" id="seat0">
                     <?php if ($skatOwner===0): ?><div class="pressed-skat" aria-label="<?= humanText('Gedrückter Skat','Discarded skat') ?>"><span>Skat</span><div><?php humanCard(null,0,2); humanCard(null,1,2); ?></div></div><?php endif; ?>
                     <?php if ($wonTricks[0]>0): ?><div class="won-stack" aria-label="<?= humanText('Gewonnene Stiche','Won tricks') ?>: <?= $wonTricks[0] ?>"><span><?= $wonTricks[0] ?> <?= humanText('Stiche','Tricks') ?></span><div><?php for ($j=0;$j<min(3,$wonTricks[0]*3);$j++) humanCard(null,$j,3); ?></div></div><?php endif; ?>
-                    <h2><?= humanText('Mensch','Human') ?> · <?= $positions[(2-$auction['dealer']+3)%3] ?></h2>
+                    <h2><?= humanText('Mensch','Human') ?> · <?= $positions[(2-$auction['dealer']+3)%3] ?><?php if ($playing && $auction['winner']===0): ?> · <span class="declarer-contract"><?= $contractLabel ?></span><?php endif; ?></h2>
                     <?php if (!$auction['done'] && $turn===0): ?>
                     <div class="human-bubble human-question" role="status">
                         <p><?= $auction['phase']==='bid' ? humanText('Reizt du','Will you bid').' '.$next.'?' : ($auction['phase']==='final' ? humanText('Spielst du 18?','Will you play at 18?') : humanText('Hältst du','Will you hold').' '.$next.'?') ?></p>
@@ -486,6 +498,9 @@ if ($async) {
             <?php endif; ?>
             <h2><?= tr('Spielübersicht') ?></h2>
             <?php if ($playing): ?>
+            <p class="contract-summary"><?= humanText('Spielart','Contract') ?>: <strong><?= $contractLabel ?></strong></p>
+            <?php endif; ?>
+            <?php if ($playing): ?>
             <p><?= humanText('Stiche','Tricks') ?>: <?= count($state['history']) ?>/10</p>
             <?php foreach ($state['points'] as $p=>$points): ?>
             <p><?= $p===0?humanText('Mensch','Human'):'Bot '.($p+1) ?>: <?= $points ?></p>
@@ -506,7 +521,7 @@ if ($async) {
             <?php endforeach; ?></details>
         </aside>
     </div>
-    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.6.2 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
+    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.6.3 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
 </main>
 <script type="application/json" id="humanState"><?= json_encode(['speech'=>json_decode(json_encode([
     'game'=>$_SESSION['human_speech_id'],
@@ -519,7 +534,7 @@ if ($async) {
     'done'=>$auction['done'],
     'next'=>$next
 ], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT),true),'moveCount'=>count($moves),'paused'=>$paused,'completedTrick'=>$completedTrick],JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?></script>
-<script src="assets/js/human.js?v=0.9.6.2" defer></script>
+<script src="assets/js/human.js?v=0.9.6.3" defer></script>
 </body>
 </html>
 <?php
