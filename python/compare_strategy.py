@@ -1,4 +1,4 @@
-"""Web Skat AI | 16.12.2026 | 0.8.4
+"""Web Skat AI | 16.12.2026 | 0.8.5
 ChatGPT / Dr. R. Urban | MIT
 """
 import argparse
@@ -10,6 +10,7 @@ from skat_engine import DECK, Game, POINTS
 from strategy import choose
 from memory_strategy import choose as choose_memory
 from monte_carlo import choose as choose_mc
+from adaptive_mc import choose as choose_adaptive
 
 
 def play(deck, mode, dealer, declarer, strategy, rng, samples):
@@ -17,7 +18,9 @@ def play(deck, mode, dealer, declarer, strategy, rng, samples):
     game = Game(mode, [deck[:10], deck[10:20], deck[20:30]], deck[30:], dealer)
     while game.turn is not None:
         p = game.turn
-        if strategy == 3 and p == declarer:
+        if strategy == 4 and p == declarer:
+            card = choose_adaptive(game.hands[p], game.trick, game.history, mode, p, declarer, mc_rng, samples)
+        elif strategy == 3 and p == declarer:
             card = choose_mc(game.hands[p], game.trick, game.history, mode, p, declarer, mc_rng, samples)
         elif strategy == 2 and p == declarer:
             card = choose_memory(game.hands[p], game.trick, game.history, mode, p, declarer)
@@ -34,7 +37,7 @@ def play(deck, mode, dealer, declarer, strategy, rng, samples):
 def evaluate(task):
     deck, mode, dealer, declarer, seed, samples = task
     return [play(deck, mode, dealer, declarer, j, random.Random(seed), samples)
-            for j in range(4)]
+            for j in range(5)]
 
 
 def tasks(args):
@@ -46,8 +49,8 @@ def tasks(args):
 
 
 def report(results, args, start):
-    wins = [0] * 4
-    eyes = [0] * 4
+    wins = [0] * 5
+    eyes = [0] * 5
     last_update = start
     for done, results_row in enumerate(results, 1):
         for j, result in enumerate(results_row):
@@ -61,12 +64,12 @@ def report(results, args, start):
             bar = "#" * filled + "-" * (30 - filled)
             print(f"\r[{bar}] {done/args.games:6.1%} | {done:,}/{args.games:,} | "
                   f"Laufzeit: {elapsed:.0f}s | Rest: ca. {eta:.0f}s | "
-                  f"MC: {wins[3]/done:.2%}", end="", flush=True)
+                  f"MC: {wins[3]/done:.2%} | Adaptive: {wins[4]/done:.2%}", end="", flush=True)
             last_update = now
     print()
     print(f"Gesamtlaufzeit: {time.perf_counter()-start:.2f}s")
     print(f"Paired deals: {args.games:,} | Seed: {args.seed}")
-    for j, name in enumerate(("Random", "Heuristic", "Memory", "Monte Carlo")):
+    for j, name in enumerate(("Random", "Heuristic", "Memory", "Monte Carlo", "Adaptive MC")):
         print(f"{name}: {wins[j]/args.games:.2%} wins | {eyes[j]/args.games:.2f} mean eyes")
 
 
