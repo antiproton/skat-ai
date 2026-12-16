@@ -96,3 +96,6 @@ Skat und Stichstapel am menschlichen Sitz unten rechts verankert; Bot-Ablagen un
 
 ## 0.9.5.8 – Längere Herkunftspfeile
 Herkunftspfeile entlang ihrer Achse um 45 Prozent gestreckt. Farbe und übrige Oberfläche unverändert. Browserabnahme offen.
+
+## 0.9.5.9 – Vollständigen Stich anzeigen
+Überschreiben der Anzeige des letzten abgeschlossenen Stichs entfernt. Drei Karten bleiben bis zum nächsten Zug sichtbar; Bot-Folgezug nach 2,5 Sekunden. Stichstapel zählt bereits abgeschlossene Stiche. Browserabnahme offen.
