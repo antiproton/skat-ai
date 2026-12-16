@@ -2,7 +2,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 16.12.2026
- * Version: 0.9.6.0
+ * Version: 0.9.6.1
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -143,7 +143,7 @@ function initialize() {
 }
 document.addEventListener('submit', async event => {
     const form = event.target;
-    if (!(form instanceof HTMLFormElement) || form.method.toLowerCase() !== 'post') return;
+    if (!(form instanceof HTMLFormElement) || (form.getAttribute('method') || 'get').toLowerCase() !== 'post') return;
     event.preventDefault();
     if (busy) return;
     const data = new FormData(form);
@@ -151,11 +151,14 @@ document.addEventListener('submit', async event => {
     busy = true;
     stopTimers();
     try {
-        const response = await fetch(form.action || location.href, {
+        // Formularfelder namens "action" verdecken die DOM-Eigenschaft form.action.
+        const target = new URL(form.getAttribute('action') || location.pathname, document.baseURI);
+        const response = await fetch(target.href, {
             method:'POST', body:data, credentials:'same-origin',
             headers:{'X-Skat-Async':'1'}, cache:'no-store'
         });
         if (!response.ok) throw new Error('HTTP '+response.status);
+        if (!(response.headers.get('content-type') || '').includes('application/json')) throw new Error('Expected JSON response');
         const payload = await response.json();
         const doc = new DOMParser().parseFromString(payload.html,'text/html');
         const nextMain = doc.querySelector('main');
@@ -171,7 +174,7 @@ document.addEventListener('submit', async event => {
         busy=false;
         console.error(error);
         // Keine POST-Wiederholung: Serverzustand könnte bereits geändert sein.
-        alert(document.documentElement.lang==='en'?'Connection error. Reloading current game.':'Verbindungsfehler. Der aktuelle Spielstand wird neu geladen.');
+        alert((document.documentElement.lang==='en'?'Game request failed. Reloading current game.':'Spielanfrage fehlgeschlagen. Der aktuelle Spielstand wird neu geladen.')+'\n'+error.message);
         location.reload();
     }
 });
