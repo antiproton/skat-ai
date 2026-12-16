@@ -39,3 +39,6 @@ Browser-Screenshot bestätigt Erreichen der Drückphase, zeigt aber abgeschnitte
 
 ## 0.9.3.2 – Automatisches Drücken
 Zweite Kartenauswahl löst unmittelbar das serverseitig validierte Drücken aus; Bestätigungsschaltfläche durch Zähler ersetzt. Screenshot der Vorversion bestätigt Markierung und Auswahlzähler. Browserabnahme der Automatik offen.
+
+## 0.9.3.3 – Meldung zur Spielansage
+Nach dem Drücken oder der Handwahl erscheint am menschlichen Spielerplatz die Meldung „Zur Spielansage“. Browserabnahme offen; eigentliche Spielansage folgt separat.
