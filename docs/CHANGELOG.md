@@ -192,3 +192,6 @@ Menschlich gewonnene Stiche sofort aus Tischmitte entfernen. Dialog Letzter Stic
 
 ## 0.9.6.0 – Asynchroner Mensch-Modus
 Fetch POST mit X-Skat-Async, JSON-Hülle um serverseitig gerenderte HTML-Ansicht. Main-Bereich wird ohne Dokumentnavigation ersetzt; externe human.js initialisiert Interaktionen und verwaltet Timer, verhindert parallele POSTs. Fehler führen zu GET-Reload ohne POST-Wiederholung. Noch keine feingranulare DOM-Aktualisierung oder reine Zustands-API. Browser-/Systemabnahme offen.
+
+## 0.9.6.1 – AJAX-Fehlerkorrektur
+Lokale Abnahme 0.9.6.0 meldete Verbindungsfehler. Im Quellcode gefunden: Formularfelder namens action können form.action verdecken und falsche Fetch-URL erzeugen. Ziel aus getAttribute auflösen, JSON-Content-Type prüfen und konkrete Fehler anzeigen. Ursache des beobachteten Fehlers noch nicht durch Browser-Netzwerkprotokoll bestätigt. Erneute Abnahme offen.
