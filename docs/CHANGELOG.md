@@ -162,3 +162,6 @@ Letzten menschlichen Zug samt nachfolgenden Bot-Zügen aus Zugliste entfernen; R
 
 ## 0.9.5.2 – Einzelzug zurück
 Benutzerkorrektur: pro Rücksprung genau die letzte Karte eines beliebigen Spielers entfernen. Replay stellt Zustand wieder her; automatische Bot-Züge pausieren bis Fortsetzen oder menschlichem Zug. Browserabnahme offen.
+
+## 0.9.5.3 – Vorwärts
+Rückgängig gemachte Einzelzüge werden serverseitig auf einem LIFO-Stapel gespeichert und exakt wiederhergestellt. Beide Schaltflächen bleiben sichtbar und sind bei fehlenden Zügen deaktiviert. Navigation pausiert; ein neuer tatsächlicher Zug verwirft den Vorwärtsverlauf. Neue Partie löscht den Stapel. Browser- und Systemabnahme offen.
