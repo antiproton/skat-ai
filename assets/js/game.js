@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.7.4
+ * Version:             0.7.8
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -164,11 +164,11 @@ try {
 } catch (error) {}
 function updateSoundButton() {
     soundButton.disabled = !speech || !window.SpeechSynthesisUtterance;
-    soundButton.textContent = soundEnabled ? '🔊 Reizstimmen an' : '🔇 Reizstimmen aus';
-    soundButton.setAttribute('aria-pressed', String(soundEnabled));
+    soundButton.checked = soundEnabled;
+    document.getElementById('soundState').textContent = soundEnabled ? 'an' : 'aus';
 }
-soundButton.addEventListener('click', () => {
-    soundEnabled = !soundEnabled;
+soundButton.addEventListener('change', () => {
+    soundEnabled = soundButton.checked;
     if (!soundEnabled) speech.cancel();
     try { localStorage.setItem('skat-auction-sound', soundEnabled ? 'on' : 'off'); } catch (error) {}
     updateSoundButton();
