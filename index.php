@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  16.12.2026
- * Version:             0.7.8
+ * Version:             0.7.9
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -47,7 +47,7 @@ $passed = $mode === 'auto' && $winner === null;
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Web Skat AI</title>
-        <link rel="stylesheet" href="assets/css/style.css?v=0.7.8">
+        <link rel="stylesheet" href="assets/css/style.css?v=0.7.9">
     </head>
     <body>
         <main>
@@ -138,7 +138,7 @@ $passed = $mode === 'auto' && $winner === null;
         </main>
         <script type="application/json" id="auction"><?= json_encode(['winner' => $winner, 'passed' => $passed, 'log' => $result['auction']['log'] ?? [], 'automatic' => $mode === 'auto', 'mode' => $result['mode'], 'settlement' => $result['auction']['settlement'] ?? null, 'id' => $saved['id']], JSON_THROW_ON_ERROR) ?></script>
         <script type="application/json" id="frames"><?=json_encode($frames,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR)?></script>
-        <script src="assets/js/game.js?v=0.7.8"></script>
+        <script src="assets/js/game.js?v=0.7.9"></script>
         <script>
             (() => {
                 const bot = document.getElementById('botMode');
@@ -154,7 +154,46 @@ $passed = $mode === 'auto' && $winner === null;
                 bot.addEventListener('change', () => selectHuman(!bot.checked));
                 human.addEventListener('change', () => selectHuman(human.checked));
                 button.form.addEventListener('submit', event => {
-                    if (human.checked) event.preventDefault();
+                    event.preventDefault();
+                    if (human.checked || button.disabled) return;
+                    const form = button.form;
+                    button.disabled = true;
+                    if (!document.getElementById('auctionSound').checked) {
+                        form.submit();
+                        return;
+                    }
+                    // Kurzer Mischton vor dem Laden der neu ausgeteilten Partie.
+                    let context;
+                    try {
+                        const Audio = window.AudioContext || window.webkitAudioContext;
+                        context = new Audio();
+                        const duration = 0.32;
+                        const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * duration), context.sampleRate);
+                        const data = buffer.getChannelData(0);
+                        for (let i = 0; i < data.length; i++) {
+                            const t = i / context.sampleRate;
+                            data[i] = (Math.random() * 2 - 1) * Math.pow(Math.sin(Math.PI * (t * 15 % 1)), 4) * (1 - t / duration) * 0.35;
+                        }
+                        const source = context.createBufferSource();
+                        const filter = context.createBiquadFilter();
+                        filter.type = 'bandpass';
+                        filter.frequency.value = 1800;
+                        source.buffer = buffer;
+                        source.connect(filter);
+                        filter.connect(context.destination);
+                        let submitted = false;
+                        const finish = () => {
+                            if (submitted) return;
+                            submitted = true;
+                            context.close().catch(() => {});
+                            form.submit();
+                        };
+                        source.onended = finish;
+                        setTimeout(finish, 600);
+                        context.resume().then(() => source.start()).catch(finish);
+                    } catch (error) {
+                        form.submit();
+                    }
                 });
                 selectHuman(false);
             })();
