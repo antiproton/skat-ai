@@ -27,3 +27,6 @@ Abnahme 0.9.0: Nutzer meldet am 16.12.2026 „alles in ordnung“. Funktionale B
 
 ## 0.9.1 – Interaktives Reizen
 Serverseitige Reizzustandsmaschine, Bot-Limits, rotierender Geber, menschliche Aktionen, Reizprotokoll. Bot-Aktionen nach 1 s mittels POST/Redirect. Sprachausgabe und wandernde Sprechblasen noch offen. Abnahme ausstehend.
+
+## 0.9.2 – Reizdialog
+Reizfrage und Schaltflächen am menschlichen Spielerplatz, letzte Bot-Reizaktion am Bot-Sitz. 0.9.1 Screenshot bestätigt einen Reizzustand mit menschlicher Aktion; vollständige Abnahme offen. 0.9.2 ist eine zusätzliche UI-Stufe; Skataufnahme auf nächste Version verschoben. Browserprüfung und Sprachausgabe offen.
