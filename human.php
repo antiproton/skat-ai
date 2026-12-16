@@ -3,7 +3,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 16.12.2026
- * Version: 0.9.4.7
+ * Version: 0.9.5
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -23,8 +23,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     $action = $_POST['action'] ?? 'new';
     if ($action === 'new') {
-        unset($_SESSION['human_deal'], $_SESSION['human_auction'], $_SESSION['human_limits'], $_SESSION['human_contract'], $_SESSION['human_speech_id']);
+        unset($_SESSION['human_deal'], $_SESSION['human_auction'], $_SESSION['human_limits'], $_SESSION['human_contract'], $_SESSION['human_speech_id'], $_SESSION['human_moves']);
         $_SESSION['human_dealer'] = (($_SESSION['human_dealer'] ?? 2)+1)%3;
+    } elseif (in_array($action, ['play','botplay'], true)) {
+        $contract = $_SESSION['human_contract'] ?? [];
+        $moves = $_SESSION['human_moves'] ?? [];
+        if (($contract['phase'] ?? '') !== 'declared' || (string)count($moves) !== ($_POST['revision'] ?? '') || ($_POST['game'] ?? '') !== ($_SESSION['human_speech_id'] ?? null)) {
+            http_response_code(409);
+            exit;
+        }
+        $game = new SkatGame($contract['mode'],$_SESSION['human_dealer'],$_SESSION['human_deal']);
+        foreach ($moves as $move) {
+            $game->play($move['player'],$move['id']);
+        }
+        $player = $game->turn();
+        if ($player===null || ($action==='play' && $player!==0) || ($action==='botplay' && $player===0)) {
+            http_response_code(409);
+            exit;
+        }
+        $legal = array_column($game->legalCards(),'id');
+        $id = $action==='botplay' ? $legal[random_int(0,count($legal)-1)] : ($_POST['card'] ?? '');
+        if (!is_string($id) || !in_array($id,$legal,true)) {
+            http_response_code(400);
+            exit;
+        }
+        $game->play($player,$id);
+        $moves[] = ['player'=>$player,'id'=>$id];
+        $_SESSION['human_moves'] = $moves;
     } elseif (in_array($action, ['pickup','hand','discard','back','announce','contract'], true)) {
         $contract = &$_SESSION['human_contract'];
         if (($_SESSION['human_auction']['winner'] ?? null) !== 0 || !is_array($contract)) {
@@ -108,13 +133,36 @@ if ($auction['done'] && $auction['winner'] !== null && !isset($_SESSION['human_c
     $_SESSION['human_contract'] = $contract;
 }
 $contract = $_SESSION['human_contract'] ?? null;
-$hand = $_SESSION['human_deal']['hands'][0];
+if ($auction['winner'] !== null && $auction['winner'] !== 0 && ($contract['phase'] ?? '')==='announce') {
+    $contract['phase']='declared';
+    $_SESSION['human_contract']=$contract;
+}
+$playing = ($contract['phase'] ?? '')==='declared';
+$moves = $_SESSION['human_moves'] ?? [];
+$state = null;
+$legal = [];
+$visibleTrick = [];
+$completedTrick = false;
+if ($playing) {
+    $game = new SkatGame($contract['mode'],$_SESSION['human_dealer'],$_SESSION['human_deal']);
+    foreach ($moves as $move) {
+        $game->play($move['player'],$move['id']);
+    }
+    $state = $game->state();
+    $legal = $state['turn']===0 ? array_column($game->legalCards(),'id') : [];
+    $visibleTrick = $state['trick'];
+    if (!$visibleTrick && $state['history']) {
+        $visibleTrick = $state['history'][count($state['history'])-1]['plays'];
+        $completedTrick = true;
+    }
+}
+$hand = $playing ? $state['hands'][0] : $_SESSION['human_deal']['hands'][0];
 if (($contract['phase'] ?? null)==='discard') {
     $hand = array_merge($hand,$_SESSION['human_deal']['skat']);
 }
 $discarding = ($contract['phase'] ?? null)==='discard';
 $skatOwner = !$discarding && $contract !== null && $contract['phase'] !== 'choice' && !$contract['hand'] ? $auction['winner'] : null;
-$sortMode = ($contract['phase'] ?? null)==='select' ? 'C' : (($auction['winner']===0) ? ($contract['mode'] ?? '') : '');
+$sortMode = ($contract['phase'] ?? null)==='select' ? 'C' : (($playing || $auction['winner']===0) ? ($contract['mode'] ?? '') : '');
 $suitOrder = array_flip(['C','S','H','D']);
 $rankOrder = array_flip($sortMode==='null' ? ['A','K','Q','J','10','9','8','7'] : ['A','10','K','Q','J','9','8','7']);
 $key = static function(array $card) use ($sortMode,$suitOrder,$rankOrder): array {
@@ -130,14 +178,14 @@ function humanText(string $de, string $en): string {
     global $lang;
     return htmlspecialchars($lang === 'en' ? $en : $de, ENT_QUOTES, 'UTF-8');
 }
-function humanCard(?array $card, int $i, int $count): void {
+function humanCard(?array $card, int $i, int $count, bool $playable=false): void {
     $suits = ['C'=>'club','S'=>'spade','H'=>'heart','D'=>'diamond'];
     $ranks = ['A'=>'1','J'=>'jack','Q'=>'queen','K'=>'king'];
     $symbol = $card === null ? 'back' : $suits[$card['suit']].'_'.($ranks[$card['rank']] ?? $card['rank']);
     $offset = $i - ($count - 1)/2;
     $angle = $offset * 3.5;
     $lift = 27 * ($offset/4.5)**2;
-    echo '<svg class="card" role="img" aria-label="'.htmlspecialchars($card['id'] ?? humanText('Verdeckte Karte','Face-down card'), ENT_QUOTES, 'UTF-8').'" viewBox="0 0 169.075 244.64" style="--angle:'.$angle.'deg;--lift:'.$lift.'px"><use href="assets/cards/svg-cards.svg#'.$symbol.'"/></svg>';
+    echo '<svg class="card'.($playable?' playable':'').'" '.($playable?'tabindex="0" role="button"':'role="img"').' aria-label="'.htmlspecialchars($card['id'] ?? humanText('Verdeckte Karte','Face-down card'), ENT_QUOTES, 'UTF-8').'" viewBox="0 0 169.075 244.64" style="--angle:'.$angle.'deg;--lift:'.$lift.'px"><use href="assets/cards/svg-cards.svg#'.$symbol.'"/></svg>';
 }
 ?>
 <!doctype html>
@@ -146,7 +194,7 @@ function humanCard(?array $card, int $i, int $count): void {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Web Skat AI</title>
-    <link rel="stylesheet" href="assets/css/style.css?v=0.9.4.7">
+    <link rel="stylesheet" href="assets/css/style.css?v=0.9.5">
 <style>
 .human-bubble { background:#f7e8c5; color:#392c18; border:1px solid #c6aa72; border-radius:14px; padding:8px 14px; width:max-content; max-width:95%; margin:4px auto; text-align:center; font-size:14px; }
 .human-bubble p { margin:0 0 5px; }
@@ -166,6 +214,13 @@ function humanCard(?array $card, int $i, int $count): void {
 .pressed-skat > div svg.card:first-child { position:absolute !important; left:5px; top:10px; transform:rotate(-17deg) !important; }
 .pressed-skat > div svg.card + svg.card { position:absolute !important; left:23px; top:4px; transform:rotate(14deg) !important; }
 .pressed-skat svg.card { width:46px !important; height:auto !important; margin:0 !important; transform:none !important; position:static !important; }
+.human-active h2 { color:#ffe18a; }
+#humanHand .playable { cursor:pointer; }
+#humanHand .playable:hover, #humanHand .playable:focus-visible { outline:3px solid #e6b83d; filter:brightness(1.12); }
+#humanTrick { display:flex; justify-content:center; align-items:center; min-height:110px; gap:0; }
+.table-play { display:flex; flex-direction:column; align-items:center; margin:0 -6px; }
+.table-play svg.card { width:82px !important; height:auto !important; margin:0 !important; transform:rotate(var(--rotation)) !important; position:static !important; }
+.table-play span { font-size:12px; }
 </style>
 </head>
 <body>
@@ -175,11 +230,11 @@ function humanCard(?array $card, int $i, int $count): void {
             <div class="table">
                 <div class="opponents">
                     <?php foreach ([1,2] as $p): ?>
-                    <section class="bot-seat" id="seat<?= $p ?>">
+                    <section class="bot-seat <?= $playing && $state['turn']===$p ? 'human-active' : '' ?>" id="seat<?= $p ?>">
                         <?php if ($skatOwner===$p): ?><div class="pressed-skat" aria-label="<?= humanText('Gedrückter Skat','Discarded skat') ?>"><span>Skat</span><div><?php humanCard(null,0,2); humanCard(null,1,2); ?></div></div><?php endif; ?>
                         <h2>Bot <?= $p+1 ?> · <?= $positions[($p-$auction['dealer']+2+3)%3] ?></h2>
-                        <div class="hand"><?php for ($i=0;$i<10;$i++) humanCard(null,$i,10); ?></div>
-                        <?php if ($auction['log'] && end($auction['log'])['player']===$p): ?>
+                        <div class="hand"><?php for ($i=0,$n=$playing?count($state['hands'][$p]):10;$i<$n;$i++) humanCard(null,$i,$n); ?></div>
+                        <?php if (!$auction['done'] && $auction['log'] && end($auction['log'])['player']===$p): ?>
                         <?php if ($auction['log']): $last=end($auction['log']); ?>
                         <div class="human-bubble" id="auctionDisplay"><p id="auctionLive"><?= $last['player']===0 ? humanText('Mensch','Human') : 'Bot '.($last['player']+1) ?>: <?= tr(['bid'=>'reizt','hold'=>'hält','pass'=>'passt'][$last['action']]) ?> <?= $last['value'] ?: '' ?></p></div>
                         <?php endif; ?>
@@ -190,11 +245,21 @@ function humanCard(?array $card, int $i, int $count): void {
                 <section class="skat">
                     <div class="center-cards">
                         <div id="skatBox" <?= ($discarding || $skatOwner !== null) ? 'hidden' : '' ?> style="<?= ($discarding || $skatOwner !== null) ? 'display:none' : '' ?>"><span>Skat</span><div id="skat"><?php humanCard(null,0,2); humanCard(null,1,2); ?></div></div>
-                        <div id="trick"></div>
+                        <div id="humanTrick">
+                        <?php foreach ($visibleTrick as $i=>$play): ?>
+                            <div class="table-play" style="--rotation:<?= [-12,0,12][$i] ?>deg">
+                                <span><?= $play['player']===0 ? humanText('Mensch','Human') : 'Bot '.($play['player']+1) ?></span>
+                                <?php humanCard($play['card'],0,1); ?>
+                            </div>
+                        <?php endforeach; ?>
+                        </div>
+                        <?php if ($completedTrick): $lastTrick=$state['history'][count($state['history'])-1]; ?>
+                        <div class="human-bubble"><?= humanText('Stich an','Trick to') ?> <?= $lastTrick['winner']===0 ? humanText('Mensch','Human') : 'Bot '.($lastTrick['winner']+1) ?></div>
+                        <?php endif; ?>
 
                     </div>
                 </section>
-                <section class="bot-seat" id="seat0">
+                <section class="bot-seat <?= $playing && $state['turn']===0 ? 'human-active' : '' ?>" id="seat0">
                     <?php if ($skatOwner===0): ?><div class="pressed-skat" aria-label="<?= humanText('Gedrückter Skat','Discarded skat') ?>"><span>Skat</span><div><?php humanCard(null,0,2); humanCard(null,1,2); ?></div></div><?php endif; ?>
                     <h2><?= humanText('Mensch','Human') ?> · <?= $positions[(2-$auction['dealer']+3)%3] ?></h2>
                     <?php if (!$auction['done'] && $turn===0): ?>
@@ -242,8 +307,8 @@ function humanCard(?array $card, int $i, int $count): void {
                         </select>
                         <button name="action" value="contract"><?= humanText('Ansagen','Declare') ?></button>
                     </form>
-                    <?php elseif (($contract['phase'] ?? null)==='declared'): ?>
-                    <div class="human-bubble" role="status"><?= humanText('Angesagt:','Declared:') ?> <?= humanText(['C'=>'Kreuz','S'=>'Pik','H'=>'Herz','D'=>'Karo','grand'=>'Grand','null'=>'Null'][$contract['mode']],['C'=>'Clubs','S'=>'Spades','H'=>'Hearts','D'=>'Diamonds','grand'=>'Grand','null'=>'Null'][$contract['mode']]) ?> <?= $contract['hand'] ? 'Hand' : '' ?></div>
+                    <?php elseif ($playing): ?>
+                    <div class="human-bubble" role="status"><?= humanText('Angesagt:','Declared:') ?> <?= humanText(['C'=>'Kreuz','S'=>'Pik','H'=>'Herz','D'=>'Karo','grand'=>'Grand','null'=>'Null'][$contract['mode']],['C'=>'Clubs','S'=>'Spades','H'=>'Hearts','D'=>'Diamonds','grand'=>'Grand','null'=>'Null'][$contract['mode']]) ?> <?= $contract['hand'] ? 'Hand' : '' ?> · <?= $state['finished'] ? humanText('Spiel beendet','Game finished') : ($state['turn']===0 ? humanText('Du bist am Zug','Your turn') : 'Bot '.($state['turn']+1)) ?></div>
                     <?php endif; ?>
                     <?php if (($contract['phase'] ?? null)==='choice'): ?>
                     <form method="post" class="human-bubble game-controls">
@@ -270,11 +335,20 @@ function humanCard(?array $card, int $i, int $count): void {
                         </div>
                     </form>
                     <?php else: ?>
-                    <div class="hand" id="humanHand"><?php foreach ($hand as $i=>$card) humanCard($card,$i,count($hand)); ?></div>
+                    <div class="hand" id="humanHand"><?php foreach ($hand as $i=>$card) humanCard($card,$i,count($hand),in_array($card['id'],$legal,true)); ?></div>
                     <?php endif; ?>
                 </section>
             </div>
         </div>
+        <?php if ($playing && !$state['finished']): ?>
+        <form method="post" action="index.php" id="playForm" hidden>
+            <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf) ?>">
+            <input type="hidden" name="game" value="<?= htmlspecialchars($_SESSION['human_speech_id']) ?>">
+            <input type="hidden" name="revision" value="<?= count($moves) ?>">
+            <input type="hidden" name="action" value="<?= $state['turn']===0?'play':'botplay' ?>">
+            <input type="hidden" name="card" id="playCard">
+        </form>
+        <?php endif; ?>
         <aside class="scoreboard">
             <nav aria-label="Language" style="text-align:right;font-size:12px"><a href="?lang=de">Deutsch</a> | <a href="?lang=en">English</a></nav>
             <fieldset class="play-mode">
@@ -292,6 +366,11 @@ function humanCard(?array $card, int $i, int $count): void {
                 <button type="submit"><?= tr('Neue Partie') ?></button>
             </form>
             <h2><?= tr('Spielübersicht') ?></h2>
+            <?php if ($playing): ?>
+            <p><?= humanText('Stiche','Tricks') ?>: <?= count($state['history']) ?>/10</p>
+            <?php foreach ($state['points'] as $p=>$points): ?>
+            <p><?= $p===0?humanText('Mensch','Human'):'Bot '.($p+1) ?>: <?= $points ?></p>
+            <?php endforeach; endif; ?>
             <p><?= tr('Reizwert') ?>: <?= $auction['bid'] ?></p>
             <?php if ($auction['done']): ?>
                 <p role="status"><?= $auction['winner']===null ? humanText('Alle passen','All pass') : tr('Alleinspieler:').' '.($auction['winner']===0 ? humanText('Mensch','Human') : 'Bot '.($auction['winner']+1)) ?></p>
@@ -308,7 +387,7 @@ function humanCard(?array $card, int $i, int $count): void {
             <?php endforeach; ?></details>
         </aside>
     </div>
-    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.4.7 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
+    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.5 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
 </main>
 <script>
 document.getElementById('botMode').addEventListener('change', () => location.href='?play=bot');
@@ -345,7 +424,7 @@ try { fresh=sessionStorage.getItem('skat-human-spoken')!==speechKey; sessionStor
 if (fresh) {
     if (speechState.phase==='declared') {
         const names=english?{C:'Clubs',S:'Spades',H:'Hearts',D:'Diamonds',grand:'Grand',null:'Null'}:{C:'Kreuz',S:'Pik',H:'Herz',D:'Karo',grand:'Grand',null:'Null'};
-        speakHuman((english?'I play ':'Ich spiele ')+names[speechState.mode]+(speechState.hand?' Hand':''));
+        speakHuman((english?'I play ':'Ich spiele ')+names[speechState.mode]+(speechState.hand?' Hand':''),speechState.winner);
     } else if (!speechState.done && last) {
         const words=english?{bid:'bids',hold:'holds',pass:'passes'}:{bid:'reizt',hold:'hält',pass:'passt'};
         speakHuman((last.player===0?(english?'Human':'Mensch'):'Bot '+(last.player+1))+' '+words[last.action]+(last.action==='pass'?'':' '+last.value),last.player);
@@ -383,6 +462,25 @@ if (contractMode) {
     }
     contractMode.addEventListener('change',sortContract);
     sortContract();
+}
+const playForm = document.getElementById('playForm');
+if (playForm) {
+    let submitted=false;
+    function submitCard(card) {
+        if (submitted) return;
+        submitted=true;
+        document.getElementById('playCard').value=card;
+        playForm.requestSubmit();
+    }
+    document.querySelectorAll('#humanHand .playable').forEach(card=>{
+        card.addEventListener('click',()=>submitCard(card.getAttribute('aria-label')));
+        card.addEventListener('keydown',e=>{
+            if (e.key==='Enter'||e.key===' ') { e.preventDefault(); submitCard(card.getAttribute('aria-label')); }
+        });
+    });
+    if (playForm.elements.namedItem('action').value==='botplay') {
+        setTimeout(()=>submitCard(''),<?= $completedTrick ? 1800 : 1100 ?>);
+    }
 }
 const discardForm = document.getElementById('discardForm');
 if (discardForm) {
