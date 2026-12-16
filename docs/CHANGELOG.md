@@ -189,3 +189,6 @@ Stichgewinner-Meldung goldgelb mit dunkler Fettschrift; übrige Meldungen unver�
 
 ## 0.9.5.11 – Letzter Stich
 Menschlich gewonnene Stiche sofort aus Tischmitte entfernen. Dialog Letzter Stich zeigt drei Karten, Spieler, Gewinner und Augen aus aktueller Replay-Historie. Automatischer Bot-Zug wartet bei offenem Dialog. Browserabnahme offen.
+
+## 0.9.6.0 – Asynchroner Mensch-Modus
+Fetch POST mit X-Skat-Async, JSON-Hülle um serverseitig gerenderte HTML-Ansicht. Main-Bereich wird ohne Dokumentnavigation ersetzt; externe human.js initialisiert Interaktionen und verwaltet Timer, verhindert parallele POSTs. Fehler führen zu GET-Reload ohne POST-Wiederholung. Noch keine feingranulare DOM-Aktualisierung oder reine Zustands-API. Browser-/Systemabnahme offen.
