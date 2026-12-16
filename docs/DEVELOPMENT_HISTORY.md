@@ -22,3 +22,5 @@ Rekonstruktion aus bisherigen Projektgesprächen und abrufbaren Commit-Metadaten
 
 ## 0.9.0 – 16.12.2026
 Separater Mensch-Modus mit serverseitiger Kartenverteilung, eigener Sitzungspartie, verdeckten Gegnerkarten und Skat, Sprachwahl und Kartengrößenregler. Bot-Partie bleibt separat erhalten. Reizen und Ausspielen noch nicht implementiert. Lokale Abnahme ausstehend.
+
+Abnahme 0.9.0: Nutzer meldet am 16.12.2026 „alles in ordnung“. Funktionale Browserabnahme bestätigt; separate Sicherheitsprüfung nicht nachgewiesen.
