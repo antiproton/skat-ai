@@ -126,3 +126,6 @@ Zweite Kartenauswahl löst unmittelbar das serverseitig validierte Drücken aus;
 
 ## 0.9.3.3 – Meldung zur Spielansage
 Nach dem Drücken oder der Handwahl erscheint am menschlichen Spielerplatz die Meldung „Zur Spielansage“. Browserabnahme offen; eigentliche Spielansage folgt separat.
+
+## 0.9.3.4 – Zurück
+Vor der Spielansage kann der Mensch zur Auswahl der zwölf Karten bzw. bei Handwahl zur Aufnahmeentscheidung zurückkehren. Browserabnahme offen.
