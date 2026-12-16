@@ -135,3 +135,6 @@ Zwei Schaltflächen Zurück/Spielansage; separate Auswahlphase für sechs Grunds
 
 ## 0.9.4.1 – Handkartensortierung
 Sortierung in allen menschlichen Spielphasen; bei Spielartwahl dynamische Trumpf- und Rangsortierung ohne Neuladen. Null mit eigener Rangfolge. Browserabnahme offen.
+
+## 0.9.4.2 – Direkter Rücksprung
+Zurück aus der Spielartwahl führt direkt zur Drückphase bzw. bei Hand zur Aufnahmeentscheidung statt zum Zwischenfenster. Browserabnahme offen.
