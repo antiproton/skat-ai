@@ -174,3 +174,6 @@ Benutzerpräzisierung: Pfeile an ausgespielten Karten zeigen die Herkunft vom je
 
 ## 0.9.5.6 – Kompakte Eckablage
 Skat und gewonnene Stiche als kleine, nahezu deckungsgleiche Kartenstapel rechts am Spielerplatz, bei beiden Ablagen vertikal untereinander. Browserabnahme offen.
+
+## 0.9.5.7 – Menschliche Eckablage
+Skat und Stichstapel am menschlichen Sitz unten rechts verankert; Bot-Ablagen unverändert. Browserabnahme offen.
