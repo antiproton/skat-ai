@@ -9,3 +9,5 @@ Nächste Phase: 0.9.0 Modus Mensch gegen zwei Bots und verdeckte Karten; 0.9.1 i
 Forschung parallel: Memory MC unabhängig validieren, stärkere Gegner, Reizselektion, adaptive und evolutionäre Verfahren, neue Hardware benchmarken.
 
 0.9.0 implementiert, Abnahme ausstehend. Nächster Schritt: interaktives Reizen.
+
+0.9.1 Kernfunktion implementiert; Browserabnahme, Sprachausgabe und wandernde Sprechblasen offen.
