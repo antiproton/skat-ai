@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.7.11
+ * Version:             0.7.12
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -20,6 +20,7 @@ let autoStartTimer = null;
 let auctionPos = 0;
 let auctionDone = !auction.automatic;
 let announcing = false;
+let skatPhase = 0;
 const contractName = document.getElementById('actualMode').textContent;
 const auctionLive = document.getElementById('auctionLive');
 const auctionHistory = document.getElementById('auctionHistory');
@@ -31,13 +32,13 @@ function moveAuction(player) {
 }
 function interval() {
     const speed = Number(document.getElementById('gameSpeed').value);
-    return announcing ? Math.max(2500, speed) : auctionDone ? speed : Math.max(soundEnabled ? 1800 : 1000, speed);
+    return skatPhase ? Math.max(2500, speed) : announcing ? Math.max(2500, speed) : auctionDone ? speed : Math.max(soundEnabled ? 1800 : 1000, speed);
 }
 const protocolId = auction.id;
 const progressKey = 'skat-ai-progress:' + protocolId;
 function saveProgress() {
     try {
-        localStorage.setItem(progressKey, JSON.stringify({pos, auctionPos, auctionDone}));
+        localStorage.setItem(progressKey, JSON.stringify({pos, auctionPos, auctionDone, skatPhase}));
     } catch (error) {
         // Browserspeicher nicht verfügbar.
     }
@@ -47,6 +48,7 @@ try {
     if (saved && Number.isInteger(saved.pos) && saved.pos >= 0 && saved.pos < frames.length &&
         Number.isInteger(saved.auctionPos) && saved.auctionPos >= 0 && saved.auctionPos <= auction.log.length + 1) {
         pos = saved.pos;
+        skatPhase = [0,1,2].includes(saved.skatPhase) ? saved.skatPhase : 0;
         auctionPos = saved.auctionPos;
         auctionDone = !auction.automatic || saved.auctionDone === true;
     }
@@ -92,12 +94,15 @@ function renderHand(hand, player, mode) {
 function render() {
     saveProgress();
     const skatBox = document.getElementById('skatBox');
-    const destination = auctionDone && auction.winner !== null ? document.getElementById('seat' + auction.winner) : document.querySelector('.center-cards');
+    const destination = auctionDone && !skatPhase && auction.winner !== null ? document.getElementById('seat' + auction.winner) : document.querySelector('.center-cards');
+    if (skatPhase) announcing = true;
     if (skatBox.parentElement !== destination) destination.prepend(skatBox);
     const s=frames[pos];
+    const original = auction.originalDeal;
+    const visibleHands = original && (!auctionDone || skatPhase === 1) ? original.hands : s.hands;
     document.getElementById('auctionDisplay').hidden = !auction.automatic || (auctionDone && !auction.passed && !announcing);
     document.getElementById('trickTitle').hidden = true;
-    document.getElementById('trick').hidden = !auctionDone || auction.passed || s.finished;
+    document.getElementById('trick').hidden = !auctionDone || !!skatPhase || auction.passed || s.finished;
     if (auctionDone && auction.passed) {
         auctionHome.prepend(auctionDisplay);
         auctionLive.textContent = 'Alle drei Bots passen – neue Partie erforderlich';
@@ -106,12 +111,13 @@ function render() {
     notice.hidden = !auctionDone || auction.passed || s.finished;
     document.getElementById('contractNoticeName').textContent = contractName;
     document.getElementById('contractNoticePlayer').textContent = auctionDone && auction.winner !== null ? 'Alleinspieler: Bot ' + (auction.winner + 1) : '';
-    s.hands.forEach((h,p)=> {
+    visibleHands.forEach((h,p)=> {
         document.getElementById('seat' + p).classList.toggle('declarer', auctionDone && !auction.passed && auction.winner === p);
         renderHand(h, p, auctionDone ? auction.mode : null);
         document.getElementById('label' + p).textContent = 'Bot ' + (p + 1) + (auctionDone && s.turn === p ? ' · am Zug' : '');
     });
-    document.getElementById('skat').replaceChildren(...s.skat.map(c=>card(c,!s.finished || auction.passed)));
+    document.getElementById('skat').replaceChildren(...(original && (!auctionDone || skatPhase === 1) ? original.skat : s.skat).map(c=>card(c, !skatPhase && (!auctionDone || auction.passed || !original || auction.hand))));
+    skatBox.querySelector('span').textContent = skatPhase === 1 ? 'Aufgedeckter Skat' : auctionDone && !auction.hand && original ? 'Gedrückte Karten' : 'Skat';
     const last=s.history[s.history.length-1],plays=s.trick.length?s.trick:(last?last.plays:[]);
     document.getElementById('trick').replaceChildren(...plays.map(p=> {
         const el=document.createElement('span');el.append(card(p.card),document.createTextNode('Bot '+(p.player+1)));return el;
@@ -256,6 +262,19 @@ function pause() {
     }
 }
 function step() {
+    if (skatPhase === 1) {
+        skatPhase = 2;
+        auctionLive.textContent = 'Bot ' + (auction.winner + 1) + ' drückt diese Karten';
+        render();
+        return;
+    }
+    if (skatPhase === 2) {
+        skatPhase = 0;
+        auctionLive.textContent = 'Ich spiele ' + contractName + '.';
+        speakAuction({player: auction.winner}, auctionLive.textContent);
+        render();
+        return;
+    }
     if (announcing) {
         if (soundEnabled && speech.speaking) return;
         announcing = false;
@@ -283,6 +302,13 @@ function step() {
         announcing = !auction.passed && auction.winner !== null;
         if (announcing) {
             auctionHistory.replaceChildren();
+            if (auction.originalDeal && !auction.hand) {
+                skatPhase = 1;
+                auctionLive.textContent = 'Bot ' + (auction.winner + 1) + ' nimmt den Skat auf';
+                render();
+                if (timer !== null) { clearInterval(timer); timer = setInterval(step, interval()); }
+                return;
+            }
             auctionLive.textContent = 'Ich spiele ' + contractName + '.';
             speakAuction({player: auction.winner}, auctionLive.textContent);
         }
