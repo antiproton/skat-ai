@@ -3,7 +3,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 16.12.2026
- * Version: 0.9.0
+ * Version: 0.9.1
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -13,17 +13,46 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     http_response_code(404);
     exit;
 }
+require_once __DIR__.'/engine/human_auction.php';
 $_SESSION['human_csrf'] ??= bin2hex(random_bytes(32));
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!is_string($_POST['csrf'] ?? null) || !hash_equals($_SESSION['human_csrf'], $_POST['csrf'])) {
         http_response_code(403);
         exit;
     }
-    unset($_SESSION['human_deal']);
+    $action = $_POST['action'] ?? 'new';
+    if ($action === 'new') {
+        unset($_SESSION['human_deal'], $_SESSION['human_auction'], $_SESSION['human_limits']);
+        $_SESSION['human_dealer'] = (($_SESSION['human_dealer'] ?? 2)+1)%3;
+    } else {
+        $s = &$_SESSION['human_auction'];
+        if (!is_array($s) || $s['done'] || (string)count($s['log']) !== ($_POST['revision'] ?? '')) {
+            http_response_code(409);
+            exit;
+        }
+        $p = HumanAuction::turn($s);
+        if ($action === 'bot' && $p !== 0) {
+            $actions = HumanAuction::actions($s);
+            $action = count($actions)>1 && $_SESSION['human_limits'][$p]>=HumanAuction::value($s) ? $actions[0] : 'pass';
+        } elseif ($p !== 0 || !is_string($action)) {
+            http_response_code(400);
+            exit;
+        }
+        try { HumanAuction::act($s,$p,$action); }
+        catch (InvalidArgumentException $e) { http_response_code(400); exit; }
+    }
     header('Location: index.php', true, 303);
     exit;
 }
 $_SESSION['human_deal'] ??= SkatCards::deal();
+$_SESSION['human_dealer'] ??= 2;
+$_SESSION['human_auction'] ??= HumanAuction::start($_SESSION['human_dealer']);
+$_SESSION['human_limits'] ??= [0, SkatBidding::evaluate($_SESSION['human_deal']['hands'][1])['limit'], SkatBidding::evaluate($_SESSION['human_deal']['hands'][2])['limit']];
+$auction = $_SESSION['human_auction'];
+$turn = HumanAuction::turn($auction);
+$next = HumanAuction::value($auction);
+$actions = HumanAuction::actions($auction);
+$positions = [humanText('Vorhand','Forehand'),humanText('Mittelhand','Middlehand'),humanText('Hinterhand','Rearhand')];
 $hand = $_SESSION['human_deal']['hands'][0];
 $csrf = $_SESSION['human_csrf'];
 session_write_close();
@@ -47,7 +76,7 @@ function humanCard(?array $card, int $i, int $count): void {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Web Skat AI</title>
-    <link rel="stylesheet" href="assets/css/style.css?v=0.9.0">
+    <link rel="stylesheet" href="assets/css/style.css?v=0.9.1">
 </head>
 <body>
 <main>
@@ -57,7 +86,7 @@ function humanCard(?array $card, int $i, int $count): void {
                 <div class="opponents">
                     <?php foreach ([1,2] as $p): ?>
                     <section class="bot-seat" id="seat<?= $p ?>">
-                        <h2>Bot <?= $p+1 ?></h2>
+                        <h2>Bot <?= $p+1 ?> · <?= $positions[($p-$auction['dealer']+2+3)%3] ?></h2>
                         <div class="hand"><?php for ($i=0;$i<10;$i++) humanCard(null,$i,10); ?></div>
                     </section>
                     <?php endforeach; ?>
@@ -66,10 +95,13 @@ function humanCard(?array $card, int $i, int $count): void {
                     <div class="center-cards">
                         <div id="skatBox"><span>Skat</span><div id="skat"><?php humanCard(null,0,2); humanCard(null,1,2); ?></div></div>
                         <div id="trick"></div>
+                        <?php if ($auction['log']): $last=end($auction['log']); ?>
+                        <div id="auctionDisplay"><p id="auctionLive"><?= $last['player']===0 ? humanText('Mensch','Human') : 'Bot '.($last['player']+1) ?>: <?= tr(['bid'=>'reizt','hold'=>'hält','pass'=>'passt'][$last['action']]) ?> <?= $last['value'] ?: '' ?></p></div>
+                        <?php endif; ?>
                     </div>
                 </section>
                 <section class="bot-seat" id="seat0">
-                    <h2><?= humanText('Mensch','Human') ?></h2>
+                    <h2><?= humanText('Mensch','Human') ?> · <?= $positions[(2-$auction['dealer']+3)%3] ?></h2>
                     <div class="hand"><?php foreach ($hand as $i=>$card) humanCard($card,$i,10); ?></div>
                 </section>
             </div>
@@ -90,10 +122,29 @@ function humanCard(?array $card, int $i, int $count): void {
                 <button type="submit"><?= tr('Neue Partie') ?></button>
             </form>
             <h2><?= tr('Spielübersicht') ?></h2>
-            <p role="status"><?= humanText('Karten verteilt. Interaktives Reizen folgt in Version 0.9.1.','Cards dealt. Interactive bidding follows in version 0.9.1.') ?></p>
+            <p><?= tr('Reizwert') ?>: <?= $auction['bid'] ?></p>
+            <?php if ($auction['done']): ?>
+                <p role="status"><?= $auction['winner']===null ? humanText('Alle passen','All pass') : tr('Alleinspieler:').' '.($auction['winner']===0 ? humanText('Mensch','Human') : 'Bot '.($auction['winner']+1)) ?></p>
+                <p><?= humanText('Skataufnahme folgt in 0.9.2.','Skat pickup follows in 0.9.2.') ?></p>
+            <?php else: ?>
+                <p role="status"><?= $turn===0 ? humanText('Du bist am Zug','Your turn') : 'Bot '.($turn+1) ?></p>
+                <form method="post" id="bidForm" action="index.php" class="game-controls">
+                    <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf) ?>">
+                    <input type="hidden" name="revision" value="<?= count($auction['log']) ?>">
+                    <?php if ($turn===0): foreach ($actions as $action): ?>
+                        <button name="action" value="<?= $action ?>"><?= $action==='pass' ? humanText('Passen','Pass') : ($action==='bid' ? humanText('Reizen','Bid') : humanText('Halten','Hold')).' '.$next ?></button>
+                    <?php endforeach; else: ?>
+                        <input type="hidden" name="action" value="bot">
+                    <?php endif; ?>
+                </form>
+            <?php endif; ?>
+            <details><summary><?= tr('Reizprotokoll') ?></summary>
+            <?php foreach ($auction['log'] as $entry): ?>
+                <p><?= $entry['player']===0 ? humanText('Mensch','Human') : 'Bot '.($entry['player']+1) ?>: <?= tr(['bid'=>'reizt','hold'=>'hält','pass'=>'passt'][$entry['action']]) ?> <?= $entry['value'] ?: '' ?></p>
+            <?php endforeach; ?></details>
         </aside>
     </div>
-    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.0 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
+    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.1 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
 </main>
 <script>
 document.getElementById('botMode').addEventListener('change', () => location.href='?play=bot');
@@ -107,6 +158,9 @@ function resize() {
 try { size.value=localStorage.getItem('skat-card-size') || '100'; } catch (e) {}
 size.addEventListener('input',resize);
 resize();
+<?php if (!$auction['done'] && $turn!==0): ?>
+setTimeout(() => document.getElementById('bidForm').submit(), 1000);
+<?php endif; ?>
 </script>
 </body>
 </html>
