@@ -129,3 +129,6 @@ Nach dem Drücken oder der Handwahl erscheint am menschlichen Spielerplatz die M
 
 ## 0.9.3.4 – Zurück
 Vor der Spielansage kann der Mensch zur Auswahl der zwölf Karten bzw. bei Handwahl zur Aufnahmeentscheidung zurückkehren. Browserabnahme offen.
+
+## 0.9.4 – Spielansage
+Zwei Schaltflächen Zurück/Spielansage; separate Auswahlphase für sechs Grundspielarten, serverseitig validierte Auswahl und Speicherung. Reizwertprüfung, Zusatzansagen, Spielbeginn und Browserabnahme noch offen.
