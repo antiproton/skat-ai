@@ -138,3 +138,6 @@ Sortierung in allen menschlichen Spielphasen; bei Spielartwahl dynamische Trumpf
 
 ## 0.9.4.2 – Direkter Rücksprung
 Zurück aus der Spielartwahl führt direkt zur Drückphase bzw. bei Hand zur Aufnahmeentscheidung statt zum Zwischenfenster. Browserabnahme offen.
+
+## 0.9.4.3 – Spielartwahl ohne Zurück
+Benutzerkorrektur: Zurück entfällt ausschließlich in der Spielartwahl, einschließlich serverseitigem Rücksprung. Vorheriges Fenster behält Zurück und Spielansage. Ersetzt 0.9.4.2; Browserabnahme offen.
