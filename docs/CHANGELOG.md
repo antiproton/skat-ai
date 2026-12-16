@@ -195,3 +195,9 @@ Fetch POST mit X-Skat-Async, JSON-Hülle um serverseitig gerenderte HTML-Ansicht
 
 ## 0.9.6.1 – AJAX-Fehlerkorrektur
 Lokale Abnahme 0.9.6.0 meldete Verbindungsfehler. Im Quellcode gefunden: Formularfelder namens action können form.action verdecken und falsche Fetch-URL erzeugen. Ziel aus getAttribute auflösen, JSON-Content-Type prüfen und konkrete Fehler anzeigen. Ursache des beobachteten Fehlers noch nicht durch Browser-Netzwerkprotokoll bestätigt. Erneute Abnahme offen.
+
+## 0.9.6.2 – Reizgewinner hervorheben
+Alleinspieler im Mensch-Modus nach Abschluss des Reizens mit goldener Sitzumrandung, kräftigem goldfarbenem Namen und Stern dauerhaft kennzeichnen. Bei eingepasstem Spiel keine Markierung. Browserabnahme offen.
+
+## 0.9.6.3 – Spielart dauerhaft anzeigen
+Angesagte Spielart inklusive Hand-Zusatz am Sitz des Alleinspielers und in der Spielübersicht anzeigen. Deutsche und englische Bezeichnung. Anzeige bleibt bei Zugnavigation bestehen. Browserabnahme offen.
