@@ -102,3 +102,7 @@ Stand: 16.12.2026, vor 0.9.0. Automatisch aus den abrufbaren GitHub-Commit-Metad
 - 2026-12-16T09:24:08Z — [6eec83ec](https://github.com/antiproton/skat-ai/commit/6eec83ece419cfb94a0e9c5b46e65c98584b1c1d) — Compare memory rollout strategy with all previous candidates
 - 2026-12-16T09:39:01Z — [32805b74](https://github.com/antiproton/skat-ai/commit/32805b743febeefa984860c1d3bf43a364ed2efc) — Selectable strategies, per-strategy timing and paired benchmark exports 0.8.8
 - 2026-12-16T09:39:04Z — [f098f37e](https://github.com/antiproton/skat-ai/commit/f098f37e72c31e2569eef5e140997e38e8941999) — Ignore local benchmark output
+## 0.9.0
+- 76036471: human.php, isolierte Kartenansicht.
+- 6e2c4d3a: Modusumschaltung in index.php.
+- 84c6b1b9: Webversion 0.9.0.
