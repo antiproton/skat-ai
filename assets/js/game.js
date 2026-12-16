@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  15.12.2026
- * Version:             0.7.12
+ * Version:             0.7.13
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -243,10 +243,7 @@ function showPlayArrow(player) {
     head.setAttribute('fill', color);
     svg.append(line, head);
     table.append(svg);
-    if (svg.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        svg.animate([{opacity: 0}, {opacity: 1}, {opacity: 1}, {opacity: 0}],
-            {duration: 750});
-    }
+    // Pfeil ohne Blinken oder Überblendung anzeigen.
     arrowTimer = setTimeout(() => svg.remove(), 750);
 }
 function cancelAutoStart() {
