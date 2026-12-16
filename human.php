@@ -3,7 +3,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 16.12.2026
- * Version: 0.9.4.6
+ * Version: 0.9.4.7
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -146,7 +146,7 @@ function humanCard(?array $card, int $i, int $count): void {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Web Skat AI</title>
-    <link rel="stylesheet" href="assets/css/style.css?v=0.9.4.6">
+    <link rel="stylesheet" href="assets/css/style.css?v=0.9.4.7">
 <style>
 .human-bubble { background:#f7e8c5; color:#392c18; border:1px solid #c6aa72; border-radius:14px; padding:8px 14px; width:max-content; max-width:95%; margin:4px auto; text-align:center; font-size:14px; }
 .human-bubble p { margin:0 0 5px; }
@@ -162,9 +162,10 @@ function humanCard(?array $card, int $i, int $count): void {
 .discard-card input:focus-visible + svg { outline:3px solid white; }
 .bot-seat { position:relative; }
 .pressed-skat { position:absolute; right:4px; top:4px; z-index:5; text-align:center; font-size:10px; }
-.pressed-skat > div { display:flex; justify-content:center; padding-right:8px; padding-bottom:5px; }
-.pressed-skat > div svg.card + svg.card { margin-left:-34px !important; transform:translate(8px,5px) !important; }
-.pressed-skat svg.card { width:42px !important; height:auto !important; margin:0 !important; transform:none !important; position:static !important; }
+.pressed-skat > div { position:relative; width:70px; height:76px; }
+.pressed-skat > div svg.card:first-child { position:absolute !important; left:5px; top:10px; transform:rotate(-17deg) !important; }
+.pressed-skat > div svg.card + svg.card { position:absolute !important; left:23px; top:4px; transform:rotate(14deg) !important; }
+.pressed-skat svg.card { width:46px !important; height:auto !important; margin:0 !important; transform:none !important; position:static !important; }
 </style>
 </head>
 <body>
@@ -307,7 +308,7 @@ function humanCard(?array $card, int $i, int $count): void {
             <?php endforeach; ?></details>
         </aside>
     </div>
-    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.4.6 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
+    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.4.7 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
 </main>
 <script>
 document.getElementById('botMode').addEventListener('change', () => location.href='?play=bot');
