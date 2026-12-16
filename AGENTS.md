@@ -12,3 +12,7 @@
 ## Quellcode-Standard
 
 Eigene PHP-, JavaScript-, CSS- und SQL-Dateien: UTF-8 ohne BOM, vier Leerzeichen, lesbare mehrzeilige Formatierung, deutsche Kommentare. Dateikopf: Projekt, Erstellungsdatum, Letzte Bearbeitung, Version, Ersteller: ChatGPT / Dr. R. Urban, Lizenz: MIT. Erstellungsdatum erhalten; Bearbeitungsdatum und Dateiversion bei Änderungen aktualisieren. Fremdassets unverändert lassen.
+
+## Fortlaufende Entwicklungsdokumentation
+
+Bei jeder Entwicklungsstufe die relevanten Dateien unter `docs/` mitführen: Entwicklungsgeschichte, Änderungschronik, Forschungsentscheidungen, Benchmark-Ergebnisse, Architektur, Roadmap und Umgebung. Gemeldete Tests von tatsächlich selbst ausgeführten Tests unterscheiden. Fehlgeschlagene Ansätze erhalten; fehlende historische Daten kennzeichnen. Keine Zugangsdaten veröffentlichen. Lokale Benchmark-Rohdaten nur nach ausdrücklicher Freigabe veröffentlichen.
