@@ -61,3 +61,7 @@ Application development version at the time of writing: **0.7.14**.
 Project code: MIT. Card artwork: [SVG-cards](https://github.com/htdebeer/SVG-cards) by David Bellot, distributed separately under LGPL-2.1; see the notices in `assets/cards/`.
 
 This is an independent research and demonstration project, not an official OpenAI product.
+
+## Development documentation
+
+The [project documentation](docs/DEVELOPMENT_HISTORY.md) records the development history, [commit chronology](docs/CHANGELOG.md), [research decisions](docs/RESEARCH_LOG.md), [benchmarks](docs/BENCHMARK_HISTORY.md), [architecture](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md) and [environment](docs/ENVIRONMENT.md). Historical records are reconstructed where necessary and may be incomplete.
