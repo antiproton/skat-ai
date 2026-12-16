@@ -20,3 +20,6 @@ Mensch: Wahl Aufnahme/Hand, zwölf Karten bei Aufnahme, zwei eindeutige Karten s
 
 ## 0.9.4 – Spielansage
 Zwei Schaltflächen Zurück/Spielansage; separate Auswahlphase für sechs Grundspielarten, serverseitig validierte Auswahl und Speicherung. Reizwertprüfung, Zusatzansagen, Spielbeginn und Browserabnahme noch offen.
+
+## 0.9.5 – Interaktives Ausspielen
+Mensch und Bots spielen über SkatGame; serverseitiger Replay der Zugliste, CSRF, Partie-ID und Zugrevision, nur erlaubte Karten. Bots vorerst Zufallszüge. Stichanzeige und Augen, zehn Stiche; Null-Frühabbruch und Abrechnung noch offen. Browser- und Systemabnahme ausstehend.
