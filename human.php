@@ -3,7 +3,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 16.12.2026
- * Version: 0.9.4
+ * Version: 0.9.4.1
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -114,11 +114,16 @@ if (($contract['phase'] ?? null)==='discard') {
     $hand = array_merge($hand,$_SESSION['human_deal']['skat']);
 }
 $discarding = ($contract['phase'] ?? null)==='discard';
-if ($discarding) {
-    $suitOrder = array_flip(['C','S','H','D']);
-    $rankOrder = array_flip(['A','10','K','Q','J','9','8','7']);
-    usort($hand, static fn($a,$b) => [$suitOrder[$a['suit']],$rankOrder[$a['rank']]] <=> [$suitOrder[$b['suit']],$rankOrder[$b['rank']]]);
-}
+$sortMode = ($contract['phase'] ?? null)==='select' ? 'C' : (($auction['winner']===0) ? ($contract['mode'] ?? '') : '');
+$suitOrder = array_flip(['C','S','H','D']);
+$rankOrder = array_flip($sortMode==='null' ? ['A','K','Q','J','10','9','8','7'] : ['A','10','K','Q','J','9','8','7']);
+$key = static function(array $card) use ($sortMode,$suitOrder,$rankOrder): array {
+    if ($sortMode!=='' && $sortMode!=='null' && $card['rank']==='J') {
+        return [0,$suitOrder[$card['suit']],0];
+    }
+    return [$card['suit']===$sortMode ? 1 : 2,$suitOrder[$card['suit']],$rankOrder[$card['rank']]];
+};
+usort($hand, static fn($a,$b) => $key($a) <=> $key($b));
 $csrf = $_SESSION['human_csrf'];
 session_write_close();
 function humanText(string $de, string $en): string {
@@ -141,7 +146,7 @@ function humanCard(?array $card, int $i, int $count): void {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Web Skat AI</title>
-    <link rel="stylesheet" href="assets/css/style.css?v=0.9.4">
+    <link rel="stylesheet" href="assets/css/style.css?v=0.9.4.1">
 <style>
 .human-bubble { background:#f7e8c5; color:#392c18; border:1px solid #c6aa72; border-radius:14px; padding:8px 14px; width:max-content; max-width:95%; margin:4px auto; text-align:center; font-size:14px; }
 .human-bubble p { margin:0 0 5px; }
@@ -222,7 +227,7 @@ function humanCard(?array $card, int $i, int $count): void {
                     <form method="post" class="human-bubble">
                         <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf) ?>">
                         <p><?= humanText('Spielart wählen','Choose contract') ?></p>
-                        <select name="mode" aria-label="<?= humanText('Spielart','Contract') ?>">
+                        <select id="contractMode" name="mode" aria-label="<?= humanText('Spielart','Contract') ?>">
                             <?php foreach (['C'=>'Kreuz','S'=>'Pik','H'=>'Herz','D'=>'Karo','grand'=>'Grand','null'=>'Null'] as $mode=>$name): ?>
                             <option value="<?= $mode ?>"><?= humanText($name,['C'=>'Clubs','S'=>'Spades','H'=>'Hearts','D'=>'Diamonds','grand'=>'Grand','null'=>'Null'][$mode]) ?></option>
                             <?php endforeach; ?>
@@ -258,7 +263,7 @@ function humanCard(?array $card, int $i, int $count): void {
                         </div>
                     </form>
                     <?php else: ?>
-                    <div class="hand"><?php foreach ($hand as $i=>$card) humanCard($card,$i,count($hand)); ?></div>
+                    <div class="hand" id="humanHand"><?php foreach ($hand as $i=>$card) humanCard($card,$i,count($hand)); ?></div>
                     <?php endif; ?>
                 </section>
             </div>
@@ -295,7 +300,7 @@ function humanCard(?array $card, int $i, int $count): void {
             <?php endforeach; ?></details>
         </aside>
     </div>
-    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.4 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
+    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.4.1 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
 </main>
 <script>
 document.getElementById('botMode').addEventListener('change', () => location.href='?play=bot');
@@ -309,6 +314,30 @@ function resize() {
 try { size.value=localStorage.getItem('skat-card-size') || '100'; } catch (e) {}
 size.addEventListener('input',resize);
 resize();
+const contractMode = document.getElementById('contractMode');
+if (contractMode) {
+    const hand = document.getElementById('humanHand');
+    const suits = ['C','S','H','D'];
+    function sortContract() {
+        const mode = contractMode.value;
+        const ranks = mode==='null' ? ['A','K','Q','J','10','9','8','7'] : ['A','10','K','Q','J','9','8','7'];
+        function key(card) {
+            const id = card.getAttribute('aria-label');
+            const suit = id[0], rank = id.slice(1);
+            if (mode!=='null' && rank==='J') return suits.indexOf(suit);
+            return (suit===mode ? 10 : 50)+suits.indexOf(suit)*8+ranks.indexOf(rank);
+        }
+        const cards = [...hand.querySelectorAll('svg.card')].sort((a,b)=>key(a)-key(b));
+        cards.forEach((card,i)=>{
+            const offset=i-(cards.length-1)/2;
+            card.style.setProperty('--angle',offset*3.5+'deg');
+            card.style.setProperty('--lift',27*(offset/4.5)**2+'px');
+            hand.appendChild(card);
+        });
+    }
+    contractMode.addEventListener('change',sortContract);
+    sortContract();
+}
 const discardForm = document.getElementById('discardForm');
 if (discardForm) {
     const cards = [...discardForm.querySelectorAll('input[type=checkbox]')];
