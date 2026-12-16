@@ -3,7 +3,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 16.12.2026
- * Version: 0.9.6.3
+ * Version: 0.9.6.4
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -249,7 +249,7 @@ if ($async) {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Web Skat AI</title>
-    <link rel="stylesheet" href="assets/css/style.css?v=0.9.6.3">
+    <link rel="stylesheet" href="assets/css/style.css?v=0.9.6.4">
 <style>
 .human-bubble { background:#f7e8c5; color:#392c18; border:1px solid #c6aa72; border-radius:14px; padding:8px 14px; width:max-content; max-width:95%; margin:4px auto; text-align:center; font-size:14px; }
 .human-bubble p { margin:0 0 5px; }
@@ -272,9 +272,9 @@ if ($async) {
 .human-active h2 { color:#ffe18a; }
 #humanHand .playable { cursor:pointer; }
 #humanHand .playable:hover, #humanHand .playable:focus-visible { outline:3px solid #e6b83d; filter:brightness(1.12); }
-#humanTrick { display:flex; justify-content:center; align-items:center; min-height:110px; gap:0; }
+#humanTrick { display:flex; justify-content:center; align-items:center; min-height:165px; gap:0; }
 .table-play { display:flex; flex-direction:column; align-items:center; margin:0 -6px; }
-.table-play svg.card { width:82px !important; height:auto !important; margin:0 !important; transform:rotate(var(--rotation)) !important; position:static !important; }
+.table-play svg.card { width:110px !important; height:auto !important; margin:0 !important; transform:rotate(var(--rotation)) !important; position:static !important; }
 .table-play span { font-size:12px; }
 .won-stack { position:absolute; left:5px; top:5px; z-index:5; text-align:center; font-size:11px; }
 .won-stack > div { position:relative; width:78px; height:75px; }
@@ -521,7 +521,7 @@ if ($async) {
             <?php endforeach; ?></details>
         </aside>
     </div>
-    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.6.3 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
+    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.6.4 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
 </main>
 <script type="application/json" id="humanState"><?= json_encode(['speech'=>json_decode(json_encode([
     'game'=>$_SESSION['human_speech_id'],
@@ -534,7 +534,7 @@ if ($async) {
     'done'=>$auction['done'],
     'next'=>$next
 ], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT),true),'moveCount'=>count($moves),'paused'=>$paused,'completedTrick'=>$completedTrick],JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?></script>
-<script src="assets/js/human.js?v=0.9.6.3" defer></script>
+<script src="assets/js/human.js?v=0.9.6.4" defer></script>
 </body>
 </html>
 <?php
