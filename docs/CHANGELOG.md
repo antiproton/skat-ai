@@ -168,3 +168,6 @@ Rückgängig gemachte Einzelzüge werden serverseitig auf einem LIFO-Stapel gesp
 
 ## 0.9.5.4 – Stichablage und Navigation
 Richtungspfeile an Zurück/Vorwärts. Abgeschlossene Stiche als verdeckter symbolischer Dreikartenstapel links am Gewinner mit Stichanzahl; aktueller Stich mittig. Ablage aus Replay-Historie abgeleitet, daher bei Rück-/Vorwärtsnavigation aktualisiert. Keine Sammelanimation; Browserabnahme offen.
+
+## 0.9.5.5 – Herkunftspfeile
+Benutzerpräzisierung: Pfeile an ausgespielten Karten zeigen die Herkunft vom jeweiligen Sitz (Mensch unten, Bot 2 oben links, Bot 3 oben rechts). Navigation unverändert. Statische Pfeile, Browserabnahme offen.
