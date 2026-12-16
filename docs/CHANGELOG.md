@@ -106,3 +106,8 @@ Stand: 16.12.2026, vor 0.9.0. Automatisch aus den abrufbaren GitHub-Commit-Metad
 - 76036471: human.php, isolierte Kartenansicht.
 - 6e2c4d3a: Modusumschaltung in index.php.
 - 84c6b1b9: Webversion 0.9.0.
+
+## 0.9.1
+- 16ecf838: HumanAuction.
+- ebdb3f44: Interaktive Reizoberfläche.
+- 0dca9595: Versionsnummer.
