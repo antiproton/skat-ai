@@ -141,3 +141,6 @@ Stichgewinner und Spielart/Zugstatus in einem Fenster am menschlichen Sitz zusam
 
 ## 0.9.7.5 – Leicht überlappende Stichkarten
 Parallele Karten im Mensch-Modus mit 18 CSS-Pixeln Überlappung statt 14 Pixeln Abstand. Kartengröße, Reihenfolge und dynamisch berechnete Herkunftspfeile unverändert. Browserabnahme offen.
+
+## 0.9.7.6 – Kleine Bot-Köpfe
+Stilisierte Roboterköpfe (25 CSS-Pixel) neben Bot-Namen in beiden Spielmodi. Farben entsprechend Herkunftspfeilen: Bot 1 blau, Bot 2 orange, Bot 3 violett. CSS-Pseudoelement bleibt bei dynamischer Namensaktualisierung erhalten; Mensch ohne Bot-Symbol. Keine externen Grafikdateien. Browserabnahme offen.
