@@ -144,3 +144,6 @@ Parallele Karten im Mensch-Modus mit 18 CSS-Pixeln Überlappung statt 14 Pixeln 
 
 ## 0.9.7.6 – Kleine Bot-Köpfe
 Stilisierte Roboterköpfe (25 CSS-Pixel) neben Bot-Namen in beiden Spielmodi. Farben entsprechend Herkunftspfeilen: Bot 1 blau, Bot 2 orange, Bot 3 violett. CSS-Pseudoelement bleibt bei dynamischer Namensaktualisierung erhalten; Mensch ohne Bot-Symbol. Keine externen Grafikdateien. Browserabnahme offen.
+
+## 0.9.7.7 – Spielprotokoll als JSON
+Reizprotokoll im Mensch-Modus durch Spielprotokoll mit Reizverlauf, Zugliste und JSON-Download ersetzt; Download auch im Abschlussdialog. Schema web-skat-ai/human-game-protocol, Version 1, mit stabiler zufälliger Partie-ID, Programmversion, UTC-Exportzeit, Positionen, Vertrag, Stichverlauf, Augen und Abrechnung. Erst nach Spielende vollständige Verteilungen, Skat, Bot-Reizgrenzen und legaler Kartenraum je Zug aus Replay exportieren. Während der Partie nur öffentlicher Verlauf und eigene Hand. Ursprüngliche Verteilung wird vor Skataufnahme gespeichert; bei nicht sicher rekonstruierbaren Altpartien null. Keine Sitzungstoken oder Zugangsdaten im Export. Aktiver Zugverlauf, keine verworfenen Varianten. Browser- und Systemabnahme ausstehend.
