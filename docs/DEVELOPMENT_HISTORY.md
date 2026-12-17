@@ -135,3 +135,6 @@ Mensch-Modus: kurze Textpfeile durch SVG-Linien mit Pfeilspitzen von Handbereich
 
 ## 0.9.7.3 – Sichtbare Spielzüge
 Sofortiges Ausblenden menschlich gewonnener Stiche entfernt. Bot-Züge mit 1,8 Sekunden Abstand, vollständiger Stich mindestens 3 Sekunden im normalen Ablauf. Menschlicher Folgezug während Anzeige gesperrt; menschlich gewonnene Stiche anschließend aus Mitte entfernt. Ergebnisdialog nach letztem Stich verzögert. Pausierte Zugnavigation behält Stich sichtbar. Browserabnahme offen.
+
+## 0.9.7.4 – Kombinierte Meldung
+Stichgewinner und Spielart/Zugstatus in einem Fenster am menschlichen Sitz zusammengeführt. Bei abgeschlossenem Stich goldgelb, nach Abräumen menschlich gewonnenen Stichs normaler Status. Keine Änderung der Abrechnung oder Zugzeiten. Browserabnahme offen.
