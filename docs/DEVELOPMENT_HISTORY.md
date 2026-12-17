@@ -129,3 +129,6 @@ Mensch-Modus: automatischer Abschlussdialog nach zehn Stichen oder Einpassen, mi
 
 ## 0.9.7.1 – Alleinspieler-Stern
 Goldene Sitzumrandung und zusätzliche Hervorhebung des Spielernamens entfernt; großer goldener Stern (32 CSS-Pixel) hinter dem Namen kennzeichnet den Alleinspieler. Spielart und aktive Zuganzeige bleiben erhalten. Browserabnahme offen.
+
+## 0.9.7.2 – Lange Herkunftspfeile
+Mensch-Modus: kurze Textpfeile durch SVG-Linien mit Pfeilspitzen von Handbereich zur jeweiligen ausgespielten Karte ersetzt. Geometrie, Strichbreite und Spielerfarben wie Bot-Modus; alle sichtbaren Stichkarten behalten ihre Pfeile. Neu berechnet bei AJAX-Ansicht und Größenänderungen. Browserabnahme offen.
