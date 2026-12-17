@@ -2,7 +2,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 17.12.2026
- * Version: 0.9.7.2
+ * Version: 0.9.7.3
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -145,16 +145,39 @@ function initialize() {
     const resultDialog = document.getElementById('gameResultDialog');
     if (resultDialog) {
         document.getElementById('showGameResult').addEventListener('click',()=>resultDialog.showModal());
-        if (resultDialog.dataset.auto==='1') resultDialog.showModal();
+        if (resultDialog.dataset.auto==='1') {
+            if (state.completedTrick && !state.paused) {
+                later(function openResult() {
+                    if (document.getElementById('lastTrickDialog')?.open) {
+                        later(openResult,200);
+                        return;
+                    }
+                    if (!resultDialog.open) resultDialog.showModal();
+                },3000);
+            } else {
+                resultDialog.showModal();
+            }
+        }
     }
     const lastTrickDialog = document.getElementById('lastTrickDialog');
     document.getElementById('showLastTrick')?.addEventListener('click',()=>lastTrickDialog.showModal());
     const playForm = document.getElementById('playForm');
     if (playForm) {
         let submitted=false;
+        let reviewing=state.completedTrick && !state.paused;
+        if (reviewing) {
+            later(()=>{
+                reviewing=false;
+                if (state.humanWonTrick) {
+                    document.getElementById('humanTrick').replaceChildren();
+                    document.getElementById('currentTrickWinner')?.remove();
+                    drawOriginArrows();
+                }
+            },3000);
+        }
         document.getElementById('undoForm')?.addEventListener('submit',()=>{ submitted=true; });
         function submitCard(card) {
-            if (submitted) return;
+            if (submitted || reviewing) return;
             submitted=true;
             document.getElementById('playCard').value=card;
             playForm.requestSubmit();
@@ -166,7 +189,7 @@ function initialize() {
             });
         });
         if (playForm.elements.namedItem('action').value==='botplay' && !state.paused) {
-            later(function nextBotCard(){ if (lastTrickDialog?.open) { later(nextBotCard,200); return; } submitCard(''); },state.completedTrick ? 2500 : 1100);
+            later(function nextBotCard(){ if (lastTrickDialog?.open) { later(nextBotCard,200); return; } submitCard(''); },state.completedTrick ? 3000 : 1800);
         }
     }
     const discardForm = document.getElementById('discardForm');
