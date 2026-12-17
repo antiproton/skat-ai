@@ -138,3 +138,6 @@ Sofortiges Ausblenden menschlich gewonnener Stiche entfernt. Bot-Züge mit 1,8 S
 
 ## 0.9.7.4 – Kombinierte Meldung
 Stichgewinner und Spielart/Zugstatus in einem Fenster am menschlichen Sitz zusammengeführt. Bei abgeschlossenem Stich goldgelb, nach Abräumen menschlich gewonnenen Stichs normaler Status. Keine Änderung der Abrechnung oder Zugzeiten. Browserabnahme offen.
+
+## 0.9.7.5 – Leicht überlappende Stichkarten
+Parallele Karten im Mensch-Modus mit 18 CSS-Pixeln Überlappung statt 14 Pixeln Abstand. Kartengröße, Reihenfolge und dynamisch berechnete Herkunftspfeile unverändert. Browserabnahme offen.
