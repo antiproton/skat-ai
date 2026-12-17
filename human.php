@@ -3,7 +3,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 17.12.2026
- * Version: 0.9.7.4
+ * Version: 0.9.7.5
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -278,7 +278,7 @@ if ($async) {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Web Skat AI</title>
-    <link rel="stylesheet" href="assets/css/style.css?v=0.9.7.4">
+    <link rel="stylesheet" href="assets/css/style.css?v=0.9.7.5">
 <style>
 .human-bubble { background:#f7e8c5; color:#392c18; border:1px solid #c6aa72; border-radius:14px; padding:8px 14px; width:max-content; max-width:95%; margin:4px auto; text-align:center; font-size:14px; }
 .human-bubble p { margin:0 0 5px; }
@@ -301,7 +301,8 @@ if ($async) {
 .human-active h2 { color:#ffe18a; }
 #humanHand .playable { cursor:pointer; }
 #humanHand .playable:hover, #humanHand .playable:focus-visible { outline:3px solid #e6b83d; filter:brightness(1.12); }
-#humanTrick { display:flex; justify-content:center; align-items:center; min-height:165px; gap:14px; }
+#humanTrick { display:flex; justify-content:center; align-items:center; min-height:165px; gap:0; }
+#humanTrick .table-play + .table-play { margin-left:-18px; }
 .table-play { display:flex; flex-direction:column; align-items:center; margin:0; }
 .table-play svg.card { width:110px !important; height:auto !important; margin:0 !important; transform:none !important; position:static !important; }
 .table-play span { font-size:12px; }
@@ -601,7 +602,7 @@ if ($async) {
             <?php endforeach; ?></details>
         </aside>
     </div>
-    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.7.4 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
+    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.7.5 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
 </main>
 <script type="application/json" id="humanState"><?= json_encode(['speech'=>json_decode(json_encode([
     'game'=>$_SESSION['human_speech_id'],
@@ -614,7 +615,7 @@ if ($async) {
     'done'=>$auction['done'],
     'next'=>$next
 ], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT),true),'moveCount'=>count($moves),'paused'=>$paused,'completedTrick'=>$completedTrick,'humanWonTrick'=>$completedTrick && $lastCompleted['winner']===0],JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?></script>
-<script src="assets/js/human.js?v=0.9.7.4" defer></script>
+<script src="assets/js/human.js?v=0.9.7.5" defer></script>
 </body>
 </html>
 <?php
