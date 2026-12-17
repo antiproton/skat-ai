@@ -23,3 +23,6 @@ Zwei Schaltflächen Zurück/Spielansage; separate Auswahlphase für sechs Grunds
 
 ## 0.9.5 – Interaktives Ausspielen
 Mensch und Bots spielen über SkatGame; serverseitiger Replay der Zugliste, CSRF, Partie-ID und Zugrevision, nur erlaubte Karten. Bots vorerst Zufallszüge. Stichanzeige und Augen, zehn Stiche; Null-Frühabbruch und Abrechnung noch offen. Browser- und Systemabnahme ausstehend.
+
+## 0.9.7.0 – Partieabschluss (17.12.2026)
+Mensch-Modus: automatischer Abschlussdialog nach zehn Stichen oder Einpassen, mit vorhandener SkatSettlement-Abrechnung, Spitzen/Grundwert/Faktor, Überreizung, Schneider/Schwarz, Augen inklusive Skat, Stichprotokoll und Spielpunkten. Neue Skatrunde verteilt neu und wechselt Geber. Skat beenden friert abgeschlossene Partie in Session ein; Ergebnis erneut aufrufbar. Dialog kann zur Zugprüfung geschlossen werden. Keine kumulierte Serienwertung, kein vorzeitiger Nullspielabbruch, keine erneute formale Regelvalidierung der bestehenden Abrechnung. Browser- und Systemabnahme ausstehend.
