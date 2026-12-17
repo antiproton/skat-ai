@@ -216,3 +216,6 @@ Goldene Sitzumrandung und zusätzliche Hervorhebung des Spielernamens entfernt; 
 
 ## 0.9.7.2 – Lange Herkunftspfeile
 Mensch-Modus: kurze Textpfeile durch SVG-Linien mit Pfeilspitzen von Handbereich zur jeweiligen ausgespielten Karte ersetzt. Geometrie, Strichbreite und Spielerfarben wie Bot-Modus; alle sichtbaren Stichkarten behalten ihre Pfeile. Neu berechnet bei AJAX-Ansicht und Größenänderungen. Browserabnahme offen.
+
+## 0.9.7.3 – Sichtbare Spielzüge
+Sofortiges Ausblenden menschlich gewonnener Stiche entfernt. Bot-Züge mit 1,8 Sekunden Abstand, vollständiger Stich mindestens 3 Sekunden im normalen Ablauf. Menschlicher Folgezug während Anzeige gesperrt; menschlich gewonnene Stiche anschließend aus Mitte entfernt. Ergebnisdialog nach letztem Stich verzögert. Pausierte Zugnavigation behält Stich sichtbar. Browserabnahme offen.
