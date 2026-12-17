@@ -15,3 +15,6 @@ Stand 16.12.2026. Ergebnisse aus vom Nutzer gemeldeten lokalen Tests.
 ## Methodik
 
 Identische zufällige Kartenverteilungen pro Vergleich, feste Seeds, keine verdeckten Gegnerkarten als Strategieeingabe. Farb/Grand und Alleinspieler vorgegeben, keine Reizselektion, Gegner zufällig. Kein Nachweis menschlicher Spielstärke. Neue Seeds, gepaarte Signifikanztests und stärkere Gegner erforderlich. Evolutionäres Lernen noch nicht implementiert.
+
+## 0.9.8.0 – Datenbankfundament (17.12.2026)
+Lokale Zielumgebung MariaDB 11.8.10, 127.0.0.1:3307, PHP 8.3.37. SQL-Schema für Strategien, Spieler, Bot-Ratings, Partien mit JSON-Protokoll und Elo-Historie. Drei Zufallsbots mit initial 1000 Elo; Wiederinstallation soll Ratings erhalten. PDO-Verbindung mit privater Konfiguration außerhalb Webroot, lesender separater CLI-Test mit zwei logischen SQL-Abfragen, Budget 20 pro Verbindungsobjekt. Kein globaler Rate-Limiter, IONOS-Limits unbekannt. Keine Spielintegration, keine Live-Elo-Berechnung, Trainingsspeicherung und weitere Tabellen folgen. SQL-Import und lokale Abnahme noch nicht ausgeführt. GitHub Desktop bleibt Synchronisationsweg.
