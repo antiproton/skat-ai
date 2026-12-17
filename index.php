@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
- * Letzte Bearbeitung:  16.12.2026
- * Version:             0.9.0
+ * Letzte Bearbeitung:  17.12.2026
+ * Version:             0.9.7.6
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -59,7 +59,7 @@ $passed = $mode === 'auto' && $winner === null;
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Web Skat AI</title>
-        <link rel="stylesheet" href="assets/css/style.css?v=0.9.0">
+        <link rel="stylesheet" href="assets/css/style.css?v=0.9.7.6">
     </head>
     <body>
         <main>
@@ -69,7 +69,7 @@ $passed = $mode === 'auto' && $winner === null;
                         <div class="opponents">
                             <?php foreach([1,2] as $p):?>
                             <section class="bot-seat" id="seat<?= $p ?>">
-                                <h2 id="label<?= $p ?>">Bot <?= $p + 1 ?></h2>
+                                <h2 class="bot-avatar" id="label<?= $p ?>">Bot <?= $p + 1 ?></h2>
                                 
                                 <div class="hand" id="hand<?= $p ?>">
                                 </div>
@@ -91,7 +91,7 @@ $passed = $mode === 'auto' && $winner === null;
                         </section>
 
                         <section class="bot-seat" id="seat0">
-                        <h2 id="label0">Bot 1</h2>
+                        <h2 class="bot-avatar" id="label0">Bot 1</h2>
                         
                         <div class="hand" id="hand0">
                         </div>
