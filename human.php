@@ -3,7 +3,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 17.12.2026
- * Version: 0.9.7.2
+ * Version: 0.9.7.3
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -200,10 +200,7 @@ if ($playing) {
     }
 }
 $lastCompleted = $playing && $state['history'] ? $state['history'][count($state['history'])-1] : null;
-if ($completedTrick && $lastCompleted['winner']===0) {
-    $visibleTrick=[];
-    $completedTrick=false;
-}
+
 $wonTricks = [0,0,0];
 if ($playing) {
     foreach ($state['history'] as $entry) {
@@ -281,7 +278,7 @@ if ($async) {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Web Skat AI</title>
-    <link rel="stylesheet" href="assets/css/style.css?v=0.9.7.2">
+    <link rel="stylesheet" href="assets/css/style.css?v=0.9.7.3">
 <style>
 .human-bubble { background:#f7e8c5; color:#392c18; border:1px solid #c6aa72; border-radius:14px; padding:8px 14px; width:max-content; max-width:95%; margin:4px auto; text-align:center; font-size:14px; }
 .human-bubble p { margin:0 0 5px; }
@@ -385,7 +382,7 @@ if ($async) {
                         <?php endforeach; ?>
                         </div>
                         <?php if ($completedTrick): $lastTrick=$state['history'][count($state['history'])-1]; ?>
-                        <div class="human-bubble trick-winner"><?= humanText('Stich an','Trick to') ?> <?= $lastTrick['winner']===0 ? humanText('Mensch','Human') : 'Bot '.($lastTrick['winner']+1) ?></div>
+                        <div id="currentTrickWinner" class="human-bubble trick-winner"><?= humanText('Stich an','Trick to') ?> <?= $lastTrick['winner']===0 ? humanText('Mensch','Human') : 'Bot '.($lastTrick['winner']+1) ?></div>
                         <?php endif; ?>
 
                     </div>
@@ -601,7 +598,7 @@ if ($async) {
             <?php endforeach; ?></details>
         </aside>
     </div>
-    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.7.2 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
+    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.7.3 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
 </main>
 <script type="application/json" id="humanState"><?= json_encode(['speech'=>json_decode(json_encode([
     'game'=>$_SESSION['human_speech_id'],
@@ -613,8 +610,8 @@ if ($async) {
     'turn'=>$turn,
     'done'=>$auction['done'],
     'next'=>$next
-], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT),true),'moveCount'=>count($moves),'paused'=>$paused,'completedTrick'=>$completedTrick],JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?></script>
-<script src="assets/js/human.js?v=0.9.7.2" defer></script>
+], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT),true),'moveCount'=>count($moves),'paused'=>$paused,'completedTrick'=>$completedTrick,'humanWonTrick'=>$completedTrick && $lastCompleted['winner']===0],JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?></script>
+<script src="assets/js/human.js?v=0.9.7.3" defer></script>
 </body>
 </html>
 <?php
