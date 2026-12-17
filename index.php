@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  17.12.2026
- * Version:             0.9.7.6
+ * Version:             0.9.8.1
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -45,6 +45,8 @@ if (!isset($_SESSION['skat_game']) || !isset($_SESSION['skat_game']['id'], $_SES
     ];
 }
 $saved = $_SESSION['skat_game'];
+require_once __DIR__ . '/database/ratings.php';
+$botRatings = skatRatingSnapshot($saved['id'], 'bot');
 session_write_close();
 $mode = $saved['mode'];
 $result = $saved['result'];
@@ -59,7 +61,7 @@ $passed = $mode === 'auto' && $winner === null;
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Web Skat AI</title>
-        <link rel="stylesheet" href="assets/css/style.css?v=0.9.7.6">
+        <link rel="stylesheet" href="assets/css/style.css?v=0.9.8.1">
     </head>
     <body>
         <main>
@@ -69,7 +71,7 @@ $passed = $mode === 'auto' && $winner === null;
                         <div class="opponents">
                             <?php foreach([1,2] as $p):?>
                             <section class="bot-seat" id="seat<?= $p ?>">
-                                <h2 class="bot-avatar" id="label<?= $p ?>">Bot <?= $p + 1 ?></h2>
+                                <h2 class="bot-avatar" ><span id="label<?= $p ?>">Bot <?= $p + 1 ?></span> <small class="bot-elo"><?= htmlspecialchars(skatRatingLabel($botRatings[$p])) ?></small></h2>
                                 
                                 <div class="hand" id="hand<?= $p ?>">
                                 </div>
@@ -91,7 +93,7 @@ $passed = $mode === 'auto' && $winner === null;
                         </section>
 
                         <section class="bot-seat" id="seat0">
-                        <h2 class="bot-avatar" id="label0">Bot 1</h2>
+                        <h2 class="bot-avatar" ><span id="label0">Bot 1</span> <small class="bot-elo"><?= htmlspecialchars(skatRatingLabel($botRatings[0])) ?></small></h2>
                         
                         <div class="hand" id="hand0">
                         </div>
