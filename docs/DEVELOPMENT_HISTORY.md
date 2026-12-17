@@ -126,3 +126,6 @@ Ausgespielte Karten gerade und parallel in einer Reihe, 14 Pixel Abstand, keine 
 
 ## 0.9.7.0 – Partieabschluss (17.12.2026)
 Mensch-Modus: automatischer Abschlussdialog nach zehn Stichen oder Einpassen, mit vorhandener SkatSettlement-Abrechnung, Spitzen/Grundwert/Faktor, Überreizung, Schneider/Schwarz, Augen inklusive Skat, Stichprotokoll und Spielpunkten. Neue Skatrunde verteilt neu und wechselt Geber. Skat beenden friert abgeschlossene Partie in Session ein; Ergebnis erneut aufrufbar. Dialog kann zur Zugprüfung geschlossen werden. Keine kumulierte Serienwertung, kein vorzeitiger Nullspielabbruch, keine erneute formale Regelvalidierung der bestehenden Abrechnung. Browser- und Systemabnahme ausstehend.
+
+## 0.9.7.1 – Alleinspieler-Stern
+Goldene Sitzumrandung und zusätzliche Hervorhebung des Spielernamens entfernt; großer goldener Stern (32 CSS-Pixel) hinter dem Namen kennzeichnet den Alleinspieler. Spielart und aktive Zuganzeige bleiben erhalten. Browserabnahme offen.
