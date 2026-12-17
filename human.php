@@ -3,7 +3,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 17.12.2026
- * Version: 0.9.7.1
+ * Version: 0.9.7.2
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -281,7 +281,7 @@ if ($async) {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Web Skat AI</title>
-    <link rel="stylesheet" href="assets/css/style.css?v=0.9.7.1">
+    <link rel="stylesheet" href="assets/css/style.css?v=0.9.7.2">
 <style>
 .human-bubble { background:#f7e8c5; color:#392c18; border:1px solid #c6aa72; border-radius:14px; padding:8px 14px; width:max-content; max-width:95%; margin:4px auto; text-align:center; font-size:14px; }
 .human-bubble p { margin:0 0 5px; }
@@ -314,10 +314,6 @@ if ($async) {
 .won-stack svg.card:nth-child(2) { left:16px; top:4px; transform:rotate(3deg) !important; }
 .won-stack svg.card:nth-child(3) { left:28px; top:9px; transform:rotate(16deg) !important; }
 .table-play { position:relative; }
-.table-play .origin-arrow { position:absolute; z-index:8; color:#ffe18a; font-size:32px; font-weight:bold; line-height:1; text-shadow:0 1px 3px #222; pointer-events:none; }
-.origin-0 .origin-arrow { bottom:-28px; left:calc(50% - 12px); }
-.origin-1 .origin-arrow { top:-24px; left:-15px; }
-.origin-2 .origin-arrow { top:-24px; right:-15px; }
 /* Kompakte Kartenablage in der rechten Spielerecke. */
 .pressed-skat, .won-stack { left:auto; right:5px; top:4px; width:48px; font-size:10px; }
 .pressed-skat + .won-stack { top:67px; }
@@ -334,10 +330,6 @@ if ($async) {
 #seat0 .pressed-skat, #seat0 .won-stack { top:auto; bottom:4px; right:5px; }
 #seat0 .pressed-skat:has(+ .won-stack) { bottom:67px; }
 #seat0 .pressed-skat + .won-stack { top:auto; bottom:4px; }
-/* Herkunftspfeile entlang ihrer Richtung verlängern. */
-.origin-0 .origin-arrow { transform:scaleY(1.45); transform-origin:50% 0; }
-.origin-1 .origin-arrow { transform:rotate(-45deg) scaleX(1.45) rotate(45deg); transform-origin:100% 100%; }
-.origin-2 .origin-arrow { transform:rotate(45deg) scaleX(1.45) rotate(-45deg); transform-origin:0 100%; }
 .human-bubble.trick-winner { background:#e9bd50; color:#382708; border:1px solid #f7d879; font-weight:700; box-shadow:0 2px 6px #0003; }
 #lastTrickDialog { border:1px solid #c6aa72; border-radius:14px; padding:20px; background:#205b43; color:white; text-align:center; max-width:90vw; }
 #lastTrickDialog::backdrop { background:#0008; }
@@ -386,8 +378,7 @@ if ($async) {
                         <div id="skatBox" <?= ($discarding || $skatOwner !== null) ? 'hidden' : '' ?> style="<?= ($discarding || $skatOwner !== null) ? 'display:none' : '' ?>"><span>Skat</span><div id="skat"><?php humanCard(null,0,2); humanCard(null,1,2); ?></div></div>
                         <div id="humanTrick">
                         <?php foreach ($visibleTrick as $i=>$play): ?>
-                            <div class="table-play origin-<?= $play['player'] ?>">
-                                <span class="origin-arrow" aria-hidden="true"><?= ['↑','↘','↙'][$play['player']] ?></span>
+                            <div class="table-play" data-player="<?= $play['player'] ?>">
                                 <span><?= $play['player']===0 ? humanText('Mensch','Human') : 'Bot '.($play['player']+1) ?></span>
                                 <?php humanCard($play['card'],0,1); ?>
                             </div>
@@ -610,7 +601,7 @@ if ($async) {
             <?php endforeach; ?></details>
         </aside>
     </div>
-    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.7.1 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
+    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.7.2 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
 </main>
 <script type="application/json" id="humanState"><?= json_encode(['speech'=>json_decode(json_encode([
     'game'=>$_SESSION['human_speech_id'],
@@ -623,7 +614,7 @@ if ($async) {
     'done'=>$auction['done'],
     'next'=>$next
 ], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT),true),'moveCount'=>count($moves),'paused'=>$paused,'completedTrick'=>$completedTrick],JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?></script>
-<script src="assets/js/human.js?v=0.9.7.1" defer></script>
+<script src="assets/js/human.js?v=0.9.7.2" defer></script>
 </body>
 </html>
 <?php
