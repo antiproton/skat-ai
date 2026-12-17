@@ -2,7 +2,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 17.12.2026
- * Version: 0.9.7.4
+ * Version: 0.9.7.7
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -246,10 +246,10 @@ document.addEventListener('submit', async event => {
         const nextMain = doc.querySelector('main');
         const nextState = doc.getElementById('humanState');
         if (!nextMain || !nextState) throw new Error('Invalid response');
-        const detailsOpen = document.querySelector('.scoreboard details')?.open;
+        const detailsOpen = document.getElementById('gameProtocol')?.open;
         document.querySelector('main').replaceWith(nextMain);
         document.getElementById('humanState').textContent = nextState.textContent;
-        if (detailsOpen && document.querySelector('.scoreboard details')) document.querySelector('.scoreboard details').open=true;
+        if (detailsOpen && document.getElementById('gameProtocol')) document.getElementById('gameProtocol').open=true;
         busy=false;
         initialize();
     } catch (error) {
