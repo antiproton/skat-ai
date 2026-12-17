@@ -65,4 +65,4 @@ ON DUPLICATE KEY UPDATE id=id;
 
 INSERT INTO bot_ratings (player_id,elo)
 SELECT id,1000 FROM players WHERE code IN ('bot-1','bot-2','bot-3')
-ON DUPLICATE KEY UPDATE player_id=player_id;
+ON DUPLICATE KEY UPDATE elo=bot_ratings.elo;
