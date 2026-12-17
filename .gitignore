@@ -5,3 +5,8 @@ __pycache__/
 venv/
 
 /benchmark-results/
+
+# Private database credentials
+settings.local.php
+.env
+.env.*
