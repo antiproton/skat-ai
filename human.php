@@ -3,7 +3,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 17.12.2026
- * Version: 0.9.7.6
+ * Version: 0.9.7.7
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -36,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         $_SESSION['human_ended'] = true;
     } elseif ($action === 'new') {
-        unset($_SESSION['human_deal'], $_SESSION['human_auction'], $_SESSION['human_limits'], $_SESSION['human_contract'], $_SESSION['human_speech_id'], $_SESSION['human_moves'], $_SESSION['human_paused'], $_SESSION['human_redo'], $_SESSION['human_ended']);
+        unset($_SESSION['human_deal'], $_SESSION['human_auction'], $_SESSION['human_limits'], $_SESSION['human_contract'], $_SESSION['human_speech_id'], $_SESSION['human_moves'], $_SESSION['human_paused'], $_SESSION['human_redo'], $_SESSION['human_ended'], $_SESSION['human_original_deal'], $_SESSION['human_protocol_id']);
         $_SESSION['human_dealer'] = (($_SESSION['human_dealer'] ?? 2)+1)%3;
     } elseif (in_array($action, ['undo','redo'], true)) {
         $moves = $_SESSION['human_moves'] ?? [];
@@ -151,6 +151,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 $_SESSION['human_deal'] ??= SkatCards::deal();
+// Ursprüngliche Verteilung vor der Skataufnahme sichern.
+// Bei älteren laufenden Partien keine bereits veränderte Verteilung als Original ausgeben.
+if (!array_key_exists('human_original_deal', $_SESSION)) {
+    $previousContract = $_SESSION['human_contract'] ?? null;
+    $_SESSION['human_original_deal'] = $previousContract === null || !empty($previousContract['hand'])
+        ? $_SESSION['human_deal'] : null;
+}
+$_SESSION['human_protocol_id'] ??= bin2hex(random_bytes(12));
 $_SESSION['human_speech_id'] ??= bin2hex(random_bytes(12));
 $_SESSION['human_dealer'] ??= 2;
 $_SESSION['human_auction'] ??= HumanAuction::start($_SESSION['human_dealer']);
@@ -253,6 +261,70 @@ $key = static function(array $card) use ($sortMode,$suitOrder,$rankOrder): array
 };
 usort($hand, static fn($a,$b) => $key($a) <=> $key($b));
 $csrf = $_SESSION['human_csrf'];
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && ($_GET['download'] ?? '') === 'protocol') {
+    // Bis zur Beendigung nur öffentliche Informationen und die eigene Hand exportieren.
+    $deal = $_SESSION['human_deal'];
+    $original = $_SESSION['human_original_deal'];
+    $protocol = [
+        'schema' => 'web-skat-ai/human-game-protocol',
+        'schemaVersion' => 1,
+        'programVersion' => $config['version'],
+        'gameId' => $_SESSION['human_protocol_id'],
+        'exportedAtUtc' => gmdate('c'),
+        'status' => $passed ? 'passed' : ($roundFinished ? ($ended ? 'ended' : 'finished') : ($playing ? 'playing' : ($contract['phase'] ?? 'auction'))),
+        'players' => ['Human', 'Bot 2', 'Bot 3'],
+        'positions' => [
+            'dealer' => $auction['dealer'],
+            'forehand' => ($auction['dealer']+1)%3,
+            'middlehand' => ($auction['dealer']+2)%3,
+            'rearhand' => $auction['dealer'],
+        ],
+        'cardNotation' => ['C'=>'Kreuz','S'=>'Pik','H'=>'Herz','D'=>'Karo','J'=>'Bube','Q'=>'Dame','K'=>'König','A'=>'Ass'],
+        'auction' => $auction,
+        'contract' => $contract,
+        'moves' => $moves,
+        'tricks' => $state['history'] ?? [],
+        'currentTrick' => $state['trick'] ?? [],
+        'points' => $state['points'] ?? [0,0,0],
+        'wonTricks' => $wonTricks,
+        'turn' => $playing ? $state['turn'] : ($auction['done'] ? null : $turn),
+        'paused' => $paused,
+        'settlement' => $result,
+        'gameValueDetails' => $valueDetails,
+        'botPlayStrategy' => 'random-legal',
+        'hiddenCardsRevealed' => $roundFinished,
+    ];
+    if ($roundFinished) {
+        $protocol['originalDeal'] = $original;
+        $protocol['originalDealAvailable'] = $original !== null;
+        $protocol['dealAtPlayStart'] = $deal;
+        $protocol['skatEyes'] = SkatCards::countPoints($deal['skat']);
+        $protocol['botBidLimits'] = $_SESSION['human_limits'];
+        // Replay des aktiven Verlaufs mit allen legalen Karten vor jedem Zug.
+        $protocol['moveAnalysis'] = [];
+        if ($playing) {
+            $replay = new SkatGame($contract['mode'], $auction['dealer'], $deal);
+            foreach ($moves as $i=>$move) {
+                $protocol['moveAnalysis'][] = [
+                    'number' => $i+1,
+                    'player' => $move['player'],
+                    'card' => $move['id'],
+                    'legalCards' => array_column($replay->legalCards(), 'id'),
+                ];
+                $replay->play($move['player'], $move['id']);
+            }
+        }
+    } else {
+        $protocol['humanHand'] = $hand;
+    }
+    session_write_close();
+    header('Content-Type: application/json; charset=utf-8');
+    header('Content-Disposition: attachment; filename="skat-spielprotokoll-'.gmdate('Ymd-His').'.json"');
+    header('Cache-Control: no-store');
+    header('X-Content-Type-Options: nosniff');
+    echo json_encode($protocol, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
+    exit;
+}
 session_write_close();
 function humanText(string $de, string $en): string {
     global $lang;
@@ -278,7 +350,7 @@ if ($async) {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Web Skat AI</title>
-    <link rel="stylesheet" href="assets/css/style.css?v=0.9.7.6">
+    <link rel="stylesheet" href="assets/css/style.css?v=0.9.7.7">
 <style>
 .human-bubble { background:#f7e8c5; color:#392c18; border:1px solid #c6aa72; border-radius:14px; padding:8px 14px; width:max-content; max-width:95%; margin:4px auto; text-align:center; font-size:14px; }
 .human-bubble p { margin:0 0 5px; }
@@ -349,6 +421,10 @@ if ($async) {
 .result-skat { display:flex; gap:6px; justify-content:center; margin-bottom:12px; }
 .result-skat svg.card { width:55px !important; height:auto !important; transform:none !important; margin:0 !important; position:static !important; }
 .result-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:14px 0; }
+.protocol-download { display:inline-block; padding:7px 10px; border:1px solid #c6aa72; border-radius:8px; background:#f7e8c5; color:#392c18; font-size:13px; font-weight:600; text-decoration:none; }
+.protocol-download:hover,.protocol-download:focus-visible { background:#e9bd50; }
+#gameProtocol h3 { font-size:14px; margin:10px 0 4px; }
+#gameProtocol p { margin:4px 0; font-size:13px; }
 </style>
 </head>
 <body>
@@ -568,6 +644,7 @@ if ($async) {
                         </tbody></table>
                     </details>
                 <?php endif; ?>
+                <p><a class="protocol-download" href="index.php?play=human&amp;download=protocol" download><?= humanText('Spielprotokoll herunterladen (JSON)','Download game log (JSON)') ?></a></p>
                 <form method="post" action="index.php" class="game-controls result-actions">
                     <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf) ?>">
                     <input type="hidden" name="game" value="<?= htmlspecialchars($_SESSION['human_speech_id']) ?>">
@@ -596,13 +673,22 @@ if ($async) {
                 <p role="status"><?= $turn===0 ? humanText('Du bist am Zug','Your turn') : 'Bot '.($turn+1) ?></p>
 
             <?php endif; ?>
-            <details><summary><?= tr('Reizprotokoll') ?></summary>
+            <details id="gameProtocol"><summary><?= humanText('Spielprotokoll','Game log') ?></summary>
+            <h3><?= humanText('Reizen','Bidding') ?></h3>
             <?php foreach ($auction['log'] as $entry): ?>
                 <p><?= $entry['player']===0 ? humanText('Mensch','Human') : 'Bot '.($entry['player']+1) ?>: <?= tr(['bid'=>'reizt','hold'=>'hält','pass'=>'passt'][$entry['action']]) ?> <?= $entry['value'] ?: '' ?></p>
-            <?php endforeach; ?></details>
+            <?php endforeach; ?>
+            <?php if ($playing): ?>
+            <h3><?= humanText('Spielzüge','Moves') ?></h3>
+            <?php foreach ($moves as $i=>$move): ?>
+                <p><?= $i+1 ?>. <?= $playerNames[$move['player']] ?>: <?= htmlspecialchars($move['id']) ?></p>
+            <?php endforeach; ?>
+            <?php endif; ?>
+            </details>
+            <p><a class="protocol-download" href="index.php?play=human&amp;download=protocol" download><?= humanText('Spielprotokoll herunterladen (JSON)','Download game log (JSON)') ?></a></p>
         </aside>
     </div>
-    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.7.6 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
+    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.7.7 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
 </main>
 <script type="application/json" id="humanState"><?= json_encode(['speech'=>json_decode(json_encode([
     'game'=>$_SESSION['human_speech_id'],
@@ -615,7 +701,7 @@ if ($async) {
     'done'=>$auction['done'],
     'next'=>$next
 ], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT),true),'moveCount'=>count($moves),'paused'=>$paused,'completedTrick'=>$completedTrick,'humanWonTrick'=>$completedTrick && $lastCompleted['winner']===0],JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?></script>
-<script src="assets/js/human.js?v=0.9.7.6" defer></script>
+<script src="assets/js/human.js?v=0.9.7.7" defer></script>
 </body>
 </html>
 <?php
