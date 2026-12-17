@@ -207,3 +207,6 @@ Karten im aktuellen Stich von 82 auf 110 CSS-Pixel Breite vergrößert; Mindesth
 
 ## 0.9.6.5 – Parallele Stichkarten
 Ausgespielte Karten gerade und parallel in einer Reihe, 14 Pixel Abstand, keine Drehung oder Überlappung. Breite 110 Pixel und Herkunftspfeile unverändert. Browserabnahme offen.
+
+## 0.9.7.0 – Partieabschluss (17.12.2026)
+Mensch-Modus: automatischer Abschlussdialog nach zehn Stichen oder Einpassen, mit vorhandener SkatSettlement-Abrechnung, Spitzen/Grundwert/Faktor, Überreizung, Schneider/Schwarz, Augen inklusive Skat, Stichprotokoll und Spielpunkten. Neue Skatrunde verteilt neu und wechselt Geber. Skat beenden friert abgeschlossene Partie in Session ein; Ergebnis erneut aufrufbar. Dialog kann zur Zugprüfung geschlossen werden. Keine kumulierte Serienwertung, kein vorzeitiger Nullspielabbruch, keine erneute formale Regelvalidierung der bestehenden Abrechnung. Browser- und Systemabnahme ausstehend.
