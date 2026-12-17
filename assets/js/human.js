@@ -2,7 +2,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 17.12.2026
- * Version: 0.9.7.0
+ * Version: 0.9.7.2
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -15,6 +15,58 @@ function stopTimers() {
     timers.forEach(clearTimeout);
     timers.clear();
 }
+// Wie im Bot-Modus: Pfeile aus den tatsächlichen Kartenpositionen berechnen.
+function drawOriginArrows() {
+    const table = document.querySelector('.game-layout .table');
+    if (!table) return;
+    table.querySelector('#humanPlayArrows')?.remove();
+    const targets = table.querySelectorAll('#humanTrick .table-play[data-player]');
+    if (!targets.length) return;
+    table.style.position = 'relative';
+    const bounds = table.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return;
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns,'svg');
+    svg.id = 'humanPlayArrows';
+    svg.setAttribute('viewBox','0 0 '+bounds.width+' '+bounds.height);
+    svg.setAttribute('aria-hidden','true');
+    Object.assign(svg.style,{
+        position:'absolute',inset:'0',width:'100%',height:'100%',
+        pointerEvents:'none',zIndex:'15',overflow:'visible'
+    });
+    for (const target of targets) {
+        const player = Number(target.dataset.player);
+        const seat = table.querySelector('#seat'+player);
+        const source = seat?.querySelector('.hand');
+        const card = target.querySelector('svg.card');
+        if (!source || !card) continue;
+        const a = source.getBoundingClientRect();
+        const b = card.getBoundingClientRect();
+        const x1 = a.left+a.width/2-bounds.left;
+        const y1 = (player===0?a.top:a.bottom)-bounds.top;
+        const x2 = b.left+b.width/2-bounds.left;
+        const y2 = (player===0?b.bottom:b.top)-bounds.top;
+        const length = Math.hypot(x2-x1,y2-y1);
+        if (length<24) continue;
+        const ux=(x2-x1)/length, uy=(y2-y1)/length;
+        const endX=x2-ux*7, endY=y2-uy*7;
+        const color=['#80d4ff','#ffb56c','#d4afff'][player];
+        const line=document.createElementNS(ns,'path');
+        line.setAttribute('d','M '+x1+' '+y1+' L '+endX+' '+endY);
+        line.setAttribute('stroke',color);
+        line.setAttribute('stroke-width','4');
+        line.setAttribute('stroke-linecap','round');
+        line.setAttribute('fill','none');
+        const head=document.createElementNS(ns,'path');
+        head.setAttribute('d','M '+endX+' '+endY+
+            ' L '+(endX-ux*14-uy*7)+' '+(endY-uy*14+ux*7)+
+            ' L '+(endX-ux*14+uy*7)+' '+(endY-uy*14-ux*7)+' Z');
+        head.setAttribute('fill',color);
+        svg.append(line,head);
+    }
+    table.append(svg);
+}
+window.addEventListener('resize',drawOriginArrows);
 function initialize() {
     const state = JSON.parse(document.getElementById('humanState').textContent);
     const current = generation;
@@ -61,6 +113,7 @@ function initialize() {
         document.documentElement.style.setProperty('--card-scale', Number(size.value)/100);
         document.getElementById('cardSizeValue').textContent = size.value+' %';
         try { localStorage.setItem('skat-card-size',size.value); } catch (e) {}
+        drawOriginArrows();
     }
     try { size.value=localStorage.getItem('skat-card-size') || '100'; } catch (e) {}
     size.addEventListener('input',resize);
