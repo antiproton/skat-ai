@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  17.12.2026
- * Version:             0.9.7.6
+ * Version:             0.9.8.1
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -1090,3 +1090,6 @@ main {
 #seat0 { --bot-avatar-color: #80d4ff; }
 #seat1 { --bot-avatar-color: #ffb56c; }
 #seat2 { --bot-avatar-color: #d4afff; }
+
+/* Kompakte Elo-Anzeige neben dem Bot-Namen. */
+.bot-elo { font-size: 11px; font-weight: 500; color: #e6e9d8; white-space: nowrap; }
