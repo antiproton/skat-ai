@@ -3,7 +3,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 17.12.2026
- * Version: 0.9.7.3
+ * Version: 0.9.7.4
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -278,7 +278,7 @@ if ($async) {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Web Skat AI</title>
-    <link rel="stylesheet" href="assets/css/style.css?v=0.9.7.3">
+    <link rel="stylesheet" href="assets/css/style.css?v=0.9.7.4">
 <style>
 .human-bubble { background:#f7e8c5; color:#392c18; border:1px solid #c6aa72; border-radius:14px; padding:8px 14px; width:max-content; max-width:95%; margin:4px auto; text-align:center; font-size:14px; }
 .human-bubble p { margin:0 0 5px; }
@@ -381,9 +381,7 @@ if ($async) {
                             </div>
                         <?php endforeach; ?>
                         </div>
-                        <?php if ($completedTrick): $lastTrick=$state['history'][count($state['history'])-1]; ?>
-                        <div id="currentTrickWinner" class="human-bubble trick-winner"><?= humanText('Stich an','Trick to') ?> <?= $lastTrick['winner']===0 ? humanText('Mensch','Human') : 'Bot '.($lastTrick['winner']+1) ?></div>
-                        <?php endif; ?>
+
 
                     </div>
                 </section>
@@ -437,7 +435,12 @@ if ($async) {
                         <button name="action" value="contract"><?= humanText('Ansagen','Declare') ?></button>
                     </form>
                     <?php elseif ($playing): ?>
-                    <div class="human-bubble" role="status"><?= humanText('Angesagt:','Declared:') ?> <?= humanText(['C'=>'Kreuz','S'=>'Pik','H'=>'Herz','D'=>'Karo','grand'=>'Grand','null'=>'Null'][$contract['mode']],['C'=>'Clubs','S'=>'Spades','H'=>'Hearts','D'=>'Diamonds','grand'=>'Grand','null'=>'Null'][$contract['mode']]) ?> <?= $contract['hand'] ? 'Hand' : '' ?> · <?= $state['finished'] ? humanText('Spiel beendet','Game finished') : ($state['turn']===0 ? humanText('Du bist am Zug','Your turn') : 'Bot '.($state['turn']+1)) ?></div>
+                    <div id="gameStatus" class="human-bubble<?= $completedTrick ? ' trick-winner' : '' ?>" role="status">
+                        <?php if ($completedTrick): ?>
+                        <span id="currentTrickWinner"><?= humanText('Stich an','Trick to') ?> <?= $playerNames[$lastCompleted['winner']] ?> · </span>
+                        <?php endif; ?>
+                        <span><?= $contractLabel ?> · <?= $state['finished'] ? humanText('Spiel beendet','Game finished') : ($state['turn']===0 ? humanText('Du bist am Zug','Your turn') : 'Bot '.($state['turn']+1).' '.humanText('am Zug','to play')) ?></span>
+                    </div>
                     <?php endif; ?>
                     <?php if (($contract['phase'] ?? null)==='choice'): ?>
                     <form method="post" class="human-bubble game-controls">
@@ -598,7 +601,7 @@ if ($async) {
             <?php endforeach; ?></details>
         </aside>
     </div>
-    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.7.3 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
+    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.7.4 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
 </main>
 <script type="application/json" id="humanState"><?= json_encode(['speech'=>json_decode(json_encode([
     'game'=>$_SESSION['human_speech_id'],
@@ -611,7 +614,7 @@ if ($async) {
     'done'=>$auction['done'],
     'next'=>$next
 ], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT),true),'moveCount'=>count($moves),'paused'=>$paused,'completedTrick'=>$completedTrick,'humanWonTrick'=>$completedTrick && $lastCompleted['winner']===0],JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?></script>
-<script src="assets/js/human.js?v=0.9.7.3" defer></script>
+<script src="assets/js/human.js?v=0.9.7.4" defer></script>
 </body>
 </html>
 <?php
