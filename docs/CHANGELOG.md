@@ -261,3 +261,7 @@ Getrennte Testkonfiguration, geschützte deutsch- und englischsprachige Testseit
 ## 0.9.9.2 – IONOS-Anmeldung (18.12.2026)
 
 Systemtest akzeptiert die vom IONOS-Server übergebene Anmeldung in REDIRECT_REMOTE_USER. Tests für die zweite Variable und ungültige Anmeldedaten ergänzt.
+
+### Dokumentation und Abnahme (18.12.2026)
+
+[README](../README.md#installation) um XAMPP, IONOS und FileZilla-Updates ergänzt. Beide IONOS-Webtests für 0.9.9.2 sind [dokumentiert](DEVELOPMENT_HISTORY.md#webabnahme-auf-ionos-18122026). Die Projektregeln verankern die laufende Pflege der Installationsanleitung.

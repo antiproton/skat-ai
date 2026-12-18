@@ -177,3 +177,16 @@ IONOS-Prüfung vorbereitet. PHP-Token, Klammerung und Reihenfolge der Zugangs- u
 ## 0.9.9.2 – IONOS-Anmeldung (18.12.2026)
 
 Benutzerscreenshots bestätigen die lokalen Tests und die Elo-Aktualisierung nach zwei Partien. Der IONOS-CLI-Lesetest lieferte drei Bots mit je 1000 Elo. Der Webtest antwortete mit 404, da die ursprüngliche Prüfung ausschließlich REMOTE_USER auswertete. Die Diagnose zeigte REDIRECT_REMOTE_USER. Anpassung statisch geprüft, PHP-Laufzeittest der neuen Fassung und Webabnahme offen.
+
+### Webabnahme auf IONOS (18.12.2026)
+
+Nach dem Update auf 0.9.9.2 öffnete sich die geschützte Testseite. Dr. R. Urban bestätigte beide Ergebnisse per Screenshot.
+
+| Prüfung | Ergebnis | Laufzeit | Logische SQL-Abfragen |
+|---|---|---:|---:|
+| Lesetest | 5 von 5 InnoDB-Tabellen, drei Bots mit je 1000 Elo | 16 ms | 3 von 20 |
+| Elo-Test | Elo, Statistik, Dublettenschutz und Rollback bestanden | 34,2 ms | 17 von 20 |
+
+Damit ist der 404-Fehler für die getestete Anmeldung behoben. Der Elo-Test nutzte temporäre Tabellen. Dauerhafte Schreibrechte auf IONOS und die vertraglichen Lastgrenzen bleiben ungeprüft.
+
+Die [Installationsanleitung](../README.md#installation) beschreibt die getrennten Umgebungen und das [Update mit FileZilla](../README.md#update-mit-filezilla).

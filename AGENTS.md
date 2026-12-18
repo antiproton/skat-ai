@@ -16,3 +16,7 @@ Eigene PHP-, JavaScript-, CSS- und SQL-Dateien: UTF-8 ohne BOM, vier Leerzeichen
 ## Fortlaufende Entwicklungsdokumentation
 
 Bei jeder Entwicklungsstufe die relevanten Dateien unter `docs/` mitführen: Entwicklungsgeschichte, Änderungschronik, Forschungsentscheidungen, Benchmark-Ergebnisse, Architektur, Roadmap und Umgebung. Gemeldete Tests von tatsächlich selbst ausgeführten Tests unterscheiden. Fehlgeschlagene Ansätze erhalten; fehlende historische Daten kennzeichnen. Keine Zugangsdaten veröffentlichen. Lokale Benchmark-Rohdaten nur nach ausdrücklicher Freigabe veröffentlichen.
+
+Die `README.md` bei jeder Entwicklungsstufe auf Aktualität prüfen. Änderungen an Funktionen, Version, Voraussetzungen, Installation, Konfiguration, Datenbank oder Tests im selben Commit dokumentieren. Für XAMPP und IONOS Erstinstallation und Update getrennt beschreiben. Bei Änderungen am Upload die FileZilla-Dateiliste, zu erhaltende Serverdateien und gegebenenfalls Migrationsschritte aktualisieren.
+
+Neue Testergebnisse mit Datum, Version, Umgebung und Herkunft in der Entwicklungsgeschichte nachtragen. Frühere offene Punkte im Verlauf nachvollziehbar abschließen und weiterhin offene Prüfungen benennen.

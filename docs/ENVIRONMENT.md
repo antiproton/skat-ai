@@ -22,3 +22,7 @@ Geplanter Testordner skat-ai-test mit privater settings.ionos-test.php. Siehe [A
 ## 0.9.9.2 – IONOS-Anmeldung (18.12.2026)
 
 Benutzerdiagnose auf IONOS meldet Web-PHP 8.3.38, HTTPS vorhanden, REMOTE_USER fehlt, REDIRECT_REMOTE_USER vorhanden, Testfreigabe aktiv. CLI-Verbindung zu MariaDB 11.8.10 erfolgreich. Temporäre Tabellen auf IONOS noch nicht geprüft.
+
+### Nachtrag zur Webabnahme (18.12.2026)
+
+Die vom Benutzer übermittelten Testergebnisse bestätigen PHP 8.3.38 mit PDO MySQL, MariaDB 11.8.10 mit JSON, fünf InnoDB-Tabellen und den erfolgreichen Einsatz temporärer Tabellen auf IONOS. [Ergebnisse der Webabnahme](DEVELOPMENT_HISTORY.md#webabnahme-auf-ionos-18122026).
