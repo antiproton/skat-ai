@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
- * Letzte Bearbeitung:  15.12.2026
- * Version:             0.6.1
+ * Letzte Bearbeitung:  18.12.2026
+ * Version:             0.9.8.2
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -25,7 +25,10 @@ $results = [];
 $error = '';
 $quick = ($_POST['profile'] ?? 'quick') !== 'full';
 $start = hrtime(true);
-$php = 'C:/xampp/php/php.exe';
+$php = 'C:/xampp/php83/php.exe';
+if (!is_file($php)) {
+    $php = 'C:/xampp/php/php.exe';
+}
 if (!is_file($php)) {
     $php = PHP_BINDIR . DIRECTORY_SEPARATOR . 'php.exe';
 }

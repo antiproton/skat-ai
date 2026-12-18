@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    17.12.2026
- * Letzte Bearbeitung:  17.12.2026
- * Version:             0.9.8.0
+ * Letzte Bearbeitung:  18.12.2026
+ * Version:             0.9.8.2
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -15,9 +15,31 @@ final class SkatDatabase
     private int $used = 0;
     private int $limit;
 
+    private static function configPath(): string
+    {
+        return getenv('SKAT_DB_CONFIG') ?: dirname(__DIR__, 3) . '/skat-private/settings.local.php';
+    }
+
+    // Lokaler Windows-Testbetrieb standardmäßig erlaubt. Auf IONOS erst
+    // nach Prüfung der Vertragsgrenzen in der privaten Konfiguration freigeben.
+    public static function gameWritesEnabled(): bool
+    {
+        $local = PHP_OS_FAMILY === 'Windows'
+            && in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true);
+        $path = self::configPath();
+        if (!is_file($path)) {
+            return $local;
+        }
+        $config = require $path;
+        if (!is_array($config)) {
+            throw new RuntimeException('Datenbankkonfiguration ungültig.');
+        }
+        return ($config['enable_game_writes'] ?? $local) === true;
+    }
+
     public static function connect(): self
     {
-        $path = getenv('SKAT_DB_CONFIG') ?: dirname(__DIR__, 3) . '/skat-private/settings.local.php';
+        $path = self::configPath();
         if (!is_file($path)) {
             throw new RuntimeException('Private Datenbankkonfiguration fehlt.');
         }

@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
- * Letzte Bearbeitung:  17.12.2026
- * Version:             0.9.8.1
+ * Letzte Bearbeitung:  18.12.2026
+ * Version:             0.9.8.2
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -21,6 +21,21 @@ if (isset($_GET['play']) && in_array($_GET['play'], ['human', 'bot'], true)) {
 }
 if (($_SESSION['skat_play'] ?? 'bot') === 'human') {
     require __DIR__ . '/human.php';
+    exit;
+}
+require_once __DIR__ . '/database/games.php';
+require_once __DIR__ . '/engine/bot_protocol.php';
+$_SESSION['skat_bot_storage_csrf'] ??= bin2hex(random_bytes(32));
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'retry_save') {
+    $game = $_SESSION['skat_game'] ?? null;
+    if (!is_string($_POST['csrf'] ?? null) || !hash_equals($_SESSION['skat_bot_storage_csrf'], $_POST['csrf'])
+        || !is_array($game) || ($_POST['game'] ?? '') !== $game['id']) {
+        http_response_code(403);
+        exit;
+    }
+    $id = skatBotStorageId($game['id']);
+    skatSaveGame('bot', $id, static fn() => skatBotProtocol($game, $id, $config['version']), true);
+    header('Location: index.php', true, 303);
     exit;
 }
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -41,12 +56,16 @@ if (!isset($_SESSION['skat_game']) || !isset($_SESSION['skat_game']['id'], $_SES
     $_SESSION['skat_game'] = [
         'id' => bin2hex(random_bytes(16)),
         'mode' => $mode,
+        'program_version' => $config['version'],
         'result' => $mode === 'auto' ? SkatBot::auctionGame() : ['mode' => $mode, 'auction' => null, 'frames' => SkatBot::simulate($mode)],
     ];
 }
 $saved = $_SESSION['skat_game'];
 require_once __DIR__ . '/database/ratings.php';
 $botRatings = skatRatingSnapshot($saved['id'], 'bot');
+$storageId = skatBotStorageId($saved['id']);
+$saveStatus = skatSaveGame('bot', $storageId, static fn() => skatBotProtocol($saved, $storageId, $config['version']));
+$storageCsrf = $_SESSION['skat_bot_storage_csrf'];
 session_write_close();
 $mode = $saved['mode'];
 $result = $saved['result'];
@@ -144,6 +163,15 @@ $passed = $mode === 'auto' && $winner === null;
                         </tbody>
                     </table>
                     <p id="remaining"></p>
+                    <p role="status"><?= htmlspecialchars(skatSaveLabel($saveStatus, $lang), ENT_QUOTES, 'UTF-8') ?></p>
+                    <?php if ($saveStatus === 'failed'): ?>
+                    <form method="post">
+                        <input type="hidden" name="action" value="retry_save">
+                        <input type="hidden" name="csrf" value="<?= htmlspecialchars($storageCsrf) ?>">
+                        <input type="hidden" name="game" value="<?= htmlspecialchars($saved['id']) ?>">
+                        <button type="submit"><?= $lang === 'en' ? 'Retry save' : 'Speicherung erneut versuchen' ?></button>
+                    </form>
+                    <?php endif; ?>
                     <p><a id="protocolLink" href="protokoll.php" target="_blank" rel="noopener"><?= tr('Spielprotokoll öffnen') ?></a></p>
                 </aside>
             </div>

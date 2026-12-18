@@ -2,8 +2,8 @@
 /**
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
- * Letzte Bearbeitung: 17.12.2026
- * Version: 0.9.8.1
+ * Letzte Bearbeitung: 18.12.2026
+ * Version: 0.9.8.2
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -16,6 +16,9 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 require_once __DIR__.'/engine/human_auction.php';
 require_once __DIR__.'/engine/discard.php';
 require_once __DIR__.'/engine/settlement.php';
+require_once __DIR__.'/database/games.php';
+$finalizeRound = false;
+$restartRound = false;
 $_SESSION['human_csrf'] ??= bin2hex(random_bytes(32));
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!is_string($_POST['csrf'] ?? null) || !hash_equals($_SESSION['human_csrf'], $_POST['csrf'])) {
@@ -23,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
     $action = $_POST['action'] ?? 'new';
-    if (!empty($_SESSION['human_ended']) && $action !== 'new' && $action !== 'end') {
+    if (!empty($_SESSION['human_ended']) && !in_array($action, ['new', 'end', 'new_without_save'], true)) {
         http_response_code(409);
         exit;
     }
@@ -35,9 +38,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
         $_SESSION['human_ended'] = true;
-    } elseif ($action === 'new') {
-        unset($_SESSION['human_deal'], $_SESSION['human_auction'], $_SESSION['human_limits'], $_SESSION['human_contract'], $_SESSION['human_speech_id'], $_SESSION['human_moves'], $_SESSION['human_paused'], $_SESSION['human_redo'], $_SESSION['human_ended'], $_SESSION['human_original_deal'], $_SESSION['human_protocol_id']);
-        $_SESSION['human_dealer'] = (($_SESSION['human_dealer'] ?? 2)+1)%3;
+        $finalizeRound = true;
+    } elseif (in_array($action, ['new', 'new_without_save'], true)) {
+        // Nur eine bestätigte, abgeschlossene Runde archivieren; vor dem
+        // Löschen der Sitzung muss der vollständige Spielzustand verfügbar sein.
+        $id = $_SESSION['human_protocol_id'] ?? '';
+        if (isset($_SESSION['human_speech_id']) && ($_POST['game'] ?? '') !== $_SESSION['human_speech_id']) {
+            http_response_code(409);
+            exit;
+        }
+        if ($action === 'new_without_save' && (skatGameSaveStatus('human', $id) !== 'failed'
+                || ($_POST['game'] ?? '') !== ($_SESSION['human_speech_id'] ?? null))) {
+            http_response_code(409);
+            exit;
+        }
+        $finished = count($_SESSION['human_moves'] ?? []) === 30;
+        $passed = !empty($_SESSION['human_auction']['done']) && $_SESSION['human_auction']['winner'] === null;
+        if ($action === 'new' && ($finished || $passed)) {
+            $finalizeRound = true;
+            $restartRound = true;
+        } else {
+            unset($_SESSION['human_deal'], $_SESSION['human_auction'], $_SESSION['human_limits'], $_SESSION['human_contract'], $_SESSION['human_speech_id'], $_SESSION['human_moves'], $_SESSION['human_paused'], $_SESSION['human_redo'], $_SESSION['human_ended'], $_SESSION['human_original_deal'], $_SESSION['human_protocol_id']);
+            $_SESSION['human_dealer'] = (($_SESSION['human_dealer'] ?? 2)+1)%3;
+        }
     } elseif (in_array($action, ['undo','redo'], true)) {
         $moves = $_SESSION['human_moves'] ?? [];
         if (($_SESSION['human_contract']['phase'] ?? '') !== 'declared' || ($_POST['game'] ?? '') !== ($_SESSION['human_speech_id'] ?? null) || (string)count($moves) !== ($_POST['revision'] ?? '')) {
@@ -145,7 +168,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try { HumanAuction::act($s,$p,$action); }
         catch (InvalidArgumentException $e) { http_response_code(400); exit; }
     }
-    if (($_SERVER['HTTP_X_SKAT_ASYNC'] ?? '') !== '1') {
+    if (!$finalizeRound && ($_SERVER['HTTP_X_SKAT_ASYNC'] ?? '') !== '1') {
         header('Location: index.php', true, 303);
         exit;
     }
@@ -261,7 +284,9 @@ $key = static function(array $card) use ($sortMode,$suitOrder,$rankOrder): array
 };
 usort($hand, static fn($a,$b) => $key($a) <=> $key($b));
 $csrf = $_SESSION['human_csrf'];
-if ($_SERVER['REQUEST_METHOD'] === 'GET' && ($_GET['download'] ?? '') === 'protocol') {
+$downloadProtocol = $_SERVER['REQUEST_METHOD'] === 'GET' && ($_GET['download'] ?? '') === 'protocol';
+$protocol = null;
+if ($downloadProtocol || ($finalizeRound && $roundFinished)) {
     // Bis zur Beendigung nur öffentliche Informationen und die eigene Hand exportieren.
     $deal = $_SESSION['human_deal'];
     $original = $_SESSION['human_original_deal'];
@@ -317,6 +342,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && ($_GET['download'] ?? '') === 'proto
     } else {
         $protocol['humanHand'] = $hand;
     }
+}
+// Im Mensch-Modus erst auf die Abschlussaktion hin speichern. Bei einem
+// Fehler bleibt die Partie erhalten und kann erneut gespeichert werden.
+$saveStatus = skatGameSaveStatus('human', $_SESSION['human_protocol_id']);
+if ($finalizeRound && $roundFinished) {
+    $id = $_SESSION['human_protocol_id'];
+    $saveStatus = skatSaveGame('human', $id, static fn() => $protocol, true);
+    if ($restartRound && $saveStatus !== 'failed') {
+        unset($_SESSION['human_deal'], $_SESSION['human_auction'], $_SESSION['human_limits'], $_SESSION['human_contract'], $_SESSION['human_speech_id'], $_SESSION['human_moves'], $_SESSION['human_paused'], $_SESSION['human_redo'], $_SESSION['human_ended'], $_SESSION['human_original_deal'], $_SESSION['human_protocol_id']);
+        $_SESSION['human_dealer'] = (($_SESSION['human_dealer'] ?? 2)+1)%3;
+        header('Location: index.php', true, 303);
+        exit;
+    }
+    if (!$restartRound && ($_SERVER['HTTP_X_SKAT_ASYNC'] ?? '') !== '1') {
+        header('Location: index.php', true, 303);
+        exit;
+    }
+}
+if ($downloadProtocol) {
     session_write_close();
     header('Content-Type: application/json; charset=utf-8');
     header('Content-Disposition: attachment; filename="skat-spielprotokoll-'.gmdate('Ymd-His').'.json"');
@@ -574,6 +618,7 @@ if ($async) {
             </div>
             <form method="post" action="index.php" class="game-controls">
                 <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf) ?>">
+                <input type="hidden" name="game" value="<?= htmlspecialchars($_SESSION['human_speech_id']) ?>">
                 <button type="submit"><?= $ended ? humanText('Neue Skatrunde','New Skat round') : tr('Neue Partie') ?></button>
             </form>
             <?php if ($playing && !$ended): ?>
@@ -611,6 +656,7 @@ if ($async) {
             <?php if ($roundFinished): ?>
             <div class="game-controls"><button type="button" id="showGameResult"><?= humanText('Spielabrechnung','Game results') ?></button></div>
             <?php if ($ended): ?><p role="status"><?= humanText('Skat beendet','Skat ended') ?></p><?php endif; ?>
+            <p role="status"><?= htmlspecialchars(skatSaveLabel($saveStatus, $lang), ENT_QUOTES, 'UTF-8') ?></p>
             <dialog id="gameResultDialog" data-auto="<?= $ended ? '0' : '1' ?>">
                 <h2><?= humanText('Partie beendet','Game finished') ?></h2>
                 <?php if ($passed): ?>
@@ -646,12 +692,14 @@ if ($async) {
                         </tbody></table>
                     </details>
                 <?php endif; ?>
+                <p role="status"><?= htmlspecialchars(skatSaveLabel($saveStatus, $lang), ENT_QUOTES, 'UTF-8') ?></p>
                 <p><a class="protocol-download" href="index.php?play=human&amp;download=protocol" download><?= humanText('Spielprotokoll herunterladen (JSON)','Download game log (JSON)') ?></a></p>
                 <form method="post" action="index.php" class="game-controls result-actions">
                     <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf) ?>">
                     <input type="hidden" name="game" value="<?= htmlspecialchars($_SESSION['human_speech_id']) ?>">
                     <button name="action" value="new"><?= humanText('Neue Skatrunde','New Skat round') ?></button>
-                    <?php if (!$ended): ?><button name="action" value="end"><?= humanText('Skat beenden','End Skat') ?></button><?php endif; ?>
+                    <?php if (!$ended || $saveStatus === 'failed'): ?><button name="action" value="end"><?= $saveStatus === 'failed' ? humanText('Speicherung erneut versuchen','Retry save') : humanText('Skat beenden','End Skat') ?></button><?php endif; ?>
+                    <?php if ($saveStatus === 'failed'): ?><button name="action" value="new_without_save"><?= humanText('Ohne Speichern neue Runde','New round without saving') ?></button><?php endif; ?>
                 </form>
                 <form method="dialog"><button><?= humanText('Ergebnis schließen','Close results') ?></button></form>
             </dialog>
@@ -690,7 +738,7 @@ if ($async) {
             <p><a class="protocol-download" href="index.php?play=human&amp;download=protocol" download><?= humanText('Spielprotokoll herunterladen (JSON)','Download game log (JSON)') ?></a></p>
         </aside>
     </div>
-    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version 0.9.8.1 – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
+    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version <?= htmlspecialchars($config['version']) ?> – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
 </main>
 <script type="application/json" id="humanState"><?= json_encode(['speech'=>json_decode(json_encode([
     'game'=>$_SESSION['human_speech_id'],
