@@ -18,3 +18,7 @@ Browserabnahme der Elo-Anzeige 0.9.8.1 durch Benutzerscreenshot für alle drei B
 ## 0.9.9.1 – IONOS-Systemtest (18.12.2026)
 
 Geplanter Testordner skat-ai-test mit privater settings.ionos-test.php. Siehe [Anleitung](IONOS_TEST.md). Übergabe von REMOTE_USER und Recht CREATE TEMPORARY TABLES auf IONOS noch nicht bestätigt.
+
+## 0.9.9.2 – IONOS-Anmeldung (18.12.2026)
+
+Benutzerdiagnose auf IONOS meldet Web-PHP 8.3.38, HTTPS vorhanden, REMOTE_USER fehlt, REDIRECT_REMOTE_USER vorhanden, Testfreigabe aktiv. CLI-Verbindung zu MariaDB 11.8.10 erfolgreich. Temporäre Tabellen auf IONOS noch nicht geprüft.

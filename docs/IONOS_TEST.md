@@ -1,4 +1,4 @@
-# Web Skat AI 0.9.9.1 auf IONOS prüfen
+# Web Skat AI 0.9.9.2 auf IONOS prüfen
 
 ## Zuerst lokal
 
@@ -22,7 +22,7 @@ Der letzte Test benötigt das Recht CREATE TEMPORARY TABLES. Bei einer neuen gew
 
 ## Prüfung
 
-Bei einer Installation unter netreal.de die Seite `https://netreal.de/skat-ai-test/ionos/` öffnen. Bei 404 nach Anmeldung die tatsächliche Verzeichnisbezeichnung, die private Einstellung und die PHP-Serverwerte HTTPS und REMOTE_USER prüfen. Die Seite bleibt gesperrt, wenn der Server die Anmeldung nicht an PHP übergibt. Der CLI-Weg bleibt verfügbar.
+Bei einer Installation unter netreal.de die Seite `https://netreal.de/skat-ai-test/ionos/` öffnen. Bei 404 nach Anmeldung die tatsächliche Verzeichnisbezeichnung, die private Einstellung und die PHP-Serverwerte `HTTPS` (on oder 1) und `REMOTE_USER` bzw. `REDIRECT_REMOTE_USER` prüfen. Eine vorübergehend angelegte `ionos/diagnose.php` nach der Diagnose entfernen. Die Seite bleibt gesperrt, wenn der Server die Anmeldung nicht an PHP übergibt. Der CLI-Weg bleibt verfügbar.
 
 - **Lesetest starten** prüft PHP, PDO MySQL, MariaDB-Version, JSON, die fünf InnoDB-Tabellen und die Elo-Werte der drei Bots. Bei Erfolg drei logische SQL-Anweisungen.
 - **Elo-Test starten** benötigt CREATE TEMPORARY TABLES und 17 logische SQL-Anweisungen. Eine eigene Verbindung hält vier temporäre Tabellen. Der Test prüft Speicherung, Elo, Statistik, doppelte Speicherung und Rollback. Die temporären Tabellen verschwinden mit der Verbindung. Dieser Test prüft keine dauerhaften Schreibrechte an den echten Tabellen.

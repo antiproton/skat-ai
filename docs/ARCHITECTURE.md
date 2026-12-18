@@ -40,3 +40,7 @@ Die serverseitige Simulation zählt beim Speichern, auch wenn die Wiedergabe abg
 ## 0.9.9.1 – IONOS-Systemtest (18.12.2026)
 
 Der Verzeichnisname skat-ai-test wählt die separate Konfiguration ohne Rückgriff auf SKAT_DB_CONFIG. Die Seite ionos/index.php setzt HTTPS, REMOTE_USER und explizite Freigabe voraus. Nur POST mit Sitzungstoken startet einen Test. CLI und Web verwenden dieselbe temporäre Elo-Prüfung.
+
+## 0.9.9.2 – IONOS-Anmeldung (18.12.2026)
+
+Die Testseite erfordert weiterhin HTTPS und Freigabe in der privaten Konfiguration. Die Anmeldung darf in REMOTE_USER oder REDIRECT_REMOTE_USER stehen. HTTP-Header und leere Werte reichen nicht aus.

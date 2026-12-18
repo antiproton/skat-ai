@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    18.12.2026
  * Letzte Bearbeitung:  18.12.2026
- * Version:             0.9.9.1
+ * Version:             0.9.9.2
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -13,8 +13,18 @@ require_once __DIR__ . '/connection.php';
 // Nur serverseitig gesetzte Authentifizierungsdaten berücksichtigen.
 function skatTestAccess(array $server): bool
 {
-    return in_array(strtolower((string) ($server['HTTPS'] ?? '')), ['on', '1'], true)
-        && trim((string) ($server['REMOTE_USER'] ?? '')) !== '';
+    $https = $server['HTTPS'] ?? '';
+    if (!is_string($https) || !in_array(strtolower($https), ['on', '1'], true)) {
+        return false;
+    }
+    // IONOS gibt den angemeldeten Benutzer nach interner Weiterleitung mit Präfix weiter.
+    foreach (['REMOTE_USER', 'REDIRECT_REMOTE_USER'] as $key) {
+        $user = $server[$key] ?? null;
+        if (is_string($user) && trim($user) !== '') {
+            return true;
+        }
+    }
+    return false;
 }
 
 function skatTestAction(array $post, string $token): ?string

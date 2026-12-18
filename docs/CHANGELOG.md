@@ -257,3 +257,7 @@ Neue automatische Bot-Partien mit Abrechnung aktualisieren Elo, Spielzahlen, Sie
 ## 0.9.9.1 – IONOS-Systemtest (18.12.2026)
 
 Getrennte Testkonfiguration, geschützte deutsch- und englischsprachige Testseite sowie optionaler temporärer Elo-Test. Anleitung in [IONOS_TEST.md](IONOS_TEST.md).
+
+## 0.9.9.2 – IONOS-Anmeldung (18.12.2026)
+
+Systemtest akzeptiert die vom IONOS-Server übergebene Anmeldung in REDIRECT_REMOTE_USER. Tests für die zweite Variable und ungültige Anmeldedaten ergänzt.

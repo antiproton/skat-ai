@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    18.12.2026
  * Letzte Bearbeitung:  18.12.2026
- * Version:             0.9.9.1
+ * Version:             0.9.9.2
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -22,6 +22,18 @@ if (!skatTestAccess($server)
     throw new RuntimeException('Zugangsprüfung fehlgeschlagen.');
 }
 echo "OK: HTTPS und serverseitige Anmeldung\n";
+$redirect = ['HTTPS' => 'on', 'REDIRECT_REMOTE_USER' => 'test'];
+if (!skatTestAccess($redirect)
+    || !skatTestAccess(['REMOTE_USER' => ''] + $redirect)
+    || skatTestAccess(['HTTPS' => 'off'] + $redirect)
+    || skatTestAccess(['HTTPS' => 'on'])
+    || skatTestAccess(['REDIRECT_REMOTE_USER' => '   '] + $redirect)
+    || skatTestAccess(['REDIRECT_REMOTE_USER' => ['test']] + $redirect)
+    || skatTestAccess(['HTTPS' => 'on', 'HTTP_REDIRECT_REMOTE_USER' => 'test'])
+    || skatTestAccess(['HTTPS' => 'on', 'REDIRECT_HTTP_REMOTE_USER' => 'test'])) {
+    throw new RuntimeException('IONOS-Zugangsprüfung fehlgeschlagen.');
+}
+echo "OK: IONOS-Anmeldung und Abweisung ungültiger Angaben\n";
 $token = bin2hex(random_bytes(32));
 $post = ['token' => $token, 'action' => 'read'];
 if (skatTestAction($post, $token) !== 'read'

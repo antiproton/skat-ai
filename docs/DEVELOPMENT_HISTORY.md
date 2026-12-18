@@ -173,3 +173,7 @@ Benutzerscreenshot zu 0.9.8.5 bestätigt eine Mensch-Partie neben zwei Bot-Parti
 ## 0.9.9.1 – IONOS-Systemtest (18.12.2026)
 
 IONOS-Prüfung vorbereitet. PHP-Token, Klammerung und Reihenfolge der Zugangs- und Testschritte statisch geprüft. PHP- und MariaDB-Laufzeittests, lokale Elo-Abnahme sowie IONOS-Installation und Vertragslimits offen. Keine Änderung der Live-Demo.
+
+## 0.9.9.2 – IONOS-Anmeldung (18.12.2026)
+
+Benutzerscreenshots bestätigen die lokalen Tests und die Elo-Aktualisierung nach zwei Partien. Der IONOS-CLI-Lesetest lieferte drei Bots mit je 1000 Elo. Der Webtest antwortete mit 404, da die ursprüngliche Prüfung ausschließlich REMOTE_USER auswertete. Die Diagnose zeigte REDIRECT_REMOTE_USER. Anpassung statisch geprüft, PHP-Laufzeittest der neuen Fassung und Webabnahme offen.
