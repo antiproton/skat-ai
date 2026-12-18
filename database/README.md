@@ -27,3 +27,20 @@ Browserabnahme der Elo-Anzeige 0.9.8.1 durch Benutzerscreenshot für alle drei B
 3. In phpMyAdmin die Tabelle games in skat_ai öffnen. Eine neue Bot-Partie erzeugen; genau eine neue Zeile muss erscheinen. Dieselbe Seite neu laden: keine weitere Zeile derselben Partie.
 4. Eine Mensch-Partie vollständig spielen oder einpassen lassen. Vor Bestätigung darf keine Zeile hierfür erscheinen. Auf Skat beenden klicken; genau eine weitere Zeile muss erscheinen. Protokoll und gameId mit dem JSON-Download vergleichen. Reload darf keine weitere Zeile erzeugen.
 5. Elo bleibt bei 1000, elo_history unverändert. Keine Neuinstallation und kein erneuter SQL-Import erforderlich.
+
+## 0.9.9.0 – Dynamische Bot-Elo (18.12.2026)
+
+Das bestehende Schema genügt. Bestehende Werte bleiben erhalten. Zusätzlich benötigt das Spiel SELECT und INSERT auf elo_history sowie UPDATE auf bot_ratings. Die lokale Freigabe und die IONOS-Voreinstellung bleiben unverändert.
+
+Eine neue gewertete Bot-Partie nutzt vier logische SQL-Anweisungen plus Transaktionssteuerung. Der bisherige separate Elo-SELECT entfällt hierbei. Keine SQL-Zugriffe je animiertem Spielzug. Das Budget pro Verbindung ersetzt keine Prüfung des globalen IONOS-Limits.
+
+### Prüfung unter XAMPP
+
+Im Projektverzeichnis in PowerShell ausführen.
+
+```powershell
+& C:\xampp\php83\php.exe tests\elo_test.php
+& C:\xampp\php83\php.exe database\check_elo.php
+```
+
+Der zweite Test verwendet nur verbindungslokale temporäre InnoDB-Tabellen, benötigt CREATE TEMPORARY TABLES und 17 logische SQL-Anweisungen. Er prüft Dublettenschutz, Statistik und Rollback. Anschließend eine neue automatische Bot-Partie mit Alleinspieler starten. In phpMyAdmin müssen zu dieser games.id drei Zeilen in elo_history stehen. F5 darf weder Spielzahl noch Historie erhöhen. Bei drei Startwerten von 1000 ergeben sich bei Sieg des Alleinspielers 1016, 992 und 992, bei seiner Niederlage 984, 1008 und 1008, jeweils mit dem Alleinspieler zuerst. Die Datenbank speichert vier Nachkommastellen, die Anzeige rundet auf ganze Punkte.

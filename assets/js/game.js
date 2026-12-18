@@ -1,8 +1,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
- * Letzte Bearbeitung:  15.12.2026
- * Version:             0.7.15
+ * Letzte Bearbeitung:  18.12.2026
+ * Version:             0.9.9.0
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -81,6 +81,20 @@ function interval() {
     return skatPhase ? Math.max(2500, speed) : announcing ? Math.max(2500, speed) : auctionDone ? speed : Math.max(soundEnabled ? 1800 : 1000, speed);
 }
 const protocolId = auction.id;
+
+// Die Simulation ist bereits gespeichert. Neue Werte erst am Ende der Wiedergabe zeigen.
+function renderElo(elo, finished) {
+    if (!elo) return;
+    elo.before.forEach((start, seat) => {
+        const label = document.querySelector('#seat' + seat + ' .bot-elo');
+        if (!label) return;
+        const end = elo.after[seat];
+        const delta = Math.round(end) - Math.round(start);
+        label.textContent = finished
+            ? 'Elo ' + Math.round(end) + ' (' + (delta > 0 ? '+' : '') + delta + ')'
+            : 'Elo ' + Math.round(start);
+    });
+}
 const progressKey = 'skat-ai-progress:' + protocolId;
 function saveProgress() {
     try {
@@ -169,6 +183,7 @@ function render() {
         const el=document.createElement('span');el.append(card(p.card),document.createTextNode('Bot '+(p.player+1)));return el;
     }));
     document.getElementById('status').textContent=auction.passed?tr('Alle passen – eingepasst'):s.finished?tr('Partie beendet – 10 Stiche'):(tr('Stiche: ')+s.history.length+tr('/10 · Zug ')+pos+'/30'+(!s.trick.length&&last?tr(' · Stich an Bot ')+(last.winner+1):''));
+    renderElo(auction.elo, auctionDone && s.finished);
     const endMessage = document.getElementById('endMessage');
     endMessage.hidden = !auctionDone || !s.finished || auction.passed;
     if (!endMessage.hidden) {

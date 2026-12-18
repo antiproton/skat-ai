@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    17.12.2026
  * Letzte Bearbeitung:  18.12.2026
- * Version:             0.9.8.2
+ * Version:             0.9.9.0
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -77,6 +77,21 @@ final class SkatDatabase
         $statement = $this->pdo->prepare($sql);
         $statement->execute($parameters);
         return $statement;
+    }
+
+    public function transaction(callable $work): mixed
+    {
+        $this->pdo->beginTransaction();
+        try {
+            $result = $work();
+            $this->pdo->commit();
+            return $result;
+        } catch (Throwable $error) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+            throw $error;
+        }
     }
 
     public function used(): int

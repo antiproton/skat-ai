@@ -249,3 +249,7 @@ Im Mensch-Modus den Stichstapel von Bot 2 (seat1) oben links statt rechts anzeig
 
 ## 0.9.8.5 – Zwei Bot-Namen im Mensch-Modus (18.12.2026)
 Linker Gegner (Sitz 1) ist Bot 1, rechter Gegner (Sitz 2) Bot 2. Skat und Stichstapel links oben beim linken Gegner, bei beiden Ablagen übereinander. Namen in Tisch, Reizen, Ansagen, Abrechnung, Stichprotokoll und JSON vereinheitlicht. Elo-Zuordnung zu bot-1 und bot-2; neuer JSON-Schlüssel playerCodes ordnet Sitzindizes den Datenbankcodes zu. Alte archivierte Partien bleiben unverändert, Bot-vs-Bot behält drei Bots. JS-Sprachausgabe mit simuliertem DOM sowie PHP-Namenszuordnung und CSS statisch geprüft; lokale Sichtprüfung ausstehend.
+
+## 0.9.9.0 – Dynamische Bot-Elo (18.12.2026)
+
+Neue automatische Bot-Partien mit Abrechnung aktualisieren Elo, Spielzahlen, Siege, Niederlagen und elo_history. Der Tisch zeigt die Änderung nach der Wiedergabe. Mensch-Partien, eingepasste Runden, Simulationen ohne Reizen und ältere Partien bleiben ohne Wertung.

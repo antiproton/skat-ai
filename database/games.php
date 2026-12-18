@@ -3,12 +3,12 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    18.12.2026
  * Letzte Bearbeitung:  18.12.2026
- * Version:             0.9.8.2
+ * Version:             0.9.9.0
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
 declare(strict_types=1);
-require_once __DIR__ . '/connection.php';
+require_once __DIR__ . '/elo.php';
 
 // Eine stabile 96-Bit-ID für bereits vorhandene 128-Bit-Wiedergabe-IDs.
 function skatBotStorageId(string $id): string
@@ -55,16 +55,34 @@ function skatGameRecord(string $mode, array $protocol): array
     ];
 }
 
-// Ein atomarer Schreibzugriff. Der Primärschlüssel verhindert Duplikate;
-// ein vorhandenes Ergebnis wird ausdrücklich nicht überschrieben.
-function skatWriteGame(array $record): void
+// Der Primärschlüssel der Partie entscheidet, welcher Aufruf werten darf.
+function skatWriteGame(array $record, bool $rated, ?SkatDatabase $db = null): ?array
 {
-    $db = SkatDatabase::connect();
-    $db->query(
-        'INSERT INTO games (id,program_version,mode,declarer,bid,score,protocol_json)
-         VALUES (?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE id=id',
-        $record
-    );
+    $db ??= SkatDatabase::connect();
+    $sql = 'INSERT INTO games (id,program_version,mode,declarer,bid,score,protocol_json)
+            VALUES (?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE id=id';
+    if (!$rated) {
+        $db->query($sql, $record);
+        return null;
+    }
+    return $db->transaction(static function () use ($db, $sql, $record): ?array {
+        // PDO ohne CLIENT_FOUND_ROWS: unverändertes Duplikat meldet null betroffene Zeilen.
+        if ($db->query($sql, $record)->rowCount() !== 1) {
+            $history = $db->query(
+                'SELECT h.rating_before, h.rating_after FROM elo_history h
+                 JOIN players p ON p.id = h.player_id WHERE h.game_id = ? ORDER BY p.code',
+                [$record[0]]
+            )->fetchAll();
+            if (count($history) !== 3) {
+                return null;
+            }
+            return [
+                'before' => array_map('floatval', array_column($history, 'rating_before')),
+                'after' => array_map('floatval', array_column($history, 'rating_after')),
+            ];
+        }
+        return skatUpdateElo($db, $record[0], $record[3], $record[5] > 0);
+    });
 }
 
 // Pro Modus nur den aktuellen Speicherstatus in der Sitzung halten.
@@ -75,6 +93,7 @@ function skatSaveGame(string $mode, string $id, callable $buildProtocol, bool $r
     if ($status !== 'pending' && !($retry && $status === 'failed')) {
         return $status;
     }
+    $elo = null;
     try {
         if ($writer === null && !SkatDatabase::gameWritesEnabled()) {
             $status = 'disabled';
@@ -83,14 +102,19 @@ function skatSaveGame(string $mode, string $id, callable $buildProtocol, bool $r
             if (($protocol['gameId'] ?? null) !== $id) {
                 throw new LogicException('Abweichende Partie-ID.');
             }
-            ($writer ?? 'skatWriteGame')(skatGameRecord($mode, $protocol));
+            $record = skatGameRecord($mode, $protocol);
+            if ($writer !== null) {
+                $writer($record);
+            } else {
+                $elo = skatWriteGame($record, SkatElo::eligible($mode, $protocol));
+            }
             $status = 'saved';
         }
     } catch (Throwable $e) {
         // Keine Datenbankdetails, Zugangsdaten oder Karten in Fehlermeldungen ausgeben.
         $status = 'failed';
     }
-    $_SESSION['skat_saved_game_' . $mode] = ['id' => $id, 'status' => $status];
+    $_SESSION['skat_saved_game_' . $mode] = ['id' => $id, 'status' => $status, 'elo' => $elo];
     return $status;
 }
 

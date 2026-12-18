@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  18.12.2026
- * Version:             0.9.8.2
+ * Version:             0.9.9.0
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -62,9 +62,12 @@ if (!isset($_SESSION['skat_game']) || !isset($_SESSION['skat_game']['id'], $_SES
 }
 $saved = $_SESSION['skat_game'];
 require_once __DIR__ . '/database/ratings.php';
-$botRatings = skatRatingSnapshot($saved['id'], 'bot');
 $storageId = skatBotStorageId($saved['id']);
 $saveStatus = skatSaveGame('bot', $storageId, static fn() => skatBotProtocol($saved, $storageId, $config['version']));
+$elo = $_SESSION['skat_saved_game_bot']['elo'] ?? null;
+$botRatings = $elo === null
+    ? skatRatingSnapshot($saved['id'], 'bot')
+    : array_map(static fn(float $value): int => (int) round($value), $elo['before']);
 $storageCsrf = $_SESSION['skat_bot_storage_csrf'];
 session_write_close();
 $mode = $saved['mode'];
@@ -179,9 +182,9 @@ $passed = $mode === 'auto' && $winner === null;
                 <strong>Web Skat AI</strong><span>Version <?=htmlspecialchars($config['version'])?> – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a>
             </footer>
         </main>
-        <script type="application/json" id="auction"><?= json_encode(['originalDeal' => $result['auction']['originalDeal'] ?? null, 'hand' => $result['auction']['hand'] ?? false, 'winner' => $winner, 'passed' => $passed, 'log' => $result['auction']['log'] ?? [], 'automatic' => $mode === 'auto', 'mode' => $result['mode'], 'settlement' => $result['auction']['settlement'] ?? null, 'id' => $saved['id']], JSON_THROW_ON_ERROR) ?></script>
+        <script type="application/json" id="auction"><?= json_encode(['originalDeal' => $result['auction']['originalDeal'] ?? null, 'hand' => $result['auction']['hand'] ?? false, 'winner' => $winner, 'passed' => $passed, 'log' => $result['auction']['log'] ?? [], 'automatic' => $mode === 'auto', 'mode' => $result['mode'], 'settlement' => $result['auction']['settlement'] ?? null, 'id' => $saved['id'], 'elo' => $elo], JSON_THROW_ON_ERROR) ?></script>
         <script type="application/json" id="frames"><?=json_encode($frames,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR)?></script>
-        <script src="assets/js/game.js?v=0.9.0"></script>
+        <script src="assets/js/game.js?v=0.9.9.0"></script>
         <script>
             (() => {
                 const bot = document.getElementById('botMode');
