@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    17.12.2026
  * Letzte Bearbeitung:  18.12.2026
- * Version:             0.9.9.0
+ * Version:             0.9.9.1
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -17,7 +17,20 @@ final class SkatDatabase
 
     private static function configPath(): string
     {
+        // Die Testkopie darf niemals auf die normale Konfiguration zurückfallen.
+        if (basename(dirname(__DIR__)) === 'skat-ai-test') {
+            return getenv('SKAT_TEST_DB_CONFIG') ?: dirname(__DIR__, 3) . '/skat-private/settings.ionos-test.php';
+        }
         return getenv('SKAT_DB_CONFIG') ?: dirname(__DIR__, 3) . '/skat-private/settings.local.php';
+    }
+
+    public static function testPageEnabled(): bool
+    {
+        if (basename(dirname(__DIR__)) !== 'skat-ai-test' || !is_file(self::configPath())) {
+            return false;
+        }
+        $config = require self::configPath();
+        return is_array($config) && ($config['enable_ionos_tests'] ?? false) === true;
     }
 
     // Lokaler Windows-Testbetrieb standardmäßig erlaubt. Auf IONOS erst

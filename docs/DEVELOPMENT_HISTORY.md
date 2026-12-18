@@ -169,3 +169,7 @@ Linker Gegner (Sitz 1) ist Bot 1, rechter Gegner (Sitz 2) Bot 2. Skat und Stichs
 ## 0.9.9.0 – Dynamische Bot-Elo (18.12.2026)
 
 Benutzerscreenshot zu 0.9.8.5 bestätigt eine Mensch-Partie neben zwei Bot-Partien in games. Neue Team-Elo mit K = 32 und hälftiger Aufteilung für die Gegenspieler. In der Assistenzumgebung wurden JS-Syntax und Anzeige mit simuliertem DOM, PHP-Token und Klammern sowie 10.000 unabhängige Kontrollrechnungen geprüft. PHP- und MariaDB-Laufzeittests sowie Browserabnahme stehen aus.
+
+## 0.9.9.1 – IONOS-Systemtest (18.12.2026)
+
+IONOS-Prüfung vorbereitet. PHP-Token, Klammerung und Reihenfolge der Zugangs- und Testschritte statisch geprüft. PHP- und MariaDB-Laufzeittests, lokale Elo-Abnahme sowie IONOS-Installation und Vertragslimits offen. Keine Änderung der Live-Demo.

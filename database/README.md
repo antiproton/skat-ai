@@ -44,3 +44,7 @@ Im Projektverzeichnis in PowerShell ausführen.
 ```
 
 Der zweite Test verwendet nur verbindungslokale temporäre InnoDB-Tabellen, benötigt CREATE TEMPORARY TABLES und 17 logische SQL-Anweisungen. Er prüft Dublettenschutz, Statistik und Rollback. Anschließend eine neue automatische Bot-Partie mit Alleinspieler starten. In phpMyAdmin müssen zu dieser games.id drei Zeilen in elo_history stehen. F5 darf weder Spielzahl noch Historie erhöhen. Bei drei Startwerten von 1000 ergeben sich bei Sieg des Alleinspielers 1016, 992 und 992, bei seiner Niederlage 984, 1008 und 1008, jeweils mit dem Alleinspieler zuerst. Die Datenbank speichert vier Nachkommastellen, die Anzeige rundet auf ganze Punkte.
+
+## 0.9.9.1 – IONOS-Systemtest (18.12.2026)
+
+Für die getrennte IONOS-Testkopie gilt die [Anleitung](../docs/IONOS_TEST.md). Die Vorlage settings.ionos-test.example.php deaktiviert die Webtests und dauerhaften Schreibzugriffe standardmäßig.

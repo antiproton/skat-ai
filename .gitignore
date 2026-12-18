@@ -10,3 +10,4 @@ venv/
 settings.local.php
 .env
 .env.*
+settings.ionos-test.php

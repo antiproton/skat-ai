@@ -36,3 +36,7 @@ Browserabnahme der Elo-Anzeige 0.9.8.1 durch Benutzerscreenshot für alle drei B
 engine/elo.php berechnet die erwartete Gewinnwahrscheinlichkeit des Alleinspielers gegen das arithmetische Mittel der Gegenspieler mit der Elo-Skala 400. Beide Verteidiger erhalten je die Hälfte des entgegengesetzten Transfers. Rundung auf vier Stellen vor Verdopplung. Das Modell bildet relative Ergebnisse ab. Kartenverteilung, feste Sitzpositionen und Rollenverteilung beeinflussen die Werte. Die Rollen sind bisher nicht empirisch kalibriert.
 
 Die serverseitige Simulation zählt beim Speichern, auch wenn die Wiedergabe abgebrochen wird. Ein neuer games-Schlüssel löst innerhalb derselben InnoDB-Transaktion ein sperrendes Lesen der drei aktuellen Ratings, ein gemeinsames INSERT in elo_history und ein gemeinsames UPDATE der drei Statistiken aus. Bei Fehler Rollback. Bei unverändertem Duplikat liest die Anwendung nur die historische Wertung. Voraussetzung ist der PDO-Standard ohne MYSQL_ATTR_FOUND_ROWS. Die Sitzung hält Vorher- und Nachherwerte für die Wiedergabe.
+
+## 0.9.9.1 – IONOS-Systemtest (18.12.2026)
+
+Der Verzeichnisname skat-ai-test wählt die separate Konfiguration ohne Rückgriff auf SKAT_DB_CONFIG. Die Seite ionos/index.php setzt HTTPS, REMOTE_USER und explizite Freigabe voraus. Nur POST mit Sitzungstoken startet einen Test. CLI und Web verwenden dieselbe temporäre Elo-Prüfung.

@@ -253,3 +253,7 @@ Linker Gegner (Sitz 1) ist Bot 1, rechter Gegner (Sitz 2) Bot 2. Skat und Stichs
 ## 0.9.9.0 – Dynamische Bot-Elo (18.12.2026)
 
 Neue automatische Bot-Partien mit Abrechnung aktualisieren Elo, Spielzahlen, Siege, Niederlagen und elo_history. Der Tisch zeigt die Änderung nach der Wiedergabe. Mensch-Partien, eingepasste Runden, Simulationen ohne Reizen und ältere Partien bleiben ohne Wertung.
+
+## 0.9.9.1 – IONOS-Systemtest (18.12.2026)
+
+Getrennte Testkonfiguration, geschützte deutsch- und englischsprachige Testseite sowie optionaler temporärer Elo-Test. Anleitung in [IONOS_TEST.md](IONOS_TEST.md).
