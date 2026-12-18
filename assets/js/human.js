@@ -1,8 +1,8 @@
 /**
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
- * Letzte Bearbeitung: 17.12.2026
- * Version: 0.9.7.7
+ * Letzte Bearbeitung: 18.12.2026
+ * Version: 0.9.8.3
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -144,19 +144,34 @@ function initialize() {
     }
     const resultDialog = document.getElementById('gameResultDialog');
     if (resultDialog) {
-        document.getElementById('showGameResult').addEventListener('click',()=>resultDialog.showModal());
-        if (resultDialog.dataset.auto==='1') {
-            if (state.completedTrick && !state.paused) {
-                later(function openResult() {
-                    if (document.getElementById('lastTrickDialog')?.open) {
-                        later(openResult,200);
-                        return;
-                    }
-                    if (!resultDialog.open) resultDialog.showModal();
-                },3000);
-            } else {
+        // Den zehnten Stich noch kurz zeigen, dann Spieltisch und Pfeile leeren.
+        // Der separate Dialog "Letzter Stich" und die Abrechnung bleiben unverändert.
+        function clearFinalTrick() {
+            document.getElementById('humanTrick')?.replaceChildren();
+            document.getElementById('humanPlayArrows')?.remove();
+        }
+        function showResult() {
+            clearFinalTrick();
+            if (!resultDialog.open) {
                 resultDialog.showModal();
             }
+        }
+        document.getElementById('showGameResult').addEventListener('click', showResult);
+        if (resultDialog.dataset.auto === '1') {
+            if (state.completedTrick && !state.paused) {
+                later(function openResult() {
+                    clearFinalTrick();
+                    if (document.getElementById('lastTrickDialog')?.open) {
+                        later(openResult, 200);
+                        return;
+                    }
+                    showResult();
+                }, 3000);
+            } else {
+                showResult();
+            }
+        } else {
+            clearFinalTrick();
         }
     }
     const lastTrickDialog = document.getElementById('lastTrickDialog');

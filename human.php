@@ -3,7 +3,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 18.12.2026
- * Version: 0.9.8.2
+ * Version: 0.9.8.3
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -255,6 +255,10 @@ if ($playing) {
     }
 }
 $ended = !empty($_SESSION['human_ended']);
+if ($ended) {
+    // Nach Bestätigung liegen die letzten Karten nur noch im Stichprotokoll.
+    $visibleTrick = [];
+}
 $passed = $auction['done'] && $auction['winner'] === null;
 $roundFinished = $passed || ($playing && $state['finished']);
 $result = null;
@@ -751,7 +755,7 @@ if ($async) {
     'done'=>$auction['done'],
     'next'=>$next
 ], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT),true),'moveCount'=>count($moves),'paused'=>$paused,'completedTrick'=>$completedTrick,'humanWonTrick'=>$completedTrick && $lastCompleted['winner']===0],JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?></script>
-<script src="assets/js/human.js?v=0.9.8.1" defer></script>
+<script src="assets/js/human.js?v=0.9.8.3" defer></script>
 </body>
 </html>
 <?php
