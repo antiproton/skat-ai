@@ -243,3 +243,6 @@ Browserabnahme der Elo-Anzeige 0.9.8.1 durch Benutzerscreenshot für alle drei B
 
 ## 0.9.8.3 – Spieltisch nach Spielende (18.12.2026)
 Benutzerscreenshot bestätigt zwei unterschiedliche gespeicherte Bot-Partien in MariaDB (0.9.8.2); Duplikat- und Mensch-Speichertest noch offen. Im Mensch-Modus den letzten Stich wie bisher drei Sekunden ansehen, danach beim Öffnen der Spielabrechnung Karten und Herkunftspfeile aus der Tischmitte entfernen. Bei bereits bestätigter Partie Tischmitte sofort leer; Anzeige von Spielende, Ergebnis, Letzter-Stich-Dialog und Spielprotokoll bleiben erhalten. Keine Änderung der Spielregeln oder SQL-Speicherlogik. JavaScript-Logik mit simuliertem DOM getestet; lokale Browserabnahme ausstehend.
+
+## 0.9.8.4 – Stichablage Bot 2 (18.12.2026)
+Im Mensch-Modus den Stichstapel von Bot 2 (seat1) oben links statt rechts anzeigen; mit und ohne gedrückten Skat gleicher Abstand zur Oberkante. Skat bleibt rechts; Ablagen von Mensch und Bot 3 unverändert. Selektor und CSS-Kaskade statisch geprüft; lokale Sichtprüfung ausstehend.

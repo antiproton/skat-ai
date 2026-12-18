@@ -3,7 +3,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 18.12.2026
- * Version: 0.9.8.3
+ * Version: 0.9.8.4
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -450,6 +450,8 @@ if ($async) {
 #seat0 .pressed-skat, #seat0 .won-stack { top:auto; bottom:4px; right:5px; }
 #seat0 .pressed-skat:has(+ .won-stack) { bottom:67px; }
 #seat0 .pressed-skat + .won-stack { top:auto; bottom:4px; }
+/* Bot 2: Stiche links oben, Skat weiterhin rechts oben. */
+#seat1 .won-stack { left:5px; right:auto; top:4px; }
 .human-bubble.trick-winner { background:#e9bd50; color:#382708; border:1px solid #f7d879; font-weight:700; box-shadow:0 2px 6px #0003; }
 #lastTrickDialog { border:1px solid #c6aa72; border-radius:14px; padding:20px; background:#205b43; color:white; text-align:center; max-width:90vw; }
 #lastTrickDialog::backdrop { background:#0008; }
