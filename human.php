@@ -3,7 +3,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 18.12.2026
- * Version: 0.9.8.4
+ * Version: 0.9.8.5
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -276,7 +276,7 @@ if ($playing && $state['finished']) {
         $valueDetails = SkatGameValue::calculate($declarerCards, $contract['mode'], $contract['hand'], $result['schneider'], $result['schwarz']);
     }
 }
-$playerNames = [humanText('Mensch','Human'), 'Bot 2', 'Bot 3'];
+$playerNames = [humanText('Mensch','Human'), 'Bot 1', 'Bot 2'];
 $sortMode = ($contract['phase'] ?? null)==='select' ? 'C' : (($playing || $auction['winner']===0) ? ($contract['mode'] ?? '') : '');
 $suitOrder = array_flip(['C','S','H','D']);
 $rankOrder = array_flip($sortMode==='null' ? ['A','K','Q','J','10','9','8','7'] : ['A','10','K','Q','J','9','8','7']);
@@ -301,7 +301,8 @@ if ($downloadProtocol || ($finalizeRound && $roundFinished)) {
         'gameId' => $_SESSION['human_protocol_id'],
         'exportedAtUtc' => gmdate('c'),
         'status' => $passed ? 'passed' : ($roundFinished ? ($ended ? 'ended' : 'finished') : ($playing ? 'playing' : ($contract['phase'] ?? 'auction'))),
-        'players' => ['Human', 'Bot 2', 'Bot 3'],
+        'players' => ['Human', 'Bot 1', 'Bot 2'],
+        'playerCodes' => [null, 'bot-1', 'bot-2'],
         'positions' => [
             'dealer' => $auction['dealer'],
             'forehand' => ($auction['dealer']+1)%3,
@@ -450,8 +451,8 @@ if ($async) {
 #seat0 .pressed-skat, #seat0 .won-stack { top:auto; bottom:4px; right:5px; }
 #seat0 .pressed-skat:has(+ .won-stack) { bottom:67px; }
 #seat0 .pressed-skat + .won-stack { top:auto; bottom:4px; }
-/* Bot 2: Stiche links oben, Skat weiterhin rechts oben. */
-#seat1 .won-stack { left:5px; right:auto; top:4px; }
+/* Linker Bot (Bot 1): Skat und Stiche oben links, bei Bedarf gestapelt. */
+#seat1 .pressed-skat, #seat1 .won-stack { left:5px; right:auto; }
 .human-bubble.trick-winner { background:#e9bd50; color:#382708; border:1px solid #f7d879; font-weight:700; box-shadow:0 2px 6px #0003; }
 #lastTrickDialog { border:1px solid #c6aa72; border-radius:14px; padding:20px; background:#205b43; color:white; text-align:center; max-width:90vw; }
 #lastTrickDialog::backdrop { background:#0008; }
@@ -489,11 +490,11 @@ if ($async) {
                     <section class="bot-seat <?= $playing && $state['turn']===$p ? 'human-active' : '' ?> <?= $auction['done'] && $auction['winner']===$p ? 'human-declarer' : '' ?>" id="seat<?= $p ?>">
                         <?php if ($skatOwner===$p): ?><div class="pressed-skat" aria-label="<?= humanText('Gedrückter Skat','Discarded skat') ?>"><span>Skat</span><div><?php humanCard(null,0,2); humanCard(null,1,2); ?></div></div><?php endif; ?>
                         <?php if ($wonTricks[$p]>0): ?><div class="won-stack" aria-label="<?= humanText('Gewonnene Stiche','Won tricks') ?>: <?= $wonTricks[$p] ?>"><span><?= $wonTricks[$p] ?> <?= humanText('Stiche','Tricks') ?></span><div><?php for ($j=0;$j<min(3,$wonTricks[$p]*3);$j++) humanCard(null,$j,3); ?></div></div><?php endif; ?>
-                        <h2 class="bot-avatar">Bot <?= $p+1 ?> <small class="bot-elo"><?= htmlspecialchars(skatRatingLabel($botRatings[$p])) ?></small> · <?= $positions[($p-$auction['dealer']+2+3)%3] ?><?php if ($playing && $auction['winner']===$p): ?> · <span class="declarer-contract"><?= $contractLabel ?></span><?php endif; ?></h2>
+                        <h2 class="bot-avatar"><?= $playerNames[$p] ?> <small class="bot-elo"><?= htmlspecialchars(skatRatingLabel($botRatings[$p-1])) ?></small> · <?= $positions[($p-$auction['dealer']+2+3)%3] ?><?php if ($playing && $auction['winner']===$p): ?> · <span class="declarer-contract"><?= $contractLabel ?></span><?php endif; ?></h2>
                         <div class="hand"><?php for ($i=0,$n=$playing?count($state['hands'][$p]):10;$i<$n;$i++) humanCard(null,$i,$n); ?></div>
                         <?php if (!$auction['done'] && $auction['log'] && end($auction['log'])['player']===$p): ?>
                         <?php if ($auction['log']): $last=end($auction['log']); ?>
-                        <div class="human-bubble" id="auctionDisplay"><p id="auctionLive"><?= $last['player']===0 ? humanText('Mensch','Human') : 'Bot '.($last['player']+1) ?>: <?= tr(['bid'=>'reizt','hold'=>'hält','pass'=>'passt'][$last['action']]) ?> <?= $last['value'] ?: '' ?></p></div>
+                        <div class="human-bubble" id="auctionDisplay"><p id="auctionLive"><?= $playerNames[$last['player']] ?>: <?= tr(['bid'=>'reizt','hold'=>'hält','pass'=>'passt'][$last['action']]) ?> <?= $last['value'] ?: '' ?></p></div>
                         <?php endif; ?>
                         <?php endif; ?>
                     </section>
@@ -505,7 +506,7 @@ if ($async) {
                         <div id="humanTrick">
                         <?php foreach ($visibleTrick as $i=>$play): ?>
                             <div class="table-play" data-player="<?= $play['player'] ?>">
-                                <span><?= $play['player']===0 ? humanText('Mensch','Human') : 'Bot '.($play['player']+1) ?></span>
+                                <span><?= $playerNames[$play['player']] ?></span>
                                 <?php humanCard($play['card'],0,1); ?>
                             </div>
                         <?php endforeach; ?>
@@ -568,7 +569,7 @@ if ($async) {
                         <?php if ($completedTrick): ?>
                         <span id="currentTrickWinner"><?= humanText('Stich an','Trick to') ?> <?= $playerNames[$lastCompleted['winner']] ?> · </span>
                         <?php endif; ?>
-                        <span><?= $contractLabel ?> · <?= $state['finished'] ? humanText('Spiel beendet','Game finished') : ($state['turn']===0 ? humanText('Du bist am Zug','Your turn') : 'Bot '.($state['turn']+1).' '.humanText('am Zug','to play')) ?></span>
+                        <span><?= $contractLabel ?> · <?= $state['finished'] ? humanText('Spiel beendet','Game finished') : ($state['turn']===0 ? humanText('Du bist am Zug','Your turn') : $playerNames[$state['turn']].' '.humanText('am Zug','to play')) ?></span>
                     </div>
                     <?php endif; ?>
                     <?php if (($contract['phase'] ?? null)==='choice'): ?>
@@ -650,12 +651,12 @@ if ($async) {
                 <div class="last-trick-cards">
                     <?php foreach ($lastCompleted['plays'] as $i=>$play): ?>
                     <div class="last-trick-card">
-                        <span><?= $play['player']===0 ? humanText('Mensch','Human') : 'Bot '.($play['player']+1) ?></span>
+                        <span><?= $playerNames[$play['player']] ?></span>
                         <?php humanCard($play['card'],0,1); ?>
                     </div>
                     <?php endforeach; ?>
                 </div>
-                <p class="human-bubble trick-winner"><?= humanText('Stich an','Trick to') ?> <?= $lastCompleted['winner']===0 ? humanText('Mensch','Human') : 'Bot '.($lastCompleted['winner']+1) ?> · <?= $lastCompleted['points'] ?> <?= humanText('Augen','Points') ?></p>
+                <p class="human-bubble trick-winner"><?= humanText('Stich an','Trick to') ?> <?= $playerNames[$lastCompleted['winner']] ?> · <?= $lastCompleted['points'] ?> <?= humanText('Augen','Points') ?></p>
                 <form method="dialog"><button><?= humanText('Schließen','Close') ?></button></form>
             </dialog>
             <?php endif; ?>
@@ -717,22 +718,22 @@ if ($async) {
             <?php if ($playing): ?>
             <p><?= humanText('Stiche','Tricks') ?>: <?= count($state['history']) ?>/10</p>
             <?php foreach ($state['points'] as $p=>$points): ?>
-            <p><?= $p===0?humanText('Mensch','Human'):'Bot '.($p+1) ?>: <?= $points ?></p>
+            <p><?= $playerNames[$p] ?>: <?= $points ?></p>
             <?php endforeach; endif; ?>
             <p><?= tr('Reizwert') ?>: <?= $auction['bid'] ?></p>
             <?php if ($auction['done']): ?>
-                <p role="status"><?= $auction['winner']===null ? humanText('Alle passen','All pass') : tr('Alleinspieler:').' '.($auction['winner']===0 ? humanText('Mensch','Human') : 'Bot '.($auction['winner']+1)) ?></p>
+                <p role="status"><?= $auction['winner']===null ? humanText('Alle passen','All pass') : tr('Alleinspieler:').' '.$playerNames[$auction['winner']] ?></p>
                 <?php if (($contract['phase'] ?? null)==='announce'): ?>
                 <p><?= humanText('Bereit zur Spielansage.','Ready to announce contract.') ?> <?= $contract['hand'] ? 'Hand' : '' ?></p>
                 <?php endif; ?>
             <?php else: ?>
-                <p role="status"><?= $turn===0 ? humanText('Du bist am Zug','Your turn') : 'Bot '.($turn+1) ?></p>
+                <p role="status"><?= $turn===0 ? humanText('Du bist am Zug','Your turn') : $playerNames[$turn] ?></p>
 
             <?php endif; ?>
             <details id="gameProtocol"><summary><?= humanText('Spielprotokoll','Game log') ?></summary>
             <h3><?= humanText('Reizen','Bidding') ?></h3>
             <?php foreach ($auction['log'] as $entry): ?>
-                <p><?= $entry['player']===0 ? humanText('Mensch','Human') : 'Bot '.($entry['player']+1) ?>: <?= tr(['bid'=>'reizt','hold'=>'hält','pass'=>'passt'][$entry['action']]) ?> <?= $entry['value'] ?: '' ?></p>
+                <p><?= $playerNames[$entry['player']] ?>: <?= tr(['bid'=>'reizt','hold'=>'hält','pass'=>'passt'][$entry['action']]) ?> <?= $entry['value'] ?: '' ?></p>
             <?php endforeach; ?>
             <?php if ($playing): ?>
             <h3><?= humanText('Spielzüge','Moves') ?></h3>
@@ -757,7 +758,7 @@ if ($async) {
     'done'=>$auction['done'],
     'next'=>$next
 ], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT),true),'moveCount'=>count($moves),'paused'=>$paused,'completedTrick'=>$completedTrick,'humanWonTrick'=>$completedTrick && $lastCompleted['winner']===0],JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?></script>
-<script src="assets/js/human.js?v=0.9.8.3" defer></script>
+<script src="assets/js/human.js?v=0.9.8.5" defer></script>
 </body>
 </html>
 <?php

@@ -2,7 +2,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 18.12.2026
- * Version: 0.9.8.3
+ * Version: 0.9.8.5
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -105,7 +105,7 @@ function initialize() {
             speakHuman((english?'I play ':'Ich spiele ')+names[speechState.mode]+(speechState.hand?' Hand':''),speechState.winner);
         } else if (!speechState.done && last) {
             const words=english?{bid:'bids',hold:'holds',pass:'passes'}:{bid:'reizt',hold:'hält',pass:'passt'};
-            speakHuman((last.player===0?(english?'Human':'Mensch'):'Bot '+(last.player+1))+' '+words[last.action]+(last.action==='pass'?'':' '+last.value),last.player);
+            speakHuman((last.player===0?(english?'Human':'Mensch'):'Bot '+last.player)+' '+words[last.action]+(last.action==='pass'?'':' '+last.value),last.player);
         }
     }
     const size = document.getElementById('cardSize');
