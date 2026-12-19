@@ -29,3 +29,7 @@ Before pickup, the bot uses its own hand. For Null it counts gaps in low sequenc
 ## 0.9.9.4 (19 December 2026)
 
 Series compare fixed strategies. Random deals affect Elo. Bots do not yet adapt their strategy.
+
+## 0.9.9.5 (19 December 2026)
+
+Tactics B uses legal cards, roles and the current trick. Each pair contributes the win difference B − A (−1, 0, +1). The conservative 95% Hoeffding interval applies to the preset pair count.

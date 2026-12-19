@@ -334,3 +334,7 @@ All README files, project documentation and development instructions are availab
 ## 0.9.9.4 (19 December 2026)
 
 Bot training without animation adds pause, resume, series Elo, statistics, compute time and JSON export. [Update](../README.en.md#update-with-filezilla)
+
+## 0.9.9.5 (19 December 2026)
+
+Up to 100,000 games, strategy comparison and a 95% interval. [Update](../README.en.md#update-with-filezilla)

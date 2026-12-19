@@ -282,3 +282,7 @@ Dauerhafte Schreibrechte und Lastgrenzen bleiben ungeprüft.
 Eigentest unter Linux mit PHP 8.4.28. 16/16 Module und 29 Spielvarianten über HTTP bestanden. Chromium prüfte Deutsch und Englisch, Pause, Neuladen, Fortsetzen und JSON-Export. Veraltete Anfragen wurden abgewiesen.
 
 Die Screenshots des Nutzers zeigen 63 Allein- und 37 Gegenspielsiege bei 100 Spielen sowie 6845 und 3155 bei 10 000 Spielen. Siegquoten und Elo-Summe (3000) stimmen in beiden Serien. XAMPP-Volltest und IONOS-Prüfung bleiben offen.
+
+## 0.9.9.5 (19.12.2026)
+
+Eigentest unter Linux mit PHP 8.4.28. 17/17 Module, 29 Spielvarianten über HTTP und beide Modi mit je 100 000 Spielen bestanden. Chromium prüfte Pause, Fortsetzen, Sprachwechsel und JSON. XAMPP und IONOS stehen aus.

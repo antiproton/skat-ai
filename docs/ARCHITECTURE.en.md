@@ -67,3 +67,7 @@ In human mode, replay determines the remaining exposed cards. During an ouvert g
 ## 0.9.9.4 (19 December 2026)
 
 `engine/training.php` uses SkatBot and SkatElo with rotating dealers. Each POST runs up to 50 deals. Session locking, a CSRF token and a revision protect progress. No SQL queries.
+
+## 0.9.9.5 (19 December 2026)
+
+`engine/comparison.php` shares bidding, contract, deal and random draws per seat and trick. Only the test seat changes its card play. Every nine pairs cover all seat and dealer combinations.

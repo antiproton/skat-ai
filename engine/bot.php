@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  19.12.2026
- * Version:             0.9.9.3
+ * Version:             0.9.9.5
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -74,27 +74,32 @@ final class SkatBot {
     }
 
     public static function simulate(string $mode, int $dealer = 2, ?array $deal = null,
-        ?int $solo = null, string $announcement = 'none'): array
+        ?int $solo = null, string $announcement = 'none', ?callable $select = null): array
     {
         $game = new SkatGame($mode, $dealer, $deal);
         $frames = [$game->state()];
         while (!$game->finished()) {
-            $game->play($game->turn(), self::playCard($game, $mode, $solo, $announcement));
+            $card = $select === null
+                ? self::playCard($game, $mode, $solo, $announcement)
+                : $select($game);
+            $game->play($game->turn(), $card);
             $frames[] = $game->state();
         }
         return $frames;
     }
     public static function auctionGame(int $dealer = 2, ?array $deal = null): array
     {
-        $deal ??= SkatCards::deal();
+        return self::playAuction(self::prepareAuction($dealer, $deal ?? SkatCards::deal()));
+    }
+
+    // Beide Vergleichspartien übernehmen dieselbe Reizung und denselben gedrückten Skat.
+    public static function prepareAuction(int $dealer, array $deal): array
+    {
         $ratings = array_map([SkatBidding::class, 'evaluate'], $deal['hands']);
         $auction = SkatAuction::run(array_column($ratings, 'limit'), $dealer);
         $winner = $auction['declarer'];
         if ($winner === null) {
-            $state = (new SkatGame('grand', $dealer, $deal))->state();
-            $state['finished'] = true;
-            $state['turn'] = null;
-            return ['mode' => null, 'auction' => $auction, 'frames' => [$state]];
+            return ['dealer' => $dealer, 'deal' => $deal, 'auction' => $auction, 'mode' => null];
         }
         $mode = $ratings[$winner]['mode'];
         $hand = $ratings[$winner]['hand'] ?? false;
@@ -106,7 +111,23 @@ final class SkatBot {
         $cards = array_merge($deal['hands'][$winner], $deal['skat']);
         $auction['gameValue'] = SkatSettlement::details($cards, $mode, $hand, $announcement);
         $auction['overbidAtBaseValue'] = $auction['bid'] > $auction['gameValue']['value'];
-        $frames = self::simulate($mode, $dealer, $deal, $winner, $announcement);
+        return compact('dealer', 'deal', 'auction', 'mode');
+    }
+
+    public static function playAuction(array $prepared, ?callable $select = null): array
+    {
+        ['dealer' => $dealer, 'deal' => $deal, 'auction' => $auction, 'mode' => $mode] = $prepared;
+        $winner = $auction['declarer'];
+        if ($winner === null) {
+            $state = (new SkatGame('grand', $dealer, $deal))->state();
+            $state['finished'] = true;
+            $state['turn'] = null;
+            return ['mode' => null, 'auction' => $auction, 'frames' => [$state]];
+        }
+        $hand = $auction['hand'];
+        $announcement = $auction['announcement'];
+        $cards = array_merge($deal['hands'][$winner], $deal['skat']);
+        $frames = self::simulate($mode, $dealer, $deal, $winner, $announcement, $select);
         $final = $frames[count($frames) - 1];
         $eyes = $final['points'][$winner] + SkatCards::countPoints($deal['skat']);
         $tricks = count(array_filter($final['history'], static fn(array $h): bool => $h['winner'] === $winner));

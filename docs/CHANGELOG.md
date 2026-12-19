@@ -334,3 +334,7 @@ Alle README-Dateien, die Projektdokumentation und die Entwicklungsregeln sind au
 ## 0.9.9.4 (19.12.2026)
 
 Bot-Training ohne Animation mit Pause, Fortsetzen, Serien-Elo, Statistik, Rechenzeit und JSON-Export. [Update](../README.md#update-mit-filezilla)
+
+## 0.9.9.5 (19.12.2026)
+
+Bis 100 000 Spiele, Strategievergleich und 95-%-Intervall. [Update](../README.md#update-mit-filezilla)

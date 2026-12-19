@@ -27,13 +27,14 @@ Das Spiel nutzt PHP, JavaScript und JSON. MariaDB speichert Partien, Bot-Statist
 
 ## Bot-Training
 
-[Training unter XAMPP](http://localhost/skat-ai/training/) öffnen. 100, 1000 oder 10 000 Spiele wählen und **Serie starten**. Tab offen lassen. Pause, Fortsetzen und JSON-Export sind möglich.
+[Training unter XAMPP](http://localhost/skat-ai/training/) öffnen. Modus und 100 bis 100 000 Spiele wählen. Tab offen lassen. Pause, Fortsetzen und JSON-Export sind möglich. Keine Datenbankänderung.
 
-Drei Bots mit festen Strategien starten je Serie bei 1000 Elo. Eingepasste Runden zählen separat. Ergebnisse bleiben in der Sitzung. Die Datenbank bleibt unverändert.
+- **Bot-Serie** mit drei Standardbots ab je 1000 Elo.
+- **Strategievergleich** mit identischen Karten für A (Standard) und B (Taktik) am wechselnden Testplatz. 100 000 Spiele ergeben 50 000 Paare. Das 95-%-Intervall für B − A erscheint am Ende. Enthält es null, bleibt der Vergleich offen.
 
 ## Installation
 
-Die Anleitung gilt für Web Skat AI **0.9.9.4**. Für bestehende Installationen direkt zum [XAMPP-Update](#xampp-auf-0994-aktualisieren) oder zum [IONOS-Update mit FileZilla](#update-mit-filezilla) springen.
+Die Anleitung gilt für Web Skat AI **0.9.9.5**. Für bestehende Installationen direkt zum [XAMPP-Update](#xampp-auf-0995-aktualisieren) oder zum [IONOS-Update mit FileZilla](#update-mit-filezilla) springen.
 
 ### XAMPP unter Windows
 
@@ -52,9 +53,9 @@ Set-Location C:\xampp\htdocs\skat-ai
 
 Bei einer frischen Installation meldet die Prüfung `"ok": true` und drei Bots mit jeweils 1000 Elo und null Partien. Anschließend [Spiel](http://localhost/skat-ai/) und [lokale Systemtests](http://localhost/skat-ai/tests/index.php) öffnen.
 
-### XAMPP auf 0.9.9.4 aktualisieren
+### XAMPP auf 0.9.9.5 aktualisieren
 
-In GitHub Desktop auf `main` **Fetch origin** und **Pull origin** wählen. Die private Konfiguration und die Datenbank bleiben erhalten. Kein SQL-Import erforderlich. Offene Spielseiten neu laden und eine neue Partie starten. Unter [Systemtests](http://localhost/skat-ai/tests/) das vollständige Profil mit 16 Modulen wählen.
+In GitHub Desktop auf `main` **Fetch origin** und **Pull origin** wählen. Die private Konfiguration und die Datenbank bleiben erhalten. Kein SQL-Import erforderlich. Offene Spielseiten neu laden und eine neue Partie starten. Unter [Systemtests](http://localhost/skat-ai/tests/) das vollständige Profil mit 17 Modulen wählen.
 
 ### IONOS-Testumgebung einrichten
 
@@ -84,14 +85,14 @@ Den **Inhalt** unter Beibehaltung der Verzeichnisstruktur hochladen. Für die Er
 - `.git/`, `docs/`, `python/` und `tests/` bleiben lokal. Die IONOS-Testseite liegt in `ionos/`.
 - **Bei einem normalen Update kein SQL importieren.** Das Kopieren von `schema.sql` führt die Datei nicht aus. Partien, Statistiken und Elo-Werte bleiben in den jeweiligen Datenbanken. Falls eine Version eine Schemaänderung erfordert, vor der Migration die Zieldatenbank sichern.
 
-**Update 0.9.9.3 → 0.9.9.4** Zuerst `engine/training.php` und den gesamten Ordner `training/` übertragen, dann `index.php`, `human.php` und `config.php`. Keine SQL-Änderung.
+**Update 0.9.9.4 → 0.9.9.5** Zuerst `engine/bot.php`, `engine/comparison.php` und `engine/training.php` übertragen, dann `training/` und zuletzt `config.php`. Kein SQL-Import.
 
 ### IONOS nach dem Upload prüfen
 
 1. Die [geschützte Testseite](https://netreal.de/skat-ai-test/ionos/) öffnen und die angezeigte Version mit der lokalen `config.php` vergleichen. Für spätere Tests bei Bedarf `enable_ionos_tests` vorübergehend aktivieren.
 2. **Lesetest starten** prüft PHP, PDO MySQL, MariaDB, JSON, fünf InnoDB-Tabellen und die Elo-Werte der drei Bots.
 3. **Elo-Test starten** prüft Elo, Statistik, Dublettenschutz und Rollback in temporären Tabellen. Der Benutzer benötigt dafür `CREATE TEMPORARY TABLES`. Dauerhafte Schreibrechte auf die Spieltabellen werden dabei nicht geprüft.
-4. Bei aktiver Testfreigabe [Bot-Training](https://netreal.de/skat-ai-test/training/) mit 100 Spielen prüfen.
+4. Bei aktiver Testfreigabe [Bot-Training](https://netreal.de/skat-ai-test/training/) im Strategievergleich mit 100 Spielen prüfen.
 5. Nach erfolgreicher Prüfung `enable_ionos_tests` wieder auf `false` setzen, eine eventuell angelegte `ionos/diagnose.php` entfernen und den Verzeichnisschutz beibehalten.
 
 Bei HTTP 404 nach der Anmeldung den Ordnernamen, die Testfreigabe und die Übergabe von `HTTPS` sowie `REMOTE_USER` oder `REDIRECT_REMOTE_USER` prüfen. Die [IONOS-Anleitung](docs/IONOS_TEST.md) enthält auch die SSH-Befehle und alternative Konfigurationspfade.

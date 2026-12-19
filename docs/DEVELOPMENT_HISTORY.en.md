@@ -282,3 +282,7 @@ Persistent writes and load limits remain untested.
 Internal Linux tests with PHP 8.4.28 passed 16/16 modules and all 29 contracts over HTTP. Chromium covered German and English, pause, reload, resume and JSON export. Stale requests were rejected.
 
 The user’s screenshots show 63 declarer wins and 37 defending team wins in 100 games, and 6,845 and 3,155 respectively in 10,000 games. Win rates and total Elo (3000) match in both series. The full XAMPP test and IONOS checks remain pending.
+
+## 0.9.9.5 (19 December 2026)
+
+Internal Linux tests with PHP 8.4.28 passed 17/17 modules, 29 contracts over HTTP and 100,000 games per mode. Chromium covered pause, resume, language switching and JSON. XAMPP and IONOS checks are pending.

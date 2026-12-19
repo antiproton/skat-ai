@@ -67,3 +67,7 @@ Im Mensch-Modus wird die offene Resthand aus dem aktuellen Spielstand nach dem R
 ## 0.9.9.4 (19.12.2026)
 
 `engine/training.php` nutzt SkatBot und SkatElo mit wechselndem Geber. Pro POST höchstens 50 Gebungen. Sitzung, CSRF-Token und Revision schützen den Fortschritt. Keine SQL-Zugriffe.
+
+## 0.9.9.5 (19.12.2026)
+
+`engine/comparison.php` verwendet dieselbe Reizung, Ansage, Verteilung und Zufallszahlen je Sitz und Stich. Nur der Testplatz wechselt die Ausspielstrategie. Je neun Paare durchläuft er alle Sitz-Geber-Kombinationen.

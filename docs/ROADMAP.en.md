@@ -5,7 +5,8 @@
 ## Status on 19 December 2026
 
 - **0.9.9.3** adds announcements, exposed hands and Null bid checks. [Acceptance results](DEVELOPMENT_HISTORY.en.md#acceptance-checks-for-0993-on-19-december-2026)
-- **0.9.9.4** adds [bot training](../README.en.md#bot-training) with per-series Elo. Evolutionary optimisation comes later.
+- **0.9.9.4** adds [bot training](../README.en.md#bot-training) with per-series Elo.
+- **0.9.9.5** compares fixed strategies in up to 100,000 games. Evolutionary optimisation comes later.
 
 ## Original plan and intermediate milestones
 

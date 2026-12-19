@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
  * Letzte Bearbeitung:  19.12.2026
- * Version:             0.9.9.4
+ * Version:             0.9.9.5
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -39,8 +39,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
     $action = $_POST['action'] ?? '';
-    if ($action === 'start' && in_array($_POST['target'] ?? null, array_map('strval', SkatTraining::SIZES), true)) {
-        $series = SkatTraining::start((int) $_POST['target'], $version);
+    $mode = $_POST['mode'] ?? 'series';
+    if ($action === 'start' && in_array($mode, ['series', 'compare'], true)
+        && in_array($_POST['target'] ?? null, array_map('strval', SkatTraining::SIZES), true)) {
+        $series = SkatTraining::start((int) $_POST['target'], $version, $mode === 'compare');
     } elseif ($action === 'next' && $series !== null && $series['version'] === $version
         && $series['played'] < $series['target']) {
         $series = SkatTraining::advance($series);
@@ -80,9 +82,12 @@ $initial = json_encode(compact('token', 'revision', 'series', 'version'), JSON_T
     <header>
         <small>WEB SKAT AI · <?= $version ?></small>
         <h1><?= $t('Bot-Training', 'Bot training') ?></h1>
-        <p><?= $t('Drei Bots spielen ohne Animation mit festen Strategien. Jede Serie startet bei 1000 Elo. Die Datenbank bleibt unverändert.',
-            'Three bots play without animation using fixed strategies. Each series starts at 1000 Elo. Database ratings stay unchanged.') ?></p>
         <div class="controls">
+            <label for="mode"><?= $t('Modus', 'Mode') ?></label>
+            <select id="mode">
+                <option value="series"><?= $t('Bot-Serie', 'Bot series') ?></option>
+                <option value="compare"><?= $t('Strategievergleich', 'Strategy comparison') ?></option>
+            </select>
             <label for="target"><?= $t('Spiele', 'Games') ?></label>
             <select id="target">
                 <?php foreach (SkatTraining::SIZES as $size): ?>
@@ -92,6 +97,7 @@ $initial = json_encode(compact('token', 'revision', 'series', 'version'), JSON_T
             <button id="start" disabled><?= $t('Serie starten', 'Start series') ?></button>
             <button id="toggle" hidden></button>
         </div>
+        <p id="description"></p>
         <noscript><?= $t('Bitte JavaScript aktivieren.', 'Please enable JavaScript.') ?></noscript>
     </header>
     <section>
@@ -105,19 +111,49 @@ $initial = json_encode(compact('token', 'revision', 'series', 'version'), JSON_T
         </dl>
     </section>
     <section>
-        <h2><?= $t('Ergebnisse', 'Results') ?></h2>
-        <table>
-            <thead>
-                <tr>
-                    <th>Bot</th><th>Elo</th><th><?= $t('Allein', 'Solo') ?></th>
-                    <th><?= $t('Gegen', 'Defence') ?></th><th><?= $t('Siegquote', 'Win rate') ?></th>
-                    <th><?= $t('Punkte', 'Score') ?></th>
-                </tr>
-            </thead>
-            <tbody></tbody>
-        </table>
-        <p><?= $t('Allein und Gegen zeigen Siege je Einsatz. Die Siegquote umfasst beide Rollen, die Punkte nur Alleinspiele.',
-            'Solo and Defence show wins per role. Win rate covers both roles. Score counts solo games only.') ?></p>
+        <div id="comparison" hidden>
+            <div class="line">
+                <h2><?= $t('Strategievergleich', 'Strategy comparison') ?></h2>
+                <strong id="pairs"></strong>
+            </div>
+            <p><?= $t('Am wechselnden Testplatz spielt A wie bisher. B berücksichtigt Stichgewinner, Partner und Augen. Beide spielen gegen zwei Standardbots.',
+                'At the rotating test seat, A plays as before. B considers trick winners, partners and card points. Both face two standard bots.') ?></p>
+            <table>
+                <thead>
+                    <tr>
+                        <th><?= $t('Strategie', 'Strategy') ?></th>
+                        <th><?= $t('Allein', 'Solo') ?></th>
+                        <th><?= $t('Gegen', 'Defence') ?></th>
+                        <th><?= $t('Siegquote', 'Win rate') ?></th>
+                    </tr>
+                </thead>
+                <tbody id="rates"></tbody>
+            </table>
+            <div class="estimate">
+                <div class="line">
+                    <strong><?= $t('Differenz B − A', 'Difference B − A') ?></strong>
+                    <strong id="delta"></strong>
+                </div>
+                <p id="interval"></p>
+                <strong id="verdict"></strong>
+            </div>
+            <p id="outcomes"></p>
+        </div>
+        <div id="regular">
+            <h2><?= $t('Ergebnisse', 'Results') ?></h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Bot</th><th>Elo</th><th><?= $t('Allein', 'Solo') ?></th>
+                        <th><?= $t('Gegen', 'Defence') ?></th><th><?= $t('Siegquote', 'Win rate') ?></th>
+                        <th><?= $t('Punkte', 'Score') ?></th>
+                    </tr>
+                </thead>
+                <tbody id="seats"></tbody>
+            </table>
+            <p><?= $t('Allein und Gegen zeigen Siege je Einsatz. Die Siegquote umfasst beide Rollen, die Punkte nur Alleinspiele.',
+                'Solo and Defence show wins per role. Win rate covers both roles. Score counts solo games only.') ?></p>
+        </div>
         <div class="line">
             <button id="download" disabled><?= $t('JSON speichern', 'Save JSON') ?></button>
             <a id="reload" href="" hidden><?= $t('Neu laden', 'Reload') ?></a>

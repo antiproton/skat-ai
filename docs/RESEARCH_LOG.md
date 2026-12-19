@@ -29,3 +29,7 @@ Die Entscheidung vor der Aufnahme nutzt die eigene Hand. Für Null zählt der Bo
 ## 0.9.9.4 (19.12.2026)
 
 Serien vergleichen feste Strategien. Zufällige Gebungen beeinflussen die Elo. Die Bots ändern ihre Strategie noch nicht.
+
+## 0.9.9.5 (19.12.2026)
+
+Taktik B nutzt erlaubte Karten, Rollen und den laufenden Stich. Pro Paar zählt die Siegdifferenz B − A (−1, 0, +1). Das konservative 95-%-Intervall nach Hoeffding gilt für die festgelegte Paarzahl.

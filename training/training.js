@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
  * Letzte Bearbeitung:  19.12.2026
- * Version:             0.9.9.4
+ * Version:             0.9.9.5
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -19,6 +19,56 @@ const format = (value, digits = 0) => value.toLocaleString(lang, {
 let running = false;
 let pausing = false;
 let failed = false;
+
+function describe() {
+    const pairs = format(Number(element('target').value) / 2);
+    element('description').textContent = element('mode').value === 'compare'
+        ? t(pairs + ' Verteilungen, je zweimal gespielt. Im Paar wechselt nur die Strategie am Testplatz.',
+            pairs + ' deals played twice each. Only the strategy at the test seat changes within a pair.')
+        : t('Drei Bots mit festen Strategien. Jede Serie startet bei 1000 Elo. Die Datenbank bleibt unverändert.',
+            'Three bots with fixed strategies. Each series starts at 1000 Elo. Database ratings stay unchanged.');
+}
+
+function renderComparison(stats) {
+    const n = stats?.pairs ?? 0;
+    element('pairs').textContent = format(n) + t(' Paare', ' pairs');
+    const body = element('rates');
+    body.replaceChildren();
+    const fraction = (wins, total) => total ? format(wins) + '/' + format(total) : '–';
+    for (const [i, name] of ['A · Standard', t('B · Taktik', 'B · Tactics')].entries()) {
+        const solo = stats?.soloWins[i] ?? 0;
+        const defence = stats?.defenceWins[i] ?? 0;
+        const row = body.insertRow();
+        for (const value of [
+            name, fraction(solo, stats?.solo), fraction(defence, n - (stats?.solo ?? 0)),
+            n ? format(100 * (solo + defence) / n, 2) + ' %' : '–'
+        ]) {
+            row.insertCell().textContent = value;
+        }
+    }
+    const signed = value => (value > 0 ? '+' : '') + format(value, 2);
+    const unit = t(' Prozentpunkte', ' percentage points');
+    element('delta').textContent = n ? signed(stats.differencePP) + unit : '–';
+    element('outcomes').textContent = n ? [
+        t('Nur A gewinnt ', 'Only A wins ') + format(stats.onlyA),
+        t('Nur B gewinnt ', 'Only B wins ') + format(stats.onlyB),
+        t('Beide gewinnen ', 'Both win ') + format(stats.both),
+        t('Beide verlieren ', 'Both lose ') + format(stats.neither)
+    ].join(' · ') : '';
+    const ci = stats?.interval95PP;
+    element('verdict').textContent = '';
+    if (!ci) {
+        element('interval').textContent = t('Das 95-%-Intervall erscheint am Serienende.',
+            'The 95% interval appears at the end of the series.');
+        return;
+    }
+    const [low, high] = ci;
+    element('interval').textContent = t('95-%-Intervall nach Hoeffding von ', '95% Hoeffding interval from ')
+        + signed(Math.floor(low * 100) / 100) + t(' bis ', ' to ') + signed(Math.ceil(high * 100) / 100) + unit;
+    element('verdict').textContent = low > 0 ? t('Vorteil für B in diesem Vergleich.', 'B leads in this comparison.')
+        : high < 0 ? t('Vorteil für A in diesem Vergleich.', 'A leads in this comparison.')
+        : t('Kein eindeutiger Vorteil.', 'No clear advantage.');
+}
 
 function render() {
     const s = state.series;
@@ -49,7 +99,15 @@ function render() {
     element('download').disabled = !s || running || failed;
     element('reload').hidden = !failed;
 
-    const body = document.querySelector('tbody');
+    element('mode').disabled = running || failed;
+    const compare = s ? Boolean(s.comparison) : element('mode').value === 'compare';
+    element('comparison').hidden = !compare;
+    element('regular').hidden = compare;
+    if (compare) {
+        renderComparison(s?.comparison);
+        return;
+    }
+    const body = element('seats');
     body.replaceChildren();
     for (let seat = 0; seat < 3; seat++) {
         const bot = s?.bots[seat];
@@ -70,7 +128,7 @@ function render() {
 async function request(action) {
     const response = await fetch('index.php', {
         method: 'POST',
-        body: new URLSearchParams({action, token, revision: state.revision, target: element('target').value})
+        body: new URLSearchParams({action, token, revision: state.revision, mode: element('mode').value, target: element('target').value})
     });
     if (!response.ok) throw new Error(String(response.status));
     Object.assign(state, await response.json());
@@ -113,6 +171,13 @@ element('download').onclick = () => {
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 };
-element('target').onchange = render;
-if (state.series) element('target').value = state.series.target;
+element('target').onchange = element('mode').onchange = () => {
+    describe();
+    render();
+};
+if (state.series) {
+    element('target').value = state.series.target;
+    element('mode').value = state.series.comparison ? 'compare' : 'series';
+}
+describe();
 render();
