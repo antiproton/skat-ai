@@ -4,7 +4,7 @@
 
 ## Stand 19.12.2026
 
-- 0.9.9.3 ergänzt die seit 0.9.4 offenen Zusatzansagen, Ouvert-Anzeige und Reizwertprüfung für Null. Unter XAMPP bestanden alle 15 Module. Der Nutzer prüfte beide Auswahlwege. Beide [IONOS-Datenbanktests](DEVELOPMENT_HISTORY.md#ionos-datenbanktests-am-19122026) bestanden. Die IONOS-Testseite zeigt jetzt [Version 0.9.9.3](DEVELOPMENT_HISTORY.md#versionsprüfung-auf-der-ionos-testseite-am-19122026). Offen sind dort beide Auswahlwege und eine Partie bis zur Abrechnung. Nullspiele werden weiterhin vollständig ausgespielt.
+- 0.9.9.3 ergänzt die seit 0.9.4 offenen Zusatzansagen, Ouvert-Anzeige und Reizwertprüfung für Null. Unter XAMPP bestanden alle 15 Module. Der Nutzer prüfte beide Auswahlwege. Beide [IONOS-Datenbanktests](DEVELOPMENT_HISTORY.md#ionos-datenbanktests-am-19122026) bestanden. Die IONOS-Testseite zeigt jetzt [Version 0.9.9.3](DEVELOPMENT_HISTORY.md#versionsprüfung-auf-der-ionos-testseite-am-19122026). Eine [Partie bis zur Abrechnung](DEVELOPMENT_HISTORY.md#spielabrechnung-auf-ionos-am-19122026) ist dokumentiert. Die Sichtprüfung der Spielauswahl mit Skataufnahme und beim Handspiel steht auf IONOS noch aus. Nullspiele werden weiterhin vollständig ausgespielt.
 - 0.9.9.4 ist für automatische Trainingsserien ohne Animation mit 100, 1000 oder 10 000 Spielen, Elo, Erfolgsstatistik und Laufzeitmessung vorgesehen. Evolutionäre Optimierung folgt später.
 
 ## Ursprüngliche Planung und Zwischenstände

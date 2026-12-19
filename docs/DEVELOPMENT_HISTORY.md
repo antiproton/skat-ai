@@ -293,3 +293,9 @@ Auf Wunsch von Dr. R. Urban erscheinen die Projektunterlagen ab 0.9.9.3 durchgeh
 Nach den Datenbanktests meldete Dr. R. Urban, dass die Testseite und der Dateikopf von `config.php` noch 0.9.9.2 zeigten. Sein neuer Screenshot zeigt auf der IONOS-Testseite die Version **0.9.9.3** in der Fußzeile und den Reizdialog mit „Halten 18“ im Mensch-Modus.
 
 Die Spielversion zum Zeitpunkt der früheren Datenbanktests bleibt unklar. Auf IONOS sind noch die Spielauswahl mit Skataufnahme und beim Handspiel sowie eine Partie bis zur Abrechnung zu prüfen.
+
+### Spielabrechnung auf IONOS am 19.12.2026
+
+Dr. R. Urban übermittelte zur IONOS-Prüfung von 0.9.9.3 einen Screenshot der Abrechnung. Die Partie im Mensch-Modus erreichte nach zehn Stichen die Ergebnisanzeige. Der Alleinspieler gewann mit **86 zu 34 Augen** und erhielt laut Anzeige **+18 Spielpunkte**.
+
+Die Summen stimmen. Auf den Menschen entfielen 7 Stiche mit 73 Augen und 13 Augen im Skat (Kreuz-Dame und Kreuz-Zehn). Bot 1 holte 2 Stiche mit 20 Augen und Bot 2 holte 1 Stich mit 14 Augen. Damit sind alle 120 Augen erfasst. Der Ausschnitt zeigt weder die Spielansage noch den Reizwert. Der Spielwert lässt sich daraus allein nicht vollständig nachrechnen. Die Sichtprüfung beider Auswahlmenüs auf IONOS bleibt offen.

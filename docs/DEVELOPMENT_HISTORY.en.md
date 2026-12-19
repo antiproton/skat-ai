@@ -293,3 +293,9 @@ At Dr. R. Urban’s request all project documents are available in German and En
 After the database tests, Dr. R. Urban reported that the test site and the file header in `config.php` still showed 0.9.9.2. His latest screenshot of the IONOS test site shows version **0.9.9.3** in the footer and the “Halten 18” (hold 18) bidding option in human mode.
 
 The game version in use during the earlier database tests remains unknown. The remaining IONOS checks cover contract selection after picking up the skat and in Hand games, plus one game through scoring.
+
+### Scoring on IONOS on 19 December 2026
+
+Dr. R. Urban supplied a scoring screenshot during the IONOS checks for 0.9.9.3. The game in human mode reached the results screen after ten tricks. The declarer won by **86 to 34 card points** and the screen awarded **+18 game points**.
+
+The totals add up. The human took 7 tricks worth 73 card points and gained 13 more from the skat (queen and ten of clubs). Bot 1 took 2 tricks worth 20 points and Bot 2 took 1 trick worth 14 points. This accounts for all 120 card points. The screenshot omits the declared contract and final bid, so it is insufficient to verify the game value independently. Visual checks of both contract menus on IONOS remain open.
