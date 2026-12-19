@@ -14,7 +14,7 @@ Web Skat AI explores autonomous software development and artificial intelligence
 
 - Human vs. Bot mode with two computer opponents.
 - Three autonomous bots with automatic bidding and game announcements.
-- Suit games, Grand, Null and supported hand games.
+- Suit and Grand hand games with Schneider, Schwarz or ouvert, plus all four Null variants.
 - Visual presentation of tricks, skat pickup and discards.
 - Adjustable card size, game speed and optional spoken bidding.
 - Pause, resume, single-step controls and game protocol.
@@ -22,6 +22,17 @@ Web Skat AI explores autonomous software development and artificial intelligence
 - Independent Python rules engine, automated PHP/Python comparison tests and parallel simulation benchmarks.
 
 Advanced strategic Monte Carlo search and evolutionary learning remain research objectives.
+
+## Spielansage im Mensch-Modus
+
+Nach dem Reizen **Hand spielen** oder **Skat aufnehmen** wählen. Nach der Aufnahme erst zwei Karten drücken. Dann **Spielansage** öffnen, die Variante auswählen und mit **Ansagen** bestätigen.
+
+| Entscheidung | Farbe oder Grand | Nullspiele |
+|---|---|---|
+| Skat aufgenommen | Einfach | Null (23), Null ouvert (46) |
+| Hand gespielt | Einfach, Schneider angesagt, Schwarz angesagt oder ouvert | Null Hand (35), Null ouvert Hand (59) |
+
+Der Reizwert steht über der Auswahl. Zu niedrige Nullwerte sind gesperrt. Bei Ouvert sieht die Gegenpartei vor dem ersten Ausspiel die zehn Karten des Alleinspielers. Bei Schneider angesagt braucht er mindestens 90 Augen, bei Schwarz angesagt und offenen Farb- oder Grandspielen alle zehn Stiche. Bei Null darf er keinen Stich machen. Die Anwendung spielt weiterhin zehn Stiche für das vollständige Protokoll.
 
 ## Technology
 
@@ -32,7 +43,7 @@ Advanced strategic Monte Carlo search and evolutionary learning remain research 
 
 ## Installation
 
-Die Anleitung gilt für Web Skat AI **0.9.9.2**. Wer XAMPP und IONOS bereits eingerichtet hat, kann direkt zum [Update mit FileZilla](#update-mit-filezilla) springen.
+Die Anleitung gilt für Web Skat AI **0.9.9.3**. Wer XAMPP und IONOS bereits eingerichtet hat, kann direkt zum [Update mit FileZilla](#update-mit-filezilla) springen.
 
 ### XAMPP unter Windows
 
@@ -50,6 +61,10 @@ Set-Location C:\xampp\htdocs\skat-ai
 ```
 
 Bei einer frischen Installation meldet die Prüfung `"ok": true` und drei Bots mit jeweils 1000 Elo und null Partien. Anschließend [Spiel](http://localhost/skat-ai/) und [lokale Systemtests](http://localhost/skat-ai/tests/index.php) öffnen.
+
+### XAMPP auf 0.9.9.3 aktualisieren
+
+In GitHub Desktop auf `main` **Fetch origin** und **Pull origin** wählen. Die private Konfiguration und die Datenbank bleiben erhalten. Kein SQL-Import erforderlich. Offene Spielseiten neu laden und eine neue Partie starten. Unter [Systemtests](http://localhost/skat-ai/tests/) das vollständige Profil mit 15 Modulen wählen. Der neue Test [contract_test.php](tests/contract_test.php) prüft unter anderem die 29 Ansagevarianten, die Reizgrenzen und Grand ouvert mit vier Spitzen.
 
 ### IONOS-Testumgebung einrichten
 
@@ -78,6 +93,13 @@ Den **Inhalt** unter Beibehaltung der Verzeichnisstruktur hochladen. Für die Er
 - Auf IONOS vorhandene `.htaccess`, `.htpasswd` und den privaten Ordner `skat-private/` erhalten. Keine Zugangsdaten in Git speichern.
 - `.git/`, `docs/`, `python/` und `tests/` bleiben lokal. Die IONOS-Testseite liegt in `ionos/`.
 - **Bei einem normalen Update kein SQL importieren.** Das Kopieren von `schema.sql` führt die Datei nicht aus. Partien, Statistiken und Elo-Werte bleiben in den jeweiligen Datenbanken. Falls eine Version eine Schemaänderung erfordert, vor der Migration die Zieldatenbank sichern.
+
+**Für das Update von 0.9.9.2 auf 0.9.9.3** genügt in der geschützten Testkopie folgende Auswahl. Die neue Datei `engine/contract.php` zuerst übertragen.
+
+- `engine/contract.php`, `engine/settlement.php`, `engine/bidding.php`, `engine/bot.php`, `engine/bot_protocol.php`
+- `assets/js/human.js`, `language.php`, `human.php`, `index.php`, `config.php`
+
+Die Schreibfreigabe bleibt unverändert. Anschließend eine neue Mensch-Partie starten und die Auswahl mit und ohne Skataufnahme getrennt prüfen.
 
 ### IONOS nach dem Upload prüfen
 
@@ -108,7 +130,7 @@ A local benchmark completed 10 million simulated games in approximately 6 minute
 - **ChatGPT** — software development, algorithms and automated tests.
 - **Dr. R. Urban** — project direction, supervision and practical validation.
 
-Application development version at the time of writing: **0.9.9.2**.
+Application development version at the time of writing: **0.9.9.3**.
 
 ## License
 

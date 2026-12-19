@@ -265,3 +265,9 @@ Systemtest akzeptiert die vom IONOS-Server übergebene Anmeldung in REDIRECT_REM
 ### Dokumentation und Abnahme (18.12.2026)
 
 [README](../README.md#installation) um XAMPP, IONOS und FileZilla-Updates ergänzt. Beide IONOS-Webtests für 0.9.9.2 sind [dokumentiert](DEVELOPMENT_HISTORY.md#webabnahme-auf-ionos-18122026). Die Projektregeln verankern die laufende Pflege der Installationsanleitung.
+
+## 0.9.9.3 – Spielansagen (19.12.2026)
+
+- 7 Varianten mit Skataufnahme und 22 Handvarianten, einschließlich Null ouvert und Null ouvert Hand. Das Formular sperrt Nullwerte unterhalb des Reizwerts. PHP prüft die Auswahl erneut.
+- Sortierte offene Hand des Alleinspielers im Mensch-Modus, aktualisierte Beschriftungen, Ansagetext, JSON, Abrechnungsfaktor und Bot-Heuristiken.
+- Neues Testmodul für Ansagen und erweiterte Reiz- und Integrationstests. Keine Datenbankmigration. [Update und Dateiliste](../README.md#update-mit-filezilla).

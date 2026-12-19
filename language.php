@@ -1,5 +1,12 @@
 <?php
-/** Web Skat AI | 16.12.2026 | 0.7.15 | ChatGPT / Dr. R. Urban | MIT */
+/**
+ * Projekt:             Web Skat AI
+ * Erstellungsdatum:    16.12.2026
+ * Letzte Bearbeitung:  19.12.2026
+ * Version:             0.9.9.3
+ * Ersteller:           ChatGPT / Dr. R. Urban
+ * Lizenz:              MIT
+ */
 function tr(string $de): string {
     global $lang;
     static $en = ['Aktuelles Spiel' => 'Current game',
@@ -43,4 +50,25 @@ function tr(string $de): string {
         'Ausgespielte Karten' => 'Cards played',
         'Gewinner' => 'Winner'];
     return htmlspecialchars($lang === 'en' ? ($en[$de] ?? $de) : $de, ENT_QUOTES, 'UTF-8');
+}
+
+// Einheitliche Bezeichnung für Auswahl, Ansage, Spieltisch und Ergebnis.
+function skatContractLabel(array $contract, string $lang): string
+{
+    $english = $lang === 'en';
+    $mode = $contract['mode'];
+    $names = $english
+        ? ['C'=>'Clubs', 'S'=>'Spades', 'H'=>'Hearts', 'D'=>'Diamonds', 'grand'=>'Grand', 'null'=>'Null']
+        : ['C'=>'Kreuz', 'S'=>'Pik', 'H'=>'Herz', 'D'=>'Karo', 'grand'=>'Grand', 'null'=>'Null'];
+    $name = $names[$mode];
+    $hand = !empty($contract['hand']) ? ' Hand' : '';
+    $announcement = $contract['announcement'] ?? 'none';
+    if ($announcement === 'ouvert') {
+        return $name . ' ouvert' . ($mode === 'null' ? $hand : '');
+    }
+    return $name . $hand . match ($announcement) {
+        'schneider' => $english ? ' · Schneider announced' : ' · Schneider angesagt',
+        'schwarz' => $english ? ' · Schwarz announced' : ' · Schwarz angesagt',
+        default => '',
+    };
 }

@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
- * Letzte Bearbeitung:  15.12.2026
- * Version:             0.6.2
+ * Letzte Bearbeitung:  19.12.2026
+ * Version:             0.9.9.3
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -19,17 +19,22 @@ require_once __DIR__ . '/../engine/auction.php';
 
 $deck = array_column(SkatCards::createDeck(), null, 'id');
 $cases = [
-    [['C7','C8','C9','S7','S8','S9','H7','H8','D7','D8'], 'null', 23],
-    [['CJ','SJ','HJ','DJ','CA','C10','CK','CQ','C9','C8'], 'C', 144],
+    [['C7','C8','C9','S7','S8','S9','H7','H8','D7','D8'], 'null', 59, true, 'ouvert'],
+    [['CJ','SJ','HJ','DJ','CA','C10','CK','CQ','C9','C8'], 'C', 204, true, 'ouvert'],
+    [['CJ','SJ','HJ','DJ','CA','C10','SA','S10','HA','DA'], 'grand', 264, true, 'ouvert'],
+    [['CJ','SJ','HJ','DJ','CA','C10','SA','S10','HA','D7'], 'grand', 240, true, 'schwarz'],
+    [['CJ','SJ','HJ','DJ','CA','C7','SA','S7','HA','D7'], 'grand', 192, true, 'schneider'],
+    [['C7','C8','C10','S7','S8','S9','H7','H8','D7','D8'], 'null', 35, true, 'none'],
+    [['C7','C8','CK','S7','S8','S9','H7','H8','D7','D8'], 'null', 23, false, 'none'],
 ];
 
-foreach ($cases as $index => [$ids, $mode, $limit]) {
+foreach ($cases as $index => [$ids, $mode, $limit, $playHand, $announcement]) {
     $hand = array_map(static fn(string $id): array => $deck[$id], $ids);
     $result = SkatBidding::evaluate($hand);
     if ($result['mode'] !== $mode || $result['limit'] !== $limit) {
         throw new RuntimeException('Handbewertung fehlgeschlagen: ' . ($index + 1));
     }
-    if (($result['hand'] ?? false) !== ($index === 1)) {
+    if (($result['hand'] ?? false) !== $playHand || $result['announcement'] !== $announcement) {
         throw new RuntimeException('Handspielauswahl fehlerhaft.');
     }
     if ($result !== SkatBidding::evaluate(array_reverse($hand))) {

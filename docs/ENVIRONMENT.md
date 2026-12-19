@@ -26,3 +26,7 @@ Benutzerdiagnose auf IONOS meldet Web-PHP 8.3.38, HTTPS vorhanden, REMOTE_USER f
 ### Nachtrag zur Webabnahme (18.12.2026)
 
 Die vom Benutzer übermittelten Testergebnisse bestätigen PHP 8.3.38 mit PDO MySQL, MariaDB 11.8.10 mit JSON, fünf InnoDB-Tabellen und den erfolgreichen Einsatz temporärer Tabellen auf IONOS. [Ergebnisse der Webabnahme](DEVELOPMENT_HISTORY.md#webabnahme-auf-ionos-18122026).
+
+## 0.9.9.3 – Testumgebung (19.12.2026)
+
+Isolierter Linux-Test mit PHP 8.4.28, Python 3.13.5 und Chromium Headless Shell. Zielsysteme bleiben XAMPP und IONOS mit PHP 8.3. Für das Update sind keine weiteren Pakete, privaten Einstellungen oder Tabellen erforderlich. Die neue Datei `engine/contract.php` muss mit übertragen werden.

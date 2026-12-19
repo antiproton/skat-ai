@@ -44,3 +44,9 @@ Der Verzeichnisname skat-ai-test wählt die separate Konfiguration ohne Rückgri
 ## 0.9.9.2 – IONOS-Anmeldung (18.12.2026)
 
 Die Testseite erfordert weiterhin HTTPS und Freigabe in der privaten Konfiguration. Die Anmeldung darf in REMOTE_USER oder REDIRECT_REMOTE_USER stehen. HTTP-Header und leere Werte reichen nicht aus.
+
+## 0.9.9.3 – Ansage und Sichtbarkeit (19.12.2026)
+
+`SkatContract` liefert zulässige Kombinationen und Nullwerte. Das Formular sendet den Modus mit optionaler Zusatzansage. Handstatus und Gebot kommen aus der Sitzung. Die sechs Stichregeln bleiben unverändert. `SkatSettlement::details()` liefert Faktor und Wert für die gewählte Ansage. `contract.announcement` enthält `none`, `schneider`, `schwarz` oder `ouvert`. Bei alten Sitzungen gilt ohne Zusatzfeld `none`.
+
+Im Mensch-Modus wird die offene Resthand aus dem aktuellen Spielstand nach dem Replay abgeleitet. Während des Spiels enthält der JSON-Export bei Ouvert zusätzlich `openHand` mit Sitz und Karten. Der Skat und verdeckte fremde Hände bleiben bis zum Ende privat. Der Bot-Beobachtermodus zeigt weiterhin alle Hände. Die vorhandene JSON-Spalte genügt.

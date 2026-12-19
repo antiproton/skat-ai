@@ -2,8 +2,8 @@
 /**
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
- * Letzte Bearbeitung: 18.12.2026
- * Version: 0.9.8.5
+ * Letzte Bearbeitung: 19.12.2026
+ * Version: 0.9.9.3
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -104,7 +104,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
         $legal = array_column($game->legalCards(),'id');
-        $id = $action==='botplay' ? $legal[random_int(0,count($legal)-1)] : ($_POST['card'] ?? '');
+        $id = $action==='botplay' ? SkatBot::playCard(
+            $game, $contract['mode'], $_SESSION['human_auction']['winner'], $contract['announcement'] ?? 'none'
+        ) : ($_POST['card'] ?? '');
         if (!is_string($id) || !in_array($id,$legal,true)) {
             http_response_code(400);
             exit;
@@ -122,12 +124,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($contract['phase'] === 'announce' && $action === 'announce') {
             $contract['phase'] = 'select';
         } elseif ($contract['phase'] === 'select' && $action === 'contract') {
-            $mode = $_POST['mode'] ?? '';
-            if (!is_string($mode) || !in_array($mode, ['C','S','H','D','grand','null'], true)) {
+            $id = $_POST['mode'] ?? '';
+            $choices = SkatContract::choices($contract['hand'], $_SESSION['human_auction']['bid']);
+            if (!is_string($id) || empty($choices[$id]['allowed'])) {
                 http_response_code(400);
                 exit;
             }
-            $contract['mode'] = $mode;
+            $contract['mode'] = $choices[$id]['mode'];
+            $contract['announcement'] = $choices[$id]['announcement'];
             $contract['phase'] = 'declared';
         } elseif ($contract['phase'] === 'announce' && $action === 'back') {
             $contract['phase'] = $contract['hand'] ? 'choice' : 'discard';
@@ -201,6 +205,7 @@ if ($auction['done'] && $auction['winner'] !== null && !isset($_SESSION['human_c
         if (!$contract['hand']) {
             $_SESSION['human_deal'] = SkatDiscard::apply($_SESSION['human_deal'],$winner,$contract['mode']);
         }
+        $contract['announcement'] = SkatBidding::announcement($rating, $_SESSION['human_deal']['hands'][$winner]);
         $contract['phase'] = 'announce';
     }
     $_SESSION['human_contract'] = $contract;
@@ -244,16 +249,8 @@ if (($contract['phase'] ?? null)==='discard') {
 }
 $discarding = ($contract['phase'] ?? null)==='discard';
 $skatOwner = !$discarding && $contract !== null && $contract['phase'] !== 'choice' && !$contract['hand'] ? $auction['winner'] : null;
-$contractLabel = '';
-if ($playing) {
-    $contractLabel = humanText(
-        ['C'=>'Kreuz','S'=>'Pik','H'=>'Herz','D'=>'Karo','grand'=>'Grand','null'=>'Null'][$contract['mode']],
-        ['C'=>'Clubs','S'=>'Spades','H'=>'Hearts','D'=>'Diamonds','grand'=>'Grand','null'=>'Null'][$contract['mode']]
-    );
-    if ($contract['hand']) {
-        $contractLabel .= ' Hand';
-    }
-}
+$announcement = $contract['announcement'] ?? 'none';
+$contractLabel = $playing ? skatContractLabel($contract, $lang) : '';
 $ended = !empty($_SESSION['human_ended']);
 if ($ended) {
     // Nach Bestätigung liegen die letzten Karten nur noch im Stichprotokoll.
@@ -270,11 +267,9 @@ if ($playing && $state['finished']) {
     $declarerCards = array_merge($_SESSION['human_deal']['hands'][$declarer], $state['skat']);
     $result = SkatSettlement::calculate(
         $declarerCards, $contract['mode'], $auction['bid'],
-        $state['points'][$declarer] + $skatEyes, $wonTricks[$declarer], $contract['hand']
+        $state['points'][$declarer] + $skatEyes, $wonTricks[$declarer], $contract['hand'], $announcement
     );
-    if ($contract['mode'] !== 'null') {
-        $valueDetails = SkatGameValue::calculate($declarerCards, $contract['mode'], $contract['hand'], $result['schneider'], $result['schwarz']);
-    }
+    $valueDetails = $result['details'] ?? null;
 }
 $playerNames = [humanText('Mensch','Human'), 'Bot 1', 'Bot 2'];
 $sortMode = ($contract['phase'] ?? null)==='select' ? 'C' : (($playing || $auction['winner']===0) ? ($contract['mode'] ?? '') : '');
@@ -286,7 +281,14 @@ $key = static function(array $card) use ($sortMode,$suitOrder,$rankOrder): array
     }
     return [$card['suit']===$sortMode ? 1 : 2,$suitOrder[$card['suit']],$rankOrder[$card['rank']]];
 };
-usort($hand, static fn($a,$b) => $key($a) <=> $key($b));
+$compareCards = static fn($a, $b) => $key($a) <=> $key($b);
+usort($hand, $compareCards);
+// Nur die verbleibenden Handkarten des offenen Alleinspielers freigeben.
+$openSeat = $playing && $announcement === 'ouvert' ? $auction['winner'] : null;
+if ($openSeat !== null) {
+    $openCards = $state['hands'][$openSeat];
+    usort($openCards, $compareCards);
+}
 $csrf = $_SESSION['human_csrf'];
 $downloadProtocol = $_SERVER['REQUEST_METHOD'] === 'GET' && ($_GET['download'] ?? '') === 'protocol';
 $protocol = null;
@@ -321,7 +323,7 @@ if ($downloadProtocol || ($finalizeRound && $roundFinished)) {
         'paused' => $paused,
         'settlement' => $result,
         'gameValueDetails' => $valueDetails,
-        'botPlayStrategy' => 'random-legal',
+        'botPlayStrategy' => $announcement === 'none' ? 'random-legal' : 'announcement-v1',
         'hiddenCardsRevealed' => $roundFinished,
     ];
     if ($roundFinished) {
@@ -346,6 +348,9 @@ if ($downloadProtocol || ($finalizeRound && $roundFinished)) {
         }
     } else {
         $protocol['humanHand'] = $hand;
+        if ($openSeat !== null) {
+            $protocol['openHand'] = ['player' => $openSeat, 'cards' => $openCards];
+        }
     }
 }
 // Im Mensch-Modus erst auf die Abschlussaktion hin speichern. Bei einem
@@ -404,6 +409,7 @@ if ($async) {
     <link rel="stylesheet" href="assets/css/style.css?v=0.9.8.1">
 <style>
 .human-bubble { background:#f7e8c5; color:#392c18; border:1px solid #c6aa72; border-radius:14px; padding:8px 14px; width:max-content; max-width:95%; margin:4px auto; text-align:center; font-size:14px; }
+#contractMode { max-width:100%; padding:6px; border:1px solid #aa8b50; border-radius:6px; font:inherit; background:#fffaf0; color:#392c18; }
 .human-bubble p { margin:0 0 5px; }
 .human-question .game-controls { display:flex; justify-content:center; gap:8px; margin:0; }
 .human-question { position:relative; z-index:20; }
@@ -460,6 +466,7 @@ if ($async) {
 .last-trick-card { display:flex; flex-direction:column; align-items:center; gap:6px; }
 .last-trick-card svg.card { width:80px !important; height:auto !important; position:static !important; margin:0 !important; transform:none !important; }
 .bot-seat.human-declarer h2::after { content:' ★'; color:#f7d879; font-size:32px; line-height:0; vertical-align:middle; text-shadow:0 1px 3px #0007; }
+.opponents .bot-seat.human-declarer .hand { translate:0 12px; }
 .declarer-contract { color:#ffe18a; font-weight:800; }
 .contract-summary { background:#f7e8c5; color:#392c18; border:1px solid #c6aa72; border-radius:8px; padding:8px 10px; }
 #gameResultDialog { background:#205b43; color:#fff; border:2px solid #e9bd50; border-radius:14px; padding:20px; width:min(580px,90vw); max-height:85vh; overflow:auto; box-sizing:border-box; text-align:center; }
@@ -491,7 +498,14 @@ if ($async) {
                         <?php if ($skatOwner===$p): ?><div class="pressed-skat" aria-label="<?= humanText('Gedrückter Skat','Discarded skat') ?>"><span>Skat</span><div><?php humanCard(null,0,2); humanCard(null,1,2); ?></div></div><?php endif; ?>
                         <?php if ($wonTricks[$p]>0): ?><div class="won-stack" aria-label="<?= humanText('Gewonnene Stiche','Won tricks') ?>: <?= $wonTricks[$p] ?>"><span><?= $wonTricks[$p] ?> <?= humanText('Stiche','Tricks') ?></span><div><?php for ($j=0;$j<min(3,$wonTricks[$p]*3);$j++) humanCard(null,$j,3); ?></div></div><?php endif; ?>
                         <h2 class="bot-avatar"><?= $playerNames[$p] ?> <small class="bot-elo"><?= htmlspecialchars(skatRatingLabel($botRatings[$p-1])) ?></small> · <?= $positions[($p-$auction['dealer']+2+3)%3] ?><?php if ($playing && $auction['winner']===$p): ?> · <span class="declarer-contract"><?= $contractLabel ?></span><?php endif; ?></h2>
-                        <div class="hand"><?php for ($i=0,$n=$playing?count($state['hands'][$p]):10;$i<$n;$i++) humanCard(null,$i,$n); ?></div>
+                        <div class="hand">
+                            <?php
+                            $n = $playing ? count($state['hands'][$p]) : 10;
+                            for ($i = 0; $i < $n; $i++) {
+                                humanCard($openSeat === $p ? $openCards[$i] : null, $i, $n);
+                            }
+                            ?>
+                        </div>
                         <?php if (!$auction['done'] && $auction['log'] && end($auction['log'])['player']===$p): ?>
                         <?php if ($auction['log']): $last=end($auction['log']); ?>
                         <div class="human-bubble" id="auctionDisplay"><p id="auctionLive"><?= $playerNames[$last['player']] ?>: <?= tr(['bid'=>'reizt','hold'=>'hält','pass'=>'passt'][$last['action']]) ?> <?= $last['value'] ?: '' ?></p></div>
@@ -556,10 +570,15 @@ if ($async) {
                     <?php if (($contract['phase'] ?? null)==='select'): ?>
                     <form method="post" class="human-bubble">
                         <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf) ?>">
-                        <p><?= humanText('Spielart wählen','Choose contract') ?></p>
+                        <p>
+                            <?= $contract['hand'] ? humanText('Handspiel','Hand game') : humanText('Mit Skataufnahme','Skat picked up') ?>
+                            · <?= humanText('Reizwert','Bid') ?> <?= $auction['bid'] ?>
+                        </p>
                         <select id="contractMode" name="mode" aria-label="<?= humanText('Spielart','Contract') ?>">
-                            <?php foreach (['C'=>'Kreuz','S'=>'Pik','H'=>'Herz','D'=>'Karo','grand'=>'Grand','null'=>'Null'] as $mode=>$name): ?>
-                            <option value="<?= $mode ?>"><?= humanText($name,['C'=>'Clubs','S'=>'Spades','H'=>'Hearts','D'=>'Diamonds','grand'=>'Grand','null'=>'Null'][$mode]) ?></option>
+                            <?php foreach (SkatContract::choices($contract['hand'], $auction['bid']) as $id => $choice): ?>
+                                <option value="<?= $id ?>" data-mode="<?= $choice['mode'] ?>" <?= $choice['allowed'] ? '' : 'disabled' ?>>
+                                    <?= skatContractLabel($choice, $lang) ?><?= $choice['fixed'] ? ' ('.$choice['fixed'].')' : '' ?>
+                                </option>
                             <?php endforeach; ?>
                         </select>
                         <button name="action" value="contract"><?= humanText('Ansagen','Declare') ?></button>
@@ -679,6 +698,9 @@ if ($async) {
                         <dt><?= humanText('Spitzen','Matadors') ?></dt><dd><?= $valueDetails['with'] ? humanText('Mit','With') : humanText('Ohne','Without') ?> <?= $valueDetails['matadors'] ?></dd>
                         <dt><?= humanText('Grundwert × Gewinnstufen','Base × multiplier') ?></dt><dd><?= $valueDetails['base'] ?> × <?= $valueDetails['factor'] ?></dd>
                         <?php endif; ?>
+                        <?php if ($announcement !== 'none'): ?>
+                        <dt><?= humanText('Ansage erfüllt','Announcement fulfilled') ?></dt><dd><?= $result['fulfilled'] ? humanText('Ja','Yes') : humanText('Nein','No') ?></dd>
+                        <?php endif; ?>
                         <dt>Schneider / Schwarz</dt><dd><?= $contract['mode']==='null' ? '–' : (($result['schneider'] ? humanText('Ja','Yes') : humanText('Nein','No')).' / '.($result['schwarz'] ? humanText('Ja','Yes') : humanText('Nein','No'))) ?></dd>
                         <dt><?= humanText('Überreizt','Overbid') ?></dt><dd><?= $result['overbid'] ? humanText('Ja','Yes') : humanText('Nein','No') ?></dd>
                         <dt><?= humanText('Spielwert','Game value') ?></dt><dd><?= $result['gameValue'] ?></dd>
@@ -754,11 +776,12 @@ if ($async) {
     'winner'=>$auction['winner'],
     'mode'=>$contract['mode'] ?? null,
     'hand'=>$contract['hand'] ?? false,
+    'label'=>$contractLabel,
     'turn'=>$turn,
     'done'=>$auction['done'],
     'next'=>$next
 ], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT),true),'moveCount'=>count($moves),'paused'=>$paused,'completedTrick'=>$completedTrick,'humanWonTrick'=>$completedTrick && $lastCompleted['winner']===0],JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?></script>
-<script src="assets/js/human.js?v=0.9.8.5" defer></script>
+<script src="assets/js/human.js?v=0.9.9.3" defer></script>
 </body>
 </html>
 <?php

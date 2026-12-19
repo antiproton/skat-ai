@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
- * Letzte Bearbeitung:  15.12.2026
- * Version:             0.6.8
+ * Letzte Bearbeitung:  19.12.2026
+ * Version:             0.9.9.3
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -47,7 +47,12 @@ for ($i = 0; $i < $runs; $i++) {
     $settlement = $auction['settlement'];
     $eyes = $points[$winner] + SkatCards::countPoints($final['skat']);
     $tricks = count(array_filter($final['history'], static fn(array $h): bool => $h['winner'] === $winner));
-    $won = !$settlement['overbid'] && ($result['mode'] === 'null' ? $tricks === 0 : $eyes >= 61);
+    $target = match ($auction['announcement']) {
+        'schneider' => $eyes >= 90,
+        'schwarz', 'ouvert' => $tricks === 10,
+        default => $eyes >= 61,
+    };
+    $won = !$settlement['overbid'] && ($result['mode'] === 'null' ? $tricks === 0 : $target);
     if ($settlement['eyes'] !== $eyes || $settlement['opponentEyes'] !== 120 - $eyes || $settlement['won'] !== $won || $settlement['score'] !== ($won ? $settlement['chargedValue'] : -2 * $settlement['chargedValue'])) {
         throw new RuntimeException('Abrechnung inkonsistent');
     }

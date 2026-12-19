@@ -29,3 +29,8 @@ Mensch-Modus: automatischer Abschlussdialog nach zehn Stichen oder Einpassen, mi
 
 ## 0.9.8.0 – Datenbankfundament (17.12.2026)
 Lokale Zielumgebung MariaDB 11.8.10, 127.0.0.1:3307, PHP 8.3.37. SQL-Schema für Strategien, Spieler, Bot-Ratings, Partien mit JSON-Protokoll und Elo-Historie. Drei Zufallsbots mit initial 1000 Elo; Wiederinstallation soll Ratings erhalten. PDO-Verbindung mit privater Konfiguration außerhalb Webroot, lesender separater CLI-Test mit zwei logischen SQL-Abfragen, Budget 20 pro Verbindungsobjekt. Kein globaler Rate-Limiter, IONOS-Limits unbekannt. Keine Spielintegration, keine Live-Elo-Berechnung, Trainingsspeicherung und weitere Tabellen folgen. SQL-Import und lokale Abnahme noch nicht ausgeführt. GitHub Desktop bleibt Synchronisationsweg.
+
+## Stand 19.12.2026
+
+- 0.9.9.3 ergänzt die seit 0.9.4 offenen Zusatzansagen, Ouvert-Anzeige und Reizwertprüfung für Null. Abnahme unter XAMPP und auf IONOS offen. Nullspiele werden weiterhin vollständig ausgespielt.
+- 0.9.9.4 ist für automatische Trainingsserien ohne Animation mit 100, 1000 oder 10 000 Spielen, Elo, Erfolgsstatistik und Laufzeitmessung vorgesehen. Evolutionäre Optimierung folgt später.

@@ -2,15 +2,15 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
- * Letzte Bearbeitung:  15.12.2026
- * Version:             0.6.2
+ * Letzte Bearbeitung:  19.12.2026
+ * Version:             0.9.9.3
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/game_value.php';
+require_once __DIR__ . '/settlement.php';
 
 final class SkatBidding
 {
@@ -46,7 +46,13 @@ final class SkatBidding
                 ? $jacks >= 3 && $aces >= 3
                 : ($trumps >= 5 || ($trumps >= 4 && $aces >= 2)) && $strength >= 16;
 
-            if ($eligible && $strength > $best['strength']) {
+            if (!$eligible) {
+                continue;
+            }
+            $announcement = self::strongHand($hand, $mode, $trumps, $jacks, $aces);
+            $playHand = $announcement !== 'none' || $strength >= 34;
+            // Ein starker Grand soll nicht von einer bloß langen Farbe verdrängt werden.
+            if ($strength > $best['strength'] || ($mode === 'grand' && $announcement !== 'none')) {
                 // Unbekannter Skat: niedrigsten möglichen Grundspielwert bestimmen.
                 $known = array_column($hand, 'id');
                 $unknown = array_values(array_filter(SkatCards::createDeck(),
@@ -58,8 +64,11 @@ final class SkatBidding
                         $minimum = min($minimum, $value['value']);
                     }
                 }
-                $estimate = SkatGameValue::calculate($hand, $mode);
+                $estimate = SkatSettlement::details($hand, $mode, $playHand, $announcement);
+                // Unbekannte Spitzen im Skat bleiben im Minimum berücksichtigt.
+                $minimum += $estimate['value'] - SkatGameValue::calculate($hand, $mode)['value'];
                 $best = ['mode' => $mode, 'limit' => $minimum, 'strength' => $strength,
+                    'hand' => $playHand, 'announcement' => $announcement,
                     'estimatedValue' => $estimate['value']];
             }
         }
@@ -68,13 +77,71 @@ final class SkatBidding
         if ($best['mode'] === null) {
             $risk = array_sum(array_map(static fn(array $card): int => SkatRules::strength($card, 'null'), $hand));
             if ($risk <= 22 && !in_array('A', array_column($hand, 'rank'), true)) {
-                return ['mode' => 'null', 'limit' => 23, 'strength' => 23 - $risk, 'estimatedValue' => 23];
+                $gaps = self::nullGaps($hand);
+                $playHand = $gaps <= 1;
+                $announcement = $gaps === 0 ? 'ouvert' : 'none';
+                $limit = SkatContract::nullValue($playHand, $announcement);
+                return ['mode' => 'null', 'limit' => $limit, 'strength' => 23 - $risk,
+                    'estimatedValue' => $limit, 'hand' => $playHand, 'announcement' => $announcement];
             }
         }
-        if ($best['mode'] !== null && $best['strength'] >= 34) {
-            $best['hand'] = true;
-            $best['limit'] += $bases[$best['mode']];
-        }
         return $best;
+    }
+
+    // Nach dem Drücken kann ein vorher unsicheres Nullspiel offen spielbar sein.
+    public static function announcement(array $rating, array $remaining): string
+    {
+        if ($rating['mode'] === 'null' && self::nullGaps($remaining) === 0) {
+            return 'ouvert';
+        }
+        return $rating['announcement'] ?? 'none';
+    }
+
+    // Kleine lückenlose Reihen je Farbe sind für Null besonders günstig.
+    private static function nullGaps(array $cards): int
+    {
+        $gaps = 0;
+        foreach (SkatCards::SUITS as $suit) {
+            $ranks = [];
+            foreach ($cards as $card) {
+                if ($card['suit'] === $suit) {
+                    $ranks[] = SkatRules::strength($card, 'null');
+                }
+            }
+            if ($ranks) {
+                $gaps += max($ranks) + 1 - count($ranks);
+            }
+        }
+        return $gaps;
+    }
+
+    private static function strongHand(array $hand, string $mode, int $trumps, int $jacks, int $aces): string
+    {
+        if ($jacks !== 4) {
+            return 'none';
+        }
+        $ids = array_column($hand, 'id');
+        $tops = 0;
+        foreach (SkatCards::SUITS as $suit) {
+            if ($suit === $mode) {
+                continue;
+            }
+            foreach (['A', '10', 'K', 'Q', '9', '8', '7'] as $rank) {
+                if (!in_array($suit . $rank, $ids, true)) {
+                    break;
+                }
+                $tops++;
+            }
+        }
+        // Nur eigene Karten berücksichtigen. Keine Einsicht in den Skat.
+        if ($mode === 'grand' || $trumps >= 8) {
+            if ($trumps + $tops === 10) {
+                return 'ouvert';
+            }
+            if ($trumps + $tops === 9 && ($mode === 'grand' || $trumps === 9)) {
+                return 'schwarz';
+            }
+        }
+        return ($mode === 'grand' && $aces >= 3) || $trumps >= 7 ? 'schneider' : 'none';
     }
 }

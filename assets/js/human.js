@@ -1,8 +1,8 @@
 /**
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
- * Letzte Bearbeitung: 18.12.2026
- * Version: 0.9.8.5
+ * Letzte Bearbeitung: 19.12.2026
+ * Version: 0.9.9.3
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -101,8 +101,7 @@ function initialize() {
     try { fresh=sessionStorage.getItem('skat-human-spoken')!==speechKey; sessionStorage.setItem('skat-human-spoken',speechKey); } catch(e) {}
     if (fresh) {
         if (speechState.phase==='declared' && state.moveCount===0) {
-            const names=english?{C:'Clubs',S:'Spades',H:'Hearts',D:'Diamonds',grand:'Grand',null:'Null'}:{C:'Kreuz',S:'Pik',H:'Herz',D:'Karo',grand:'Grand',null:'Null'};
-            speakHuman((english?'I play ':'Ich spiele ')+names[speechState.mode]+(speechState.hand?' Hand':''),speechState.winner);
+            speakHuman((english ? 'I play ' : 'Ich spiele ') + speechState.label, speechState.winner);
         } else if (!speechState.done && last) {
             const words=english?{bid:'bids',hold:'holds',pass:'passes'}:{bid:'reizt',hold:'hält',pass:'passt'};
             speakHuman((last.player===0?(english?'Human':'Mensch'):'Bot '+last.player)+' '+words[last.action]+(last.action==='pass'?'':' '+last.value),last.player);
@@ -123,7 +122,7 @@ function initialize() {
         const hand = document.getElementById('humanHand');
         const suits = ['C','S','H','D'];
         function sortContract() {
-            const mode = contractMode.value;
+            const mode = contractMode.selectedOptions[0].dataset.mode;
             const ranks = mode==='null' ? ['A','K','Q','J','10','9','8','7'] : ['A','10','K','Q','J','9','8','7'];
             function key(card) {
                 const id = card.getAttribute('aria-label');

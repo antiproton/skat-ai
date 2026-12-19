@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
- * Letzte Bearbeitung:  18.12.2026
- * Version:             0.9.9.0
+ * Letzte Bearbeitung:  19.12.2026
+ * Version:             0.9.9.3
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -74,7 +74,11 @@ $mode = $saved['mode'];
 $result = $saved['result'];
 $frames = $result['frames'];
 $winner = $result['auction']['declarer'] ?? null;
-$names = ['C'=>'Kreuz','S'=>'Pik','H'=>'Herz','D'=>'Karo','grand'=>'Grand','null'=>'Null'];
+$contractLabel = $result['mode'] === null ? tr('Eingepasst') : skatContractLabel([
+    'mode' => $result['mode'],
+    'hand' => $result['auction']['hand'] ?? false,
+    'announcement' => $result['auction']['announcement'] ?? 'none',
+], $lang);
 $passed = $mode === 'auto' && $winner === null;
 ?>
 <!doctype html>
@@ -151,7 +155,7 @@ $passed = $mode === 'auto' && $winner === null;
                     </div>
                     <h2><?= tr('Spielübersicht') ?></h2>
                     
-                    <p><?= tr('Spielart:') ?> <strong id="actualMode"><?= tr($names[$result['mode']] ?? 'Eingepasst') . (!empty($result['auction']['hand']) ? ' Hand' : '') ?></strong></p>
+                    <p><?= tr('Spielart:') ?> <strong id="actualMode"><?= $contractLabel ?></strong></p>
                     <?php if ($winner !== null): ?><p id="auctionWinner"><?= tr('Alleinspieler:') ?> Bot <?= $winner + 1 ?> · <?= tr('Reizwert') ?> <?= $result['auction']['bid'] ?></p><?php endif; ?>
                     <?php if ($mode === 'auto'): ?><details id="auctionDetails"><summary><?= tr('Reizprotokoll') ?></summary><?php foreach ($result['auction']['log'] as $entry): ?><p>Bot <?= $entry['player'] + 1 ?>: <?= tr(['pass'=>'passt','bid'=>'reizt','hold'=>'hält'][$entry['action']]) ?> <?= $entry['value'] ?></p><?php endforeach; ?></details><?php endif; ?>
                     <p id="activeBot"></p>

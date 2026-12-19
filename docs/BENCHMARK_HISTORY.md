@@ -28,3 +28,7 @@ MC32, vier Strategien, 1000 Verteilungen: 123.80 s (1 Prozess), 43.48 s (6 Proze
 Python-Zufallsbenchmark: 100000 Spiele 23.648 s (1 Prozess), 3.076 s (6); 1 Mio. 26.977 s (6); 10 Mio. 416.299 s (6).
 
 Rohdaten ab 0.8.8 lokal in benchmark-results; nicht automatisch in Git. Unabhängige Memory-MC-Validierung ausstehend.
+
+## 0.9.9.3 (19.12.2026)
+
+Die Testserien dienten der Regel- und Funktionsprüfung. Für diese Version liegt keine neue Messung von Durchsatz oder Spielstärke vor.

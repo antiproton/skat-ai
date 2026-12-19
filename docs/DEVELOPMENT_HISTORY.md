@@ -190,3 +190,18 @@ Nach dem Update auf 0.9.9.2 öffnete sich die geschützte Testseite. Dr. R. Urba
 Damit ist der 404-Fehler für die getestete Anmeldung behoben. Der Elo-Test nutzte temporäre Tabellen. Dauerhafte Schreibrechte auf IONOS und die vertraglichen Lastgrenzen bleiben ungeprüft.
 
 Die [Installationsanleitung](../README.md#installation) beschreibt die getrennten Umgebungen und das [Update mit FileZilla](../README.md#update-mit-filezilla).
+
+## Lokale Abnahme 0.9.9.2 vom 18.12.2026
+
+Dr. R. Urban meldete unter Windows/XAMPP 14 von 14 bestandene Module. Nach Korrektur der privaten Konfiguration bestätigte er die Browseranzeige. Die gemeldeten MariaDB-Ausgaben zeigten zunächst zwei, danach drei gewertete Partien je Bot. Die Elo-Summe betrug jeweils 3000. Der beobachtete Zuwachs passt zu einer einmaligen Wertung. Die Anzahl der manuellen Seitenaktualisierungen wurde nicht separat bestätigt.
+
+## 0.9.9.3 – Spielansagen vom 19.12.2026
+
+Ein Screenshot zeigte nur die sechs Grundspiele. Die vorhandene Abrechnung konnte Zusatzansagen bereits verarbeiten, aber die Auswahl fehlte und der angezeigte Faktor berücksichtigte die Ansagen nicht. Spielauswahl, Bot-Entscheidung, offene Hände, Sprachausgabetext, Abrechnung und Protokoll wurden verbunden. Der Wunsch nach vollständigen Spielansagen erhält Vorrang vor den Trainingsserien.
+
+**Von ChatGPT in einer isolierten Linux-Umgebung ausgeführt** mit PHP 8.4.28 und Python 3.13.5.
+
+- 15 von 15 vollständigen CLI-Testmodulen bestanden. Der PHP/Python-Abgleich umfasste 300 Spiele und 9000 Züge. PHP-Syntax und JavaScript-Syntax der geänderten Dateien geprüft.
+- Über den lokalen PHP-Webserver nach vorgegebenem Reizabschluss alle 29 Varianten mit je 30 Karten bis zum Abschluss gespielt. Ansage, Handstatus und Abrechnung im JSON geprüft. 58 ungültige Kombinationen sowie Null ouvert Hand bei Reizwert 60 wurden mit HTTP 400 abgewiesen.
+- Chromium mit Playwright prüfte die Auswahl nach Aufnahme und bei Handspiel, deutsche und englische Anzeigen sowie einen offenen Bot-Alleinspieler bei verdeckter zweiter Bot-Hand. Der HTTP-Test prüfte auch den Kartenbestand nach Zurück und Vorwärts. Der erste Browserstart scheiterte am fehlenden Chromium-Programm. Die Wiederholung mit Chromiums Headless Shell gelang.
+- Die SQL-Schreiblogik wurde mit simuliertem Schreiber getestet. Keine Verbindung zu einer produktiven Datenbank. Die praktische Abnahme dieser Version unter XAMPP/PHP 8.3 und auf IONOS steht aus. Die Tonwiedergabe wurde nicht akustisch geprüft.

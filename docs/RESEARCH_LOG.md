@@ -18,3 +18,7 @@ Identische zufällige Kartenverteilungen pro Vergleich, feste Seeds, keine verde
 
 ## 0.9.8.0 – Datenbankfundament (17.12.2026)
 Lokale Zielumgebung MariaDB 11.8.10, 127.0.0.1:3307, PHP 8.3.37. SQL-Schema für Strategien, Spieler, Bot-Ratings, Partien mit JSON-Protokoll und Elo-Historie. Drei Zufallsbots mit initial 1000 Elo; Wiederinstallation soll Ratings erhalten. PDO-Verbindung mit privater Konfiguration außerhalb Webroot, lesender separater CLI-Test mit zwei logischen SQL-Abfragen, Budget 20 pro Verbindungsobjekt. Kein globaler Rate-Limiter, IONOS-Limits unbekannt. Keine Spielintegration, keine Live-Elo-Berechnung, Trainingsspeicherung und weitere Tabellen folgen. SQL-Import und lokale Abnahme noch nicht ausgeführt. GitHub Desktop bleibt Synchronisationsweg.
+
+## 0.9.9.3 – Heuristiken für Ansagen (19.12.2026)
+
+Die Entscheidung vor der Aufnahme nutzt die eigene Hand. Für Null zählt der Bot Lücken in den niedrigen Kartenreihen. Nach dem Drücken bewertet er Null ouvert erneut. Für starke Handspiele prüft er Buben, Trumpflänge und hohe zusammenhängende Nebenfarben. Die Zusatzansage erhöht den berücksichtigten Spielwert und das Reizlimit. Beim Gegenspiel gegen Null ouvert kann der Bot die offene Hand nutzen. Die Regeln sind heuristisch und noch nicht auf Spielstärke optimiert. Die geänderten Reizentscheidungen sind beim Vergleich künftiger Trainingsserien zu berücksichtigen.

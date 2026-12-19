@@ -1,4 +1,4 @@
-# Web Skat AI 0.9.9.2 auf IONOS prüfen
+# Web Skat AI 0.9.9.3 auf IONOS prüfen
 
 ## Zuerst lokal
 
@@ -36,3 +36,5 @@ Alternativ per SSH im Testordner mit privater Konfiguration ausführen.
 ```
 
 Erst nach Prüfung der Limits und der Datenbankzuordnung dauerhafte Spielschreibzugriffe in der Testkopie gezielt freigeben. Abschließend `enable_ionos_tests` wieder auf `false` setzen. Den Verzeichnisschutz beibehalten.
+
+Für das Update auf 0.9.9.3 die [FileZilla-Dateiliste](../README.md#update-mit-filezilla) beachten. Die geschützte Testkopie benötigt auch `engine/contract.php`. Das Datenbankschema bleibt unverändert.
