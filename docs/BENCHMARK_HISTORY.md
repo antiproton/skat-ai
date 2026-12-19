@@ -42,3 +42,7 @@ Linux, PHP 8.4.28, je ein Lauf. 100 / 1000 / 10 000 gewertete Spiele in 0,12 / 1
 ## 0.9.9.5 (19.12.2026)
 
 Linux, PHP 8.4.28, ein Vergleichslauf mit 50 000 Paaren in 66,75 s Rechenzeit. Gegen zwei Standardbots gewann A 43,81 % und B 56,88 %. Vorteil B +13,07 Prozentpunkte (95-%-Intervall +11,85 bis +14,29).
+
+## 0.9.9.6 (19.12.2026)
+
+Linux, PHP 8.4.28, 25 000 Paare. Vorteil B +12,62 Prozentpunkte (95-%-Intervall +10,90 bis +14,34).

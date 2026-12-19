@@ -338,3 +338,7 @@ Bot training without animation adds pause, resume, series Elo, statistics, compu
 ## 0.9.9.5 (19 December 2026)
 
 Up to 100,000 games, strategy comparison and a 95% interval. [Update](../README.en.md#update-with-filezilla)
+
+## 0.9.9.6 (19 December 2026)
+
+Maximum 50,000 games or 25,000 comparison pairs. Previous results remain exportable in the session.

@@ -285,4 +285,10 @@ Die Screenshots des Nutzers zeigen 63 Allein- und 37 Gegenspielsiege bei 100 Spi
 
 ## 0.9.9.5 (19.12.2026)
 
-Eigentest unter Linux mit PHP 8.4.28. 17/17 Module, 29 Spielvarianten über HTTP und beide Modi mit je 100 000 Spielen bestanden. Chromium prüfte Pause, Fortsetzen, Sprachwechsel und JSON. XAMPP und IONOS stehen aus.
+Eigentest unter Linux mit PHP 8.4.28. 17/17 Module, 29 Spielvarianten über HTTP und beide Modi mit je 100 000 Spielen bestanden. Chromium prüfte Pause, Fortsetzen, Sprachwechsel und JSON.
+
+Nutzer-Screenshot zum Strategievergleich mit 100 000 Spielen in 109,23 s. A gewann 44,30 %, B 56,99 %. XAMPP-Volltest und IONOS-Prüfung bleiben offen.
+
+## 0.9.9.6 (19.12.2026)
+
+Eigentest unter Linux mit PHP 8.4.28. 17/17 Module, je 50 000 Spiele in beiden Modi und Export der alten Serie bestanden. Größere Serien wurden abgewiesen. XAMPP und IONOS stehen aus.

@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
  * Letzte Bearbeitung:  19.12.2026
- * Version:             0.9.9.5
+ * Version:             0.9.9.6
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -176,7 +176,10 @@ element('target').onchange = element('mode').onchange = () => {
     render();
 };
 if (state.series) {
-    element('target').value = state.series.target;
+    // Alte Ergebnisse bleiben sichtbar. Für neue Serien gilt die aktuelle Obergrenze.
+    const sizes = element('target');
+    sizes.value = state.series.target;
+    if (sizes.selectedIndex === -1) sizes.selectedIndex = sizes.options.length - 1;
     element('mode').value = state.series.comparison ? 'compare' : 'series';
 }
 describe();

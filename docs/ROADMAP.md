@@ -6,7 +6,8 @@
 
 - **0.9.9.3** ergänzt Zusatzansagen, Ouvert-Anzeige und Reizwertprüfung für Null. [Abnahme](DEVELOPMENT_HISTORY.md#abnahme-von-0993-am-19122026)
 - **0.9.9.4** bietet [Bot-Training](../README.md#bot-training) mit Serien-Elo.
-- **0.9.9.5** vergleicht feste Strategien in bis zu 100 000 Spielen. Evolutionäre Optimierung folgt später.
+- **0.9.9.5** führt den Strategievergleich ein.
+- **0.9.9.6** begrenzt beide Trainingsmodi auf 50 000 Spiele. Evolutionäre Optimierung folgt später.
 
 ## Ursprüngliche Planung und Zwischenstände
 

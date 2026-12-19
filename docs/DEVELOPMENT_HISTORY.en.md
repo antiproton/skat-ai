@@ -285,4 +285,10 @@ The user’s screenshots show 63 declarer wins and 37 defending team wins in 100
 
 ## 0.9.9.5 (19 December 2026)
 
-Internal Linux tests with PHP 8.4.28 passed 17/17 modules, 29 contracts over HTTP and 100,000 games per mode. Chromium covered pause, resume, language switching and JSON. XAMPP and IONOS checks are pending.
+Internal Linux tests with PHP 8.4.28 passed 17/17 modules, 29 contracts over HTTP and 100,000 games per mode. Chromium covered pause, resume, language switching and JSON.
+
+The user’s screenshot shows 100,000 games in 109.23 s. A won 44.30% and B won 56.99%. The full XAMPP test and IONOS checks remain pending.
+
+## 0.9.9.6 (19 December 2026)
+
+Internal Linux tests with PHP 8.4.28 passed 17/17 modules, 50,000 games per mode and previous series export. Larger series were rejected. XAMPP and IONOS checks are pending.

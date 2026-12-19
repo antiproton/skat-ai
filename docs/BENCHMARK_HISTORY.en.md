@@ -42,3 +42,7 @@ Linux, PHP 8.4.28, one run each. 100 / 1,000 / 10,000 rated games took 0.12 / 1.
 ## 0.9.9.5 (19 December 2026)
 
 Linux, PHP 8.4.28, one run of 50,000 pairs in 66.75 s of compute time. Against two standard bots A won 43.81% and B 56.88%. B led by 13.07 percentage points (95% interval +11.85 to +14.29).
+
+## 0.9.9.6 (19 December 2026)
+
+Linux, PHP 8.4.28, 25,000 pairs. B led by 12.62 percentage points (95% interval +10.90 to +14.34).

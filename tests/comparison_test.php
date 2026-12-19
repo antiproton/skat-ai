@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
  * Letzte Bearbeitung:  19.12.2026
- * Version:             0.9.9.5
+ * Version:             0.9.9.6
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -22,12 +22,16 @@ function checkPair(bool $condition, string $message): void
     }
 }
 
-checkPair(SkatTraining::SIZES === [100, 1000, 10000, 100000], 'Seriengrößen');
-foreach ([100001, 1000000] as $tooMany) {
-    try {
-        SkatTraining::start($tooMany, 'test', true);
-        throw new RuntimeException('Obergrenze überschritten');
-    } catch (InvalidArgumentException $expected) {
+checkPair(SkatTraining::SIZES === [100, 1000, 10000, 50000], 'Seriengrößen');
+foreach ([false, true] as $compare) {
+    $maximum = SkatTraining::start(50000, 'test', $compare);
+    checkPair($maximum['target'] === 50000, 'Maximale Serienlänge');
+    foreach ([50001, 100000, 100001, 1000000] as $tooMany) {
+        try {
+            SkatTraining::start($tooMany, 'test', $compare);
+            throw new RuntimeException('Obergrenze überschritten');
+        } catch (InvalidArgumentException $expected) {
+        }
     }
 }
 

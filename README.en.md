@@ -27,14 +27,14 @@ PHP, JavaScript and JSON power the game. MariaDB stores games, bot statistics an
 
 ## Bot training
 
-Open [training on XAMPP](http://localhost/skat-ai/training/). Choose a mode and 100 to 100,000 games. Keep the tab open. Pause, resume and JSON export are available. The database stays unchanged.
+Open [training on XAMPP](http://localhost/skat-ai/training/). Choose a mode and 100 to 50,000 games. Keep the tab open. Pause, resume and JSON export are available. The database stays unchanged.
 
 - **Bot series** starts three standard bots at 1000 Elo each.
-- **Strategy comparison** gives A (Standard) and B (Tactics) identical cards at a rotating test seat. 100,000 games yield 50,000 pairs. The final 95% interval for B − A is inconclusive if it includes zero.
+- **Strategy comparison** gives A (Standard) and B (Tactics) identical cards at a rotating test seat. 50,000 games yield 25,000 pairs. The final 95% interval for B − A is inconclusive if it includes zero.
 
 ## Installation
 
-This guide covers Web Skat AI **0.9.9.5**. For existing installations, see [updating XAMPP](#updating-xampp-to-0995) and [updating IONOS with FileZilla](#update-with-filezilla).
+This guide covers Web Skat AI **0.9.9.6**. For existing installations, see [updating XAMPP](#updating-xampp-to-0996) and [updating IONOS with FileZilla](#update-with-filezilla).
 
 ### Installing XAMPP on Windows
 
@@ -53,7 +53,7 @@ Set-Location C:\xampp\htdocs\skat-ai
 
 A fresh installation should return `"ok": true` and three bots with 1000 Elo and zero games each. Open the [game](http://localhost/skat-ai/) and [local system tests](http://localhost/skat-ai/tests/index.php).
 
-### Updating XAMPP to 0.9.9.5
+### Updating XAMPP to 0.9.9.6
 
 On `main` in GitHub Desktop, choose **Fetch origin** and **Pull origin**. Keep the private settings and database. No SQL import is needed. Reload any open game pages and start a new game. In [System tests](http://localhost/skat-ai/tests/), select the full profile with 17 modules.
 
@@ -85,7 +85,7 @@ Upload the **contents** while preserving the directory structure. This file sele
 - Keep `.git/`, `docs/`, `python/` and `tests/` local. The IONOS test page is in `ionos/`.
 - **Skip the SQL import for routine updates.** Copying `schema.sql` does not run it. Games, statistics and ratings remain in their respective databases. If a release changes the schema, back up the target database before migration.
 
-**Update 0.9.9.4 → 0.9.9.5** Upload `engine/bot.php`, `engine/comparison.php` and `engine/training.php` first, then `training/` and finally `config.php`. No SQL import.
+**Update 0.9.9.5 → 0.9.9.6** Upload `engine/training.php`, `training/training.js` and finally `config.php`. No SQL import. For older versions, use the full file list above.
 
 ### Checking IONOS after upload
 
