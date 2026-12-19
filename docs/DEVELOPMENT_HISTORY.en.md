@@ -287,3 +287,9 @@ Both database checks are complete. The Elo test used temporary tables only. Perm
 ### Documentation maintenance on 19 December 2026
 
 At Dr. R. Urban’s request all project documents are available in German and English starting with 0.9.9.3. The [development instructions](../AGENTS.en.md) specify how to update both editions together. Earlier entries reflect what was known at the time.
+
+### Version check on the IONOS test site on 19 December 2026
+
+After the database tests, Dr. R. Urban reported that the test site and the file header in `config.php` still showed 0.9.9.2. His latest screenshot of the IONOS test site shows version **0.9.9.3** in the footer and the “Halten 18” (hold 18) bidding option in human mode.
+
+The game version in use during the earlier database tests remains unknown. The remaining IONOS checks cover contract selection after picking up the skat and in Hand games, plus one game through scoring.

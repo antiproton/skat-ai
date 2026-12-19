@@ -4,7 +4,7 @@
 
 ## Status on 19 December 2026
 
-- Version 0.9.9.3 adds the announcements pending since 0.9.4, exposed hands and Null bid checks. XAMPP passed all 15 modules and the user checked both menus. Both [IONOS database tests](DEVELOPMENT_HISTORY.en.md#ionos-database-tests-on-19-december-2026) passed. The version and contract selection on the test site still need confirmation. Null games still run through all ten tricks.
+- Version 0.9.9.3 adds the announcements pending since 0.9.4, exposed hands and Null bid checks. XAMPP passed all 15 modules and the user checked both menus. Both [IONOS database tests](DEVELOPMENT_HISTORY.en.md#ionos-database-tests-on-19-december-2026) passed. The IONOS test site now displays [version 0.9.9.3](DEVELOPMENT_HISTORY.en.md#version-check-on-the-ionos-test-site-on-19-december-2026). Both contract menus and one game through scoring still need to be checked there. Null games still run through all ten tricks.
 - Version 0.9.9.4 is planned to run training series of 100, 1,000 or 10,000 games without animation and track Elo, results and elapsed time. Evolutionary optimisation will follow later.
 
 ## Original plan and intermediate milestones

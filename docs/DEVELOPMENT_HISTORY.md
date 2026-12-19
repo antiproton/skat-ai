@@ -287,3 +287,9 @@ Damit sind beide Datenbanktests abgeschlossen. Der Elo-Test verwendete ausschlie
 ### Dokumentationspflege am 19.12.2026
 
 Auf Wunsch von Dr. R. Urban erscheinen die Projektunterlagen ab 0.9.9.3 durchgehend auf Deutsch und Englisch. Die [Entwicklungsregeln](../AGENTS.md) legen die gemeinsame Aktualisierung fest. Ältere Einträge geben den jeweiligen damaligen Kenntnisstand wieder.
+
+### Versionsprüfung auf der IONOS-Testseite am 19.12.2026
+
+Nach den Datenbanktests meldete Dr. R. Urban, dass die Testseite und der Dateikopf von `config.php` noch 0.9.9.2 zeigten. Sein neuer Screenshot zeigt auf der IONOS-Testseite die Version **0.9.9.3** in der Fußzeile und den Reizdialog mit „Halten 18“ im Mensch-Modus.
+
+Die Spielversion zum Zeitpunkt der früheren Datenbanktests bleibt unklar. Auf IONOS sind noch die Spielauswahl mit Skataufnahme und beim Handspiel sowie eine Partie bis zur Abrechnung zu prüfen.
