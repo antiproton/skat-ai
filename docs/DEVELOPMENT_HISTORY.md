@@ -218,3 +218,14 @@ Dr. R. Urban prüfte die Spielansage im Mensch-Modus von 0.9.9.3 im Browser und 
 - Beim Handspiel zeigt der sichtbare Teil der Liste alle vier Varianten für Kreuz, Pik und Herz sowie die ersten beiden Karo-Einträge. Die weiteren Einträge liegen außerhalb des Bildausschnitts. Der automatisierte Test deckt alle 22 Handvarianten ab.
 
 Damit ist die lokale Sichtprüfung beider Auswahlwege dokumentiert. Die Prüfung der geschützten IONOS-Testkopie steht noch aus.
+
+### IONOS-Datenbanktests am 19.12.2026
+
+Dr. R. Urban übermittelte im Rahmen der Abnahme von 0.9.9.3 zwei Screenshots aus der geschützten IONOS-Testumgebung. Beide Prüfungen bestanden mit PHP 8.3.38 und PDO MySQL.
+
+| Prüfung | Ergebnis | Laufzeit | Logische SQL-Abfragen pro Verbindung |
+|---|---|---:|---:|
+| Lesetest | MariaDB 11.8.10, JSON, 5 von 5 InnoDB-Tabellen, drei Bots mit jeweils 1000,0000 Elo | 9,5 ms | 3 von 20 |
+| Elo-Test | Elo, Statistik, Dublettenschutz und Rollback bestanden | 32,2 ms | 17 von 20 |
+
+Damit sind beide Datenbanktests abgeschlossen. Der Elo-Test verwendete ausschließlich temporäre Tabellen. Dauerhafte Schreibrechte und Lastgrenzen bleiben ungeprüft. Die Ausschnitte zeigen die PHP-Version. Die auf IONOS angezeigte Spielversion und die neue Spielauswahl sind dort noch zu bestätigen.
