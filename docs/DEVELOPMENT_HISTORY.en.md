@@ -279,4 +279,6 @@ Persistent writes and load limits remain untested.
 
 ## 0.9.9.4 (19 December 2026)
 
-Internal Linux tests with PHP 8.4.28 passed 16/16 modules and all 29 contracts over HTTP. Chromium covered German and English, pause, reload, resume and JSON export. Stale requests were rejected. XAMPP and IONOS checks are pending.
+Internal Linux tests with PHP 8.4.28 passed 16/16 modules and all 29 contracts over HTTP. Chromium covered German and English, pause, reload, resume and JSON export. Stale requests were rejected.
+
+The user’s screenshot shows 100 rated games with 63 declarer wins and 37 defending team wins. Win rates and total Elo (3000) match. The full XAMPP test and IONOS checks remain pending.

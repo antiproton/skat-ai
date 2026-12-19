@@ -279,4 +279,6 @@ Dauerhafte Schreibrechte und Lastgrenzen bleiben ungeprüft.
 
 ## 0.9.9.4 (19.12.2026)
 
-Eigentest unter Linux mit PHP 8.4.28. 16/16 Module und 29 Spielvarianten über HTTP bestanden. Chromium prüfte Deutsch und Englisch, Pause, Neuladen, Fortsetzen und JSON-Export. Veraltete Anfragen wurden abgewiesen. XAMPP und IONOS stehen aus.
+Eigentest unter Linux mit PHP 8.4.28. 16/16 Module und 29 Spielvarianten über HTTP bestanden. Chromium prüfte Deutsch und Englisch, Pause, Neuladen, Fortsetzen und JSON-Export. Veraltete Anfragen wurden abgewiesen.
+
+Der Nutzer-Screenshot zeigt 100 gewertete Spiele mit 63 Allein- und 37 Gegenspielsiegen. Siegquoten und Elo-Summe (3000) stimmen. XAMPP-Volltest und IONOS-Prüfung bleiben offen.
