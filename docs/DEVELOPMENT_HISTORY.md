@@ -299,3 +299,9 @@ Die Spielversion zum Zeitpunkt der früheren Datenbanktests bleibt unklar. Auf I
 Dr. R. Urban übermittelte zur IONOS-Prüfung von 0.9.9.3 einen Screenshot der Abrechnung. Die Partie im Mensch-Modus erreichte nach zehn Stichen die Ergebnisanzeige. Der Alleinspieler gewann mit **86 zu 34 Augen** und erhielt laut Anzeige **+18 Spielpunkte**.
 
 Die Summen stimmen. Auf den Menschen entfielen 7 Stiche mit 73 Augen und 13 Augen im Skat (Kreuz-Dame und Kreuz-Zehn). Bot 1 holte 2 Stiche mit 20 Augen und Bot 2 holte 1 Stich mit 14 Augen. Damit sind alle 120 Augen erfasst. Der Ausschnitt zeigt weder die Spielansage noch den Reizwert. Der Spielwert lässt sich daraus allein nicht vollständig nachrechnen. Die Sichtprüfung beider Auswahlmenüs auf IONOS bleibt offen.
+
+### Handspielmenü auf IONOS am 19.12.2026
+
+Der Screenshot von Dr. R. Urban zur Prüfung von 0.9.9.3 zeigt das geöffnete Handspielmenü auf der IONOS-Testseite. Von 22 Einträgen sind 15 erkennbar. Für Kreuz, Pik und Herz erscheinen jeweils Hand, Schneider angesagt, Schwarz angesagt und ouvert. Bei Karo reicht der Ausschnitt bis „Karo Hand · Schwarz angesagt“.
+
+Für die Sichtprüfung fehlen noch Karo ouvert, die vier Grand-Varianten, Null Hand (35) und Null ouvert Hand (59) sowie das separate Menü nach Skataufnahme.
