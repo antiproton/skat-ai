@@ -276,3 +276,7 @@ Beide IONOS-Datenbanktests bestanden mit PHP 8.3.38, PDO MySQL und MariaDB 11.8.
 | Elo | Statistik, Dublettenschutz und Rollback in temporären Tabellen | 32,2 ms | 17/20 |
 
 Dauerhafte Schreibrechte und Lastgrenzen bleiben ungeprüft.
+
+## 0.9.9.4 (19.12.2026)
+
+Eigentest unter Linux mit PHP 8.4.28. 16/16 Module und 29 Spielvarianten über HTTP bestanden. Chromium prüfte Deutsch und Englisch, Pause, Neuladen, Fortsetzen und JSON-Export. Veraltete Anfragen wurden abgewiesen. XAMPP und IONOS stehen aus.

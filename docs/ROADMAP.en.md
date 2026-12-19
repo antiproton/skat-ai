@@ -5,7 +5,7 @@
 ## Status on 19 December 2026
 
 - **0.9.9.3** adds announcements, exposed hands and Null bid checks. [Acceptance results](DEVELOPMENT_HISTORY.en.md#acceptance-checks-for-0993-on-19-december-2026)
-- **0.9.9.4** will run 100, 1,000 or 10,000 games without animation and track Elo, results and runtime. Evolutionary optimisation follows later.
+- **0.9.9.4** adds [bot training](../README.en.md#bot-training) with per-series Elo. Evolutionary optimisation comes later.
 
 ## Original plan and intermediate milestones
 

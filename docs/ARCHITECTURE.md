@@ -63,3 +63,7 @@ Die Testseite erfordert weiterhin HTTPS und Freigabe in der privaten Konfigurati
 `SkatContract` liefert zulässige Kombinationen und Nullwerte. Das Formular sendet den Modus mit optionaler Zusatzansage. Handstatus und Gebot kommen aus der Sitzung. Die sechs Stichregeln bleiben unverändert. `SkatSettlement::details()` liefert Faktor und Wert für die gewählte Ansage. `contract.announcement` enthält `none`, `schneider`, `schwarz` oder `ouvert`. Bei alten Sitzungen gilt ohne Zusatzfeld `none`.
 
 Im Mensch-Modus wird die offene Resthand aus dem aktuellen Spielstand nach dem Replay abgeleitet. Während des Spiels enthält der JSON-Export bei Ouvert zusätzlich `openHand` mit Sitz und Karten. Der Skat und verdeckte fremde Hände bleiben bis zum Ende privat. Der Bot-Beobachtermodus zeigt weiterhin alle Hände. Die vorhandene JSON-Spalte genügt.
+
+## 0.9.9.4 (19.12.2026)
+
+`engine/training.php` nutzt SkatBot und SkatElo mit wechselndem Geber. Pro POST höchstens 50 Gebungen. Sitzung, CSRF-Token und Revision schützen den Fortschritt. Keine SQL-Zugriffe.

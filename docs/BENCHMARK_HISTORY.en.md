@@ -34,3 +34,7 @@ Since 0.8.8 raw data stays in the local `benchmark-results` directory and is exc
 ## 0.9.9.3 (19 December 2026)
 
 The series checked rules and functionality. This release has no new throughput or playing-strength measurements.
+
+## 0.9.9.4 (19 December 2026)
+
+Linux, PHP 8.4.28, one run each. 100 / 1,000 / 10,000 rated games took 0.12 / 1.38 / 12.53 s of compute time excluding network overhead.

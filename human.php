@@ -3,7 +3,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 19.12.2026
- * Version: 0.9.9.3
+ * Version: 0.9.9.4
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -631,7 +631,11 @@ if ($async) {
         </form>
         <?php endif; ?>
         <aside class="scoreboard">
-            <nav aria-label="Language" style="text-align:right;font-size:12px"><a href="?lang=de">Deutsch</a> | <a href="?lang=en">English</a></nav>
+            <nav aria-label="Language" style="text-align:right;font-size:12px"><a href="?lang=de">Deutsch</a> | <a href="?lang=en">English</a>
+                <?php if (skatTrainingAllowed($_SERVER)): ?>
+                    · <a href="training/?lang=<?= $lang ?>"><?= $lang === 'en' ? 'Bot training' : 'Bot-Training' ?></a>
+                <?php endif; ?>
+            </nav>
             <fieldset class="play-mode">
                 <legend><?= tr('Spielmodus') ?></legend>
                 <label><input type="checkbox" id="botMode"> Bot vs. Bot</label>

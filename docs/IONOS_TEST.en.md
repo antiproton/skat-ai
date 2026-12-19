@@ -1,4 +1,4 @@
-# Testing Web Skat AI 0.9.9.3 on IONOS
+# Testing Web Skat AI 0.9.9.4 on IONOS
 
 [Deutsch](IONOS_TEST.md) · **English**
 
@@ -39,4 +39,4 @@ Alternatively, run these commands via SSH from the test folder with private sett
 
 Enable persistent game writes on the test installation only after verifying limits and database selection. When finished, set `enable_ionos_tests` back to `false`. Keep directory protection enabled.
 
-For the 0.9.9.3 update, follow the [FileZilla file list](../README.en.md#update-with-filezilla). The protected installation also needs `engine/contract.php`. The schema is unchanged.
+For the 0.9.9.4 update, follow the [FileZilla file list](../README.en.md#update-with-filezilla). With tests enabled, start 100 games under `training/` and export JSON. No SQL changes.

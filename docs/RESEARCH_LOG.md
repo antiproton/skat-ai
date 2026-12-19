@@ -25,3 +25,7 @@ Lokale Zielumgebung MariaDB 11.8.10, 127.0.0.1:3307, PHP 8.3.37. SQL-Schema für
 ## 0.9.9.3 – Heuristiken für Ansagen (19.12.2026)
 
 Die Entscheidung vor der Aufnahme nutzt die eigene Hand. Für Null zählt der Bot Lücken in den niedrigen Kartenreihen. Nach dem Drücken bewertet er Null ouvert erneut. Für starke Handspiele prüft er Buben, Trumpflänge und hohe zusammenhängende Nebenfarben. Die Zusatzansage erhöht den berücksichtigten Spielwert und das Reizlimit. Beim Gegenspiel gegen Null ouvert kann der Bot die offene Hand nutzen. Die Regeln sind heuristisch und noch nicht auf Spielstärke optimiert. Die geänderten Reizentscheidungen sind beim Vergleich künftiger Trainingsserien zu berücksichtigen.
+
+## 0.9.9.4 (19.12.2026)
+
+Serien vergleichen feste Strategien. Zufällige Gebungen beeinflussen die Elo. Die Bots ändern ihre Strategie noch nicht.

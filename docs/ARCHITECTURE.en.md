@@ -63,3 +63,7 @@ The test page still requires HTTPS and permission in private settings. Authentic
 `SkatContract` supplies valid combinations and Null values. The form submits the contract type and optional announcement. The session supplies Hand status and the bid. Trick rules for all six types remain unchanged. `SkatSettlement::details()` returns the multiplier and value. `contract.announcement` holds `none`, `schneider`, `schwarz` or `ouvert`. Older sessions default to `none` when the field is absent.
 
 In human mode, replay determines the remaining exposed cards. During an ouvert game, JSON adds `openHand` with the seat and cards. The skat and hidden opponents’ cards stay private until the end. Bot observation continues to show every hand. The existing JSON column is sufficient.
+
+## 0.9.9.4 (19 December 2026)
+
+`engine/training.php` uses SkatBot and SkatElo with rotating dealers. Each POST runs up to 50 deals. Session locking, a CSRF token and a revision protect progress. No SQL queries.

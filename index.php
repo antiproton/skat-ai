@@ -3,13 +3,14 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  19.12.2026
- * Version:             0.9.9.3
+ * Version:             0.9.9.4
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
 declare(strict_types=1);
 $config=require __DIR__.'/config.php';
 require_once __DIR__.'/engine/bot.php';
+require_once __DIR__ . '/training/access.php';
 session_start();
 if (isset($_GET['lang']) && in_array($_GET['lang'], ['de', 'en'], true)) {
     $_SESSION['skat_lang'] = $_GET['lang'];
@@ -128,7 +129,11 @@ $passed = $mode === 'auto' && $winner === null;
                     </div>
                 </div>
                 <aside class="scoreboard">
-                    <nav aria-label="Language" style="text-align:right;font-size:12px;margin-bottom:6px"><a href="?lang=de" <?= $lang === 'de' ? 'aria-current="true"' : '' ?>>Deutsch</a> | <a href="?lang=en" <?= $lang === 'en' ? 'aria-current="true"' : '' ?>>English</a></nav>
+                    <nav aria-label="Language" style="text-align:right;font-size:12px;margin-bottom:6px"><a href="?lang=de" <?= $lang === 'de' ? 'aria-current="true"' : '' ?>>Deutsch</a> | <a href="?lang=en" <?= $lang === 'en' ? 'aria-current="true"' : '' ?>>English</a>
+                        <?php if (skatTrainingAllowed($_SERVER)): ?>
+                            · <a href="training/?lang=<?= $lang ?>"><?= $lang === 'en' ? 'Bot training' : 'Bot-Training' ?></a>
+                        <?php endif; ?>
+                    </nav>
                     <form method="post" id="newGameForm">
                         <fieldset class="play-mode">
                             <legend><?= tr('Spielmodus') ?></legend>

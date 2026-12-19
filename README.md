@@ -8,7 +8,7 @@
 
 Spiele gegen zwei Bots oder beobachte drei Bots beim Reizen und Spielen. Passe Kartengröße, Tempo und Sprachausgabe an. Pausiere die Partie, gehe schrittweise vor oder prüfe Protokoll und Abrechnung.
 
-Das Projekt untersucht autonome Entwicklung unter menschlicher Aufsicht. Monte-Carlo-Suche, automatisches Training und evolutionäre Optimierung sind Forschungsziele.
+Das Projekt untersucht autonome Entwicklung unter menschlicher Aufsicht. Monte-Carlo-Suche und evolutionäre Optimierung sind Forschungsziele.
 
 ## Spielansage im Mensch-Modus
 
@@ -25,9 +25,15 @@ Der Reizwert steht über der Auswahl. Zu niedrige Nullwerte sind gesperrt. Bei O
 
 Das Spiel nutzt PHP, JavaScript und JSON. MariaDB speichert Partien, Bot-Statistiken und Elo über PDO MySQL. Eine unabhängige Python-3.13-Engine prüft PHP-Ergebnisse und simuliert parallel.
 
+## Bot-Training
+
+[Training unter XAMPP](http://localhost/skat-ai/training/) öffnen. 100, 1000 oder 10 000 Spiele wählen und **Serie starten**. Tab offen lassen. Pause, Fortsetzen und JSON-Export sind möglich.
+
+Drei Bots mit festen Strategien starten je Serie bei 1000 Elo. Eingepasste Runden zählen separat. Ergebnisse bleiben in der Sitzung. Die Datenbank bleibt unverändert.
+
 ## Installation
 
-Die Anleitung gilt für Web Skat AI **0.9.9.3**. Für bestehende Installationen direkt zum [XAMPP-Update](#xampp-auf-0993-aktualisieren) oder zum [IONOS-Update mit FileZilla](#update-mit-filezilla) springen.
+Die Anleitung gilt für Web Skat AI **0.9.9.4**. Für bestehende Installationen direkt zum [XAMPP-Update](#xampp-auf-0994-aktualisieren) oder zum [IONOS-Update mit FileZilla](#update-mit-filezilla) springen.
 
 ### XAMPP unter Windows
 
@@ -46,9 +52,9 @@ Set-Location C:\xampp\htdocs\skat-ai
 
 Bei einer frischen Installation meldet die Prüfung `"ok": true` und drei Bots mit jeweils 1000 Elo und null Partien. Anschließend [Spiel](http://localhost/skat-ai/) und [lokale Systemtests](http://localhost/skat-ai/tests/index.php) öffnen.
 
-### XAMPP auf 0.9.9.3 aktualisieren
+### XAMPP auf 0.9.9.4 aktualisieren
 
-In GitHub Desktop auf `main` **Fetch origin** und **Pull origin** wählen. Die private Konfiguration und die Datenbank bleiben erhalten. Kein SQL-Import erforderlich. Offene Spielseiten neu laden und eine neue Partie starten. Unter [Systemtests](http://localhost/skat-ai/tests/) das vollständige Profil mit 15 Modulen wählen. Der neue Test [contract_test.php](tests/contract_test.php) prüft unter anderem die 29 Ansagevarianten, die Reizgrenzen und Grand ouvert mit vier Spitzen.
+In GitHub Desktop auf `main` **Fetch origin** und **Pull origin** wählen. Die private Konfiguration und die Datenbank bleiben erhalten. Kein SQL-Import erforderlich. Offene Spielseiten neu laden und eine neue Partie starten. Unter [Systemtests](http://localhost/skat-ai/tests/) das vollständige Profil mit 16 Modulen wählen.
 
 ### IONOS-Testumgebung einrichten
 
@@ -69,7 +75,7 @@ Den **Inhalt** unter Beibehaltung der Verzeichnisstruktur hochladen. Für die Er
 
 | Auswahl | Übertragen |
 |---|---|
-| Ordner einschließlich Unterordnern | `assets/`, `engine/`, `ionos/` |
+| Ordner einschließlich Unterordnern | `assets/`, `engine/`, `ionos/`, `training/` |
 | Datenbankmodul | `database/` mit den im Repository enthaltenen Dateien, ohne private Einstellungen oder Datenbankexporte |
 | Dateien im Projektstamm | `config.php`, `human.php`, `index.php`, `language.php`, `protokoll.php` |
 
@@ -78,19 +84,15 @@ Den **Inhalt** unter Beibehaltung der Verzeichnisstruktur hochladen. Für die Er
 - `.git/`, `docs/`, `python/` und `tests/` bleiben lokal. Die IONOS-Testseite liegt in `ionos/`.
 - **Bei einem normalen Update kein SQL importieren.** Das Kopieren von `schema.sql` führt die Datei nicht aus. Partien, Statistiken und Elo-Werte bleiben in den jeweiligen Datenbanken. Falls eine Version eine Schemaänderung erfordert, vor der Migration die Zieldatenbank sichern.
 
-**Für das Update von 0.9.9.2 auf 0.9.9.3** genügt in der geschützten Testkopie folgende Auswahl. Die neue Datei `engine/contract.php` zuerst übertragen.
-
-- `engine/contract.php`, `engine/settlement.php`, `engine/bidding.php`, `engine/bot.php`, `engine/bot_protocol.php`
-- `assets/js/human.js`, `language.php`, `human.php`, `index.php`, `config.php`
-
-Die Schreibfreigabe bleibt unverändert. Anschließend eine neue Mensch-Partie starten und die Auswahl mit und ohne Skataufnahme getrennt prüfen.
+**Update 0.9.9.3 → 0.9.9.4** Zuerst `engine/training.php` und den gesamten Ordner `training/` übertragen, dann `index.php`, `human.php` und `config.php`. Keine SQL-Änderung.
 
 ### IONOS nach dem Upload prüfen
 
 1. Die [geschützte Testseite](https://netreal.de/skat-ai-test/ionos/) öffnen und die angezeigte Version mit der lokalen `config.php` vergleichen. Für spätere Tests bei Bedarf `enable_ionos_tests` vorübergehend aktivieren.
 2. **Lesetest starten** prüft PHP, PDO MySQL, MariaDB, JSON, fünf InnoDB-Tabellen und die Elo-Werte der drei Bots.
 3. **Elo-Test starten** prüft Elo, Statistik, Dublettenschutz und Rollback in temporären Tabellen. Der Benutzer benötigt dafür `CREATE TEMPORARY TABLES`. Dauerhafte Schreibrechte auf die Spieltabellen werden dabei nicht geprüft.
-4. Nach erfolgreicher Prüfung `enable_ionos_tests` wieder auf `false` setzen, eine eventuell angelegte `ionos/diagnose.php` entfernen und den Verzeichnisschutz beibehalten.
+4. Bei aktiver Testfreigabe [Bot-Training](https://netreal.de/skat-ai-test/training/) mit 100 Spielen prüfen.
+5. Nach erfolgreicher Prüfung `enable_ionos_tests` wieder auf `false` setzen, eine eventuell angelegte `ionos/diagnose.php` entfernen und den Verzeichnisschutz beibehalten.
 
 Bei HTTP 404 nach der Anmeldung den Ordnernamen, die Testfreigabe und die Übergabe von `HTTPS` sowie `REMOTE_USER` oder `REDIRECT_REMOTE_USER` prüfen. Die [IONOS-Anleitung](docs/IONOS_TEST.md) enthält auch die SSH-Befehle und alternative Konfigurationspfade.
 

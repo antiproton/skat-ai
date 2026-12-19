@@ -330,3 +330,7 @@ The [README](../README.en.md#installation) now covers XAMPP, IONOS and FileZilla
 ### Bilingual documentation (19 December 2026)
 
 All README files, project documentation and development instructions are available in German and English. Future updates will cover both languages in the same commit. The application version remains 0.9.9.3.
+
+## 0.9.9.4 (19 December 2026)
+
+Bot training without animation adds pause, resume, series Elo, statistics, compute time and JSON export. [Update](../README.en.md#update-with-filezilla)

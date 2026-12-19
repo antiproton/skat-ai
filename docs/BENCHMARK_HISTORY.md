@@ -34,3 +34,7 @@ Rohdaten ab 0.8.8 lokal in benchmark-results; nicht automatisch in Git. Unabhän
 ## 0.9.9.3 (19.12.2026)
 
 Die Testserien dienten der Regel- und Funktionsprüfung. Für diese Version liegt keine neue Messung von Durchsatz oder Spielstärke vor.
+
+## 0.9.9.4 (19.12.2026)
+
+Linux, PHP 8.4.28, je ein Lauf. 100 / 1000 / 10 000 gewertete Spiele in 0,12 / 1,38 / 12,53 s Rechenzeit ohne Netzwerk.

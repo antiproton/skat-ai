@@ -25,3 +25,7 @@ The local target was MariaDB 11.8.10 at `127.0.0.1:3307` with PHP 8.3.37. The SQ
 ## 0.9.9.3 – Announcement heuristics (19 December 2026)
 
 Before pickup, the bot uses its own hand. For Null it counts gaps in low sequences and reassesses Null ouvert after discarding. For strong Hand games it considers jacks, trump length and consecutive high side-suit cards. Additional announcements raise the assessed game value and bidding limit. Defenders against Null ouvert can use the exposed hand. These heuristics have yet to be optimised for playing strength. Future training comparisons must account for the changed bidding decisions.
+
+## 0.9.9.4 (19 December 2026)
+
+Series compare fixed strategies. Random deals affect Elo. Bots do not yet adapt their strategy.

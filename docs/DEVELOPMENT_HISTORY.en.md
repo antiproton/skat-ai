@@ -276,3 +276,7 @@ Both IONOS database tests passed with PHP 8.3.38, PDO MySQL and MariaDB 11.8.10.
 | Elo | Statistics, duplicate protection and rollback in temporary tables | 32.2 ms | 17/20 |
 
 Persistent writes and load limits remain untested.
+
+## 0.9.9.4 (19 December 2026)
+
+Internal Linux tests with PHP 8.4.28 passed 16/16 modules and all 29 contracts over HTTP. Chromium covered German and English, pause, reload, resume and JSON export. Stale requests were rejected. XAMPP and IONOS checks are pending.

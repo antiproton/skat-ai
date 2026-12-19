@@ -330,3 +330,7 @@ Systemtest akzeptiert die vom IONOS-Server übergebene Anmeldung in REDIRECT_REM
 ### Zweisprachige Dokumentation (19.12.2026)
 
 Alle README-Dateien, die Projektdokumentation und die Entwicklungsregeln sind auf Deutsch und Englisch verfügbar. Künftige Änderungen werden in beiden Sprachen im selben Commit gepflegt. Die Spielversion bleibt 0.9.9.3.
+
+## 0.9.9.4 (19.12.2026)
+
+Bot-Training ohne Animation mit Pause, Fortsetzen, Serien-Elo, Statistik, Rechenzeit und JSON-Export. [Update](../README.md#update-mit-filezilla)

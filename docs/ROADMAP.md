@@ -5,7 +5,7 @@
 ## Stand 19.12.2026
 
 - **0.9.9.3** ergänzt Zusatzansagen, Ouvert-Anzeige und Reizwertprüfung für Null. [Abnahme](DEVELOPMENT_HISTORY.md#abnahme-von-0993-am-19122026)
-- **0.9.9.4** soll 100, 1000 oder 10 000 Spiele ohne Animation auswerten und Elo, Ergebnisse und Laufzeit erfassen. Evolutionäre Optimierung folgt später.
+- **0.9.9.4** bietet [Bot-Training](../README.md#bot-training) mit Serien-Elo. Evolutionäre Optimierung folgt später.
 
 ## Ursprüngliche Planung und Zwischenstände
 

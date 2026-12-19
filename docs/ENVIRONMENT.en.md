@@ -39,3 +39,7 @@ Results provided by the user confirmed PHP 8.3.38 with PDO MySQL, MariaDB 11.8.1
 ## 0.9.9.3 – Test environment (19 December 2026)
 
 The isolated Linux test used PHP 8.4.28, Python 3.13.5 and Chromium Headless Shell. XAMPP and IONOS with PHP 8.3 remain the targets. The update needs no new packages, private settings or tables. Include the new file `engine/contract.php` in the upload.
+
+## 0.9.9.4 (19 December 2026)
+
+Training runs on Windows via localhost or in the protected IONOS test directory with `enable_ionos_tests`. No new dependencies.

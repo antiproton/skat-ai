@@ -39,3 +39,7 @@ Die vom Benutzer übermittelten Testergebnisse bestätigen PHP 8.3.38 mit PDO My
 ## 0.9.9.3 – Testumgebung (19.12.2026)
 
 Isolierter Linux-Test mit PHP 8.4.28, Python 3.13.5 und Chromium Headless Shell. Zielsysteme bleiben XAMPP und IONOS mit PHP 8.3. Für das Update sind keine weiteren Pakete, privaten Einstellungen oder Tabellen erforderlich. Die neue Datei `engine/contract.php` muss mit übertragen werden.
+
+## 0.9.9.4 (19.12.2026)
+
+Training auf Windows über localhost oder im geschützten IONOS-Testordner mit `enable_ionos_tests`. Keine neuen Abhängigkeiten.
