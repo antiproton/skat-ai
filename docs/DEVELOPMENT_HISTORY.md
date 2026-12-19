@@ -205,3 +205,7 @@ Ein Screenshot zeigte nur die sechs Grundspiele. Die vorhandene Abrechnung konnt
 - Über den lokalen PHP-Webserver nach vorgegebenem Reizabschluss alle 29 Varianten mit je 30 Karten bis zum Abschluss gespielt. Ansage, Handstatus und Abrechnung im JSON geprüft. 58 ungültige Kombinationen sowie Null ouvert Hand bei Reizwert 60 wurden mit HTTP 400 abgewiesen.
 - Chromium mit Playwright prüfte die Auswahl nach Aufnahme und bei Handspiel, deutsche und englische Anzeigen sowie einen offenen Bot-Alleinspieler bei verdeckter zweiter Bot-Hand. Der HTTP-Test prüfte auch den Kartenbestand nach Zurück und Vorwärts. Der erste Browserstart scheiterte am fehlenden Chromium-Programm. Die Wiederholung mit Chromiums Headless Shell gelang.
 - Die SQL-Schreiblogik wurde mit simuliertem Schreiber getestet. Keine Verbindung zu einer produktiven Datenbank. Die praktische Abnahme dieser Version unter XAMPP/PHP 8.3 und auf IONOS steht aus. Die Tonwiedergabe wurde nicht akustisch geprüft.
+
+### Vollständiger Systemtest unter XAMPP am 19.12.2026
+
+Dr. R. Urban bestätigte den lokalen Volltest für 0.9.9.3 per Screenshot. Alle 15 Testmodule bestanden in insgesamt 6,054 Sekunden. Damit ist der automatisierte Test unter Windows/XAMPP abgeschlossen. Die manuelle Prüfung der neuen Spielauswahl im lokalen Browser und die Abnahme auf IONOS stehen noch aus.
