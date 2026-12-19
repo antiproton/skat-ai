@@ -16,12 +16,10 @@
 
 Use UTF-8 without a BOM, four spaces, readable multiline formatting and German comments in project-owned PHP, JavaScript, CSS and SQL files. Include project, creation date, last edit, version, authors (ChatGPT / Dr. R. Urban) and licence (MIT) in the file header. Preserve creation dates. Update edit dates and file versions when making changes. Leave third-party assets and original licence texts unchanged.
 
-## Ongoing bilingual documentation
+## Documentation
 
-Maintain all project guides, README files, project rules and documents in `docs/` in **both German and English**. Keep the German edition at its existing path, such as `README.md`. Place the complete English edition alongside it as `README.en.md` or `NAME.en.md`. Link each edition to its counterpart at the top. Keep internal navigation in the chosen language.
-
-- Commit new documents, corrections and additions in both languages together. Before committing, compare links, versions, dates, commands, paths, test results and figures.
-- Review both main READMEs and maintain the relevant development history, changelog, research log, benchmarks, architecture, roadmap and environment documents at each milestone. Document changes to features, versions, requirements, installation, configuration, databases or tests in the same commit.
-- Describe first installation and updates separately for XAMPP and IONOS. When uploads change, update the FileZilla list, server files to preserve and any migration steps.
-- Record new test results in the development history with the date, version, environment and source. Distinguish user reports from tests run directly. Close earlier open items explicitly, list outstanding checks, retain unsuccessful approaches and identify gaps in the historical record.
-- Never publish credentials. Publish local raw benchmark data only with explicit permission.
+- Keep all guides, READMEs, project rules and `docs/` as short as possible. Link to details. Avoid repetition.
+- Commit German (`NAME.md`) and English (`NAME.en.md`) together. Link both versions at the top. Keep navigation in the chosen language. Check links, dates, figures, versions, paths and commands.
+- At each milestone, update both READMEs and affected documents alongside the changes. Separate installation and updates for XAMPP and IONOS. Maintain FileZilla lists, files to preserve and migration steps.
+- Group results by date, version and environment in the development history. Separate user reports from direct tests. Note failures, gaps and open or resolved checks. Skip repeated screenshots.
+- Never publish credentials. Publish raw local benchmarks only with explicit permission.

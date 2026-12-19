@@ -260,48 +260,19 @@ Ein Screenshot zeigte nur die sechs Grundspiele. Die vorhandene Abrechnung konnt
 - Chromium mit Playwright prüfte die Auswahl nach Aufnahme und bei Handspiel, deutsche und englische Anzeigen sowie einen offenen Bot-Alleinspieler bei verdeckter zweiter Bot-Hand. Der HTTP-Test prüfte auch den Kartenbestand nach Zurück und Vorwärts. Der erste Browserstart scheiterte am fehlenden Chromium-Programm. Die Wiederholung mit Chromiums Headless Shell gelang.
 - Die SQL-Schreiblogik wurde mit simuliertem Schreiber getestet. Keine Verbindung zu einer produktiven Datenbank. Die praktische Abnahme dieser Version unter XAMPP/PHP 8.3 und auf IONOS steht aus. Die Tonwiedergabe wurde nicht akustisch geprüft.
 
-### Vollständiger Systemtest unter XAMPP am 19.12.2026
+### Abnahme von 0.9.9.3 am 19.12.2026
 
-Dr. R. Urban bestätigte den lokalen Volltest für 0.9.9.3 per Screenshot. Alle 15 Testmodule bestanden in insgesamt 6,054 Sekunden. Damit ist der automatisierte Test unter Windows/XAMPP abgeschlossen. Die manuelle Prüfung der neuen Spielauswahl im lokalen Browser und die Abnahme auf IONOS stehen noch aus.
+Screenshots und Berichte von Dr. R. Urban
 
-### Lokale Spielauswahl unter XAMPP am 19.12.2026
+- **XAMPP** bestand 15/15 Module in 6,054 s. Nach Skataufnahme waren bei Reizwert 20 alle 7 Ansagen sichtbar. Das Handmenü war teilweise sichtbar.
+- **IONOS** zeigte zunächst 0.9.9.2, dann 0.9.9.3. Nach 10 Stichen stand es 86 zu 34 (73 + 13 gegen 20 + 14). Die angezeigten +18 sind ohne Ansage und Reizwert nicht nachprüfbar.
+- **Offen auf IONOS** sind 7 von 22 Handansagen und das Menü nach Skataufnahme.
 
-Dr. R. Urban prüfte die Spielansage im Mensch-Modus von 0.9.9.3 im Browser und übermittelte zwei Screenshots.
+Beide IONOS-Datenbanktests bestanden mit PHP 8.3.38, PDO MySQL und MariaDB 11.8.10. Die damalige Spielversion ist unbekannt.
 
-- Nach Skataufnahme bei Reizwert 20 zeigt die Liste genau sieben Einträge. Kreuz, Pik, Herz, Karo, Grand, Null (23) und Null ouvert (46) sind verfügbar.
-- Beim Handspiel zeigt der sichtbare Teil der Liste alle vier Varianten für Kreuz, Pik und Herz sowie die ersten beiden Karo-Einträge. Die weiteren Einträge liegen außerhalb des Bildausschnitts. Der automatisierte Test deckt alle 22 Handvarianten ab.
-
-Damit ist die lokale Sichtprüfung beider Auswahlwege dokumentiert. Die Prüfung der geschützten IONOS-Testkopie steht noch aus.
-
-### IONOS-Datenbanktests am 19.12.2026
-
-Dr. R. Urban übermittelte im Rahmen der Abnahme von 0.9.9.3 zwei Screenshots aus der geschützten IONOS-Testumgebung. Beide Prüfungen bestanden mit PHP 8.3.38 und PDO MySQL.
-
-| Prüfung | Ergebnis | Laufzeit | Logische SQL-Abfragen pro Verbindung |
+| Test | Ergebnis | Dauer | SQL-Abfragen |
 |---|---|---:|---:|
-| Lesetest | MariaDB 11.8.10, JSON, 5 von 5 InnoDB-Tabellen, drei Bots mit jeweils 1000,0000 Elo | 9,5 ms | 3 von 20 |
-| Elo-Test | Elo, Statistik, Dublettenschutz und Rollback bestanden | 32,2 ms | 17 von 20 |
+| Lesen | JSON, 5/5 InnoDB-Tabellen, 3 Bots mit je 1000 Elo | 9,5 ms | 3/20 |
+| Elo | Statistik, Dublettenschutz und Rollback in temporären Tabellen | 32,2 ms | 17/20 |
 
-Damit sind beide Datenbanktests abgeschlossen. Der Elo-Test verwendete ausschließlich temporäre Tabellen. Dauerhafte Schreibrechte und Lastgrenzen bleiben ungeprüft. Die Ausschnitte zeigen die PHP-Version. Die auf IONOS angezeigte Spielversion und die neue Spielauswahl sind dort noch zu bestätigen.
-
-### Dokumentationspflege am 19.12.2026
-
-Auf Wunsch von Dr. R. Urban erscheinen die Projektunterlagen ab 0.9.9.3 durchgehend auf Deutsch und Englisch. Die [Entwicklungsregeln](../AGENTS.md) legen die gemeinsame Aktualisierung fest. Ältere Einträge geben den jeweiligen damaligen Kenntnisstand wieder.
-
-### Versionsprüfung auf der IONOS-Testseite am 19.12.2026
-
-Nach den Datenbanktests meldete Dr. R. Urban, dass die Testseite und der Dateikopf von `config.php` noch 0.9.9.2 zeigten. Sein neuer Screenshot zeigt auf der IONOS-Testseite die Version **0.9.9.3** in der Fußzeile und den Reizdialog mit „Halten 18“ im Mensch-Modus.
-
-Die Spielversion zum Zeitpunkt der früheren Datenbanktests bleibt unklar. Auf IONOS sind noch die Spielauswahl mit Skataufnahme und beim Handspiel sowie eine Partie bis zur Abrechnung zu prüfen.
-
-### Spielabrechnung auf IONOS am 19.12.2026
-
-Dr. R. Urban übermittelte zur IONOS-Prüfung von 0.9.9.3 einen Screenshot der Abrechnung. Die Partie im Mensch-Modus erreichte nach zehn Stichen die Ergebnisanzeige. Der Alleinspieler gewann mit **86 zu 34 Augen** und erhielt laut Anzeige **+18 Spielpunkte**.
-
-Die Summen stimmen. Auf den Menschen entfielen 7 Stiche mit 73 Augen und 13 Augen im Skat (Kreuz-Dame und Kreuz-Zehn). Bot 1 holte 2 Stiche mit 20 Augen und Bot 2 holte 1 Stich mit 14 Augen. Damit sind alle 120 Augen erfasst. Der Ausschnitt zeigt weder die Spielansage noch den Reizwert. Der Spielwert lässt sich daraus allein nicht vollständig nachrechnen. Die Sichtprüfung beider Auswahlmenüs auf IONOS bleibt offen.
-
-### Handspielmenü auf IONOS am 19.12.2026
-
-Der Screenshot von Dr. R. Urban zur Prüfung von 0.9.9.3 zeigt das geöffnete Handspielmenü auf der IONOS-Testseite. Von 22 Einträgen sind 15 erkennbar. Für Kreuz, Pik und Herz erscheinen jeweils Hand, Schneider angesagt, Schwarz angesagt und ouvert. Bei Karo reicht der Ausschnitt bis „Karo Hand · Schwarz angesagt“.
-
-Für die Sichtprüfung fehlen noch Karo ouvert, die vier Grand-Varianten, Null Hand (35) und Null ouvert Hand (59) sowie das separate Menü nach Skataufnahme.
+Dauerhafte Schreibrechte und Lastgrenzen bleiben ungeprüft.

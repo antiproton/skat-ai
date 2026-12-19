@@ -260,48 +260,19 @@ A screenshot showed only six basic contracts. Scoring already supported addition
 - Chromium and Playwright checked selection after pickup and in Hand games, German and English displays, and an open bot declarer while the second bot’s hand stayed hidden. HTTP tests also checked the cards after undo and redo. The initial launch failed because the Chromium executable was missing. Chromium Headless Shell worked on the next attempt.
 - SQL write logic used a simulated writer without a production database connection. Practical XAMPP/PHP 8.3 and IONOS acceptance were pending at this point. Audio playback was not checked by ear.
 
-### Full XAMPP system test on 19 December 2026
+### Acceptance checks for 0.9.9.3 on 19 December 2026
 
-Dr. R. Urban’s screenshot confirmed the local full test for 0.9.9.3. All 15 modules passed in 6.054 seconds on Windows/XAMPP. Manual browser checks of contract selection and IONOS acceptance were still pending.
+Dr. R. Urban’s screenshots and reports
 
-### Local contract selection on XAMPP on 19 December 2026
+- **XAMPP** passed 15/15 modules in 6.054 s. At bid 20, all 7 pickup options were visible. The Hand menu was partially visible.
+- **IONOS** initially showed 0.9.9.2, then 0.9.9.3. After 10 tricks the score was 86–34 (73 + 13 vs. 20 + 14). The displayed +18 cannot be verified without the contract and bid.
+- **Pending on IONOS** are 7 of 22 Hand entries and the pickup menu.
 
-Dr. R. Urban checked contract selection in human mode in the browser for 0.9.9.3 and provided two screenshots.
+Both IONOS database tests passed with PHP 8.3.38, PDO MySQL and MariaDB 11.8.10. The game version at test time is unknown.
 
-- After picking up the skat at a bid of 20, the menu showed exactly seven entries. Clubs, Spades, Hearts, Diamonds, Grand, Null (23) and Null ouvert (46) were available.
-- The visible Hand menu showed all four variants for Clubs, Spades and Hearts and the first two Diamonds entries. Further entries were outside the screenshot. The automated test covers all 22 Hand variants.
-
-This completed the local visual checks of both selection paths. The protected IONOS test installation still needed verification.
-
-### IONOS database tests on 19 December 2026
-
-Dr. R. Urban provided two screenshots from the protected IONOS test installation during acceptance of 0.9.9.3. Both tests passed with PHP 8.3.38 and PDO MySQL.
-
-| Check | Result | Duration | Logical SQL queries per connection |
+| Test | Result | Time | SQL queries |
 |---|---|---:|---:|
-| Read test | MariaDB 11.8.10, JSON, 5 of 5 InnoDB tables, three bots at 1000.0000 Elo each | 9.5 ms | 3 of 20 |
-| Elo test | Elo, statistics, duplicate protection and rollback passed | 32.2 ms | 17 of 20 |
+| Read | JSON, 5/5 InnoDB tables, 3 bots at 1000 Elo each | 9.5 ms | 3/20 |
+| Elo | Statistics, duplicate protection and rollback in temporary tables | 32.2 ms | 17/20 |
 
-Both database checks are complete. The Elo test used temporary tables only. Permanent write permissions and load limits remain unverified. The screenshots show the PHP version. The displayed application version and new contract selector on IONOS still need confirmation.
-
-### Documentation maintenance on 19 December 2026
-
-At Dr. R. Urban’s request all project documents are available in German and English starting with 0.9.9.3. The [development instructions](../AGENTS.en.md) specify how to update both editions together. Earlier entries reflect what was known at the time.
-
-### Version check on the IONOS test site on 19 December 2026
-
-After the database tests, Dr. R. Urban reported that the test site and the file header in `config.php` still showed 0.9.9.2. His latest screenshot of the IONOS test site shows version **0.9.9.3** in the footer and the “Halten 18” (hold 18) bidding option in human mode.
-
-The game version in use during the earlier database tests remains unknown. The remaining IONOS checks cover contract selection after picking up the skat and in Hand games, plus one game through scoring.
-
-### Scoring on IONOS on 19 December 2026
-
-Dr. R. Urban supplied a scoring screenshot during the IONOS checks for 0.9.9.3. The game in human mode reached the results screen after ten tricks. The declarer won by **86 to 34 card points** and the screen awarded **+18 game points**.
-
-The totals add up. The human took 7 tricks worth 73 card points and gained 13 more from the skat (queen and ten of clubs). Bot 1 took 2 tricks worth 20 points and Bot 2 took 1 trick worth 14 points. This accounts for all 120 card points. The screenshot omits the declared contract and final bid, so it is insufficient to verify the game value independently. Visual checks of both contract menus on IONOS remain open.
-
-### Hand menu on IONOS on 19 December 2026
-
-Dr. R. Urban’s screenshot for the 0.9.9.3 checks shows the open Hand menu on the IONOS test site. Of the 22 entries, 15 are visible. Clubs, Spades and Hearts each offer Hand, Schneider announced, Schwarz announced and ouvert. The screenshot extends down to “Karo Hand · Schwarz angesagt” (Diamonds Hand with Schwarz announced).
-
-The remaining visual checks cover Diamonds ouvert, all four Grand variants, Null Hand (35), Null ouvert Hand (59) and the separate menu after picking up the skat.
+Persistent writes and load limits remain untested.

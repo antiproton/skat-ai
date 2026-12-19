@@ -2,26 +2,13 @@
 
 [Deutsch](README.md) · **English**
 
-**An experimental web-based Skat AI research project developed by ChatGPT under the supervision of Dr. R. Urban.**
+**ChatGPT develops Web Skat AI under the direction of Dr. R. Urban, who tests the game.**
 
 [Play Skat or watch three bots](https://netreal.de/skat-ai/) · [Installation](#installation) · [Documentation](#project-documentation)
 
-## Project overview
+Play against two bots or watch three bots bid and play. Adjust card size, speed and spoken bids. Pause, advance one step at a time and review the game log and scores.
 
-Web Skat AI explores autonomous software development and artificial intelligence in the German card game Skat. The project aims to develop an adaptive AI engine with Monte Carlo simulations, evolutionary self-learning and automated training.
-
-## Current functionality
-
-- Human vs. Bot mode with two computer opponents.
-- Three autonomous bots with automatic bidding and game announcements.
-- Suit and Grand games, including Hand games with Schneider, Schwarz or ouvert, plus all four Null variants.
-- Visual presentation of tricks, skat pickup and discards.
-- Adjustable card size, game speed and optional spoken bidding.
-- Pause, resume, single-step controls and game protocol.
-- Game settlement and result display.
-- Independent Python rules engine, automated PHP/Python comparison tests and parallel simulation benchmarks.
-
-Advanced strategic Monte Carlo search and evolutionary learning remain research objectives.
+The project studies autonomous development under human supervision. Monte Carlo search, automated training and evolutionary optimisation are research goals.
 
 ## Declaring a game in human mode
 
@@ -36,10 +23,7 @@ The bid appears above the menu. Null games worth less than the bid are disabled.
 
 ## Technology
 
-- PHP and JavaScript for the web application.
-- Python 3.13 for simulation, validation and future AI training.
-- JSON for data exchange.
-- MariaDB via PDO MySQL for game records, bot statistics and Elo history.
+PHP, JavaScript and JSON power the game. MariaDB stores games, bot statistics and Elo via PDO MySQL. A separate Python 3.13 engine checks PHP results and runs parallel simulations.
 
 ## Installation
 
@@ -119,18 +103,7 @@ python python\test_engine.py
 python python\benchmark.py --games 100000 --workers 1
 ```
 
-The benchmark supports multiple worker processes. Its results depend on hardware and workload.
-
-## Research milestone
-
-A local benchmark completed 10 million simulated games in approximately 6 minutes 56 seconds using six parallel Python processes. The simulation chose randomly among legal moves. The timing measures simulation speed without a trained strategy.
-
-## Development and credits
-
-- **ChatGPT** — software development, algorithms and automated tests.
-- **Dr. R. Urban** — project direction, supervision and practical validation.
-
-Current development version **0.9.9.3**.
+Six local Python processes simulated 10 million games in about 6 min 56 s using random legal moves.
 
 ## License
 

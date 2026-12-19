@@ -16,12 +16,10 @@
 
 Eigene PHP-, JavaScript-, CSS- und SQL-Dateien in UTF-8 ohne BOM schreiben. Vier Leerzeichen, lesbare mehrzeilige Formatierung und deutsche Kommentare verwenden. Der Dateikopf enthält Projekt, Erstellungsdatum, letzte Bearbeitung, Version, Ersteller (ChatGPT / Dr. R. Urban) und Lizenz (MIT). Erstellungsdatum erhalten. Bearbeitungsdatum und Dateiversion bei Änderungen aktualisieren. Fremdassets und Original-Lizenztexte unverändert lassen.
 
-## Fortlaufende zweisprachige Dokumentation
+## Dokumentation
 
-Alle Projektanleitungen, README-Dateien, Projektregeln und Dokumente in `docs/` fortlaufend **auf Deutsch und Englisch** pflegen. Die deutsche Fassung bleibt unter dem bisherigen Namen wie `README.md`. Die vollständige englische Fassung steht im selben Ordner unter `README.en.md` bzw. `NAME.en.md`. Beide Fassungen oben gegenseitig verlinken. Interne Links führen in der gewählten Sprache weiter.
-
-- Neue Dokumente, Korrekturen und Ergänzungen in beiden Sprachen im selben Commit speichern. Vor dem Commit Links, Versionsstände, Datumsangaben, Befehle, Pfade, Testergebnisse und Zahlen abgleichen.
-- Bei jeder Entwicklungsstufe beide Haupt-READMEs und die relevanten Unterlagen zu Entwicklungsgeschichte, Änderungschronik, Forschung, Benchmarks, Architektur, Roadmap und Umgebung aktualisieren. Änderungen an Funktionen, Version, Voraussetzungen, Installation, Konfiguration, Datenbank oder Tests im selben Commit dokumentieren.
-- Erstinstallation und Update für XAMPP und IONOS getrennt beschreiben. Bei Änderungen am Upload die FileZilla-Dateiliste, zu erhaltende Serverdateien und gegebenenfalls Migrationsschritte aktualisieren.
-- Neue Testergebnisse mit Datum, Version, Umgebung und Herkunft in die Entwicklungsgeschichte aufnehmen. Nutzerberichte und selbst durchgeführte Tests unterscheiden. Frühere offene Punkte nachvollziehbar abschließen, weiterhin offene Prüfungen benennen, fehlgeschlagene Ansätze erhalten und fehlende historische Daten kennzeichnen.
+- Anleitungen, READMEs, Projektregeln und `docs/` so kurz wie möglich halten. Details verlinken, Wiederholungen vermeiden.
+- Deutsch (`NAME.md`) und Englisch (`NAME.en.md`) gemeinsam committen. Oben gegenseitig verlinken, intern in der gewählten Sprache bleiben. Links, Daten, Zahlen, Versionen, Pfade und Befehle prüfen.
+- Je Entwicklungsstufe beide READMEs und betroffene Dokumente im selben Commit aktualisieren. Erstinstallation und Updates für XAMPP und IONOS trennen. FileZilla-Listen, zu erhaltende Dateien und Migrationen pflegen.
+- Testergebnisse in der Entwicklungsgeschichte nach Datum, Version und Umgebung bündeln. Nutzerberichte und eigene Tests trennen. Fehlschläge, Lücken, offene und erledigte Prüfungen festhalten. Gleiche Screenshots nicht erneut protokollieren.
 - Keine Zugangsdaten veröffentlichen. Lokale Benchmark-Rohdaten nur nach ausdrücklicher Freigabe veröffentlichen.

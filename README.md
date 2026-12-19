@@ -2,25 +2,13 @@
 
 **Deutsch** · [English](README.en.md)
 
-**Web Skat AI ist ein Forschungsprojekt zum Kartenspiel Skat. ChatGPT entwickelt die Webanwendung unter der Leitung von Dr. R. Urban.**
+**ChatGPT entwickelt Web Skat AI. Dr. R. Urban leitet das Projekt und testet das Spiel.**
 
 [Skat spielen oder drei Bots beobachten](https://netreal.de/skat-ai/) · [Installation](#installation) · [Dokumentation](#projektdokumentation)
 
-## Projektziel
+Spiele gegen zwei Bots oder beobachte drei Bots beim Reizen und Spielen. Passe Kartengröße, Tempo und Sprachausgabe an. Pausiere die Partie, gehe schrittweise vor oder prüfe Protokoll und Abrechnung.
 
-Das Projekt untersucht, wie sich Software unter menschlicher Aufsicht autonom entwickeln lässt. Ziel ist eine lernfähige Skat-KI, die Monte-Carlo-Simulationen, automatisiertes Training und evolutionäre Optimierung nutzt.
-
-## Aktuelle Funktionen
-
-- Ein Mensch spielt gegen zwei Bots oder beobachtet drei Bots beim automatischen Reizen, Ansagen und Ausspielen.
-- Farbspiele und Grand sind auch als Handspiele mit Schneider angesagt, Schwarz angesagt oder ouvert verfügbar. Hinzu kommen alle vier Nullvarianten.
-- Der Spieltisch zeigt Stiche, Skataufnahme und gedrückte Karten.
-- Kartengröße, Spielgeschwindigkeit und gesprochene Reizansagen lassen sich einstellen.
-- Pause, Fortsetzen und Einzelschritte erleichtern die Kontrolle des Spielverlaufs.
-- Spielprotokoll, Abrechnung und Ergebnisanzeige halten den Verlauf und die Wertung fest.
-- Eine unabhängige Python-Regelengine ermöglicht automatische Vergleiche mit PHP und parallele Simulationsbenchmarks.
-
-Strategische Monte-Carlo-Suche im Webspiel und evolutionäres Lernen bleiben Forschungsziele.
+Das Projekt untersucht autonome Entwicklung unter menschlicher Aufsicht. Monte-Carlo-Suche, automatisches Training und evolutionäre Optimierung sind Forschungsziele.
 
 ## Spielansage im Mensch-Modus
 
@@ -35,10 +23,7 @@ Der Reizwert steht über der Auswahl. Zu niedrige Nullwerte sind gesperrt. Bei O
 
 ## Technik
 
-- PHP und JavaScript für die Webanwendung
-- Python 3.13 für Simulation, Validierung und späteres KI-Training
-- JSON für den Datenaustausch
-- MariaDB über PDO MySQL für Partien, Bot-Statistiken und Elo-Verlauf
+Das Spiel nutzt PHP, JavaScript und JSON. MariaDB speichert Partien, Bot-Statistiken und Elo über PDO MySQL. Eine unabhängige Python-3.13-Engine prüft PHP-Ergebnisse und simuliert parallel.
 
 ## Installation
 
@@ -118,18 +103,7 @@ python python\test_engine.py
 python python\benchmark.py --games 100000 --workers 1
 ```
 
-Der Benchmark unterstützt mehrere parallele Prozesse. Die Laufzeit hängt von Hardware und Arbeitslast ab.
-
-## Forschungsergebnis
-
-Ein lokaler Benchmark mit sechs parallelen Python-Prozessen simulierte zehn Millionen Spiele in rund 6 Minuten und 56 Sekunden. Die Simulation wählte zufällig unter den erlaubten Zügen. Die Laufzeit beschreibt daher die Geschwindigkeit der Simulation ohne trainierte Strategie.
-
-## Entwicklung und Mitwirkende
-
-- **ChatGPT** entwickelt Software, Algorithmen und automatische Tests.
-- **Dr. R. Urban** leitet das Projekt, begleitet die Entwicklung und prüft die Anwendung in der Praxis.
-
-Aktuelle Entwicklungsversion **0.9.9.3**.
+Sechs lokale Python-Prozesse simulierten 10 Millionen Spiele mit zufälligen erlaubten Zügen in rund 6 min 56 s.
 
 ## Lizenz
 
