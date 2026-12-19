@@ -209,3 +209,12 @@ Ein Screenshot zeigte nur die sechs Grundspiele. Die vorhandene Abrechnung konnt
 ### Vollständiger Systemtest unter XAMPP am 19.12.2026
 
 Dr. R. Urban bestätigte den lokalen Volltest für 0.9.9.3 per Screenshot. Alle 15 Testmodule bestanden in insgesamt 6,054 Sekunden. Damit ist der automatisierte Test unter Windows/XAMPP abgeschlossen. Die manuelle Prüfung der neuen Spielauswahl im lokalen Browser und die Abnahme auf IONOS stehen noch aus.
+
+### Lokale Spielauswahl unter XAMPP am 19.12.2026
+
+Dr. R. Urban prüfte die Spielansage im Mensch-Modus von 0.9.9.3 im Browser und übermittelte zwei Screenshots.
+
+- Nach Skataufnahme bei Reizwert 20 zeigt die Liste genau sieben Einträge. Kreuz, Pik, Herz, Karo, Grand, Null (23) und Null ouvert (46) sind verfügbar.
+- Beim Handspiel zeigt der sichtbare Teil der Liste alle vier Varianten für Kreuz, Pik und Herz sowie die ersten beiden Karo-Einträge. Die weiteren Einträge liegen außerhalb des Bildausschnitts. Der automatisierte Test deckt alle 22 Handvarianten ab.
+
+Damit ist die lokale Sichtprüfung beider Auswahlwege dokumentiert. Die Prüfung der geschützten IONOS-Testkopie steht noch aus.
