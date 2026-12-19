@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
  * Letzte Bearbeitung:  19.12.2026
- * Version:             0.9.9.8
+ * Version:             0.9.9.9
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -13,15 +13,28 @@ if (PHP_SAPI !== 'cli') {
     http_response_code(403);
     exit;
 }
-require_once __DIR__ . '/../engine/comparison.php';
+require_once __DIR__ . '/../engine/training.php';
 
 // Der Testplatz wechselt wie im Webtraining. Eigener Seed für die Abschlussmessung.
-$reference = match ($argv[1] ?? '') {
-    '' => SkatTacticsV2::ID,
-    '--v1' => SkatComparison::V1,
-    '--standard' => SkatComparison::STANDARD,
-    default => throw new InvalidArgumentException('Erlaubt sind --v1 oder --standard'),
-};
+$reference = SkatTacticsV2::ID;
+$games = SkatTraining::DEFAULT_GAMES;
+foreach (array_slice($argv, 1) as $option) {
+    if (str_starts_with($option, '--games=')) {
+        $size = substr($option, strlen('--games='));
+        if (!in_array($size, array_map('strval', SkatTraining::SIZES), true)) {
+            throw new InvalidArgumentException('Erlaubte Spielzahlen sind ' . implode(', ', SkatTraining::SIZES));
+        }
+        $games = (int) $size;
+        continue;
+    }
+    $reference = match ($option) {
+        '--v1' => SkatComparison::V1,
+        '--standard' => SkatComparison::STANDARD,
+        default => throw new InvalidArgumentException('Erlaubt sind --v1, --standard oder --games=Anzahl'),
+    };
+}
+// Dieselbe Verteilung wird genau einmal pro Strategie gespielt.
+$targetPairs = intdiv($games, 2);
 $seed = 98191228;
 mt_srand($seed);
 $stats = SkatComparison::start($reference);
@@ -30,7 +43,7 @@ $overbid = [0, 0];
 $passed = 0;
 $contracts = array_fill_keys(SkatRules::GAMES, 0);
 $start = hrtime(true);
-while ($stats['pairs'] < 25000) {
+while ($stats['pairs'] < $targetPairs) {
     $n = $stats['pairs'];
     $seat = $n % 3;
     $dealer = ($seat + intdiv($n, 3) + 2) % 3;
@@ -58,6 +71,7 @@ SkatComparison::finish($stats);
 echo json_encode([
     'version' => (require __DIR__ . '/../config.php')['version'],
     'seed' => $seed,
+    'games' => $games,
     'php' => PHP_VERSION,
     'passed' => $passed,
     'contracts' => $contracts,

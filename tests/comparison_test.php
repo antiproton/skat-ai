@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
  * Letzte Bearbeitung:  19.12.2026
- * Version:             0.9.9.6
+ * Version:             0.9.9.9
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -22,8 +22,12 @@ function checkPair(bool $condition, string $message): void
     }
 }
 
-checkPair(SkatTraining::SIZES === [100, 1000, 10000, 50000], 'Seriengrößen');
+checkPair(SkatTraining::DEFAULT_GAMES === 20000, 'Voreinstellung in Partien');
+checkPair(SkatTraining::SIZES === [100, 1000, 10000, 20000, 50000], 'Seriengrößen');
 foreach ([false, true] as $compare) {
+    $default = SkatTraining::start(SkatTraining::DEFAULT_GAMES, 'test', $compare);
+    checkPair($default['target'] === 20000 && ($default['comparison'] !== null) === $compare,
+        'Voreinstellung in beiden Trainingsmodi');
     $maximum = SkatTraining::start(50000, 'test', $compare);
     checkPair($maximum['target'] === 50000, 'Maximale Serienlänge');
     foreach ([50001, 100000, 100001, 1000000] as $tooMany) {

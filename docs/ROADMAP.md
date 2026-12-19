@@ -10,6 +10,7 @@
 - **0.9.9.6** begrenzt beide Trainingsmodi auf 50 000 Spiele. Evolutionäre Optimierung folgt später.
 - **0.9.9.7** setzt Taktik 2 in Partien mit Alleinspieler ohne Zusatzansage ein.
 - **0.9.9.8** verbessert das Gegenspiel in Farbspielen. Das Training vergleicht Taktik 2 und 3.
+- **0.9.9.9** gibt im Training und im CLI-Vergleich 20 000 Spiele vor.
 
 ## Ursprüngliche Planung und Zwischenstände
 

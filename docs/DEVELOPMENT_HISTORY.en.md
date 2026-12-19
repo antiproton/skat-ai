@@ -302,3 +302,9 @@ A test for returning a suit had the seats in the wrong order. The checks passed 
 ## 0.9.9.8 (19 December 2026)
 
 Tested on Linux with PHP 8.4.28. All 18 modules, 29 HTTP variants and 50,000 games per training mode passed. Tactics 2 matched 0.9.9.7 on 45,000 moves. Both strategies played 1,000 Grand and 1,000 Null games identically. Chromium covered German and English, pause, resume and JSON export for old and new series. [Playing strength](BENCHMARK_HISTORY.en.md#0998-19-december-2026). XAMPP and IONOS checks remain open.
+
+User screenshot with 25,000 pairs. Tactics 2 won 42.16% and Tactics 3 won 46.59%. All 1,107 additional wins came from defence.
+
+## 0.9.9.9 (19 December 2026)
+
+Tested on Linux with PHP 8.4.28. All 18 modules and 20,000 games per training mode passed. After correcting the browser path in the test script, Chromium confirmed 10,000 pairs, resuming a 50,000-game series and JSON export of earlier results. XAMPP and IONOS checks remain open.

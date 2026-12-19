@@ -78,3 +78,12 @@ Gesamtvorteil aus ungerundeten Quoten +4,86 Prozentpunkte (95 % nach Hoeffding +
 ```powershell
 & C:\xampp\php83\php.exe tests\strategy_benchmark.php
 ```
+
+## 0.9.9.9 (19.12.2026)
+
+Linux, PHP 8.4.28. Die ersten 10 000 Paare des vorigen Vergleichs (Seed 98191228) ergaben 42,16 % für Taktik 2 und 47,33 % für Taktik 3. Die Spielstrategien blieben gleich. Der zweite Befehl wiederholt die frühere Länge.
+
+```powershell
+& C:\xampp\php83\php.exe tests\strategy_benchmark.php
+& C:\xampp\php83\php.exe tests\strategy_benchmark.php --games=50000
+```

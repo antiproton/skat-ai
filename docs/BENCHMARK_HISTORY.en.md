@@ -78,3 +78,12 @@ Overall gain from unrounded rates +4.86 percentage points (95% Hoeffding interva
 ```powershell
 & C:\xampp\php83\php.exe tests\strategy_benchmark.php
 ```
+
+## 0.9.9.9 (19 December 2026)
+
+Linux, PHP 8.4.28. The first 10,000 pairs of the previous comparison (seed 98191228) gave Tactics 2 a win rate of 42.16% and Tactics 3 a win rate of 47.33%. The strategies are unchanged. The second command reproduces the previous run length.
+
+```powershell
+& C:\xampp\php83\php.exe tests\strategy_benchmark.php
+& C:\xampp\php83\php.exe tests\strategy_benchmark.php --games=50000
+```

@@ -350,3 +350,7 @@ Die Bots nutzen Taktik 2 im Mensch-Modus, nach automatischer Reizung und in der 
 ## 0.9.9.8 (19.12.2026)
 
 Taktik 3 verbessert das Gegenspiel in Farbspielen. Der Strategievergleich nutzt Taktik 2 als Referenz. [Update](../README.md#update-mit-filezilla)
+
+## 0.9.9.9 (19.12.2026)
+
+Neue Serien und der CLI-Vergleich verwenden standardmäßig 20 000 Spiele. 50 000 bleiben wählbar. [Update](../README.md#update-mit-filezilla)

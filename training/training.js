@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
  * Letzte Bearbeitung:  19.12.2026
- * Version:             0.9.9.8
+ * Version:             0.9.9.9
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -23,8 +23,8 @@ let failed = false;
 function describe() {
     const pairs = format(Number(element('target').value) / 2);
     element('description').textContent = element('mode').value === 'compare'
-        ? t(pairs + ' Verteilungen, je zweimal gespielt. Im Paar wechselt nur die Strategie am Testplatz.',
-            pairs + ' deals played twice each. Only the strategy at the test seat changes within a pair.')
+        ? t('Die Bots spielen jede der ' + pairs + ' Verteilungen zweimal. Nur am Testplatz wechselt die Strategie.',
+            'The bots play each of the ' + pairs + ' deals twice. Only the test seat changes strategy.')
         : t('Drei Bots mit festen Strategien. Jede Serie startet bei 1000 Elo. Die Datenbank bleibt unverändert.',
             'Three bots with fixed strategies. Each series starts at 1000 Elo. Database ratings stay unchanged.');
 }
@@ -193,10 +193,6 @@ element('target').onchange = element('mode').onchange = () => {
     render();
 };
 if (state.series) {
-    // Alte Ergebnisse bleiben sichtbar. Für neue Serien gilt die aktuelle Obergrenze.
-    const sizes = element('target');
-    sizes.value = state.series.target;
-    if (sizes.selectedIndex === -1) sizes.selectedIndex = sizes.options.length - 1;
     element('mode').value = state.series.comparison ? 'compare' : 'series';
 }
 describe();

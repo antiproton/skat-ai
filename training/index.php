@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
  * Letzte Bearbeitung:  19.12.2026
- * Version:             0.9.9.7
+ * Version:             0.9.9.9
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -62,6 +62,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $en = ($_GET['lang'] ?? $_SESSION['skat_lang'] ?? 'de') === 'en';
 session_write_close();
 $t = static fn(string $de, string $eng): string => $en ? $eng : $de;
+// Nur eine fortsetzbare Serie übernimmt ihre bisherige Spielzahl.
+$selectedSize = $series !== null && $series['version'] === $version && $series['played'] < $series['target']
+    ? $series['target'] : SkatTraining::DEFAULT_GAMES;
 $initial = json_encode(compact('token', 'revision', 'series', 'version'), JSON_THROW_ON_ERROR);
 ?>
 <!doctype html>
@@ -91,7 +94,9 @@ $initial = json_encode(compact('token', 'revision', 'series', 'version'), JSON_T
             <label for="target"><?= $t('Spiele', 'Games') ?></label>
             <select id="target">
                 <?php foreach (SkatTraining::SIZES as $size): ?>
-                <option value="<?= $size ?>"><?= number_format($size, 0, '.', $t('.', ',')) ?></option>
+                <option value="<?= $size ?>"<?= $size === $selectedSize ? ' selected' : '' ?>>
+                    <?= number_format($size, 0, '.', $t('.', ',')) ?>
+                </option>
                 <?php endforeach; ?>
             </select>
             <button id="start" disabled><?= $t('Serie starten', 'Start series') ?></button>

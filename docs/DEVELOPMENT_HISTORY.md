@@ -302,3 +302,9 @@ Ein Test zum Nachspiel hatte die Sitzfolge vertauscht. Nach Korrektur der Testda
 ## 0.9.9.8 (19.12.2026)
 
 Eigentest unter Linux mit PHP 8.4.28. 18/18 Module, 29 Varianten über HTTP und beide Trainingsmodi mit je 50 000 Spielen bestanden. Taktik 2 stimmte bei 45 000 Zügen mit 0.9.9.7 überein. Je 1000 Grand- und Nullpartien verliefen mit beiden Taktiken identisch. Chromium prüfte Deutsch und Englisch, Pause, Fortsetzen und den JSON-Export alter und neuer Serien. [Spielstärke](BENCHMARK_HISTORY.md#0998-19122026). XAMPP und IONOS stehen aus.
+
+Nutzer-Screenshot mit 25 000 Paaren. Taktik 2 gewann 42,16 %, Taktik 3 gewann 46,59 %. Alle 1107 zusätzlichen Siege entfielen auf das Gegenspiel.
+
+## 0.9.9.9 (19.12.2026)
+
+Eigentest unter Linux mit PHP 8.4.28. Alle 18 Module und je 20 000 Spiele in beiden Trainingsmodi bestanden. Nach Korrektur des Browserpfads im Testskript bestätigte Chromium 10 000 Paare, das Fortsetzen einer 50 000er-Serie und den JSON-Export älterer Ergebnisse. XAMPP und IONOS stehen aus.

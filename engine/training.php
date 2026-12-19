@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
  * Letzte Bearbeitung:  19.12.2026
- * Version:             0.9.9.6
+ * Version:             0.9.9.9
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -14,7 +14,8 @@ require_once __DIR__ . '/elo.php';
 
 final class SkatTraining
 {
-    public const SIZES = [100, 1000, 10000, 50000];
+    public const DEFAULT_GAMES = 20000;
+    public const SIZES = [100, 1000, 10000, self::DEFAULT_GAMES, 50000];
     public const BATCH = 50;
 
     public static function start(int $target, string $version, bool $compare = false): array
