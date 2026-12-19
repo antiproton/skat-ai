@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  19.12.2026
- * Version:             0.9.9.7
+ * Version:             0.9.9.8
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -21,18 +21,24 @@ final class SkatBot {
         return $legal[array_rand($legal)]['id'];
     }
     // Ohne Alleinspieler hat die freie Simulation keine vorgegebenen Parteien.
-    public static function playCard(SkatGame $game, string $mode, ?int $solo, string $announcement): string
-    {
+    public static function playCard(
+        SkatGame $game, string $mode, ?int $solo, string $announcement, string $strategy = SkatTacticsV3::ID
+    ): string {
         $legal = $game->legalCards();
         if (count($legal) === 1) {
             return $legal[0]['id'];
         }
-        if ($solo === null || !$legal) {
+        if ($solo === null || !$legal || ($announcement === 'none' && $strategy === 'random-legal')) {
             return self::choose($legal);
         }
         $state = $game->state();
         if ($announcement === 'none') {
-            return SkatTacticsV2::choose(
+            $tactics = match ($strategy) {
+                SkatTacticsV2::ID => SkatTacticsV2::class,
+                SkatTacticsV3::ID => SkatTacticsV3::class,
+                default => throw new InvalidArgumentException('Unbekannte Spielstrategie'),
+            };
+            return $tactics::choose(
                 $legal, $state['trick'], $mode, $game->turn(), $solo, $state['history']
             );
         }
@@ -102,7 +108,7 @@ final class SkatBot {
         $result = self::playAuction(self::prepareAuction($dealer, $deal ?? SkatCards::deal()));
         if ($result['mode'] !== null) {
             $result['botPlayStrategy'] = $result['auction']['announcement'] === 'none'
-                ? SkatTacticsV2::ID : 'announcement-v1';
+                ? SkatTacticsV3::ID : 'announcement-v1';
         }
         return $result;
     }

@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
  * Letzte Bearbeitung:  19.12.2026
- * Version:             0.9.9.7
+ * Version:             0.9.9.8
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -15,11 +15,16 @@ if (PHP_SAPI !== 'cli') {
 }
 require_once __DIR__ . '/../engine/comparison.php';
 
-// Zwei getrennte Läufe mit gleicher Gebungsfolge. Der Testplatz wechselt wie im Webtraining.
-$againstV1 = in_array('--v1', $argv, true);
-$seed = 97191226;
+// Der Testplatz wechselt wie im Webtraining. Eigener Seed für die Abschlussmessung.
+$reference = match ($argv[1] ?? '') {
+    '' => SkatTacticsV2::ID,
+    '--v1' => SkatComparison::V1,
+    '--standard' => SkatComparison::STANDARD,
+    default => throw new InvalidArgumentException('Erlaubt sind --v1 oder --standard'),
+};
+$seed = 98191228;
 mt_srand($seed);
-$stats = SkatComparison::start($againstV1);
+$stats = SkatComparison::start($reference);
 $score = [0, 0];
 $overbid = [0, 0];
 $passed = 0;
@@ -38,7 +43,7 @@ while ($stats['pairs'] < 25000) {
     $contracts[$prepared['mode']]++;
     $isSolo = $seat === $solo;
     $wins = [];
-    foreach (SkatComparison::pair($prepared, $seat, $againstV1) as $i => $result) {
+    foreach (SkatComparison::pair($prepared, $seat, $reference) as $i => $result) {
         $settlement = $result['auction']['settlement'];
         $wins[] = $settlement['won'] === $isSolo;
         if ($isSolo) {

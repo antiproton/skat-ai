@@ -37,3 +37,7 @@ Tactics B uses legal cards, roles and the current trick. Each pair contributes t
 ## 0.9.9.7 (19 December 2026)
 
 An initial pilot showed weaker defence. Tactics 2 now loads partner tricks only in third seat and saves declarer trumps on low-value tricks. The [final comparison](BENCHMARK_HISTORY.en.md#0997-19-december-2026) uses a separate seed. Bidding, discards and announcements are fixed within each pair.
+
+## 0.9.9.8 (19 December 2026)
+
+Pilot games favoured early high suit leads. Always playing high in second seat hurt the declarer. The prototype showed no clear advantage in 25,000 forced Grand pairs with random hands and no bidding (seed 98191227, overall −0.27 percentage points, 95% interval −1.99 to +1.45). The change therefore applies only to defenders in suit games. The [final comparison](BENCHMARK_HISTORY.en.md#0998-19-december-2026) uses a separate seed.

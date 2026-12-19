@@ -346,3 +346,7 @@ Maximum 50,000 games or 25,000 comparison pairs. Previous results remain exporta
 ## 0.9.9.7 (19 December 2026)
 
 Bots use Tactics 2 against humans, after automatic bidding and in bot series. The comparison retains 0.9.9.6 as the reference. [Update](../README.en.md#update-with-filezilla)
+
+## 0.9.9.8 (19 December 2026)
+
+Tactics 3 improves defence in suit games. Strategy comparison uses Tactics 2 as its reference. [Update](../README.en.md#update-with-filezilla)

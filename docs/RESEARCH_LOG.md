@@ -37,3 +37,7 @@ Taktik B nutzt erlaubte Karten, Rollen und den laufenden Stich. Pro Paar zählt 
 ## 0.9.9.7 (19.12.2026)
 
 Ein erster Probelauf zeigte Verluste im Gegenspiel. Taktik 2 schmiert jetzt erst in Hinterhand und spart als Alleinspieler bei wenigen Augen Trumpf. Die [Abschlussmessung](BENCHMARK_HISTORY.md#0997-19122026) verwendet einen anderen Seed. Reizung, Drücken und Ansagen sind pro Paar fest.
+
+## 0.9.9.8 (19.12.2026)
+
+In den Probespielen half es, hohe Farbkarten früh auszuspielen. Pauschales Hochspielen in Mittelhand schadete dem Alleinspieler. Bei 25 000 Paaren mit vorgegebenem Grand ohne Reizung auf Zufallsblättern zeigte der Entwurf keinen klaren Vorteil (Seed 98191227, insgesamt −0,27 Prozentpunkte, 95-%-Intervall −1,99 bis +1,45). Deshalb ändert sich nur das Gegenspiel in Farbspielen. Die [Abschlussmessung](BENCHMARK_HISTORY.md#0998-19122026) nutzt einen eigenen Seed.

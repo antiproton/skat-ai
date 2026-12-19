@@ -298,3 +298,7 @@ Internal Linux tests with PHP 8.4.28 passed 17/17 modules, 50,000 games per mode
 Local tests on Linux with PHP 8.4.28 passed all 18 modules, 29 contract variants over HTTP and 50,000 games in each training mode. Another 1,000 fixed Grand and 1,000 fixed Null games checked gameplay. Chromium covered German and English, pause, resume and JSON export for old and new series.
 
 A test for returning a suit had the seats in the wrong order. The checks passed with corrected test data. [Playing strength and limitations](BENCHMARK_HISTORY.en.md#0997-19-december-2026). XAMPP and IONOS remain untested.
+
+## 0.9.9.8 (19 December 2026)
+
+Tested on Linux with PHP 8.4.28. All 18 modules, 29 HTTP variants and 50,000 games per training mode passed. Tactics 2 matched 0.9.9.7 on 45,000 moves. Both strategies played 1,000 Grand and 1,000 Null games identically. Chromium covered German and English, pause, resume and JSON export for old and new series. [Playing strength](BENCHMARK_HISTORY.en.md#0998-19-december-2026). XAMPP and IONOS checks remain open.

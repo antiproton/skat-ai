@@ -77,3 +77,7 @@ Im Mensch-Modus wird die offene Resthand aus dem aktuellen Spielstand nach dem R
 `engine/tactics.php` erhält erlaubte Karten, Spielart, Sitz, Alleinspieler und öffentliche Stiche. Beim Ausspiel ermittelt der Bot fehlende Farben und ausstehende Spitzen aus dem aktuellen Verlauf. Zurück und Vor brauchen keinen eigenen Speicher. Die Strategie liest weder fremde Hände noch den Skat.
 
 `botPlayStrategy` kennzeichnet neue reguläre Spiele mit `tactics-v2`. Zusatzansagen behalten `announcement-v1`, freie Simulationen ohne Alleinspieler `random-legal`. Bereits angesagte Partien behalten ihre bisherige Strategie. Die Datenbank und bestehende Elo-Werte bleiben erhalten.
+
+## 0.9.9.8 (19.12.2026)
+
+Neue reguläre Partien verwenden `tactics-v3`. In Farbspielen bewertet die Gegenpartei das Ausspiel, Anspiele des Partners und das Stechen in Hinterhand. 60 Augen haben Vorrang. Die übrigen Entscheidungen übernimmt `tactics-v2`. Beide Strategien leiten das Kartengedächtnis aus dem jeweiligen Spielverlauf ab. Laufende Partien behalten ihre Kennung.

@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
  * Letzte Bearbeitung:  19.12.2026
- * Version:             0.9.9.7
+ * Version:             0.9.9.8
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -36,15 +36,22 @@ function renderComparison(stats) {
     body.replaceChildren();
     const fraction = (wins, total) => total ? format(wins) + '/' + format(total) : '–';
     // Frühere Berichte behalten die damaligen Bezeichnungen.
-    const legacy = stats?.strategies?.[1] === 'tactics-v1';
-    const names = legacy
-        ? ['A · Standard', t('B · Taktik', 'B · Tactics')]
-        : ['A · 0.9.9.6', t('B · Taktik 2', 'B · Tactics 2')];
-    element('opponents').textContent = legacy
-        ? t('Beide Strategien spielen gegen zwei damalige Standardbots.',
-            'Both strategies face two standard bots from that version.')
-        : t('A spielt wie in 0.9.9.6. B merkt sich gespielte Karten und fehlende Farben. Die beiden anderen Bots spielen wie A.',
+    const candidate = stats?.strategies?.[1];
+    let names = [t('A · Taktik 2', 'A · Tactics 2'), t('B · Taktik 3', 'B · Tactics 3')];
+    let details = t(
+        'In Farbspielen setzt B als Gegenspieler hohe Karten früher ein und spart Trumpf. Die beiden anderen Bots spielen wie A.',
+        'When defending suit games, B plays high cards earlier and saves trumps. The other two bots use A.'
+    );
+    if (candidate === 'tactics-v1') {
+        names = ['A · Standard', t('B · Taktik', 'B · Tactics')];
+        details = t('Beide Strategien spielen gegen zwei damalige Standardbots.',
+            'Both strategies face two standard bots from that version.');
+    } else if (candidate === 'tactics-v2') {
+        names = ['A · 0.9.9.6', t('B · Taktik 2', 'B · Tactics 2')];
+        details = t('A spielt wie in 0.9.9.6. B merkt sich gespielte Karten und fehlende Farben. Die beiden anderen Bots spielen wie A.',
             'A plays as in 0.9.9.6. B tracks played cards and missing suits. The two other bots use A.');
+    }
+    element('opponents').textContent = details;
     for (const [i, name] of names.entries()) {
         const solo = stats?.soloWins[i] ?? 0;
         const defence = stats?.defenceWins[i] ?? 0;

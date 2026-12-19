@@ -62,3 +62,19 @@ Je 8409 Alleinspiele, keine Überreizung am Testplatz. Mittlere Spielpunkte als 
 & C:\xampp\php83\php.exe tests\strategy_benchmark.php
 & C:\xampp\php83\php.exe tests\strategy_benchmark.php --v1
 ```
+
+## 0.9.9.8 (19.12.2026)
+
+Linux, PHP 8.4.28, Seed 98191228. Jede der 25 000 Gebungen wurde zweimal gespielt. Nur der Bot am wechselnden Testplatz nutzte im zweiten Spiel Taktik 3. Die beiden anderen Bots spielten Taktik 2.
+
+| Rolle | Paare | Siege Taktik 2 | Siege Taktik 3 |
+|---|---:|---:|---:|
+| Gegenspiel | 16 670 | 4 297 (25,78 %) | 5 511 (33,06 %) |
+| Alleinspiel | 8 330 | 6 238 (74,89 %) | 6 238 (74,89 %) |
+| Gesamt | 25 000 | 10 535 (42,14 %) | 11 749 (47,00 %) |
+
+Gesamtvorteil aus ungerundeten Quoten +4,86 Prozentpunkte (95 % nach Hoeffding +3,13 bis +6,58). Nur Farbspiele änderten sich (24 769 Paare). Mit `--v1` oder `--standard` dient Taktik 1 bzw. 0.9.9.6 als Referenz.
+
+```powershell
+& C:\xampp\php83\php.exe tests\strategy_benchmark.php
+```

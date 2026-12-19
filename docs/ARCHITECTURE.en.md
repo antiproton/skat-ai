@@ -77,3 +77,7 @@ In human mode, replay determines the remaining exposed cards. During an ouvert g
 `engine/tactics.php` receives legal cards, game type, seat, declarer and public tricks. On lead the bot infers missing suits and outstanding high cards from the current history. Undo and redo need no separate memory. The strategy reads neither hidden hands nor the skat.
 
 `botPlayStrategy` records `tactics-v2` for new ordinary games. Special announcements retain `announcement-v1` and simulations without a declarer retain `random-legal`. Games already declared keep their previous strategy. The database and existing Elo ratings are preserved.
+
+## 0.9.9.8 (19 December 2026)
+
+New regular games use `tactics-v3`. In suit games, defenders evaluate leads, responses to partner leads and trumping in third seat. Reaching 60 points takes priority. Other decisions use `tactics-v2`. Both strategies derive card memory from the current play history. Games in progress retain their strategy ID.

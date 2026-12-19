@@ -62,3 +62,19 @@ Each run included 8,409 solo games and no overbids at the test seat. Mean solo s
 & C:\xampp\php83\php.exe tests\strategy_benchmark.php
 & C:\xampp\php83\php.exe tests\strategy_benchmark.php --v1
 ```
+
+## 0.9.9.8 (19 December 2026)
+
+Linux, PHP 8.4.28, seed 98191228. Each of 25,000 deals was played twice. Only the rotating test seat switched from Tactics 2 to 3. The other two bots used Tactics 2.
+
+| Role | Pairs | Tactics 2 wins | Tactics 3 wins |
+|---|---:|---:|---:|
+| Defence | 16,670 | 4,297 (25.78%) | 5,511 (33.06%) |
+| Solo | 8,330 | 6,238 (74.89%) | 6,238 (74.89%) |
+| Overall | 25,000 | 10,535 (42.14%) | 11,749 (47.00%) |
+
+Overall gain from unrounded rates +4.86 percentage points (95% Hoeffding interval +3.13 to +6.58). Only suit games changed (24,769 pairs). Optional flags `--v1` and `--standard` compare against Tactics 1 and 0.9.9.6 respectively.
+
+```powershell
+& C:\xampp\php83\php.exe tests\strategy_benchmark.php
+```

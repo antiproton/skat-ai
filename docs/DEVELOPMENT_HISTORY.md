@@ -298,3 +298,7 @@ Eigentest unter Linux mit PHP 8.4.28. 17/17 Module, je 50 000 Spiele in beiden M
 Eigentest unter Linux mit PHP 8.4.28. 18/18 Module, 29 Varianten über HTTP und beide Trainingsmodi mit je 50 000 Spielen bestanden. Je 1000 vorgegebene Grand- und Nullpartien prüften den Spielablauf. Chromium prüfte Deutsch und Englisch, Pause, Fortsetzen und den JSON-Export alter und neuer Serien.
 
 Ein Test zum Nachspiel hatte die Sitzfolge vertauscht. Nach Korrektur der Testdaten bestanden die Prüfungen. [Spielstärke und Grenzen](BENCHMARK_HISTORY.md#0997-19122026). XAMPP und IONOS stehen aus.
+
+## 0.9.9.8 (19.12.2026)
+
+Eigentest unter Linux mit PHP 8.4.28. 18/18 Module, 29 Varianten über HTTP und beide Trainingsmodi mit je 50 000 Spielen bestanden. Taktik 2 stimmte bei 45 000 Zügen mit 0.9.9.7 überein. Je 1000 Grand- und Nullpartien verliefen mit beiden Taktiken identisch. Chromium prüfte Deutsch und Englisch, Pause, Fortsetzen und den JSON-Export alter und neuer Serien. [Spielstärke](BENCHMARK_HISTORY.md#0998-19122026). XAMPP und IONOS stehen aus.

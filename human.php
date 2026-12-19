@@ -3,7 +3,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 19.12.2026
- * Version: 0.9.9.7
+ * Version: 0.9.9.8
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -108,9 +108,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($action === 'botplay') {
             // Laufende Partien vor dem Update mit der alten Strategie beenden.
             $announcement = $contract['announcement'] ?? 'none';
-            $id = $announcement === 'none' && !isset($_SESSION['human_tactics'])
-                ? SkatBot::choose($game->legalCards())
-                : SkatBot::playCard($game, $contract['mode'], $_SESSION['human_auction']['winner'], $announcement);
+            $id = SkatBot::playCard(
+                $game, $contract['mode'], $_SESSION['human_auction']['winner'], $announcement,
+                $_SESSION['human_tactics'] ?? 'random-legal'
+            );
         }
         if (!is_string($id) || !in_array($id,$legal,true)) {
             http_response_code(400);
@@ -214,7 +215,7 @@ if ($auction['done'] && $auction['winner'] !== null && !isset($_SESSION['human_c
         $contract['phase'] = 'announce';
     }
     $_SESSION['human_contract'] = $contract;
-    $_SESSION['human_tactics'] = SkatTacticsV2::ID;
+    $_SESSION['human_tactics'] = SkatTacticsV3::ID;
 }
 $contract = $_SESSION['human_contract'] ?? null;
 if ($auction['winner'] !== null && $auction['winner'] !== 0 && ($contract['phase'] ?? '')==='announce') {

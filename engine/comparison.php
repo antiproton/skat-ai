@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
  * Letzte Bearbeitung:  19.12.2026
- * Version:             0.9.9.7
+ * Version:             0.9.9.8
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bot.php';
 
-// Unveränderte Vergleichstaktik aus 0.9.9.6 für die zweite Referenzmessung.
+// Unveränderte Vergleichstaktik aus 0.9.9.6 für die optionale Referenzmessung.
 final class SkatTactics
 {
     public static function choose(array $legal, array $trick, string $mode, int $seat, int $solo): string
@@ -62,10 +62,13 @@ final class SkatTactics
 
 final class SkatComparison
 {
-    public static function start(bool $againstV1 = false): array
+    public const STANDARD = 'standard-0.9.9.6';
+    public const V1 = 'tactics-v1';
+
+    public static function start(string $reference = SkatTacticsV2::ID): array
     {
         return [
-            'strategies' => [$againstV1 ? 'tactics-v1' : 'standard-0.9.9.6', SkatTacticsV2::ID],
+            'strategies' => [$reference, SkatTacticsV3::ID],
             'pairs' => 0,
             'seats' => [0, 0, 0],
             'solo' => 0,
@@ -80,28 +83,34 @@ final class SkatComparison
         ];
     }
 
-    public static function pair(array $prepared, int $seat, bool $againstV1 = false): array
-    {
+    public static function pair(
+        array $prepared, int $seat, string $reference = SkatTacticsV2::ID
+    ): array {
         $mode = $prepared['mode'];
         $solo = $prepared['auction']['declarer'];
         $announcement = $prepared['auction']['announcement'];
-        // Gemeinsame Zufallszahlen je Stich und Sitz. 2520 ist durch 1 bis 10 teilbar.
+        // Nur die Zufallsreferenz benötigt gemeinsame Ziehungen je Stich und Sitz.
         $draws = [];
-        for ($i = 0; $i < 30; $i++) {
-            $draws[] = mt_rand(0, 2519);
+        if ($reference === self::STANDARD) {
+            for ($i = 0; $i < 30; $i++) {
+                $draws[] = mt_rand(0, 2519);
+            }
         }
         $results = [];
         foreach ([false, true] as $candidate) {
             $select = static function (SkatGame $game) use (
-                $seat, $solo, $mode, $announcement, $draws, $candidate, $againstV1
+                $seat, $solo, $mode, $announcement, $draws, $candidate, $reference
             ): string {
                 $player = $game->turn();
                 // Zusatzansagen sind in beiden Spielen identisch. Nur B am Testplatz wechselt.
                 if ($announcement !== 'none' || ($candidate && $player === $seat)) {
                     return SkatBot::playCard($game, $mode, $solo, $announcement);
                 }
+                if ($reference !== self::V1 && $reference !== self::STANDARD) {
+                    return SkatBot::playCard($game, $mode, $solo, $announcement, $reference);
+                }
                 $state = $game->state();
-                if ($againstV1) {
+                if ($reference === self::V1) {
                     return SkatTactics::choose($game->legalCards(), $state['trick'], $mode, $player, $solo);
                 }
                 $legal = $game->legalCards();

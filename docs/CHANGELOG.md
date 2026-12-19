@@ -346,3 +346,7 @@ Maximal 50 000 Spiele oder 25 000 Vergleichspaare. Alte Ergebnisse bleiben in de
 ## 0.9.9.7 (19.12.2026)
 
 Die Bots nutzen Taktik 2 im Mensch-Modus, nach automatischer Reizung und in der Bot-Serie. Der Vergleich behält 0.9.9.6 als Referenz. [Update](../README.md#update-mit-filezilla)
+
+## 0.9.9.8 (19.12.2026)
+
+Taktik 3 verbessert das Gegenspiel in Farbspielen. Der Strategievergleich nutzt Taktik 2 als Referenz. [Update](../README.md#update-mit-filezilla)

@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
  * Letzte Bearbeitung:  19.12.2026
- * Version:             0.9.9.7
+ * Version:             0.9.9.8
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -29,7 +29,7 @@ final class SkatTacticsV2
         $cards = array_column($trick, 'card');
         if (!$cards) {
             // Beim Ausspiel ist die ganze Hand erlaubt.
-            [$outstanding, $void] = self::memory($legal, $history, $mode);
+            [$outstanding, $void] = SkatTrickMemory::read($legal, $history, $mode);
         }
         $last = count($cards) === 2;
         $canDuck = false;
@@ -147,9 +147,13 @@ final class SkatTacticsV2
         }
         return ($risk ? -120 : 0) - 5 * $points - $rank;
     }
+}
 
-    // Aus dem aktuellen Verlauf neu ableiten, auch nach Zurück und Vor.
-    private static function memory(array $hand, array $history, string $mode): array
+// Aus dem aktuellen Verlauf neu ableiten, auch nach Zurück und Vor.
+final class SkatTrickMemory
+{
+    // $known enthält nur eigene Karten und ggf. das aktuelle Ausspiel.
+    public static function read(array $known, array $history, string $mode): array
     {
         // Nur das unveränderliche Blatt je Spielart zwischenspeichern.
         static $decks = [];
@@ -160,7 +164,7 @@ final class SkatTacticsV2
             }
         }
         $remaining = $decks[$mode];
-        foreach ($hand as $card) {
+        foreach ($known as $card) {
             unset($remaining[SkatRules::effectiveSuit($card, $mode)][$card['id']]);
         }
         $void = [];
@@ -182,5 +186,124 @@ final class SkatTacticsV2
             }
         }
         return [$outstanding, $void];
+    }
+}
+
+// Nur das Gegenspiel in Farbspielen ändert sich gegenüber Taktik 2.
+final class SkatTacticsV3
+{
+    public const ID = 'tactics-v3';
+
+    public static function choose(
+        array $legal, array $trick, string $mode, int $seat, int $solo, array $history
+    ): string {
+        if ($seat !== $solo && in_array($mode, SkatCards::SUITS, true) && count($legal) > 1) {
+            $pick = match (count($trick)) {
+                0 => self::lead($legal, $mode, $solo, $history),
+                1 => $trick[0]['player'] !== $solo
+                    ? self::support($legal, $trick[0]['card'], $mode, $solo, $history) : null,
+                2 => self::finish($legal, $trick, $mode, $solo, $history),
+            };
+            if ($pick !== null) {
+                return $pick;
+            }
+        }
+        return SkatTacticsV2::choose($legal, $trick, $mode, $seat, $solo, $history);
+    }
+
+    private static function lead(array $legal, string $mode, int $solo, array $history): ?string
+    {
+        [$outstanding, $void] = SkatTrickMemory::read($legal, $history, $mode);
+        $canCut = isset($outstanding['trump']) && !isset($void[$solo]['trump']);
+        $pick = null;
+        $best = -INF;
+        foreach ($legal as $card) {
+            $suit = SkatRules::effectiveSuit($card, $mode);
+            $rank = SkatRules::strength($card, $mode);
+            $points = $card['value'];
+            $master = $rank > ($outstanding[$suit] ?? -1);
+            if ($master && !$canCut) {
+                $value = 200 + $points;
+            } elseif ($suit === 'trump') {
+                continue;
+            } elseif ($canCut && isset($void[$solo][$suit])) {
+                // In der Fehlfarbe des Alleinspielers billig einen Trumpf fordern.
+                if ($points >= 10) {
+                    continue;
+                }
+                $value = 70 - $points;
+            } elseif ($master) {
+                // Eine stehende Zehn wie ein Ass behandeln.
+                $value = 100 + $points;
+            } elseif ($points < 10) {
+                // Druck mit König oder Dame, die ungeschützte Zehn schonen.
+                $value = 50 + $rank;
+            } else {
+                continue;
+            }
+            if ($value > $best) {
+                $best = $value;
+                $pick = $card['id'];
+            }
+        }
+        return $pick;
+    }
+
+    private static function support(
+        array $legal, array $lead, string $mode, int $solo, array $history
+    ): ?string {
+        $suit = SkatRules::effectiveSuit($lead, $mode);
+        if ($suit === 'trump' || SkatRules::effectiveSuit($legal[0], $mode) !== $suit) {
+            return null;
+        }
+        // Beim Bedienen kennen wir alle eigenen Karten der angespielten Farbe.
+        [$outstanding, $void] = SkatTrickMemory::read([...$legal, $lead], $history, $mode);
+        if (isset($void[$solo][$suit], $outstanding['trump']) && !isset($void[$solo]['trump'])) {
+            return null;
+        }
+        $best = SkatRules::strength($lead, $mode);
+        $pick = null;
+        foreach ($legal as $card) {
+            $rank = SkatRules::strength($card, $mode);
+            if ($card['rank'] === '10' && $rank < ($outstanding[$suit] ?? -1)) {
+                continue;
+            }
+            if ($rank > $best) {
+                $best = $rank;
+                $pick = $card['id'];
+            }
+        }
+        return $pick;
+    }
+
+    private static function finish(
+        array $legal, array $trick, string $mode, int $solo, array $history
+    ): ?string {
+        $cards = array_column($trick, 'card');
+        $high = (int) SkatRules::beats($cards[1], $cards[0], $mode);
+        if ($trick[$high]['player'] !== $solo) {
+            // Der Partner hält den Stich. Wie bisher möglichst viele Augen beilegen.
+            return null;
+        }
+        $needed = 60 - SkatCards::countPoints($cards);
+        foreach ($history as $round) {
+            if ($round['winner'] !== $solo) {
+                $needed -= $round['points'];
+            }
+        }
+        $pick = null;
+        $best = PHP_INT_MAX;
+        foreach ($legal as $card) {
+            if (!SkatRules::isTrump($card, $mode) || !SkatRules::beats($card, $cards[$high], $mode)) {
+                continue;
+            }
+            // Kleinsten ausreichenden Trumpf wählen, 60 Augen haben Vorrang.
+            $cost = SkatRules::strength($card, $mode) + ($card['value'] < $needed ? 30 : 0);
+            if ($cost < $best) {
+                $best = $cost;
+                $pick = $card['id'];
+            }
+        }
+        return $pick;
     }
 }

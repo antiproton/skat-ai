@@ -9,6 +9,7 @@
 - **0.9.9.5** introduces strategy comparison.
 - **0.9.9.6** caps both training modes at 50,000 games. Evolutionary optimisation comes later.
 - **0.9.9.7** uses Tactics 2 in games with a declarer and no extra announcement.
+- **0.9.9.8** improves defence in suit games. Training compares Tactics 2 and 3.
 
 ## Original plan and intermediate milestones
 
