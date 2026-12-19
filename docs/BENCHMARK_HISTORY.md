@@ -1,5 +1,7 @@
 # Benchmark-Historie
 
+**Deutsch** · [English](BENCHMARK_HISTORY.en.md)
+
 Stand 16.12.2026. Nutzerberichte, keine nachträglich erfundenen Rohdaten. Gewinnquote in Prozent; Augen als Mittelwert.
 
 | Version | Seed | Verteilungen | Strategie | Samples | Gewinnquote | Augen |

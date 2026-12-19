@@ -1,0 +1,36 @@
+# Benchmark history
+
+[Deutsch](BENCHMARK_HISTORY.md) · **English**
+
+User reports as of 16 December 2026. Missing raw data has not been reconstructed. Win rates are percentages. Card points are means.
+
+| Version | Seed | Deals | Strategy | Samples | Win rate | Card points |
+|---|---:|---:|---|---:|---:|---:|
+| 0.8.0 | 20261216 | 10000 | Random | – | 23.90 | 44.96 |
+| 0.8.0 | 20261216 | 10000 | Heuristic | – | 39.70 | 55.36 |
+| 0.8.1 | 20261216 | 10000 | Memory | – | 41.27 | 56.08 |
+| 0.8.3 | 20261216 | 1000 | Random | – | 21.00 | 42.98 |
+| 0.8.3 | 20261216 | 1000 | Heuristic | – | 35.60 | 54.04 |
+| 0.8.3 | 20261216 | 1000 | Memory | – | 37.00 | 54.73 |
+| 0.8.3 | 20261216 | 1000 | MC | 8 | 40.90 | 55.56 |
+| 0.8.3.1 | 20261216 | 1000 | MC | 32 | 44.70 | 55.92 |
+| 0.8.3.1 | 20261216 | 1000 | MC | 128 | 44.10 | 55.63 |
+| 0.8.4 | 20261217 | 10000 | Random | – | 24.99 | 45.11 |
+| 0.8.4 | 20261217 | 10000 | Heuristic | – | 39.97 | 55.88 |
+| 0.8.4 | 20261217 | 10000 | Memory | – | 41.35 | 56.59 |
+| 0.8.4 | 20261217 | 10000 | MC | 32 | 45.74 | 57.26 |
+| 0.8.5 | 20261216 | 1000 | Adaptive MC | 32 | 42.50 | 55.68 |
+| 0.8.6 | 20261216 | 1000 | Confidence MC | 32 | 44.70 | 55.95 |
+| 0.8.7 | 20261216 | 1000 | Memory MC | 32 | 45.50 | 56.34 |
+
+## Timings
+
+With four strategies across 1,000 deals, MC32 took 123.80 s with one process and 43.48 s with six. Sequential MC128 took 731.33 s. An independent six-process MC32 test over 10,000 deals took 582.75 s. Runs with all strategies available at the time took 92.27 s for Adaptive, 152.17 s for Confidence and 275.23 s for Memory MC. The selective MC/Memory MC run in 0.8.8 took 151.99 s overall, with cumulative worker times of 293.50 and 611.43 s respectively. The workloads differ, limiting direct comparison.
+
+The Python random benchmark took 23.648 s for 100,000 games on one process and 3.076 s on six. With six processes, one million games took 26.977 s and ten million took 416.299 s.
+
+Since 0.8.8 raw data stays in the local `benchmark-results` directory and is excluded from automatic Git tracking. Independent Memory MC validation is pending.
+
+## 0.9.9.3 (19 December 2026)
+
+The series checked rules and functionality. This release has no new throughput or playing-strength measurements.

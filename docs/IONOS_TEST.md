@@ -1,5 +1,7 @@
 # Web Skat AI 0.9.9.3 auf IONOS prüfen
 
+**Deutsch** · [English](IONOS_TEST.en.md)
+
 ## Zuerst lokal
 
 In PowerShell im Projektordner ausführen.

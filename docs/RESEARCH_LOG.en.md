@@ -1,0 +1,27 @@
+# Research log
+
+[Deutsch](RESEARCH_LOG.md) · **English**
+
+These initial findings come from local tests reported by the user as of 16 December 2026.
+
+- **0.8.0** Rule-based card selection beat the random baseline.
+- **0.8.1** Memory of publicly played cards improved on the heuristic.
+- **0.8.2** Exact conditional card probabilities via dynamic programming passed functional tests. Compatible assignments were equally likely. The model drew no inferences from bids.
+- **0.8.3** Monte Carlo rollouts used heuristic follow-up moves. Full ISMCTS remained outside the scope of this strategy. In the reference test, 32 samples beat 8. Increasing to 128 did not improve on 32.
+- **0.8.4** Six processes reproduced the aggregate results. An independent seed confirmed the advantage against random opponents. MC32 remains the reference.
+- **0.8.5** Fixed successive halving reduced the win rate and was rejected.
+- **0.8.6** A conservative Hoeffding check matched the win rate with no demonstrated advantage.
+- **0.8.7** Memory rollouts gained 0.8 percentage points in the reference test at roughly twice the processing time. Independent validation pending.
+- **0.8.8** Added selective benchmarks, timing, JSON/CSV and paired outcome counts. Export was reported. File contents and historical comparisons were still unverified.
+
+## Method
+
+Comparisons used identical random deals and fixed seeds. Strategies received no hidden opponent cards. Suit or Grand and the declarer were predetermined, so bidding did not select deals. Opponents played randomly. The tests do not establish strength against humans. Further work needs new seeds, paired significance tests and stronger opponents. Evolutionary learning was still pending.
+
+## 0.9.8.0 – Database foundation (17 December 2026)
+
+The local target was MariaDB 11.8.10 at `127.0.0.1:3307` with PHP 8.3.37. The SQL schema covers strategies, players, bot ratings, game records with JSON logs and Elo history. Three random bots start at 1000 Elo. Reinstallation should preserve ratings. PDO reads private settings outside the web root. A separate read-only CLI test uses two logical queries out of 20 per connection object. There is no global rate limiter. IONOS limits were unknown. Game integration, live Elo, training storage and further tables were planned. SQL import and local acceptance were pending. Synchronisation uses GitHub Desktop.
+
+## 0.9.9.3 – Announcement heuristics (19 December 2026)
+
+Before pickup, the bot uses its own hand. For Null it counts gaps in low sequences and reassesses Null ouvert after discarding. For strong Hand games it considers jacks, trump length and consecutive high side-suit cards. Additional announcements raise the assessed game value and bidding limit. Defenders against Null ouvert can use the exposed hand. These heuristics have yet to be optimised for playing strength. Future training comparisons must account for the changed bidding decisions.

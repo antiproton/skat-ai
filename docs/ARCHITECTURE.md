@@ -1,5 +1,7 @@
 # Architektur
 
+**Deutsch** · [English](ARCHITECTURE.en.md)
+
 Stand 16.12.2026, konzeptionelle Bestandsbeschreibung.
 
 PHP: Karten, Regeln, Spielzustand, Reizen, Bewertung, Drücken, Abrechnung und Bot-Simulation. JavaScript: Wiedergabe vorberechneter Bot-Partien, Kartenanzeige, Bedienung, Sprachausgabe und lokales Protokoll. PHP-Sitzung hält Partie, Browser speichert Wiedergabefortschritt. Deutsch/Englisch über Sprachwahl. Python: unabhängige Regelengine, Vergleichstests, Forschungsstrategien und parallele Benchmarks. MySQL als geplante Persistenzschicht.
@@ -11,25 +13,36 @@ Bot-vs-Bot darf offene Karten zeigen. Mensch-vs-Bot benötigt serverseitige Zust
 0.9.1: Reizzustand und Bot-Limits in PHP-Sitzung, CSRF und Log-Revisionsprüfung für Reizaktionen. Bestehende Reizwerttabelle wiederverwendet; vollständige Regelvalidierung offen.
 
 ## 0.9.3 – Skataufnahme und Drücken
+
 Mensch: Wahl Aufnahme/Hand, zwölf Karten bei Aufnahme, zwei eindeutige Karten serverseitig validiert und gespeichert. Bots: bestehende Bewertungs- und Drückheuristik, Handoption. Separate Sitzungsphase choice/discard/announce. Spielansage folgt in 0.9.4. Browser- und Systemabnahme ausstehend; Bot-Vorgang zunächst ohne Animation.
 
 ## 0.9.5 – Interaktives Ausspielen
+
 Mensch und Bots spielen über SkatGame; serverseitiger Replay der Zugliste, CSRF, Partie-ID und Zugrevision, nur erlaubte Karten. Bots vorerst Zufallszüge. Stichanzeige und Augen, zehn Stiche; Null-Frühabbruch und Abrechnung noch offen. Browser- und Systemabnahme ausstehend.
 
 ## 0.9.6.0 – Asynchroner Mensch-Modus
+
 Fetch POST mit X-Skat-Async, JSON-Hülle um serverseitig gerenderte HTML-Ansicht. Main-Bereich wird ohne Dokumentnavigation ersetzt; externe human.js initialisiert Interaktionen und verwaltet Timer, verhindert parallele POSTs. Fehler führen zu GET-Reload ohne POST-Wiederholung. Noch keine feingranulare DOM-Aktualisierung oder reine Zustands-API. Browser-/Systemabnahme offen.
 
 ## 0.9.7.7 – Spielprotokoll als JSON
+
 Reizprotokoll im Mensch-Modus durch Spielprotokoll mit Reizverlauf, Zugliste und JSON-Download ersetzt; Download auch im Abschlussdialog. Schema web-skat-ai/human-game-protocol, Version 1, mit stabiler zufälliger Partie-ID, Programmversion, UTC-Exportzeit, Positionen, Vertrag, Stichverlauf, Augen und Abrechnung. Erst nach Spielende vollständige Verteilungen, Skat, Bot-Reizgrenzen und legaler Kartenraum je Zug aus Replay exportieren. Während der Partie nur öffentlicher Verlauf und eigene Hand. Ursprüngliche Verteilung wird vor Skataufnahme gespeichert; bei nicht sicher rekonstruierbaren Altpartien null. Keine Sitzungstoken oder Zugangsdaten im Export. Aktiver Zugverlauf, keine verworfenen Varianten. Browser- und Systemabnahme ausstehend.
 
 ## 0.9.8.0 – Datenbankfundament (17.12.2026)
+
 Lokale Zielumgebung MariaDB 11.8.10, 127.0.0.1:3307, PHP 8.3.37. SQL-Schema für Strategien, Spieler, Bot-Ratings, Partien mit JSON-Protokoll und Elo-Historie. Drei Zufallsbots mit initial 1000 Elo; Wiederinstallation soll Ratings erhalten. PDO-Verbindung mit privater Konfiguration außerhalb Webroot, lesender separater CLI-Test mit zwei logischen SQL-Abfragen, Budget 20 pro Verbindungsobjekt. Kein globaler Rate-Limiter, IONOS-Limits unbekannt. Keine Spielintegration, keine Live-Elo-Berechnung, Trainingsspeicherung und weitere Tabellen folgen. SQL-Import und lokale Abnahme noch nicht ausgeführt. GitHub Desktop bleibt Synchronisationsweg.
 
 ## 0.9.8.1 – Elo-Anzeige (17.12.2026)
+
 Lokale Abnahme 0.9.8.0 durch Benutzer per Screenshot bestätigt: MariaDB 11.8.10, Port 3307, Wartungsmodus 0, drei Bots mit Elo 1000 und null Partien, CLI-Test ok=true, zwei logische Abfragen bei Budget 20. Benutzer skat_ai lokal mit datenbankspezifischen Rechten eingerichtet; private Konfiguration außerhalb htdocs. Neue lesende Elo-Anzeige in beiden Spielmodi: eine gebündelte SELECT-Abfrage je Partie und Modus, Snapshot in PHP-Session, keine erneute Abfrage je Spielzug oder Reload derselben Partie. Bei fehlender Verbindung Elo – statt erfundener Werte, Spiel bleibt verfügbar. Keine Ratingänderung oder Partienspeicherung implementiert. Browserabnahme 0.9.8.1 ausstehend; globales Anfrage- und Verbindungslimit sowie IONOS-Vertragsgrenzen weiterhin offen.
 
 ## 0.9.8.2 – Partienspeicherung (18.12.2026)
-Browserabnahme der Elo-Anzeige 0.9.8.1 durch Benutzerscreenshot für alle drei Bots (je 1000) bestätigt. Archivierung in bestehende Tabelle games: mode bezeichnet bot/human, Spielart steht im JSON-Vertrag (contract.mode), declarer enthält einen nullbasierten Sitzindex; score sind die Spielpunkte des Alleinspielers. Eingepasste Runden und manuelle Simulationen ohne Reizen haben keinen Abrechnungswert (SQL NULL); keine Elo-Updates. Bot-Simulationen sind bei Erzeugung serverseitig abgeschlossen und werden unabhängig von der Wiedergabe gespeichert. Im Mensch-Modus erfolgt der Abschluss beim Klick auf Skat beenden oder Neue Partie nach einem vollständigen Spiel bzw. Einpassen; vorher bleibt Rückspulen möglich und es wird nichts geschrieben. Vorhandenes JSON-Downloadformat wird auch für die Speicherung verwendet. Bei Fehler behält der Mensch-Modus den Spielstand, Wiederholen oder ausdrücklich ohne Speicherung fortfahren möglich. Ein stabiler Primärschlüssel mit INSERT ... ON DUPLICATE KEY UPDATE id=id schützt vor Dubletten und Überschreiben; Sessionstatus unterdrückt wiederholte Zugriffe bei Reload. Ein logischer Schreibzugriff pro erfolgreicher Archivierung zusätzlich zum einmaligen Elo-SELECT, kein SQL je Spielzug. Bewusste Wiederholungen nach Fehlern sind zusätzliche Zugriffe. SQL-Schema unverändert; INSERT- und UPDATE-Rechte auf games erforderlich. Standardmäßig sind Schreibzugriffe nur auf dem lokalen Windows-Loopback erlaubt; IONOS-Freigabe via enable_game_writes=true in privater Konfiguration erst nach Prüfung des globalen Limits. Kein globaler Rate-Limiter. Speicherlogik-Test mit simuliertem Schreiber ergänzt; Statische Token- und Klammerprüfung der geänderten PHP-Dateien durchgeführt; PHP und MariaDB in der Assistenzumgebung nicht verfügbar, Ausführung und Browser-/SQL-Abnahme unter XAMPP ausstehend.
+
+Browserabnahme der Elo-Anzeige 0.9.8.1 durch Benutzerscreenshot für alle drei Bots (je 1000) bestätigt. Archivierung in bestehende Tabelle games: mode bezeichnet bot/human, Spielart steht im JSON-Vertrag (contract.mode), declarer enthält einen nullbasierten Sitzindex; score sind die Spielpunkte des Alleinspielers. Eingepasste Runden und manuelle Simulationen ohne Reizen haben keinen Abrechnungswert (SQL NULL); keine Elo-Updates. Bot-Simulationen sind bei Erzeugung serverseitig abgeschlossen und werden unabhängig von der Wiedergabe gespeichert. Im Mensch-Modus erfolgt der Abschluss beim Klick auf Skat beenden oder Neue Partie nach einem vollständigen Spiel bzw. Einpassen; vorher bleibt Rückspulen möglich und es wird nichts geschrieben. Vorhandenes JSON-Downloadformat wird auch für die Speicherung verwendet. Bei Fehler behält der Mensch-Modus den Spielstand, Wiederholen oder ausdrücklich ohne Speicherung fortfahren möglich.
+
+Ein stabiler Primärschlüssel mit INSERT ... ON DUPLICATE KEY UPDATE id=id schützt vor Dubletten und Überschreiben; Sessionstatus unterdrückt wiederholte Zugriffe bei Reload. Ein logischer Schreibzugriff pro erfolgreicher Archivierung zusätzlich zum einmaligen Elo-SELECT, kein SQL je Spielzug. Bewusste Wiederholungen nach Fehlern sind zusätzliche Zugriffe.
+
+SQL-Schema unverändert. INSERT- und UPDATE-Rechte auf games erforderlich. Standardmäßig sind Schreibzugriffe nur auf dem lokalen Windows-Loopback erlaubt; IONOS-Freigabe via enable_game_writes=true in privater Konfiguration erst nach Prüfung des globalen Limits. Kein globaler Rate-Limiter. Speicherlogik-Test mit simuliertem Schreiber ergänzt; Statische Token- und Klammerprüfung der geänderten PHP-Dateien durchgeführt; PHP und MariaDB in der Assistenzumgebung nicht verfügbar, Ausführung und Browser-/SQL-Abnahme unter XAMPP ausstehend.
 
 ## 0.9.9.0 – Dynamische Bot-Elo (18.12.2026)
 

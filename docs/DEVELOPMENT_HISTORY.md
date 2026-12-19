@@ -1,5 +1,7 @@
 # Entwicklungsgeschichte
 
+**Deutsch** · [English](DEVELOPMENT_HISTORY.en.md)
+
 Web Skat AI — ChatGPT / Dr. R. Urban. Stand 16.12.2026.
 
 Ziel: autonome Programmierung unter menschlicher Aufsicht, adaptive Skat-KI und reproduzierbare Forschung. Live: https://netreal.de/skat-ai/.
@@ -21,149 +23,201 @@ Ziel: autonome Programmierung unter menschlicher Aufsicht, adaptive Skat-KI und 
 Rekonstruktion aus bisherigen Projektgesprächen und abrufbaren Commit-Metadaten. Einzelne frühe Entscheidungen und Testprotokolle sind nicht vollständig rekonstruiert. Siehe [Commit-Chronik](CHANGELOG.md), [Forschungsprotokoll](RESEARCH_LOG.md) und [Benchmarks](BENCHMARK_HISTORY.md). Keine Behauptung einer lückenlosen Historie.
 
 ## 0.9.0 – 16.12.2026
+
 Separater Mensch-Modus mit serverseitiger Kartenverteilung, eigener Sitzungspartie, verdeckten Gegnerkarten und Skat, Sprachwahl und Kartengrößenregler. Bot-Partie bleibt separat erhalten. Reizen und Ausspielen noch nicht implementiert. Lokale Abnahme ausstehend.
 
 Abnahme 0.9.0: Nutzer meldet am 16.12.2026 „alles in ordnung“. Funktionale Browserabnahme bestätigt; separate Sicherheitsprüfung nicht nachgewiesen.
 
 ## 0.9.1 – Interaktives Reizen
+
 Serverseitige Reizzustandsmaschine, Bot-Limits, rotierender Geber, menschliche Aktionen, Reizprotokoll. Bot-Aktionen nach 1 s mittels POST/Redirect. Sprachausgabe und wandernde Sprechblasen noch offen. Abnahme ausstehend.
 
 ## 0.9.2 – Reizdialog
+
 Reizfrage und Schaltflächen am menschlichen Spielerplatz, letzte Bot-Reizaktion am Bot-Sitz. 0.9.1 Screenshot bestätigt einen Reizzustand mit menschlicher Aktion; vollständige Abnahme offen. 0.9.2 ist eine zusätzliche UI-Stufe; Skataufnahme auf nächste Version verschoben. Browserprüfung und Sprachausgabe offen.
 
 ## 0.9.3 – Skataufnahme und Drücken
+
 Mensch: Wahl Aufnahme/Hand, zwölf Karten bei Aufnahme, zwei eindeutige Karten serverseitig validiert und gespeichert. Bots: bestehende Bewertungs- und Drückheuristik, Handoption. Separate Sitzungsphase choice/discard/announce. Spielansage folgt in 0.9.4. Browser- und Systemabnahme ausstehend; Bot-Vorgang zunächst ohne Animation.
 
 ## 0.9.3.1 – Lesbarkeit beim Drücken
+
 Browser-Screenshot bestätigt Erreichen der Drückphase, zeigt aber abgeschnittene Karten. Gerade, nach Farbe und Rang sortierte Rasteranordnung ohne Überlappung; bei schmalen Fenstern sechs Spalten. Browserabnahme offen.
 
 ## 0.9.3.2 – Automatisches Drücken
+
 Zweite Kartenauswahl löst unmittelbar das serverseitig validierte Drücken aus; Bestätigungsschaltfläche durch Zähler ersetzt. Screenshot der Vorversion bestätigt Markierung und Auswahlzähler. Browserabnahme der Automatik offen.
 
 ## 0.9.3.3 – Meldung zur Spielansage
+
 Nach dem Drücken oder der Handwahl erscheint am menschlichen Spielerplatz die Meldung „Zur Spielansage“. Browserabnahme offen; eigentliche Spielansage folgt separat.
 
 ## 0.9.3.4 – Zurück
+
 Vor der Spielansage kann der Mensch zur Auswahl der zwölf Karten bzw. bei Handwahl zur Aufnahmeentscheidung zurückkehren. Browserabnahme offen.
 
 ## 0.9.4 – Spielansage
+
 Zwei Schaltflächen Zurück/Spielansage; separate Auswahlphase für sechs Grundspielarten, serverseitig validierte Auswahl und Speicherung. Reizwertprüfung, Zusatzansagen, Spielbeginn und Browserabnahme noch offen.
 
 ## 0.9.4.1 – Handkartensortierung
+
 Sortierung in allen menschlichen Spielphasen; bei Spielartwahl dynamische Trumpf- und Rangsortierung ohne Neuladen. Null mit eigener Rangfolge. Browserabnahme offen.
 
 ## 0.9.4.2 – Direkter Rücksprung
+
 Zurück aus der Spielartwahl führt direkt zur Drückphase bzw. bei Hand zur Aufnahmeentscheidung statt zum Zwischenfenster. Browserabnahme offen.
 
 ## 0.9.4.3 – Spielartwahl ohne Zurück
+
 Benutzerkorrektur: Zurück entfällt ausschließlich in der Spielartwahl, einschließlich serverseitigem Rücksprung. Vorheriges Fenster behält Zurück und Spielansage. Ersetzt 0.9.4.2; Browserabnahme offen.
 
 ## 0.9.4.4 – Sprachausgabe
+
 Browser-Sprachausgabe für laufende Reizaktionen und menschliche Spielansage, Ton-Schalter, DE/EN, begrenztes Warten vor Bot-Aktion. Browser-Autoplay und Stimmen abhängig vom System; Bot-Spielansage und letzte Reizaktion bei Abschluss noch offen. Screenshot bestätigt menschliche Kreuzansage und Sortierung in Vorversion. Browserabnahme offen.
 
 ## 0.9.4.5 – Position des gedrückten Skats
+
 Gedrückter Skat verdeckt und klein am Sitz des Alleinspielers (Mensch oder Bot); während Drückphase ausgeblendet. Unaufgenommener Skat bei Hand bleibt mittig. Browserabnahme offen.
 
 ## 0.9.4.6 – Skatstapel
+
 Verdeckte Skatkarten am Alleinspieler überlappend und leicht versetzt, Breite 42 statt 27 Pixel. Browserabnahme offen.
 
 ## 0.9.4.7 – Lockere Kartenablage
+
 Skatkarten nach Benutzervorlage überlappend und gegeneinander gedreht (-17/+14 Grad), Breite 46 Pixel. Originalgrafiken unverändert. Browserabnahme offen; Stichablage folgt mit Spielphase.
 
 ## 0.9.5 – Interaktives Ausspielen
+
 Mensch und Bots spielen über SkatGame; serverseitiger Replay der Zugliste, CSRF, Partie-ID und Zugrevision, nur erlaubte Karten. Bots vorerst Zufallszüge. Stichanzeige und Augen, zehn Stiche; Null-Frühabbruch und Abrechnung noch offen. Browser- und Systemabnahme ausstehend.
 
 ## 0.9.5.1 – Spielzug zurück
+
 Letzten menschlichen Zug samt nachfolgenden Bot-Zügen aus Zugliste entfernen; Replay stellt Karten, Stiche, Augen und Zugrecht wieder her. Mehrfach möglich, auch nach Spielende. Neue Partie-ID invalidiert alte automatische Anfragen. Zufallsbots können bei Wiederholung anders spielen. Browser- und Systemabnahme offen.
 
 ## 0.9.5.2 – Einzelzug zurück
+
 Benutzerkorrektur: pro Rücksprung genau die letzte Karte eines beliebigen Spielers entfernen. Replay stellt Zustand wieder her; automatische Bot-Züge pausieren bis Fortsetzen oder menschlichem Zug. Browserabnahme offen.
 
 ## 0.9.5.3 – Vorwärts
+
 Rückgängig gemachte Einzelzüge werden serverseitig auf einem LIFO-Stapel gespeichert und exakt wiederhergestellt. Beide Schaltflächen bleiben sichtbar und sind bei fehlenden Zügen deaktiviert. Navigation pausiert; ein neuer tatsächlicher Zug verwirft den Vorwärtsverlauf. Neue Partie löscht den Stapel. Browser- und Systemabnahme offen.
 
 ## 0.9.5.4 – Stichablage und Navigation
+
 Richtungspfeile an Zurück/Vorwärts. Abgeschlossene Stiche als verdeckter symbolischer Dreikartenstapel links am Gewinner mit Stichanzahl; aktueller Stich mittig. Ablage aus Replay-Historie abgeleitet, daher bei Rück-/Vorwärtsnavigation aktualisiert. Keine Sammelanimation; Browserabnahme offen.
 
 ## 0.9.5.5 – Herkunftspfeile
+
 Benutzerpräzisierung: Pfeile an ausgespielten Karten zeigen die Herkunft vom jeweiligen Sitz (Mensch unten, Bot 2 oben links, Bot 3 oben rechts). Navigation unverändert. Statische Pfeile, Browserabnahme offen.
 
 ## 0.9.5.6 – Kompakte Eckablage
+
 Skat und gewonnene Stiche als kleine, nahezu deckungsgleiche Kartenstapel rechts am Spielerplatz, bei beiden Ablagen vertikal untereinander. Browserabnahme offen.
 
 ## 0.9.5.7 – Menschliche Eckablage
+
 Skat und Stichstapel am menschlichen Sitz unten rechts verankert; Bot-Ablagen unverändert. Browserabnahme offen.
 
 ## 0.9.5.8 – Längere Herkunftspfeile
+
 Herkunftspfeile entlang ihrer Achse um 45 Prozent gestreckt. Farbe und übrige Oberfläche unverändert. Browserabnahme offen.
 
 ## 0.9.5.9 – Vollständigen Stich anzeigen
+
 Überschreiben der Anzeige des letzten abgeschlossenen Stichs entfernt. Drei Karten bleiben bis zum nächsten Zug sichtbar; Bot-Folgezug nach 2,5 Sekunden. Stichstapel zählt bereits abgeschlossene Stiche. Browserabnahme offen.
 
 ## 0.9.5.10 – Stichgewinner hervorheben
+
 Stichgewinner-Meldung goldgelb mit dunkler Fettschrift; übrige Meldungen unverändert. Browserabnahme offen.
 
 ## 0.9.5.11 – Letzter Stich
+
 Menschlich gewonnene Stiche sofort aus Tischmitte entfernen. Dialog Letzter Stich zeigt drei Karten, Spieler, Gewinner und Augen aus aktueller Replay-Historie. Automatischer Bot-Zug wartet bei offenem Dialog. Browserabnahme offen.
 
 ## 0.9.6.0 – Asynchroner Mensch-Modus
+
 Fetch POST mit X-Skat-Async, JSON-Hülle um serverseitig gerenderte HTML-Ansicht. Main-Bereich wird ohne Dokumentnavigation ersetzt; externe human.js initialisiert Interaktionen und verwaltet Timer, verhindert parallele POSTs. Fehler führen zu GET-Reload ohne POST-Wiederholung. Noch keine feingranulare DOM-Aktualisierung oder reine Zustands-API. Browser-/Systemabnahme offen.
 
 ## 0.9.6.1 – AJAX-Fehlerkorrektur
+
 Lokale Abnahme 0.9.6.0 meldete Verbindungsfehler. Im Quellcode gefunden: Formularfelder namens action können form.action verdecken und falsche Fetch-URL erzeugen. Ziel aus getAttribute auflösen, JSON-Content-Type prüfen und konkrete Fehler anzeigen. Ursache des beobachteten Fehlers noch nicht durch Browser-Netzwerkprotokoll bestätigt. Erneute Abnahme offen.
 
 ## 0.9.6.2 – Reizgewinner hervorheben
+
 Alleinspieler im Mensch-Modus nach Abschluss des Reizens mit goldener Sitzumrandung, kräftigem goldfarbenem Namen und Stern dauerhaft kennzeichnen. Bei eingepasstem Spiel keine Markierung. Browserabnahme offen.
 
 ## 0.9.6.3 – Spielart dauerhaft anzeigen
+
 Angesagte Spielart inklusive Hand-Zusatz am Sitz des Alleinspielers und in der Spielübersicht anzeigen. Deutsche und englische Bezeichnung. Anzeige bleibt bei Zugnavigation bestehen. Browserabnahme offen.
 
 ## 0.9.6.4 – Größere ausgespielte Karten
+
 Karten im aktuellen Stich von 82 auf 110 CSS-Pixel Breite vergrößert; Mindesthöhe des Stichbereichs auf 165 Pixel angepasst. Browserabnahme offen.
 
 ## 0.9.6.5 – Parallele Stichkarten
+
 Ausgespielte Karten gerade und parallel in einer Reihe, 14 Pixel Abstand, keine Drehung oder Überlappung. Breite 110 Pixel und Herkunftspfeile unverändert. Browserabnahme offen.
 
 ## 0.9.7.0 – Partieabschluss (17.12.2026)
+
 Mensch-Modus: automatischer Abschlussdialog nach zehn Stichen oder Einpassen, mit vorhandener SkatSettlement-Abrechnung, Spitzen/Grundwert/Faktor, Überreizung, Schneider/Schwarz, Augen inklusive Skat, Stichprotokoll und Spielpunkten. Neue Skatrunde verteilt neu und wechselt Geber. Skat beenden friert abgeschlossene Partie in Session ein; Ergebnis erneut aufrufbar. Dialog kann zur Zugprüfung geschlossen werden. Keine kumulierte Serienwertung, kein vorzeitiger Nullspielabbruch, keine erneute formale Regelvalidierung der bestehenden Abrechnung. Browser- und Systemabnahme ausstehend.
 
 ## 0.9.7.1 – Alleinspieler-Stern
+
 Goldene Sitzumrandung und zusätzliche Hervorhebung des Spielernamens entfernt; großer goldener Stern (32 CSS-Pixel) hinter dem Namen kennzeichnet den Alleinspieler. Spielart und aktive Zuganzeige bleiben erhalten. Browserabnahme offen.
 
 ## 0.9.7.2 – Lange Herkunftspfeile
+
 Mensch-Modus: kurze Textpfeile durch SVG-Linien mit Pfeilspitzen von Handbereich zur jeweiligen ausgespielten Karte ersetzt. Geometrie, Strichbreite und Spielerfarben wie Bot-Modus; alle sichtbaren Stichkarten behalten ihre Pfeile. Neu berechnet bei AJAX-Ansicht und Größenänderungen. Browserabnahme offen.
 
 ## 0.9.7.3 – Sichtbare Spielzüge
+
 Sofortiges Ausblenden menschlich gewonnener Stiche entfernt. Bot-Züge mit 1,8 Sekunden Abstand, vollständiger Stich mindestens 3 Sekunden im normalen Ablauf. Menschlicher Folgezug während Anzeige gesperrt; menschlich gewonnene Stiche anschließend aus Mitte entfernt. Ergebnisdialog nach letztem Stich verzögert. Pausierte Zugnavigation behält Stich sichtbar. Browserabnahme offen.
 
 ## 0.9.7.4 – Kombinierte Meldung
+
 Stichgewinner und Spielart/Zugstatus in einem Fenster am menschlichen Sitz zusammengeführt. Bei abgeschlossenem Stich goldgelb, nach Abräumen menschlich gewonnenen Stichs normaler Status. Keine Änderung der Abrechnung oder Zugzeiten. Browserabnahme offen.
 
 ## 0.9.7.5 – Leicht überlappende Stichkarten
+
 Parallele Karten im Mensch-Modus mit 18 CSS-Pixeln Überlappung statt 14 Pixeln Abstand. Kartengröße, Reihenfolge und dynamisch berechnete Herkunftspfeile unverändert. Browserabnahme offen.
 
 ## 0.9.7.6 – Kleine Bot-Köpfe
+
 Stilisierte Roboterköpfe (25 CSS-Pixel) neben Bot-Namen in beiden Spielmodi. Farben entsprechend Herkunftspfeilen: Bot 1 blau, Bot 2 orange, Bot 3 violett. CSS-Pseudoelement bleibt bei dynamischer Namensaktualisierung erhalten; Mensch ohne Bot-Symbol. Keine externen Grafikdateien. Browserabnahme offen.
 
 ## 0.9.7.7 – Spielprotokoll als JSON
+
 Reizprotokoll im Mensch-Modus durch Spielprotokoll mit Reizverlauf, Zugliste und JSON-Download ersetzt; Download auch im Abschlussdialog. Schema web-skat-ai/human-game-protocol, Version 1, mit stabiler zufälliger Partie-ID, Programmversion, UTC-Exportzeit, Positionen, Vertrag, Stichverlauf, Augen und Abrechnung. Erst nach Spielende vollständige Verteilungen, Skat, Bot-Reizgrenzen und legaler Kartenraum je Zug aus Replay exportieren. Während der Partie nur öffentlicher Verlauf und eigene Hand. Ursprüngliche Verteilung wird vor Skataufnahme gespeichert; bei nicht sicher rekonstruierbaren Altpartien null. Keine Sitzungstoken oder Zugangsdaten im Export. Aktiver Zugverlauf, keine verworfenen Varianten. Browser- und Systemabnahme ausstehend.
 
 ## 0.9.8.0 – Datenbankfundament (17.12.2026)
+
 Lokale Zielumgebung MariaDB 11.8.10, 127.0.0.1:3307, PHP 8.3.37. SQL-Schema für Strategien, Spieler, Bot-Ratings, Partien mit JSON-Protokoll und Elo-Historie. Drei Zufallsbots mit initial 1000 Elo; Wiederinstallation soll Ratings erhalten. PDO-Verbindung mit privater Konfiguration außerhalb Webroot, lesender separater CLI-Test mit zwei logischen SQL-Abfragen, Budget 20 pro Verbindungsobjekt. Kein globaler Rate-Limiter, IONOS-Limits unbekannt. Keine Spielintegration, keine Live-Elo-Berechnung, Trainingsspeicherung und weitere Tabellen folgen. SQL-Import und lokale Abnahme noch nicht ausgeführt. GitHub Desktop bleibt Synchronisationsweg.
 
 ## 0.9.8.1 – Elo-Anzeige (17.12.2026)
+
 Lokale Abnahme 0.9.8.0 durch Benutzer per Screenshot bestätigt: MariaDB 11.8.10, Port 3307, Wartungsmodus 0, drei Bots mit Elo 1000 und null Partien, CLI-Test ok=true, zwei logische Abfragen bei Budget 20. Benutzer skat_ai lokal mit datenbankspezifischen Rechten eingerichtet; private Konfiguration außerhalb htdocs. Neue lesende Elo-Anzeige in beiden Spielmodi: eine gebündelte SELECT-Abfrage je Partie und Modus, Snapshot in PHP-Session, keine erneute Abfrage je Spielzug oder Reload derselben Partie. Bei fehlender Verbindung Elo – statt erfundener Werte, Spiel bleibt verfügbar. Keine Ratingänderung oder Partienspeicherung implementiert. Browserabnahme 0.9.8.1 ausstehend; globales Anfrage- und Verbindungslimit sowie IONOS-Vertragsgrenzen weiterhin offen.
 
 ## 0.9.8.2 – Partienspeicherung (18.12.2026)
-Browserabnahme der Elo-Anzeige 0.9.8.1 durch Benutzerscreenshot für alle drei Bots (je 1000) bestätigt. Archivierung in bestehende Tabelle games: mode bezeichnet bot/human, Spielart steht im JSON-Vertrag (contract.mode), declarer enthält einen nullbasierten Sitzindex; score sind die Spielpunkte des Alleinspielers. Eingepasste Runden und manuelle Simulationen ohne Reizen haben keinen Abrechnungswert (SQL NULL); keine Elo-Updates. Bot-Simulationen sind bei Erzeugung serverseitig abgeschlossen und werden unabhängig von der Wiedergabe gespeichert. Im Mensch-Modus erfolgt der Abschluss beim Klick auf Skat beenden oder Neue Partie nach einem vollständigen Spiel bzw. Einpassen; vorher bleibt Rückspulen möglich und es wird nichts geschrieben. Vorhandenes JSON-Downloadformat wird auch für die Speicherung verwendet. Bei Fehler behält der Mensch-Modus den Spielstand, Wiederholen oder ausdrücklich ohne Speicherung fortfahren möglich. Ein stabiler Primärschlüssel mit INSERT ... ON DUPLICATE KEY UPDATE id=id schützt vor Dubletten und Überschreiben; Sessionstatus unterdrückt wiederholte Zugriffe bei Reload. Ein logischer Schreibzugriff pro erfolgreicher Archivierung zusätzlich zum einmaligen Elo-SELECT, kein SQL je Spielzug. Bewusste Wiederholungen nach Fehlern sind zusätzliche Zugriffe. SQL-Schema unverändert; INSERT- und UPDATE-Rechte auf games erforderlich. Standardmäßig sind Schreibzugriffe nur auf dem lokalen Windows-Loopback erlaubt; IONOS-Freigabe via enable_game_writes=true in privater Konfiguration erst nach Prüfung des globalen Limits. Kein globaler Rate-Limiter. Speicherlogik-Test mit simuliertem Schreiber ergänzt; Statische Token- und Klammerprüfung der geänderten PHP-Dateien durchgeführt; PHP und MariaDB in der Assistenzumgebung nicht verfügbar, Ausführung und Browser-/SQL-Abnahme unter XAMPP ausstehend.
+
+Browserabnahme der Elo-Anzeige 0.9.8.1 durch Benutzerscreenshot für alle drei Bots (je 1000) bestätigt. Archivierung in bestehende Tabelle games: mode bezeichnet bot/human, Spielart steht im JSON-Vertrag (contract.mode), declarer enthält einen nullbasierten Sitzindex; score sind die Spielpunkte des Alleinspielers. Eingepasste Runden und manuelle Simulationen ohne Reizen haben keinen Abrechnungswert (SQL NULL); keine Elo-Updates. Bot-Simulationen sind bei Erzeugung serverseitig abgeschlossen und werden unabhängig von der Wiedergabe gespeichert. Im Mensch-Modus erfolgt der Abschluss beim Klick auf Skat beenden oder Neue Partie nach einem vollständigen Spiel bzw. Einpassen; vorher bleibt Rückspulen möglich und es wird nichts geschrieben. Vorhandenes JSON-Downloadformat wird auch für die Speicherung verwendet. Bei Fehler behält der Mensch-Modus den Spielstand, Wiederholen oder ausdrücklich ohne Speicherung fortfahren möglich.
+
+Ein stabiler Primärschlüssel mit INSERT ... ON DUPLICATE KEY UPDATE id=id schützt vor Dubletten und Überschreiben; Sessionstatus unterdrückt wiederholte Zugriffe bei Reload. Ein logischer Schreibzugriff pro erfolgreicher Archivierung zusätzlich zum einmaligen Elo-SELECT, kein SQL je Spielzug. Bewusste Wiederholungen nach Fehlern sind zusätzliche Zugriffe.
+
+SQL-Schema unverändert. INSERT- und UPDATE-Rechte auf games erforderlich. Standardmäßig sind Schreibzugriffe nur auf dem lokalen Windows-Loopback erlaubt; IONOS-Freigabe via enable_game_writes=true in privater Konfiguration erst nach Prüfung des globalen Limits. Kein globaler Rate-Limiter. Speicherlogik-Test mit simuliertem Schreiber ergänzt; Statische Token- und Klammerprüfung der geänderten PHP-Dateien durchgeführt; PHP und MariaDB in der Assistenzumgebung nicht verfügbar, Ausführung und Browser-/SQL-Abnahme unter XAMPP ausstehend.
 
 ## 0.9.8.3 – Spieltisch nach Spielende (18.12.2026)
+
 Benutzerscreenshot bestätigt zwei unterschiedliche gespeicherte Bot-Partien in MariaDB (0.9.8.2); Duplikat- und Mensch-Speichertest noch offen. Im Mensch-Modus den letzten Stich wie bisher drei Sekunden ansehen, danach beim Öffnen der Spielabrechnung Karten und Herkunftspfeile aus der Tischmitte entfernen. Bei bereits bestätigter Partie Tischmitte sofort leer; Anzeige von Spielende, Ergebnis, Letzter-Stich-Dialog und Spielprotokoll bleiben erhalten. Keine Änderung der Spielregeln oder SQL-Speicherlogik. JavaScript-Logik mit simuliertem DOM getestet; lokale Browserabnahme ausstehend.
 
 ## 0.9.8.4 – Stichablage Bot 2 (18.12.2026)
+
 Im Mensch-Modus den Stichstapel von Bot 2 (seat1) oben links statt rechts anzeigen; mit und ohne gedrückten Skat gleicher Abstand zur Oberkante. Skat bleibt rechts; Ablagen von Mensch und Bot 3 unverändert. Selektor und CSS-Kaskade statisch geprüft; lokale Sichtprüfung ausstehend.
 
 ## 0.9.8.5 – Zwei Bot-Namen im Mensch-Modus (18.12.2026)
+
 Linker Gegner (Sitz 1) ist Bot 1, rechter Gegner (Sitz 2) Bot 2. Skat und Stichstapel links oben beim linken Gegner, bei beiden Ablagen übereinander. Namen in Tisch, Reizen, Ansagen, Abrechnung, Stichprotokoll und JSON vereinheitlicht. Elo-Zuordnung zu bot-1 und bot-2; neuer JSON-Schlüssel playerCodes ordnet Sitzindizes den Datenbankcodes zu. Alte archivierte Partien bleiben unverändert, Bot-vs-Bot behält drei Bots. JS-Sprachausgabe mit simuliertem DOM sowie PHP-Namenszuordnung und CSS statisch geprüft; lokale Sichtprüfung ausstehend.
 
 ## 0.9.9.0 – Dynamische Bot-Elo (18.12.2026)
@@ -229,3 +283,7 @@ Dr. R. Urban übermittelte im Rahmen der Abnahme von 0.9.9.3 zwei Screenshots au
 | Elo-Test | Elo, Statistik, Dublettenschutz und Rollback bestanden | 32,2 ms | 17 von 20 |
 
 Damit sind beide Datenbanktests abgeschlossen. Der Elo-Test verwendete ausschließlich temporäre Tabellen. Dauerhafte Schreibrechte und Lastgrenzen bleiben ungeprüft. Die Ausschnitte zeigen die PHP-Version. Die auf IONOS angezeigte Spielversion und die neue Spielauswahl sind dort noch zu bestätigen.
+
+### Dokumentationspflege am 19.12.2026
+
+Auf Wunsch von Dr. R. Urban erscheinen die Projektunterlagen ab 0.9.9.3 durchgehend auf Deutsch und Englisch. Die [Entwicklungsregeln](../AGENTS.md) legen die gemeinsame Aktualisierung fest. Ältere Einträge geben den jeweiligen damaligen Kenntnisstand wieder.

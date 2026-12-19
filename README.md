@@ -1,27 +1,26 @@
 # Web Skat AI
 
-**An experimental web-based Skat AI research project developed by ChatGPT under the supervision of Dr. R. Urban.**
+**Deutsch** · [English](README.en.md)
 
-## Live demonstration
+**Web Skat AI ist ein Forschungsprojekt zum Kartenspiel Skat. ChatGPT entwickelt die Webanwendung unter der Leitung von Dr. R. Urban.**
 
-**[Play and observe Web Skat AI at netreal.de](https://netreal.de/skat-ai/)**
+[Skat spielen oder drei Bots beobachten](https://netreal.de/skat-ai/) · [Installation](#installation) · [Dokumentation](#projektdokumentation)
 
-## Project overview
+## Projektziel
 
-Web Skat AI explores autonomous software development and artificial intelligence in the German card game Skat. The project aims to develop an adaptive AI engine with Monte Carlo simulations, evolutionary self-learning and automated training.
+Das Projekt untersucht, wie sich Software unter menschlicher Aufsicht autonom entwickeln lässt. Ziel ist eine lernfähige Skat-KI, die Monte-Carlo-Simulationen, automatisiertes Training und evolutionäre Optimierung nutzt.
 
-## Current functionality
+## Aktuelle Funktionen
 
-- Human vs. Bot mode with two computer opponents.
-- Three autonomous bots with automatic bidding and game announcements.
-- Suit and Grand hand games with Schneider, Schwarz or ouvert, plus all four Null variants.
-- Visual presentation of tricks, skat pickup and discards.
-- Adjustable card size, game speed and optional spoken bidding.
-- Pause, resume, single-step controls and game protocol.
-- Game settlement and result display.
-- Independent Python rules engine, automated PHP/Python comparison tests and parallel simulation benchmarks.
+- Ein Mensch spielt gegen zwei Bots oder beobachtet drei Bots beim automatischen Reizen, Ansagen und Ausspielen.
+- Farbspiele und Grand sind auch als Handspiele mit Schneider angesagt, Schwarz angesagt oder ouvert verfügbar. Hinzu kommen alle vier Nullvarianten.
+- Der Spieltisch zeigt Stiche, Skataufnahme und gedrückte Karten.
+- Kartengröße, Spielgeschwindigkeit und gesprochene Reizansagen lassen sich einstellen.
+- Pause, Fortsetzen und Einzelschritte erleichtern die Kontrolle des Spielverlaufs.
+- Spielprotokoll, Abrechnung und Ergebnisanzeige halten den Verlauf und die Wertung fest.
+- Eine unabhängige Python-Regelengine ermöglicht automatische Vergleiche mit PHP und parallele Simulationsbenchmarks.
 
-Advanced strategic Monte Carlo search and evolutionary learning remain research objectives.
+Strategische Monte-Carlo-Suche im Webspiel und evolutionäres Lernen bleiben Forschungsziele.
 
 ## Spielansage im Mensch-Modus
 
@@ -34,16 +33,16 @@ Nach dem Reizen **Hand spielen** oder **Skat aufnehmen** wählen. Nach der Aufna
 
 Der Reizwert steht über der Auswahl. Zu niedrige Nullwerte sind gesperrt. Bei Ouvert sieht die Gegenpartei vor dem ersten Ausspiel die zehn Karten des Alleinspielers. Bei Schneider angesagt braucht er mindestens 90 Augen, bei Schwarz angesagt und offenen Farb- oder Grandspielen alle zehn Stiche. Bei Null darf er keinen Stich machen. Die Anwendung spielt weiterhin zehn Stiche für das vollständige Protokoll.
 
-## Technology
+## Technik
 
-- PHP and JavaScript for the web application.
-- Python 3.13 for simulation, validation and future AI training.
-- JSON for data exchange.
-- MariaDB via PDO MySQL for game records, bot statistics and Elo history.
+- PHP und JavaScript für die Webanwendung
+- Python 3.13 für Simulation, Validierung und späteres KI-Training
+- JSON für den Datenaustausch
+- MariaDB über PDO MySQL für Partien, Bot-Statistiken und Elo-Verlauf
 
 ## Installation
 
-Die Anleitung gilt für Web Skat AI **0.9.9.3**. Wer XAMPP und IONOS bereits eingerichtet hat, kann direkt zum [Update mit FileZilla](#update-mit-filezilla) springen.
+Die Anleitung gilt für Web Skat AI **0.9.9.3**. Für bestehende Installationen direkt zum [XAMPP-Update](#xampp-auf-0993-aktualisieren) oder zum [IONOS-Update mit FileZilla](#update-mit-filezilla) springen.
 
 ### XAMPP unter Windows
 
@@ -110,34 +109,48 @@ Die Schreibfreigabe bleibt unverändert. Anschließend eine neue Mensch-Partie s
 
 Bei HTTP 404 nach der Anmeldung den Ordnernamen, die Testfreigabe und die Übergabe von `HTTPS` sowie `REMOTE_USER` oder `REDIRECT_REMOTE_USER` prüfen. Die [IONOS-Anleitung](docs/IONOS_TEST.md) enthält auch die SSH-Befehle und alternative Konfigurationspfade.
 
-## Optional Python development tools
+## Optionale Python-Werkzeuge
 
-Python tests and benchmark (PowerShell, from the repository root):
+Tests und Benchmark in PowerShell im Projektverzeichnis ausführen.
 
 ```powershell
 python python\test_engine.py
 python python\benchmark.py --games 100000 --workers 1
 ```
 
-The benchmark supports multiple worker processes. Its results depend on hardware and workload.
+Der Benchmark unterstützt mehrere parallele Prozesse. Die Laufzeit hängt von Hardware und Arbeitslast ab.
 
-## Research milestone
+## Forschungsergebnis
 
-A local benchmark completed 10 million simulated games in approximately 6 minutes 56 seconds using six parallel Python processes. These simulations used random legal moves, not a trained strategic AI.
+Ein lokaler Benchmark mit sechs parallelen Python-Prozessen simulierte zehn Millionen Spiele in rund 6 Minuten und 56 Sekunden. Die Simulation wählte zufällig unter den erlaubten Zügen. Die Laufzeit beschreibt daher die Geschwindigkeit der Simulation ohne trainierte Strategie.
 
-## Development and credits
+## Entwicklung und Mitwirkende
 
-- **ChatGPT** — software development, algorithms and automated tests.
-- **Dr. R. Urban** — project direction, supervision and practical validation.
+- **ChatGPT** entwickelt Software, Algorithmen und automatische Tests.
+- **Dr. R. Urban** leitet das Projekt, begleitet die Entwicklung und prüft die Anwendung in der Praxis.
 
-Application development version at the time of writing: **0.9.9.3**.
+Aktuelle Entwicklungsversion **0.9.9.3**.
 
-## License
+## Lizenz
 
-Project code: MIT. Card artwork: [SVG-cards](https://github.com/htdebeer/SVG-cards) by David Bellot, distributed separately under LGPL-2.1; see the notices in `assets/cards/`.
+Der Projektcode steht unter der MIT-Lizenz. Für die [SVG-Karten](https://github.com/htdebeer/SVG-cards) von David Bellot gilt separat die LGPL-2.1. Siehe [Hinweise zu den Kartenbildern](assets/cards/README.md).
 
-This is an independent research and demonstration project, not an official OpenAI product.
+Web Skat AI ist ein unabhängiges Forschungs- und Demonstrationsprojekt. Es ist kein offizielles Produkt von OpenAI.
 
-## Development documentation
+## Projektdokumentation
 
-The [project documentation](docs/DEVELOPMENT_HISTORY.md) records the development history, [commit chronology](docs/CHANGELOG.md), [research decisions](docs/RESEARCH_LOG.md), [benchmarks](docs/BENCHMARK_HISTORY.md), [architecture](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md) and [environment](docs/ENVIRONMENT.md). Historical records are reconstructed where necessary and may be incomplete.
+Die frühen Einträge sind zum Teil rekonstruiert und können Lücken enthalten.
+
+| Deutsch | English |
+|---|---|
+| [Datenbank und Speicherung](database/README.md) | [Database and storage](database/README.en.md) |
+| [IONOS-Testumgebung](docs/IONOS_TEST.md) | [IONOS test installation](docs/IONOS_TEST.en.md) |
+| [Entwicklungsgeschichte und Abnahmen](docs/DEVELOPMENT_HISTORY.md) | [Development history and acceptance tests](docs/DEVELOPMENT_HISTORY.en.md) |
+| [Änderungschronik](docs/CHANGELOG.md) | [Changelog](docs/CHANGELOG.en.md) |
+| [Architektur](docs/ARCHITECTURE.md) | [Architecture](docs/ARCHITECTURE.en.md) |
+| [Entwicklungsumgebung](docs/ENVIRONMENT.md) | [Development environment](docs/ENVIRONMENT.en.md) |
+| [Forschungsprotokoll](docs/RESEARCH_LOG.md) | [Research log](docs/RESEARCH_LOG.en.md) |
+| [Benchmark-Ergebnisse](docs/BENCHMARK_HISTORY.md) | [Benchmark history](docs/BENCHMARK_HISTORY.en.md) |
+| [Roadmap](docs/ROADMAP.md) | [Roadmap](docs/ROADMAP.en.md) |
+| [Kartenbilder und Lizenz](assets/cards/README.md) | [Card artwork and licence](assets/cards/README.en.md) |
+| [Entwicklungsregeln](AGENTS.md) | [Development instructions](AGENTS.en.md) |
