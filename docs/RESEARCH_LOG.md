@@ -33,3 +33,7 @@ Serien vergleichen feste Strategien. Zufällige Gebungen beeinflussen die Elo. D
 ## 0.9.9.5 (19.12.2026)
 
 Taktik B nutzt erlaubte Karten, Rollen und den laufenden Stich. Pro Paar zählt die Siegdifferenz B − A (−1, 0, +1). Das konservative 95-%-Intervall nach Hoeffding gilt für die festgelegte Paarzahl.
+
+## 0.9.9.7 (19.12.2026)
+
+Ein erster Probelauf zeigte Verluste im Gegenspiel. Taktik 2 schmiert jetzt erst in Hinterhand und spart als Alleinspieler bei wenigen Augen Trumpf. Die [Abschlussmessung](BENCHMARK_HISTORY.md#0997-19122026) verwendet einen anderen Seed. Reizung, Drücken und Ansagen sind pro Paar fest.

@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
  * Letzte Bearbeitung:  19.12.2026
- * Version:             0.9.9.5
+ * Version:             0.9.9.7
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bot.php';
 
-// Strategie B sieht nur erlaubte Karten, den laufenden Stich und die Rollen.
+// Unveränderte Vergleichstaktik aus 0.9.9.6 für die zweite Referenzmessung.
 final class SkatTactics
 {
     public static function choose(array $legal, array $trick, string $mode, int $seat, int $solo): string
@@ -62,10 +62,10 @@ final class SkatTactics
 
 final class SkatComparison
 {
-    public static function start(): array
+    public static function start(bool $againstV1 = false): array
     {
         return [
-            'strategies' => ['standard', 'tactics-v1'],
+            'strategies' => [$againstV1 ? 'tactics-v1' : 'standard-0.9.9.6', SkatTacticsV2::ID],
             'pairs' => 0,
             'seats' => [0, 0, 0],
             'solo' => 0,
@@ -80,7 +80,7 @@ final class SkatComparison
         ];
     }
 
-    public static function pair(array $prepared, int $seat): array
+    public static function pair(array $prepared, int $seat, bool $againstV1 = false): array
     {
         $mode = $prepared['mode'];
         $solo = $prepared['auction']['declarer'];
@@ -91,15 +91,18 @@ final class SkatComparison
             $draws[] = mt_rand(0, 2519);
         }
         $results = [];
-        foreach ([false, true] as $tactical) {
-            $select = static function (SkatGame $game) use ($seat, $solo, $mode, $announcement, $draws, $tactical): string {
+        foreach ([false, true] as $candidate) {
+            $select = static function (SkatGame $game) use (
+                $seat, $solo, $mode, $announcement, $draws, $candidate, $againstV1
+            ): string {
                 $player = $game->turn();
-                $state = $game->state();
-                if ($tactical && $player === $seat) {
-                    return SkatTactics::choose($game->legalCards(), $state['trick'], $mode, $player, $solo);
-                }
-                if ($announcement !== 'none') {
+                // Zusatzansagen sind in beiden Spielen identisch. Nur B am Testplatz wechselt.
+                if ($announcement !== 'none' || ($candidate && $player === $seat)) {
                     return SkatBot::playCard($game, $mode, $solo, $announcement);
+                }
+                $state = $game->state();
+                if ($againstV1) {
+                    return SkatTactics::choose($game->legalCards(), $state['trick'], $mode, $player, $solo);
                 }
                 $legal = $game->legalCards();
                 $draw = $draws[3 * count($state['history']) + $player];

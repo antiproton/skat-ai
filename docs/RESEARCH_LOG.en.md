@@ -33,3 +33,7 @@ Series compare fixed strategies. Random deals affect Elo. Bots do not yet adapt 
 ## 0.9.9.5 (19 December 2026)
 
 Tactics B uses legal cards, roles and the current trick. Each pair contributes the win difference B − A (−1, 0, +1). The conservative 95% Hoeffding interval applies to the preset pair count.
+
+## 0.9.9.7 (19 December 2026)
+
+An initial pilot showed weaker defence. Tactics 2 now loads partner tricks only in third seat and saves declarer trumps on low-value tricks. The [final comparison](BENCHMARK_HISTORY.en.md#0997-19-december-2026) uses a separate seed. Bidding, discards and announcements are fixed within each pair.

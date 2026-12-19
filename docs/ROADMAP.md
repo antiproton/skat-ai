@@ -8,6 +8,7 @@
 - **0.9.9.4** bietet [Bot-Training](../README.md#bot-training) mit Serien-Elo.
 - **0.9.9.5** führt den Strategievergleich ein.
 - **0.9.9.6** begrenzt beide Trainingsmodi auf 50 000 Spiele. Evolutionäre Optimierung folgt später.
+- **0.9.9.7** setzt Taktik 2 in Partien mit Alleinspieler ohne Zusatzansage ein.
 
 ## Ursprüngliche Planung und Zwischenstände
 

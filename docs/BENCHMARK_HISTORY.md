@@ -46,3 +46,19 @@ Linux, PHP 8.4.28, ein Vergleichslauf mit 50 000 Paaren in 66,75 s Rechenzeit. G
 ## 0.9.9.6 (19.12.2026)
 
 Linux, PHP 8.4.28, 25 000 Paare. Vorteil B +12,62 Prozentpunkte (95-%-Intervall +10,90 bis +14,34).
+
+## 0.9.9.7 (19.12.2026)
+
+Linux, PHP 8.4.28, Seed 97191226. Je 25 000 Paare mit denselben Karten. Nur der wechselnde Testplatz wechselt von A auf B (Taktik 2). Die beiden anderen Plätze spielen A. Die Quoten beziehen sich auf den Testplatz.
+
+| Referenz A | Siege A → B | Allein A → B | Gegen A → B | Vorteil B in Prozentpunkten (95 % nach Hoeffding) |
+|---|---:|---:|---:|---:|
+| 0.9.9.6 | 44,16 → 56,03 % | 68,61 → 89,73 % | 31,76 → 38,95 % | +11,87 (+10,15 bis +13,59) |
+| Taktik 1 | 47,33 → 53,79 % | 58,00 → 70,31 % | 41,93 → 45,42 % | +6,46 (+4,73 bis +8,18) |
+
+Je 8409 Alleinspiele, keine Überreizung am Testplatz. Mittlere Spielpunkte als Alleinspieler in Tabellenreihenfolge 3,47 → 26,41 und −6,01 → 5,11. Pro Partie im Mittel 0,70 bzw. 0,81 ms inklusive gemeinsamer Vorbereitung. Die 24 778 Farbspiele prägen das Ergebnis. 7 Grand und 215 Null erlauben keine belastbare Einzelbewertung.
+
+```powershell
+& C:\xampp\php83\php.exe tests\strategy_benchmark.php
+& C:\xampp\php83\php.exe tests\strategy_benchmark.php --v1
+```

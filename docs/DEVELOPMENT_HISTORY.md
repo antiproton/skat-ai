@@ -292,3 +292,9 @@ Nutzer-Screenshot zum Strategievergleich mit 100 000 Spielen in 109,23 s. A gewa
 ## 0.9.9.6 (19.12.2026)
 
 Eigentest unter Linux mit PHP 8.4.28. 17/17 Module, je 50 000 Spiele in beiden Modi und Export der alten Serie bestanden. Größere Serien wurden abgewiesen. XAMPP und IONOS stehen aus.
+
+## 0.9.9.7 (19.12.2026)
+
+Eigentest unter Linux mit PHP 8.4.28. 18/18 Module, 29 Varianten über HTTP und beide Trainingsmodi mit je 50 000 Spielen bestanden. Je 1000 vorgegebene Grand- und Nullpartien prüften den Spielablauf. Chromium prüfte Deutsch und Englisch, Pause, Fortsetzen und den JSON-Export alter und neuer Serien.
+
+Ein Test zum Nachspiel hatte die Sitzfolge vertauscht. Nach Korrektur der Testdaten bestanden die Prüfungen. [Spielstärke und Grenzen](BENCHMARK_HISTORY.md#0997-19122026). XAMPP und IONOS stehen aus.

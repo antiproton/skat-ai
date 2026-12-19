@@ -342,3 +342,7 @@ Bis 100 000 Spiele, Strategievergleich und 95-%-Intervall. [Update](../README.md
 ## 0.9.9.6 (19.12.2026)
 
 Maximal 50 000 Spiele oder 25 000 Vergleichspaare. Alte Ergebnisse bleiben in der Sitzung exportierbar.
+
+## 0.9.9.7 (19.12.2026)
+
+Die Bots nutzen Taktik 2 im Mensch-Modus, nach automatischer Reizung und in der Bot-Serie. Der Vergleich behält 0.9.9.6 als Referenz. [Update](../README.md#update-mit-filezilla)

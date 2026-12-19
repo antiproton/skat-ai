@@ -342,3 +342,7 @@ Up to 100,000 games, strategy comparison and a 95% interval. [Update](../README.
 ## 0.9.9.6 (19 December 2026)
 
 Maximum 50,000 games or 25,000 comparison pairs. Previous results remain exportable in the session.
+
+## 0.9.9.7 (19 December 2026)
+
+Bots use Tactics 2 against humans, after automatic bidding and in bot series. The comparison retains 0.9.9.6 as the reference. [Update](../README.en.md#update-with-filezilla)

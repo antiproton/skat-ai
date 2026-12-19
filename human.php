@@ -3,7 +3,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 19.12.2026
- * Version: 0.9.9.4
+ * Version: 0.9.9.7
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -58,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $finalizeRound = true;
             $restartRound = true;
         } else {
-            unset($_SESSION['human_deal'], $_SESSION['human_auction'], $_SESSION['human_limits'], $_SESSION['human_contract'], $_SESSION['human_speech_id'], $_SESSION['human_moves'], $_SESSION['human_paused'], $_SESSION['human_redo'], $_SESSION['human_ended'], $_SESSION['human_original_deal'], $_SESSION['human_protocol_id']);
+            unset($_SESSION['human_tactics'], $_SESSION['human_deal'], $_SESSION['human_auction'], $_SESSION['human_limits'], $_SESSION['human_contract'], $_SESSION['human_speech_id'], $_SESSION['human_moves'], $_SESSION['human_paused'], $_SESSION['human_redo'], $_SESSION['human_ended'], $_SESSION['human_original_deal'], $_SESSION['human_protocol_id']);
             $_SESSION['human_dealer'] = (($_SESSION['human_dealer'] ?? 2)+1)%3;
         }
     } elseif (in_array($action, ['undo','redo'], true)) {
@@ -104,9 +104,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
         $legal = array_column($game->legalCards(),'id');
-        $id = $action==='botplay' ? SkatBot::playCard(
-            $game, $contract['mode'], $_SESSION['human_auction']['winner'], $contract['announcement'] ?? 'none'
-        ) : ($_POST['card'] ?? '');
+        $id = $_POST['card'] ?? '';
+        if ($action === 'botplay') {
+            // Laufende Partien vor dem Update mit der alten Strategie beenden.
+            $announcement = $contract['announcement'] ?? 'none';
+            $id = $announcement === 'none' && !isset($_SESSION['human_tactics'])
+                ? SkatBot::choose($game->legalCards())
+                : SkatBot::playCard($game, $contract['mode'], $_SESSION['human_auction']['winner'], $announcement);
+        }
         if (!is_string($id) || !in_array($id,$legal,true)) {
             http_response_code(400);
             exit;
@@ -209,6 +214,7 @@ if ($auction['done'] && $auction['winner'] !== null && !isset($_SESSION['human_c
         $contract['phase'] = 'announce';
     }
     $_SESSION['human_contract'] = $contract;
+    $_SESSION['human_tactics'] = SkatTacticsV2::ID;
 }
 $contract = $_SESSION['human_contract'] ?? null;
 if ($auction['winner'] !== null && $auction['winner'] !== 0 && ($contract['phase'] ?? '')==='announce') {
@@ -323,7 +329,8 @@ if ($downloadProtocol || ($finalizeRound && $roundFinished)) {
         'paused' => $paused,
         'settlement' => $result,
         'gameValueDetails' => $valueDetails,
-        'botPlayStrategy' => $announcement === 'none' ? 'random-legal' : 'announcement-v1',
+        'botPlayStrategy' => !$playing ? null : ($announcement === 'none'
+            ? ($_SESSION['human_tactics'] ?? 'random-legal') : 'announcement-v1'),
         'hiddenCardsRevealed' => $roundFinished,
     ];
     if ($roundFinished) {
@@ -360,7 +367,7 @@ if ($finalizeRound && $roundFinished) {
     $id = $_SESSION['human_protocol_id'];
     $saveStatus = skatSaveGame('human', $id, static fn() => $protocol, true);
     if ($restartRound && $saveStatus !== 'failed') {
-        unset($_SESSION['human_deal'], $_SESSION['human_auction'], $_SESSION['human_limits'], $_SESSION['human_contract'], $_SESSION['human_speech_id'], $_SESSION['human_moves'], $_SESSION['human_paused'], $_SESSION['human_redo'], $_SESSION['human_ended'], $_SESSION['human_original_deal'], $_SESSION['human_protocol_id']);
+        unset($_SESSION['human_tactics'], $_SESSION['human_deal'], $_SESSION['human_auction'], $_SESSION['human_limits'], $_SESSION['human_contract'], $_SESSION['human_speech_id'], $_SESSION['human_moves'], $_SESSION['human_paused'], $_SESSION['human_redo'], $_SESSION['human_ended'], $_SESSION['human_original_deal'], $_SESSION['human_protocol_id']);
         $_SESSION['human_dealer'] = (($_SESSION['human_dealer'] ?? 2)+1)%3;
         header('Location: index.php', true, 303);
         exit;

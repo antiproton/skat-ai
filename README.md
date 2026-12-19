@@ -29,12 +29,14 @@ Das Spiel nutzt PHP, JavaScript und JSON. MariaDB speichert Partien, Bot-Statist
 
 [Training unter XAMPP](http://localhost/skat-ai/training/) öffnen. Modus und 100 bis 50 000 Spiele wählen. Tab offen lassen. Pause, Fortsetzen und JSON-Export sind möglich. Keine Datenbankänderung.
 
-- **Bot-Serie** mit drei Standardbots ab je 1000 Elo.
-- **Strategievergleich** mit identischen Karten für A (Standard) und B (Taktik) am wechselnden Testplatz. 50 000 Spiele ergeben 25 000 Paare. Das 95-%-Intervall für B − A erscheint am Ende. Enthält es null, bleibt der Vergleich offen.
+In neuen Partien mit Alleinspieler ohne Zusatzansage merken sich die Bots gespielte Karten und fehlende Farben. Sie sparen Trümpfe und legen Augen in sichere Stiche des Partners. Reizung, Drücken und Zusatzansagen bleiben unverändert.
+
+- **Bot-Serie** mit drei aktuellen Bots ab je 1000 Elo.
+- **Strategievergleich** mit identischen Karten für A (0.9.9.6) und B (Taktik 2) am wechselnden Testplatz. Die beiden anderen Bots spielen wie A. 50 000 Spiele ergeben 25 000 Paare. Das 95-%-Intervall für B − A erscheint am Ende. Enthält es null, bleibt der Vergleich offen. [Ergebnisse und Befehle](docs/BENCHMARK_HISTORY.md#0997-19122026)
 
 ## Installation
 
-Die Anleitung gilt für Web Skat AI **0.9.9.6**. Für bestehende Installationen direkt zum [XAMPP-Update](#xampp-auf-0996-aktualisieren) oder zum [IONOS-Update mit FileZilla](#update-mit-filezilla) springen.
+Die Anleitung gilt für Web Skat AI **0.9.9.7**. Für bestehende Installationen direkt zum [XAMPP-Update](#xampp-auf-0997-aktualisieren) oder zum [IONOS-Update mit FileZilla](#update-mit-filezilla) springen.
 
 ### XAMPP unter Windows
 
@@ -53,9 +55,9 @@ Set-Location C:\xampp\htdocs\skat-ai
 
 Bei einer frischen Installation meldet die Prüfung `"ok": true` und drei Bots mit jeweils 1000 Elo und null Partien. Anschließend [Spiel](http://localhost/skat-ai/) und [lokale Systemtests](http://localhost/skat-ai/tests/index.php) öffnen.
 
-### XAMPP auf 0.9.9.6 aktualisieren
+### XAMPP auf 0.9.9.7 aktualisieren
 
-In GitHub Desktop auf `main` **Fetch origin** und **Pull origin** wählen. Die private Konfiguration und die Datenbank bleiben erhalten. Kein SQL-Import erforderlich. Offene Spielseiten neu laden und eine neue Partie starten. Unter [Systemtests](http://localhost/skat-ai/tests/) das vollständige Profil mit 17 Modulen wählen.
+In GitHub Desktop auf `main` **Fetch origin** und **Pull origin** wählen. Die private Konfiguration und die Datenbank bleiben erhalten. Kein SQL-Import erforderlich. Offene Spielseiten neu laden und eine neue Partie starten. Unter [Systemtests](http://localhost/skat-ai/tests/) das vollständige Profil mit 18 Modulen wählen.
 
 ### IONOS-Testumgebung einrichten
 
@@ -85,7 +87,7 @@ Den **Inhalt** unter Beibehaltung der Verzeichnisstruktur hochladen. Für die Er
 - `.git/`, `docs/`, `python/` und `tests/` bleiben lokal. Die IONOS-Testseite liegt in `ionos/`.
 - **Bei einem normalen Update kein SQL importieren.** Das Kopieren von `schema.sql` führt die Datei nicht aus. Partien, Statistiken und Elo-Werte bleiben in den jeweiligen Datenbanken. Falls eine Version eine Schemaänderung erfordert, vor der Migration die Zieldatenbank sichern.
 
-**Update 0.9.9.5 → 0.9.9.6** `engine/training.php`, `training/training.js` und zuletzt `config.php` übertragen. Kein SQL-Import. Bei älteren Versionen die vollständige Dateiliste oben verwenden.
+**Update 0.9.9.6 → 0.9.9.7** `engine/rules.php`, `engine/tactics.php`, `engine/bot.php`, `engine/bot_protocol.php`, `engine/comparison.php`, `human.php`, `training/index.php`, `training/training.js` und zuletzt `config.php` übertragen. Kein SQL-Import. Bei älteren Versionen die vollständige Dateiliste oben verwenden.
 
 ### IONOS nach dem Upload prüfen
 

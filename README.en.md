@@ -29,12 +29,14 @@ PHP, JavaScript and JSON power the game. MariaDB stores games, bot statistics an
 
 Open [training on XAMPP](http://localhost/skat-ai/training/). Choose a mode and 100 to 50,000 games. Keep the tab open. Pause, resume and JSON export are available. The database stays unchanged.
 
-- **Bot series** starts three standard bots at 1000 Elo each.
-- **Strategy comparison** gives A (Standard) and B (Tactics) identical cards at a rotating test seat. 50,000 games yield 25,000 pairs. The final 95% interval for B − A is inconclusive if it includes zero.
+In new games with a declarer and no extra announcement, bots track played cards and missing suits. They save trumps and put points on tricks their partner has secured. Bidding, discards and special announcements are unchanged.
+
+- **Bot series** starts three current bots at 1000 Elo each.
+- **Strategy comparison** gives A (0.9.9.6) and B (Tactics 2) identical cards at a rotating test seat. The other two bots use A. 50,000 games yield 25,000 pairs. The final 95% interval for B − A is inconclusive if it includes zero. [Results and commands](docs/BENCHMARK_HISTORY.en.md#0997-19-december-2026)
 
 ## Installation
 
-This guide covers Web Skat AI **0.9.9.6**. For existing installations, see [updating XAMPP](#updating-xampp-to-0996) and [updating IONOS with FileZilla](#update-with-filezilla).
+This guide covers Web Skat AI **0.9.9.7**. For existing installations, see [updating XAMPP](#updating-xampp-to-0997) and [updating IONOS with FileZilla](#update-with-filezilla).
 
 ### Installing XAMPP on Windows
 
@@ -53,9 +55,9 @@ Set-Location C:\xampp\htdocs\skat-ai
 
 A fresh installation should return `"ok": true` and three bots with 1000 Elo and zero games each. Open the [game](http://localhost/skat-ai/) and [local system tests](http://localhost/skat-ai/tests/index.php).
 
-### Updating XAMPP to 0.9.9.6
+### Updating XAMPP to 0.9.9.7
 
-On `main` in GitHub Desktop, choose **Fetch origin** and **Pull origin**. Keep the private settings and database. No SQL import is needed. Reload any open game pages and start a new game. In [System tests](http://localhost/skat-ai/tests/), select the full profile with 17 modules.
+On `main` in GitHub Desktop, choose **Fetch origin** and **Pull origin**. Keep the private settings and database. No SQL import is needed. Reload any open game pages and start a new game. In [System tests](http://localhost/skat-ai/tests/), select the full profile with 18 modules.
 
 ### Setting up the IONOS test installation
 
@@ -85,7 +87,7 @@ Upload the **contents** while preserving the directory structure. This file sele
 - Keep `.git/`, `docs/`, `python/` and `tests/` local. The IONOS test page is in `ionos/`.
 - **Skip the SQL import for routine updates.** Copying `schema.sql` does not run it. Games, statistics and ratings remain in their respective databases. If a release changes the schema, back up the target database before migration.
 
-**Update 0.9.9.5 → 0.9.9.6** Upload `engine/training.php`, `training/training.js` and finally `config.php`. No SQL import. For older versions, use the full file list above.
+**Update 0.9.9.6 → 0.9.9.7** Upload `engine/rules.php`, `engine/tactics.php`, `engine/bot.php`, `engine/bot_protocol.php`, `engine/comparison.php`, `human.php`, `training/index.php`, `training/training.js` and finally `config.php`. No SQL import. For older versions, use the full file list above.
 
 ### Checking IONOS after upload
 

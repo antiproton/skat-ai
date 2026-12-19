@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
  * Letzte Bearbeitung:  19.12.2026
- * Version:             0.9.9.6
+ * Version:             0.9.9.7
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -35,7 +35,17 @@ function renderComparison(stats) {
     const body = element('rates');
     body.replaceChildren();
     const fraction = (wins, total) => total ? format(wins) + '/' + format(total) : '–';
-    for (const [i, name] of ['A · Standard', t('B · Taktik', 'B · Tactics')].entries()) {
+    // Frühere Berichte behalten die damaligen Bezeichnungen.
+    const legacy = stats?.strategies?.[1] === 'tactics-v1';
+    const names = legacy
+        ? ['A · Standard', t('B · Taktik', 'B · Tactics')]
+        : ['A · 0.9.9.6', t('B · Taktik 2', 'B · Tactics 2')];
+    element('opponents').textContent = legacy
+        ? t('Beide Strategien spielen gegen zwei damalige Standardbots.',
+            'Both strategies face two standard bots from that version.')
+        : t('A spielt wie in 0.9.9.6. B merkt sich gespielte Karten und fehlende Farben. Die beiden anderen Bots spielen wie A.',
+            'A plays as in 0.9.9.6. B tracks played cards and missing suits. The two other bots use A.');
+    for (const [i, name] of names.entries()) {
         const solo = stats?.soloWins[i] ?? 0;
         const defence = stats?.defenceWins[i] ?? 0;
         const row = body.insertRow();

@@ -46,3 +46,19 @@ Linux, PHP 8.4.28, one run of 50,000 pairs in 66.75 s of compute time. Against t
 ## 0.9.9.6 (19 December 2026)
 
 Linux, PHP 8.4.28, 25,000 pairs. B led by 12.62 percentage points (95% interval +10.90 to +14.34).
+
+## 0.9.9.7 (19 December 2026)
+
+Linux, PHP 8.4.28, seed 97191226. Each run used the same 25,000 paired deals. Only the rotating test seat switched from A to B (Tactics 2). Both other seats played A. Rates refer to the test seat.
+
+| Reference A | Wins A → B | Solo A → B | Defence A → B | B lead in percentage points (95% Hoeffding interval) |
+|---|---:|---:|---:|---:|
+| 0.9.9.6 | 44.16 → 56.03% | 68.61 → 89.73% | 31.76 → 38.95% | +11.87 (+10.15 to +13.59) |
+| Tactics 1 | 47.33 → 53.79% | 58.00 → 70.31% | 41.93 → 45.42% | +6.46 (+4.73 to +8.18) |
+
+Each run included 8,409 solo games and no overbids at the test seat. Mean solo scores in table order were 3.47 → 26.41 and −6.01 → 5.11. Mean time per game including shared preparation was 0.70 and 0.81 ms respectively. The 24,778 suit games dominate the result. The 7 Grand and 215 Null games are too few for reliable separate conclusions.
+
+```powershell
+& C:\xampp\php83\php.exe tests\strategy_benchmark.php
+& C:\xampp\php83\php.exe tests\strategy_benchmark.php --v1
+```

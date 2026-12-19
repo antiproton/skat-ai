@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    18.12.2026
  * Letzte Bearbeitung:  19.12.2026
- * Version:             0.9.9.3
+ * Version:             0.9.9.7
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -69,7 +69,9 @@ function skatBotProtocol(array $saved, string $id, string $version): array
         'points' => $final['points'],
         'wonTricks' => $wonTricks,
         'settlement' => $auction['settlement'] ?? null,
-        'botPlayStrategy' => ($auction['announcement'] ?? 'none') === 'none' ? 'random-legal' : 'announcement-v1',
+        // Ältere Sitzungen und manuelle Simulationen enthalten keine Strategiekennung.
+        'botPlayStrategy' => $passed ? null : ($result['botPlayStrategy']
+            ?? (($auction['announcement'] ?? 'none') === 'none' ? 'random-legal' : 'announcement-v1')),
         'hiddenCardsRevealed' => true,
         'originalDeal' => $original,
         'originalDealAvailable' => $original !== null,

@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  19.12.2026
- * Version:             0.9.9.5
+ * Version:             0.9.9.7
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -11,6 +11,7 @@
 declare(strict_types=1);
 require_once __DIR__.'/game.php';
 require_once __DIR__ . '/bidding.php';
+require_once __DIR__ . '/tactics.php';
 require_once __DIR__ . '/auction.php';
 require_once __DIR__ . '/discard.php';
 require_once __DIR__ . '/settlement.php';
@@ -19,14 +20,23 @@ final class SkatBot {
         if(!$legal) throw new LogicException('Keine zulässige Karte');
         return $legal[array_rand($legal)]['id'];
     }
-    // Bei Zusatzansagen gezielt spielen. Nur der offene Alleinspieler ist einsehbar.
+    // Ohne Alleinspieler hat die freie Simulation keine vorgegebenen Parteien.
     public static function playCard(SkatGame $game, string $mode, ?int $solo, string $announcement): string
     {
         $legal = $game->legalCards();
-        if ($solo === null || $announcement === 'none' || count($legal) === 1) {
+        if (count($legal) === 1) {
+            return $legal[0]['id'];
+        }
+        if ($solo === null || !$legal) {
             return self::choose($legal);
         }
         $state = $game->state();
+        if ($announcement === 'none') {
+            return SkatTacticsV2::choose(
+                $legal, $state['trick'], $mode, $game->turn(), $solo, $state['history']
+            );
+        }
+        // Zusatzansagen behalten ihre eigene Strategie. Nur offene Karten sind einsehbar.
         $trick = array_column($state['trick'], 'card');
         $declarer = $game->turn() === $solo;
         $strength = static fn(array $c): int => SkatRules::strength($c, $mode)
@@ -89,7 +99,12 @@ final class SkatBot {
     }
     public static function auctionGame(int $dealer = 2, ?array $deal = null): array
     {
-        return self::playAuction(self::prepareAuction($dealer, $deal ?? SkatCards::deal()));
+        $result = self::playAuction(self::prepareAuction($dealer, $deal ?? SkatCards::deal()));
+        if ($result['mode'] !== null) {
+            $result['botPlayStrategy'] = $result['auction']['announcement'] === 'none'
+                ? SkatTacticsV2::ID : 'announcement-v1';
+        }
+        return $result;
     }
 
     // Beide Vergleichspartien übernehmen dieselbe Reizung und denselben gedrückten Skat.

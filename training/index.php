@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
  * Letzte Bearbeitung:  19.12.2026
- * Version:             0.9.9.5
+ * Version:             0.9.9.7
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -116,8 +116,7 @@ $initial = json_encode(compact('token', 'revision', 'series', 'version'), JSON_T
                 <h2><?= $t('Strategievergleich', 'Strategy comparison') ?></h2>
                 <strong id="pairs"></strong>
             </div>
-            <p><?= $t('Am wechselnden Testplatz spielt A wie bisher. B berücksichtigt Stichgewinner, Partner und Augen. Beide spielen gegen zwei Standardbots.',
-                'At the rotating test seat, A plays as before. B considers trick winners, partners and card points. Both face two standard bots.') ?></p>
+            <p id="opponents"></p>
             <table>
                 <thead>
                     <tr>
