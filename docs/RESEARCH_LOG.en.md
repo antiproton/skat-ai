@@ -49,3 +49,7 @@ In 8,848 exploratory suit games it helped to draw trumps with low point cards an
 ## 0.9.9.11 (20 December 2026)
 
 Weights and thresholds for ordinary suit games were derived from 25,000 simulated deals and further trials. The bot passes below 74 evaluation points, bids up to 20 at 74–79 and uses its safe limit from 80. Stricter thresholds led to frequent passed-out deals. The [final comparison](BENCHMARK_HISTORY.en.md#09911-20-december-2026) uses a separate seed.
+
+## 0.9.9.12 (20 December 2026)
+
+Trials on the same 4,800 suit games favoured leading low and holding back high cards. Adding points blindly in middlehand lost games. The selected variant uses known voids and saves trumps unless a trick looks decisive. The [final comparison](BENCHMARK_HISTORY.en.md#09912-20-december-2026) uses a separate seed.

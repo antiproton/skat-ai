@@ -362,3 +362,7 @@ Taktik 4 verbessert das Alleinspiel in Farbspielen. Der Vergleich mit Taktik 3 z
 ## 0.9.9.11 (20.12.2026)
 
 Neue Blattbewertung für Farbspiele, Reizvergleich im Training und Kennung `botBiddingVersion` im Protokoll. Laufende Reizungen behalten ihre bisherige Strategie. [Update](../README.md#update-mit-filezilla)
+
+## 0.9.9.12 (20.12.2026)
+
+Taktik 5 verbessert das Gegenspiel in Farbspielen ohne Zusatzansage. Das Training ergänzt den Gegenspielvergleich. Laufende Partien behalten ihre gespeicherte Taktik. [Update](../README.md#update-mit-filezilla)

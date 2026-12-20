@@ -123,3 +123,19 @@ B earned an extra 2.30 points per deal despite winning fewer games. In the first
 & C:\xampp\php83\php.exe tests\strategy_benchmark.php --bidding
 & C:\xampp\php83\php.exe tests\strategy_benchmark.php --bidding --games=50000
 ```
+
+## 0.9.9.12 (20 December 2026)
+
+Defence comparison on Linux, PHP 8.4.28, seed 12201226. Only suit games without additional announcements against Tactics 4. Each team win counts once. The longer run includes the first 10,000 pairs.
+
+| Games | Pairs | A · Tactics 4 | B · Tactics 5 | Additional wins | Gain in percentage points |
+|---:|---:|---:|---:|---:|---:|
+| 20,000 | 10,000 | 1,969 (19.69%) | 2,382 (23.82%) | 413 | 4.13 |
+| 50,000 | 25,000 | 4,867 (19.47%) | 5,908 (23.63%) | 1,041 | 4.16 |
+
+Across 25,000 pairs, only A won 1,700 times and only B won 2,741 times. The conservative 95% Hoeffding interval runs from +2.44 to +5.89 percentage points, rounded outwards. A averaged 45.14 card points per game and B averaged 45.23. The browser shuffles again.
+
+```powershell
+& C:\xampp\php83\php.exe tests\strategy_benchmark.php --defence
+& C:\xampp\php83\php.exe tests\strategy_benchmark.php --defence --games=50000
+```

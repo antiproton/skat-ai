@@ -49,3 +49,7 @@ In 8848 Farbspielen zur Auswahl der Strategie half es, beim Trumpfziehen wenige 
 ## 0.9.9.11 (20.12.2026)
 
 Aus 25 000 simulierten Verteilungen und weiteren Probeläufen wurden die Gewichte und Grenzwerte für normale Farbspiele abgeleitet. Unter 74 Bewertungspunkten passt der Bot, bei 74–79 reizt er höchstens 20. Ab 80 gilt die sichere Reizgrenze. Strengere Varianten führten zu häufigem Einpassen. Die [Abschlussmessung](BENCHMARK_HISTORY.md#09911-20122026) nutzt einen eigenen Seed.
+
+## 0.9.9.12 (20.12.2026)
+
+In Probeläufen mit denselben 4800 Farbspielen half es, kleine Karten auszuspielen und hohe Karten zurückzuhalten. Blindes Schmieren in Mittelhand kostete Siege. Die gewählte Variante nutzt bekannte Fehlfarben und schont Trumpf, sofern kein entscheidender Stich erkennbar ist. Die [Abschlussmessung](BENCHMARK_HISTORY.md#09912-20122026) nutzt einen eigenen Seed.

@@ -123,3 +123,19 @@ B erzielte trotz weniger Siege im Mittel 2,30 Punkte mehr je Gebung. Bei den ers
 & C:\xampp\php83\php.exe tests\strategy_benchmark.php --bidding
 & C:\xampp\php83\php.exe tests\strategy_benchmark.php --bidding --games=50000
 ```
+
+## 0.9.9.12 (20.12.2026)
+
+Gegenspielvergleich unter Linux, PHP 8.4.28, Seed 12201226. Nur Farbspiele ohne Zusatzansage gegen Taktik 4. Jeder Teamsieg zählt einmal. Der längere Lauf enthält die ersten 10 000 Paare.
+
+| Partien | Paare | A · Taktik 4 | B · Taktik 5 | Zusätzliche Siege | Vorteil in Prozentpunkten |
+|---:|---:|---:|---:|---:|---:|
+| 20 000 | 10 000 | 1969 (19,69 %) | 2382 (23,82 %) | 413 | 4,13 |
+| 50 000 | 25 000 | 4867 (19,47 %) | 5908 (23,63 %) | 1041 | 4,16 |
+
+Bei 25 000 Paaren gewann nur A 1700-mal und nur B 2741-mal. Das konservative 95-%-Intervall nach Hoeffding reicht nach außen gerundet von +2,44 bis +5,89 Prozentpunkten. Augen je Spiel im Mittel 45,14 für A und 45,23 für B. Im Browser werden die Karten neu gemischt.
+
+```powershell
+& C:\xampp\php83\php.exe tests\strategy_benchmark.php --defence
+& C:\xampp\php83\php.exe tests\strategy_benchmark.php --defence --games=50000
+```

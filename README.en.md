@@ -31,13 +31,14 @@ Open [training on XAMPP](http://localhost/skat-ai/training/). The default is 20,
 
 - **Bot series** starts three current bots at 1000 Elo each.
 - **Strategy comparison** tests card play. Tactics 3 and 4 play with identical cards and bidding. The 95% interval refers to the overall win rate difference.
-- **Bidding comparison** tests the previous and current hand evaluations. In 20,000 rounds, the bots bid twice on each of 10,000 deals. Only the rotating test seat changes its bidding. Compare points per deal because the bot plays as declarer at different frequencies. [Results and commands](docs/BENCHMARK_HISTORY.en.md#09911-20-december-2026)
+- **Bidding comparison** uses Tactics 4. Only the rotating test seat changes its hand evaluation. Compare points per deal because the bot plays as declarer at different frequencies. [Bidding results](docs/BENCHMARK_HISTORY.en.md#09911-20-december-2026)
+- **Defence comparison** tests Tactics 4 and 5. In 20,000 games, each team defends the same 10,000 suit games without additional announcements. The declarer uses Tactics 4. Compare the teams’ win rates. [Results and commands](docs/BENCHMARK_HISTORY.en.md#09912-20-december-2026)
 
-Before picking up the skat, bots also consider jack ranks, aces, tens and short side suits when assessing suit games. They bid at most 20 on borderline hands. Card play still uses Tactics 4.
+New games use Tactics 5. Defenders lead low more often, add points to secure partner tricks and save trumps on low-value tricks. Bidding stays the same.
 
 ## Installation
 
-This guide covers Web Skat AI **0.9.9.11**. For existing installations, see [updating XAMPP](#updating-xampp-to-09911) and [updating IONOS with FileZilla](#update-with-filezilla).
+This guide covers Web Skat AI **0.9.9.12**. For existing installations, see [updating XAMPP](#updating-xampp-to-09912) and [updating IONOS with FileZilla](#update-with-filezilla).
 
 ### Installing XAMPP on Windows
 
@@ -56,7 +57,7 @@ Set-Location C:\xampp\htdocs\skat-ai
 
 A fresh installation should return `"ok": true` and three bots with 1000 Elo and zero games each. Open the [game](http://localhost/skat-ai/) and [local system tests](http://localhost/skat-ai/tests/index.php).
 
-### Updating XAMPP to 0.9.9.11
+### Updating XAMPP to 0.9.9.12
 
 Finish or export any training runs in progress before updating. On `main` in GitHub Desktop, choose **Fetch origin** and **Pull origin**. Keep the private settings and database. No SQL import is needed. Reload any open game pages and start a new game. In [System tests](http://localhost/skat-ai/tests/), select the full profile with 18 modules.
 
@@ -88,14 +89,14 @@ Upload the **contents** while preserving the directory structure. This file sele
 - Keep `.git/`, `docs/`, `python/` and `tests/` local. The IONOS test page is in `ionos/`.
 - **Skip the SQL import for routine updates.** Copying `schema.sql` does not run it. Games, statistics and ratings remain in their respective databases. If a release changes the schema, back up the target database before migration.
 
-**Update 0.9.9.10 → 0.9.9.11** Upload `engine/bidding.php`, `engine/bot.php`, `engine/bot_protocol.php`, `engine/comparison.php`, `engine/training.php`, `human.php`, `training/index.php`, `training/training.css`, `training/training.js` and finally `config.php`. No SQL import. For older versions, use the full file list above.
+**Update 0.9.9.11 → 0.9.9.12** Upload `engine/tactics.php`, `engine/bot.php`, `engine/comparison.php`, `engine/training.php`, `human.php`, `training/index.php`, `training/training.css`, `training/training.js` and finally `config.php`. No SQL import. For older versions, use the full file list above.
 
 ### Checking IONOS after upload
 
 1. Open the [protected test page](https://netreal.de/skat-ai-test/ionos/) and compare the version with your local `config.php`. Temporarily enable `enable_ionos_tests` for subsequent checks when needed.
 2. **Run read test** checks PHP, PDO MySQL, MariaDB, JSON, five InnoDB tables and the three bot ratings.
 3. **Run Elo test** checks Elo, statistics, duplicate protection and rollback in temporary tables. The account needs `CREATE TEMPORARY TABLES`. This does not verify permanent write access to game tables.
-4. With tests enabled, run a 100-game strategy comparison in [Bot training](https://netreal.de/skat-ai-test/training/).
+4. With tests enabled, run a 100-game defence comparison in [Bot training](https://netreal.de/skat-ai-test/training/).
 5. After the checks, reset `enable_ionos_tests` to `false`, remove any temporary `ionos/diagnose.php` and keep directory protection enabled.
 
 If HTTP 404 appears after login, check the directory name, test switch and forwarding of `HTTPS` along with `REMOTE_USER` or `REDIRECT_REMOTE_USER`. The [IONOS guide](docs/IONOS_TEST.en.md) includes SSH commands and alternative configuration paths.

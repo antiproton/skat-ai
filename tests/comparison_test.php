@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
  * Letzte Bearbeitung:  20.12.2026
- * Version:             0.9.9.11
+ * Version:             0.9.9.12
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -147,3 +147,64 @@ checkPair($stats['strategies'] === ['0.9.9.10', '0.9.9.11'] && $stats['pairs'] =
     && $stats['difference'] === ($stats['score'][1] - $stats['score'][0]) / 500
     && SkatTraining::advance($series) === $series, 'Reizvergleich am Serienende');
 echo "OK: Reizvergleich, Sitzwechsel, Einpassen und Spielpunkte pro Gebung.\n";
+
+// Beim Gegenspielvergleich bleiben die Reizung und das Alleinspiel unverändert.
+foreach ([[null, null], ['null', 'none'], ['grand', 'none'], ['C', 'schneider'], ['D', 'ouvert']] as [$mode, $extra]) {
+    $prepared = ['mode' => $mode, 'auction' => ['announcement' => $extra]];
+    checkPair(!SkatDefenceComparison::accepts($prepared), 'Unpassende Gebung im Gegenspielvergleich');
+    try {
+        SkatDefenceComparison::pair($prepared);
+        throw new RuntimeException('Falsche Spielart angenommen');
+    } catch (InvalidArgumentException $expected) {
+    }
+}
+mt_srand(1209);
+$changes = 0;
+for ($i = 0; $i < 60; $i++) {
+    $prepared = SkatBot::prepareAuction($i % 3, SkatCards::deal());
+    if (!SkatDefenceComparison::accepts($prepared)) {
+        continue;
+    }
+    $solo = $prepared['auction']['declarer'];
+    $mode = $prepared['mode'];
+    [$a, $b] = SkatDefenceComparison::pair($prepared);
+    $reference = SkatBot::playAuction($prepared, static fn(SkatGame $game): string =>
+        SkatBot::playCard($game, $mode, $solo, 'none', SkatTacticsV4::ID));
+    checkPair($a === $reference && $b === SkatBot::playAuction($prepared), 'Referenz und aktuelles Bot-Team');
+    unset($a['auction']['settlement'], $b['auction']['settlement']);
+    checkPair($a['auction'] === $b['auction'] && $a['frames'][0] === $b['frames'][0]
+        && $a['mode'] === $b['mode'] && $a['frames'][30]['finished'] && $b['frames'][30]['finished'],
+        'Gleiche Ausgangslage für beide Teams');
+    foreach ($a['frames'] as $turn => $frame) {
+        if ($frame !== $b['frames'][$turn]) {
+            checkPair($a['frames'][$turn - 1]['turn'] !== $solo, 'Erste Abweichung muss vom Gegenspiel kommen');
+            $changes++;
+            break;
+        }
+    }
+}
+checkPair($changes > 0, 'Kein unterschiedlicher Spielzug im Gegenspiel');
+
+$stats = SkatDefenceComparison::start();
+$result = static fn(int $eyes): array => [
+    'mode' => 'D', 'auction' => ['settlement' => ['opponentEyes' => $eyes, 'won' => $eyes < 60]],
+];
+SkatDefenceComparison::record($stats, [$result(59), $result(60)]);
+SkatDefenceComparison::record($stats, [$result(61), $result(62)]);
+checkPair($stats['wins'] === [1, 2] && $stats['eyes'] === [120, 122] && $stats['onlyB'] === 1
+    && $stats['both'] === 1 && $stats['differencePP'] == 50, 'Teamsiege und Augen einmal pro Partie');
+
+$series = SkatTraining::startMode(1000, 'test', 'defence');
+do {
+    $series = SkatTraining::advance($series);
+    $stats = $series['defence'];
+    $n = $stats['pairs'];
+    checkPair($series['played'] === 2 * $n && array_sum($stats['contracts']) === $n
+        && $stats['onlyA'] + $stats['onlyB'] + $stats['both'] + $stats['neither'] === $n
+        && $stats['wins'] === [$stats['both'] + $stats['onlyA'], $stats['both'] + $stats['onlyB']]
+        && ($stats['interval95PP'] !== null) === ($series['played'] === 1000), 'Vollständige Gegenspielpaare');
+} while ($series['played'] < $series['target']);
+checkPair($stats['strategies'] === ['tactics-v4', 'tactics-v5'] && $stats['declarerStrategy'] === 'tactics-v4'
+    && $n === 500 && $stats['skipped'] > 0 && $series['passed'] > 0 && !isset($series['elo'])
+    && SkatTraining::advance($series) === $series, 'Gegenspielvergleich am Serienende');
+echo "OK: Gegenspiel, Referenz, Ausschlüsse, Augen, Teamsiege und Intervall.\n";

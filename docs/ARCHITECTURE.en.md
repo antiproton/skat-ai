@@ -89,3 +89,7 @@ New ordinary games use `tactics-v4`. When leading, the declarer counts trumps in
 ## 0.9.9.11 (20 December 2026)
 
 Bidding uses only the ten cards in hand. With the jack of clubs, the skat can only maintain or extend the run of matadors. Without it, only one is guaranteed. `engine/bidding.php` calculates the limit directly. The bidding comparison in `engine/comparison.php` runs two auctions with the same dealer and cards. Passed-out rounds count towards the target. JSON includes `bidding` with results for A and B, without Elo.
+
+## 0.9.9.12 (20 December 2026)
+
+`SkatTacticsV5` uses only legal cards, the current trick and public trick history. `SkatDefenceComparison` plays each eligible deal twice with the same auction and skat. Both defenders switch together. The declarer and the existing comparisons keep their prior tactics. JSON stores team wins, total card points and paired results under `defence`. `passed` counts passed-out deals and `defence.skipped` counts other excluded deals.

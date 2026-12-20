@@ -320,3 +320,11 @@ User screenshot of 25,000 pairs on 20 December 2026. Tactics 3 won 45.08% and Ta
 ## 0.9.9.11 (20 December 2026)
 
 Development tests on Linux with PHP 8.4.28 passed 18 modules, 29 game variants over HTTP and all three training modes at 20,000 and 50,000 rounds each. The reference matched 0.9.9.10 on 7,500 hands. Both existing and new auctions were checked through the end of play. Chromium covered both languages, pause, resume and JSON export. [Results](BENCHMARK_HISTORY.en.md#09911-20-december-2026). XAMPP and IONOS checks are pending.
+
+User screenshots on 20 December 2026 with 10,000 pairs each. In the strategy comparison, Tactics 3 won 42.37% overall and Tactics 4 won 44.11%. In the bidding comparison, points per deal rose from 1.52 to 4.00 and the declarer win rate rose from 69.10% to 81.57%.
+
+## 0.9.9.12 (20 December 2026)
+
+Development tests on Linux with PHP 8.4.28. One test still expected the Tactics 4 opening in new games. It now checks both tactics separately. All 18 modules and 29 game variants over HTTP passed. All four training modes ran at 20,000 and 50,000 games or rounds. The earlier comparisons remained reproducible with the same seed. [Defence comparison](BENCHMARK_HISTORY.en.md#09912-20-december-2026)
+
+Chromium confirmed both languages, pause, resume and JSON export including earlier series. After a wrapping fix, win counts stayed on one line even at 320 pixels. XAMPP and IONOS remain untested.

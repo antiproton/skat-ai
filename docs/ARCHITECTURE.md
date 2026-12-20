@@ -89,3 +89,7 @@ Neue reguläre Partien verwenden `tactics-v4`. Beim Ausspiel zählt der Alleinsp
 ## 0.9.9.11 (20.12.2026)
 
 Die Reizentscheidung nutzt nur die zehn Handkarten. Mit Kreuz-Bube können Spitzen hinzukommen, ohne ihn ist im ungünstigsten Skat nur eine Spitze sicher. `engine/bidding.php` berechnet die Grenze direkt. Der Reizvergleich in `engine/comparison.php` reizt zweimal mit demselben Geber und denselben Karten. Auch eingepasste Runden zählen zum Ziel. JSON enthält `bidding` mit den Ergebnissen für A und B, ohne Elo.
+
+## 0.9.9.12 (20.12.2026)
+
+`SkatTacticsV5` nutzt nur erlaubte eigene Karten, den aktuellen Stich und öffentliche Stiche. `SkatDefenceComparison` spielt jede geeignete Gebung mit gleicher Reizung und gleichem Skat zweimal. Beide Verteidiger wechseln gemeinsam. Der Alleinspieler und die bisherigen Vergleiche behalten ihre Taktiken. JSON enthält unter `defence` die Teamsiege, Augensummen und Paarstatistik. `passed` zählt eingepasste, `defence.skipped` andere ausgeschlossene Gebungen.

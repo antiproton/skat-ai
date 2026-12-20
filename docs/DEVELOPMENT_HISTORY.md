@@ -320,3 +320,11 @@ Nutzer-Screenshot vom 20.12.2026 mit 25 000 Paaren. Taktik 3 gewann 45,08 %, Tak
 ## 0.9.9.11 (20.12.2026)
 
 Eigentest unter Linux mit PHP 8.4.28. 18 Module, 29 Spielvarianten über HTTP und alle drei Trainingsmodi mit je 20 000 und 50 000 Runden bestanden. Die Referenz stimmte bei 7500 Blättern mit 0.9.9.10 überein. Laufende und neue Reizungen wurden bis zum Spielende geprüft. Chromium bestätigte beide Sprachen, Pause, Fortsetzen und JSON-Export. [Ergebnisse](BENCHMARK_HISTORY.md#09911-20122026). XAMPP und IONOS stehen aus.
+
+Nutzer-Screenshots vom 20.12.2026 mit je 10 000 Paaren. Im Strategievergleich gewann Taktik 3 insgesamt 42,37 %, Taktik 4 gewann 44,11 %. Im Reizvergleich stiegen die Punkte je Gebung von 1,52 auf 4,00 und die Alleinspielquote von 69,10 % auf 81,57 %.
+
+## 0.9.9.12 (20.12.2026)
+
+Eigentest unter Linux mit PHP 8.4.28. Ein Test erwartete für neue Partien noch das Ausspiel von Taktik 4. Er prüft jetzt beide Taktiken getrennt. Alle 18 Module und 29 Spielvarianten über HTTP bestanden. Alle vier Trainingsmodi liefen mit 20 000 und 50 000 Spielen bzw. Runden. Die bisherigen Vergleiche blieben bei gleichem Seed reproduzierbar. [Gegenspielvergleich](BENCHMARK_HISTORY.md#09912-20122026)
+
+Chromium bestätigte beide Sprachen, Pause, Fortsetzen und JSON-Export einschließlich früherer Serien. Nach Korrektur des Zahlenumbruchs blieb die Siegzahl auch bei 320 Pixeln in einer Zeile. XAMPP und IONOS stehen aus.

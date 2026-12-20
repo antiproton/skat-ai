@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
  * Letzte Bearbeitung:  20.12.2026
- * Version:             0.9.9.11
+ * Version:             0.9.9.12
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -91,6 +91,7 @@ $initial = json_encode(compact('token', 'revision', 'series', 'version'), JSON_T
                 <option value="series"><?= $t('Bot-Serie', 'Bot series') ?></option>
                 <option value="compare"><?= $t('Strategievergleich', 'Strategy comparison') ?></option>
                 <option value="bidding"><?= $t('Reizvergleich', 'Bidding comparison') ?></option>
+                <option value="defence"><?= $t('Gegenspielvergleich', 'Defence comparison') ?></option>
             </select>
             <label for="target" id="targetLabel"><?= $t('Spiele', 'Games') ?></label>
             <select id="target">
@@ -104,6 +105,8 @@ $initial = json_encode(compact('token', 'revision', 'series', 'version'), JSON_T
             <button id="toggle" hidden></button>
         </div>
         <p id="description"></p>
+        <p id="selectionNote" hidden><?= $t('Diese Auswahl gilt für die nächste Serie. Unten siehst du noch die bisherige Serie.',
+            'These settings apply to the next series. The results below are from the existing series.') ?></p>
         <noscript><?= $t('Bitte JavaScript aktivieren.', 'Please enable JavaScript.') ?></noscript>
     </header>
     <section>
@@ -147,13 +150,19 @@ $initial = json_encode(compact('token', 'revision', 'series', 'version'), JSON_T
         </div>
         <div id="comparison" hidden>
             <div class="line">
-                <h2><?= $t('Strategievergleich', 'Strategy comparison') ?></h2>
+                <h2 id="comparisonTitle"></h2>
                 <strong id="pairs"></strong>
             </div>
             <p id="opponents"></p>
             <table>
                 <thead>
-                    <tr>
+                    <tr id="defenceHead" hidden>
+                        <th><?= $t('Gegenspiel', 'Defence') ?></th>
+                        <th><?= $t('Ø Augen', 'Avg card points') ?></th>
+                        <th><?= $t('Siege', 'Wins') ?></th>
+                        <th><?= $t('Siegquote', 'Win rate') ?></th>
+                    </tr>
+                    <tr id="strategyHead">
                         <th><?= $t('Strategie', 'Strategy') ?></th>
                         <th><?= $t('Allein', 'Solo') ?></th>
                         <th><?= $t('Gegen', 'Defence') ?></th>
@@ -171,6 +180,7 @@ $initial = json_encode(compact('token', 'revision', 'series', 'version'), JSON_T
                 <strong id="verdict"></strong>
             </div>
             <p id="outcomes"></p>
+            <p id="excluded" hidden></p>
         </div>
         <div id="regular">
             <h2><?= $t('Ergebnisse', 'Results') ?></h2>

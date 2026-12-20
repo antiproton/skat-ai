@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  20.12.2026
- * Version:             0.9.9.11
+ * Version:             0.9.9.12
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -22,7 +22,7 @@ final class SkatBot {
     }
     // Ohne Alleinspieler hat die freie Simulation keine vorgegebenen Parteien.
     public static function playCard(
-        SkatGame $game, string $mode, ?int $solo, string $announcement, string $strategy = SkatTacticsV4::ID
+        SkatGame $game, string $mode, ?int $solo, string $announcement, string $strategy = SkatTacticsV5::ID
     ): string {
         $legal = $game->legalCards();
         if (count($legal) === 1) {
@@ -37,6 +37,7 @@ final class SkatBot {
                 SkatTacticsV2::ID => SkatTacticsV2::class,
                 SkatTacticsV3::ID => SkatTacticsV3::class,
                 SkatTacticsV4::ID => SkatTacticsV4::class,
+                SkatTacticsV5::ID => SkatTacticsV5::class,
                 default => throw new InvalidArgumentException('Unbekannte Spielstrategie'),
             };
             return $tactics::choose(
@@ -110,7 +111,7 @@ final class SkatBot {
         $result['botBiddingVersion'] = SkatBidding::CURRENT;
         if ($result['mode'] !== null) {
             $result['botPlayStrategy'] = $result['auction']['announcement'] === 'none'
-                ? SkatTacticsV4::ID : 'announcement-v1';
+                ? SkatTacticsV5::ID : 'announcement-v1';
         }
         return $result;
     }

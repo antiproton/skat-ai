@@ -362,3 +362,7 @@ Tactics 4 improves declarer play in suit games. The comparison with Tactics 3 sh
 ## 0.9.9.11 (20 December 2026)
 
 New suit hand evaluation, bidding comparison in training and `botBiddingVersion` in the game log. Auctions in progress retain their original strategy. [Update](../README.en.md#update-with-filezilla)
+
+## 0.9.9.12 (20 December 2026)
+
+Tactics 5 improves defence in suit games without additional announcements. Training adds a defence comparison. Games in progress retain their saved tactics. [Update](../README.en.md#update-with-filezilla)

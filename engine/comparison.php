@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
  * Letzte Bearbeitung:  20.12.2026
- * Version:             0.9.9.11
+ * Version:             0.9.9.12
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -69,11 +69,17 @@ final class SkatComparison
     {
         return [
             'strategies' => [$reference, SkatTacticsV4::ID],
-            'pairs' => 0,
             'seats' => [0, 0, 0],
             'solo' => 0,
             'soloWins' => [0, 0],
             'defenceWins' => [0, 0],
+        ] + self::outcomes();
+    }
+
+    public static function outcomes(): array
+    {
+        return [
+            'pairs' => 0,
             'onlyA' => 0,
             'onlyB' => 0,
             'both' => 0,
@@ -104,7 +110,7 @@ final class SkatComparison
                 $player = $game->turn();
                 // Zusatzansagen sind in beiden Spielen identisch. Nur B am Testplatz wechselt.
                 if ($announcement !== 'none' || ($candidate && $player === $seat)) {
-                    return SkatBot::playCard($game, $mode, $solo, $announcement);
+                    return SkatBot::playCard($game, $mode, $solo, $announcement, SkatTacticsV4::ID);
                 }
                 if ($reference !== self::V1 && $reference !== self::STANDARD) {
                     return SkatBot::playCard($game, $mode, $solo, $announcement, $reference);
@@ -124,15 +130,34 @@ final class SkatComparison
 
     public static function record(array &$stats, int $seat, bool $isSolo, bool $a, bool $b): void
     {
-        $n = ++$stats['pairs'];
         $stats['seats'][$seat]++;
         $stats['solo'] += (int) $isSolo;
         $role = $isSolo ? 'soloWins' : 'defenceWins';
         $stats[$role][0] += (int) $a;
         $stats[$role][1] += (int) $b;
+        self::recordOutcome($stats, $a, $b);
+    }
+
+    public static function recordOutcome(array &$stats, bool $a, bool $b): void
+    {
+        $n = ++$stats['pairs'];
         $stats[$a ? ($b ? 'both' : 'onlyA') : ($b ? 'onlyB' : 'neither')]++;
         $delta = 100 * ($stats['onlyB'] - $stats['onlyA']) / $n;
         $stats['differencePP'] = $delta;
+    }
+
+    // Bestehende Vergleiche behalten Taktik 4 auch bei einem neuen Standardbot.
+    public static function play(array $prepared, string $defence = SkatTacticsV4::ID): array
+    {
+        $solo = $prepared['auction']['declarer'];
+        if ($solo === null) {
+            return SkatBot::playAuction($prepared);
+        }
+        $mode = $prepared['mode'];
+        $announcement = $prepared['auction']['announcement'];
+        return SkatBot::playAuction($prepared, static fn(SkatGame $game): string => SkatBot::playCard(
+            $game, $mode, $solo, $announcement, $game->turn() === $solo ? SkatTacticsV4::ID : $defence
+        ));
     }
 
     // Hoeffding für die Differenz pro unabhängiger Gebung (-1, 0, +1).
@@ -175,7 +200,7 @@ final class SkatBiddingComparison
         $a = SkatBot::prepareRatedAuction($dealer, $deal, $ratings);
         $ratings[$seat] = SkatBidding::evaluate($deal['hands'][$seat]);
         $b = SkatBot::prepareRatedAuction($dealer, $deal, $ratings);
-        return [SkatBot::playAuction($a), SkatBot::playAuction($b)];
+        return [SkatComparison::play($a), SkatComparison::play($b)];
     }
 
     public static function record(array &$stats, int $seat, array $results): void
@@ -202,5 +227,51 @@ final class SkatBiddingComparison
         $stats['higherA'] += (int) ($points[0] > $points[1]);
         $stats['higherB'] += (int) ($points[1] > $points[0]);
         $stats['difference'] = ($stats['score'][1] - $stats['score'][0]) / $n;
+    }
+}
+
+// Beide Gegenspieler wechseln gemeinsam. Jeder Teamerfolg zählt nur einmal.
+final class SkatDefenceComparison
+{
+    public static function start(): array
+    {
+        return [
+            'strategies' => [SkatTacticsV4::ID, SkatTacticsV5::ID],
+            'declarerStrategy' => SkatTacticsV4::ID,
+            'skipped' => 0,
+            'contracts' => array_fill_keys(SkatCards::SUITS, 0),
+            'wins' => [0, 0],
+            'eyes' => [0, 0],
+        ] + SkatComparison::outcomes();
+    }
+
+    public static function accepts(array $prepared): bool
+    {
+        return in_array($prepared['mode'], SkatCards::SUITS, true)
+            && $prepared['auction']['announcement'] === 'none';
+    }
+
+    public static function pair(array $prepared): array
+    {
+        if (!self::accepts($prepared)) {
+            throw new InvalidArgumentException('Nur Farbspiele ohne Zusatzansage vergleichen.');
+        }
+        return [
+            SkatComparison::play($prepared, SkatTacticsV4::ID),
+            SkatComparison::play($prepared, SkatTacticsV5::ID),
+        ];
+    }
+
+    public static function record(array &$stats, array $results): void
+    {
+        $stats['contracts'][$results[0]['mode']]++;
+        $wins = [];
+        foreach ($results as $i => $result) {
+            $settlement = $result['auction']['settlement'];
+            $wins[$i] = !$settlement['won'];
+            $stats['wins'][$i] += (int) $wins[$i];
+            $stats['eyes'][$i] += $settlement['opponentEyes'];
+        }
+        SkatComparison::recordOutcome($stats, $wins[0], $wins[1]);
     }
 }

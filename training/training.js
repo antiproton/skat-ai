@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
  * Letzte Bearbeitung:  20.12.2026
- * Version:             0.9.9.11
+ * Version:             0.9.9.12
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -20,6 +20,12 @@ let running = false;
 let pausing = false;
 let failed = false;
 
+function seriesMode(series) {
+    if (series.defence) return 'defence';
+    if (series.bidding) return 'bidding';
+    return series.comparison ? 'compare' : 'series';
+}
+
 function describe() {
     const pairs = format(Number(element('target').value) / 2);
     const bidding = element('mode').value === 'bidding';
@@ -28,6 +34,13 @@ function describe() {
         element('description').textContent = t(
             'Jede der ' + pairs + ' Verteilungen wird zweimal gereizt. Auch eingepasste Runden zählen.',
             'Each of the ' + pairs + ' deals is auctioned twice. Passed-out rounds count too.'
+        );
+        return;
+    }
+    if (element('mode').value === 'defence') {
+        element('description').textContent = t(
+            'Die Bots spielen ' + pairs + ' Farbspiele ohne Zusatzansage jeweils zweimal. Nur die beiden Gegenspieler wechseln ihre Taktik.',
+            'The bots play ' + pairs + ' suit games without additional announcements twice each. Only the two defenders change tactics.'
         );
         return;
     }
@@ -74,11 +87,27 @@ function renderBidding(stats) {
     ].join(' · ') : '';
 }
 
-function renderComparison(stats) {
-    const n = stats?.pairs ?? 0;
-    element('pairs').textContent = format(n) + t(' Paare', ' pairs');
-    const body = element('rates');
-    body.replaceChildren();
+function renderDefence(stats, body, n) {
+    element('opponents').textContent = t(
+        'Beide Gegenspieler wechseln von Taktik 4 zu Taktik 5. Karten und Reizung bleiben gleich. Der Alleinspieler nutzt immer Taktik 4.',
+        'Both defenders switch from Tactics 4 to Tactics 5. Cards and bidding stay the same. The declarer always uses Tactics 4.'
+    );
+    const names = [t('A · Taktik 4', 'A · Tactics 4'), t('B · Taktik 5', 'B · Tactics 5')];
+    for (const [i, name] of names.entries()) {
+        const row = body.insertRow();
+        row.insertCell().textContent = name;
+        row.insertCell().textContent = n ? format(stats.eyes[i] / n, 2) : '–';
+        row.insertCell().textContent = n ? format(stats.wins[i]) : '–';
+        row.insertCell().textContent = n ? format(100 * stats.wins[i] / n, 2) + ' %' : '–';
+    }
+    const skipped = format(stats?.skipped ?? 0);
+    element('excluded').textContent = t(
+        'Jeder Teamsieg zählt einmal. Wegen Grand, Null oder Zusatzansagen wurden ' + skipped + ' Gebungen übersprungen.',
+        'Each team win counts once. The comparison skipped ' + skipped + ' deals with Grand, Null or additional announcements.'
+    );
+}
+
+function renderStrategies(stats, body, n) {
     const rate = (wins, total) => total ? format(100 * wins / total, 2) + ' %' : '–';
     // Frühere Berichte behalten die damaligen Bezeichnungen.
     const candidate = stats?.strategies?.[1];
@@ -109,6 +138,22 @@ function renderComparison(stats) {
         showRole(row, solo, stats?.solo);
         showRole(row, defence, n - (stats?.solo ?? 0));
         row.insertCell().textContent = rate(solo + defence, n);
+    }
+}
+
+function renderComparison(stats, defence) {
+    const n = stats?.pairs ?? 0;
+    element('comparisonTitle').textContent = defence ? t('Gegenspielvergleich', 'Defence comparison')
+        : t('Strategievergleich', 'Strategy comparison');
+    element('pairs').textContent = format(n) + t(' Paare', ' pairs');
+    element('strategyHead').hidden = defence;
+    element('defenceHead').hidden = element('excluded').hidden = !defence;
+    const body = element('rates');
+    body.replaceChildren();
+    if (defence) {
+        renderDefence(stats, body, n);
+    } else {
+        renderStrategies(stats, body, n);
     }
     const signed = value => (value > 0 ? '+' : '') + format(value, 2);
     const unit = t(' Prozentpunkte', ' percentage points');
@@ -164,19 +209,23 @@ function render() {
     element('reload').hidden = !failed;
 
     element('mode').disabled = running || failed;
-    const compare = s ? Boolean(s.comparison) : element('mode').value === 'compare';
-    const bidding = s ? Boolean(s.bidding) : element('mode').value === 'bidding';
+    const selection = element('mode').value;
+    const mode = s ? seriesMode(s) : selection;
+    element('selectionNote').hidden = !s || (selection === mode && Number(element('target').value) === target);
+    const compare = mode === 'compare';
+    const defence = mode === 'defence';
+    const bidding = mode === 'bidding';
     element('playedLabel').textContent = bidding ? t('Reizungen', 'Auctions') : t('Gewertet', 'Rated');
     element('speedLabel').textContent = bidding ? t('Runden/s', 'Rounds/s') : t('Spiele/s', 'Games/s');
     element('bidding').hidden = !bidding;
-    element('comparison').hidden = !compare;
-    element('regular').hidden = compare || bidding;
+    element('comparison').hidden = !compare && !defence;
+    element('regular').hidden = compare || bidding || defence;
     if (bidding) {
         renderBidding(s?.bidding);
         return;
     }
-    if (compare) {
-        renderComparison(s?.comparison);
+    if (compare || defence) {
+        renderComparison(defence ? s?.defence : s?.comparison, defence);
         return;
     }
     const body = element('seats');
@@ -209,6 +258,11 @@ async function request(action) {
 async function run(fresh) {
     if (running || failed) return;
     if (fresh && state.series && !confirm(t('Bisherige Serie ersetzen?', 'Replace the current series?'))) return;
+    if (!fresh) {
+        element('mode').value = seriesMode(state.series);
+        element('target').value = state.series.target;
+        describe();
+    }
     running = true;
     render();
     try {
@@ -248,7 +302,7 @@ element('target').onchange = element('mode').onchange = () => {
     render();
 };
 if (state.series) {
-    element('mode').value = state.series.bidding ? 'bidding' : state.series.comparison ? 'compare' : 'series';
+    element('mode').value = seriesMode(state.series);
 }
 describe();
 render();
