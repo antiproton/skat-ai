@@ -358,3 +358,7 @@ New series and the CLI comparison default to 20,000 games. The 50,000 option rem
 ## 0.9.9.10 (20 December 2026)
 
 Tactics 4 improves declarer play in suit games. The comparison with Tactics 3 shows win rates by role and overall. [Update](../README.en.md#update-with-filezilla)
+
+## 0.9.9.11 (20 December 2026)
+
+New suit hand evaluation, bidding comparison in training and `botBiddingVersion` in the game log. Auctions in progress retain their original strategy. [Update](../README.en.md#update-with-filezilla)

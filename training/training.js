@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
  * Letzte Bearbeitung:  20.12.2026
- * Version:             0.9.9.10
+ * Version:             0.9.9.11
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -22,11 +22,56 @@ let failed = false;
 
 function describe() {
     const pairs = format(Number(element('target').value) / 2);
+    const bidding = element('mode').value === 'bidding';
+    element('targetLabel').textContent = bidding ? t('Runden', 'Rounds') : t('Spiele', 'Games');
+    if (bidding) {
+        element('description').textContent = t(
+            'Jede der ' + pairs + ' Verteilungen wird zweimal gereizt. Auch eingepasste Runden zählen.',
+            'Each of the ' + pairs + ' deals is auctioned twice. Passed-out rounds count too.'
+        );
+        return;
+    }
     element('description').textContent = element('mode').value === 'compare'
         ? t('Die Bots spielen jede der ' + pairs + ' Verteilungen zweimal. Nur am Testplatz wechselt die Strategie.',
             'The bots play each of the ' + pairs + ' deals twice. Only the test seat changes strategy.')
         : t('Drei Bots mit festen Strategien. Jede Serie startet bei 1000 Elo. Die Datenbank bleibt unverändert.',
             'Three bots with fixed strategies. Each series starts at 1000 Elo. Database ratings stay unchanged.');
+}
+
+function showRole(row, wins, total) {
+    const cell = row.insertCell();
+    cell.textContent = total ? format(100 * wins / total, 2) + ' %' : '–';
+    if (total) {
+        const count = document.createElement('span');
+        count.textContent = format(wins) + '/' + format(total);
+        cell.append(count);
+    }
+}
+
+function renderBidding(stats) {
+    const n = stats?.pairs ?? 0;
+    element('bidPairs').textContent = format(n) + t(' Paare', ' pairs');
+    const body = element('bidRates');
+    body.replaceChildren();
+    for (const [i, label] of ['A', 'B'].entries()) {
+        const row = body.insertRow();
+        const name = row.insertCell();
+        name.textContent = label;
+        const number = document.createElement('span');
+        number.textContent = stats?.strategies[i] ?? element('bidding').dataset[i ? 'current' : 'previous'];
+        name.append(number);
+        showRole(row, stats?.soloWins[i], stats?.solo[i]);
+        row.insertCell().textContent = n ? format(stats.score[i]) : '–';
+        row.insertCell().textContent = n ? format(stats.pointsPerDeal[i], 2) : '–';
+    }
+    element('bidDelta').textContent = n ? (stats.difference > 0 ? '+' : '') + format(stats.difference, 2)
+        + t(' Punkte je Gebung', ' points per deal') : '–';
+    const counts = values => 'A ' + format(values[0]) + ' / B ' + format(values[1]);
+    element('bidDetails').textContent = n ? [
+        t('Siege insgesamt ', 'Total wins ') + counts(stats.soloWins.map((wins, i) => wins + stats.defenceWins[i])),
+        t('Eingepasst ', 'Passed out ') + counts(stats.passed),
+        t('Überreizt ', 'Overbid ') + counts(stats.overbids)
+    ].join(' · ') : '';
 }
 
 function renderComparison(stats) {
@@ -35,15 +80,6 @@ function renderComparison(stats) {
     const body = element('rates');
     body.replaceChildren();
     const rate = (wins, total) => total ? format(100 * wins / total, 2) + ' %' : '–';
-    const showRole = (row, wins, total) => {
-        const cell = row.insertCell();
-        cell.textContent = rate(wins, total);
-        if (total) {
-            const count = document.createElement('span');
-            count.textContent = format(wins) + '/' + format(total);
-            cell.append(count);
-        }
-    };
     // Frühere Berichte behalten die damaligen Bezeichnungen.
     const candidate = stats?.strategies?.[1];
     let names = [t('A · Taktik 3', 'A · Tactics 3'), t('B · Taktik 4', 'B · Tactics 4')];
@@ -129,8 +165,16 @@ function render() {
 
     element('mode').disabled = running || failed;
     const compare = s ? Boolean(s.comparison) : element('mode').value === 'compare';
+    const bidding = s ? Boolean(s.bidding) : element('mode').value === 'bidding';
+    element('playedLabel').textContent = bidding ? t('Reizungen', 'Auctions') : t('Gewertet', 'Rated');
+    element('speedLabel').textContent = bidding ? t('Runden/s', 'Rounds/s') : t('Spiele/s', 'Games/s');
+    element('bidding').hidden = !bidding;
     element('comparison').hidden = !compare;
-    element('regular').hidden = compare;
+    element('regular').hidden = compare || bidding;
+    if (bidding) {
+        renderBidding(s?.bidding);
+        return;
+    }
     if (compare) {
         renderComparison(s?.comparison);
         return;
@@ -204,7 +248,7 @@ element('target').onchange = element('mode').onchange = () => {
     render();
 };
 if (state.series) {
-    element('mode').value = state.series.comparison ? 'compare' : 'series';
+    element('mode').value = state.series.bidding ? 'bidding' : state.series.comparison ? 'compare' : 'series';
 }
 describe();
 render();

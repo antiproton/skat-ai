@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
  * Letzte Bearbeitung:  20.12.2026
- * Version:             0.9.9.10
+ * Version:             0.9.9.11
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -18,7 +18,12 @@ require_once __DIR__ . '/../engine/training.php';
 // Der Testplatz wechselt wie im Webtraining. Eigener Seed für die Abschlussmessung.
 $reference = SkatTacticsV3::ID;
 $games = SkatTraining::DEFAULT_GAMES;
+$bidding = false;
 foreach (array_slice($argv, 1) as $option) {
+    if ($option === '--bidding') {
+        $bidding = true;
+        continue;
+    }
     if (str_starts_with($option, '--games=')) {
         $size = substr($option, strlen('--games='));
         if (!in_array($size, array_map('strval', SkatTraining::SIZES), true)) {
@@ -31,8 +36,21 @@ foreach (array_slice($argv, 1) as $option) {
         '--v2' => SkatTacticsV2::ID,
         '--v1' => SkatComparison::V1,
         '--standard' => SkatComparison::STANDARD,
-        default => throw new InvalidArgumentException('Erlaubt sind --v2, --v1, --standard oder --games=Anzahl'),
+        default => throw new InvalidArgumentException('Erlaubt sind --bidding, --v2, --v1, --standard oder --games=Anzahl'),
     };
+}
+if ($bidding) {
+    if ($reference !== SkatTacticsV3::ID) {
+        throw new InvalidArgumentException('Der Reizvergleich nutzt eine feste Ausspieltaktik.');
+    }
+    $seed = 11201226;
+    mt_srand($seed);
+    $series = SkatTraining::startMode($games, (require __DIR__ . '/../config.php')['version'], 'bidding');
+    while ($series['played'] < $games) {
+        $series = SkatTraining::advance($series);
+    }
+    echo json_encode(['seed' => $seed, 'php' => PHP_VERSION] + $series, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT), PHP_EOL;
+    exit;
 }
 // Dieselbe Verteilung wird genau einmal pro Strategie gespielt.
 $targetPairs = intdiv($games, 2);

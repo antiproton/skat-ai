@@ -104,3 +104,22 @@ Unrounded rates give a gain of 5.32 percentage points as declarer and 1.784 over
 & C:\xampp\php83\php.exe tests\strategy_benchmark.php
 & C:\xampp\php83\php.exe tests\strategy_benchmark.php --games=50000
 ```
+
+## 0.9.9.11 (20 December 2026)
+
+Bidding comparison on Linux, PHP 8.4.28, seed 11201226. Only the rotating test seat changes its bidding in B. The other two bots bid like A. All use Tactics 4. Defence and passed-out deals each score zero points for the test seat.
+
+| 25,000 deals, 50,000 rounds | A · 0.9.9.10 | B · 0.9.9.11 |
+|---|---:|---:|
+| Declarer wins | 5,819 / 8,339 (69.78%) | 4,923 / 6,054 (81.32%) |
+| Wins across both roles | 10,838 | 10,595 |
+| Passed out / overbid | 68 / 0 | 164 / 0 |
+| Score | 40,480 | 98,084 |
+| Points per deal | 1.62 | 3.92 |
+
+B earned an extra 2.30 points per deal despite winning fewer games. In the first 20,000 rounds the gain was 2.28 points (1.52 → 3.80). Declarer win rates reflect different hand selection. The browser shuffles anew.
+
+```powershell
+& C:\xampp\php83\php.exe tests\strategy_benchmark.php --bidding
+& C:\xampp\php83\php.exe tests\strategy_benchmark.php --bidding --games=50000
+```

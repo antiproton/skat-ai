@@ -314,3 +314,9 @@ Tested on Linux with PHP 8.4.28. All 18 modules and 20,000 games per training mo
 Development tests on Linux with PHP 8.4.28. After completing missing trick data in one test, all 18 modules and 29 game variants over HTTP passed. Tactics 3 matched 0.9.9.9 across 45,000 moves. Both training modes ran with 20,000 and 50,000 games each. The [strategy comparison](BENCHMARK_HISTORY.en.md#09910-20-december-2026) gave identical results in training and the CLI.
 
 Chromium covered German and English, win rates by role, pause, resume and JSON export for old and new series. XAMPP and IONOS checks are pending.
+
+User screenshot of 25,000 pairs on 20 December 2026. Tactics 3 won 45.08% and Tactics 4 won 46.69%. The additional 403 wins were all as declarer.
+
+## 0.9.9.11 (20 December 2026)
+
+Development tests on Linux with PHP 8.4.28 passed 18 modules, 29 game variants over HTTP and all three training modes at 20,000 and 50,000 rounds each. The reference matched 0.9.9.10 on 7,500 hands. Both existing and new auctions were checked through the end of play. Chromium covered both languages, pause, resume and JSON export. [Results](BENCHMARK_HISTORY.en.md#09911-20-december-2026). XAMPP and IONOS checks are pending.

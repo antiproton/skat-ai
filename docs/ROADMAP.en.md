@@ -12,6 +12,7 @@
 - **0.9.9.8** improves defence in suit games. Training compares Tactics 2 and 3.
 - **0.9.9.9** defaults to 20,000 games in training and the CLI comparison.
 - **0.9.9.10** adjusts trump play for declarers in suit games and shows win rates by role.
+- **0.9.9.11** evaluates suit games before bidding and compares bidding strategies by points per deal.
 
 ## Original plan and intermediate milestones
 

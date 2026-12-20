@@ -45,3 +45,7 @@ In den Probespielen half es, hohe Farbkarten früh auszuspielen. Pauschales Hoch
 ## 0.9.9.10 (20.12.2026)
 
 In 8848 Farbspielen zur Auswahl der Strategie half es, beim Trumpfziehen wenige Augen anzubieten und die Trumpfvollen zum Stechen aufzuheben. Die [Abschlussmessung](BENCHMARK_HISTORY.md#09910-20122026) nutzt einen anderen Seed. Die Ergebnisse gelten für die getesteten Bots.
+
+## 0.9.9.11 (20.12.2026)
+
+Aus 25 000 simulierten Verteilungen und weiteren Probeläufen wurden die Gewichte und Grenzwerte für normale Farbspiele abgeleitet. Unter 74 Bewertungspunkten passt der Bot, bei 74–79 reizt er höchstens 20. Ab 80 gilt die sichere Reizgrenze. Strengere Varianten führten zu häufigem Einpassen. Die [Abschlussmessung](BENCHMARK_HISTORY.md#09911-20122026) nutzt einen eigenen Seed.

@@ -1,4 +1,4 @@
-# Testing Web Skat AI 0.9.9.10 on IONOS
+# Testing Web Skat AI 0.9.9.11 on IONOS
 
 [Deutsch](IONOS_TEST.md) · **English**
 
@@ -39,4 +39,4 @@ Alternatively, run these commands via SSH from the test folder with private sett
 
 Enable persistent game writes on the test installation only after verifying limits and database selection. When finished, set `enable_ionos_tests` back to `false`. Keep directory protection enabled.
 
-For the 0.9.9.10 update, follow the [FileZilla file list](../README.en.md#update-with-filezilla). With tests enabled, check the 20,000-game default under `training/`, run a short 100-game strategy comparison and export JSON. No SQL changes. Check for `tactics-v3` and `tactics-v4` under `comparison.strategies`.
+For the 0.9.9.11 update, follow the [FileZilla file list](../README.en.md#update-with-filezilla). With tests enabled, check the 20,000 default under `training/`. Run a 100-round bidding comparison and export JSON. Check `bidding.pairs` for 50 and `bidding.strategies` for 0.9.9.10 and 0.9.9.11. No SQL changes.

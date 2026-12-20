@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
  * Letzte Bearbeitung:  20.12.2026
- * Version:             0.9.9.10
+ * Version:             0.9.9.11
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -40,9 +40,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     $action = $_POST['action'] ?? '';
     $mode = $_POST['mode'] ?? 'series';
-    if ($action === 'start' && in_array($mode, ['series', 'compare'], true)
+    if ($action === 'start' && in_array($mode, SkatTraining::MODES, true)
         && in_array($_POST['target'] ?? null, array_map('strval', SkatTraining::SIZES), true)) {
-        $series = SkatTraining::start((int) $_POST['target'], $version, $mode === 'compare');
+        $series = SkatTraining::startMode((int) $_POST['target'], $version, $mode);
     } elseif ($action === 'next' && $series !== null && $series['version'] === $version
         && $series['played'] < $series['target']) {
         $series = SkatTraining::advance($series);
@@ -90,8 +90,9 @@ $initial = json_encode(compact('token', 'revision', 'series', 'version'), JSON_T
             <select id="mode">
                 <option value="series"><?= $t('Bot-Serie', 'Bot series') ?></option>
                 <option value="compare"><?= $t('Strategievergleich', 'Strategy comparison') ?></option>
+                <option value="bidding"><?= $t('Reizvergleich', 'Bidding comparison') ?></option>
             </select>
-            <label for="target"><?= $t('Spiele', 'Games') ?></label>
+            <label for="target" id="targetLabel"><?= $t('Spiele', 'Games') ?></label>
             <select id="target">
                 <?php foreach (SkatTraining::SIZES as $size): ?>
                 <option value="<?= $size ?>"<?= $size === $selectedSize ? ' selected' : '' ?>>
@@ -109,13 +110,41 @@ $initial = json_encode(compact('token', 'revision', 'series', 'version'), JSON_T
         <div class="line"><strong id="status" role="status"></strong><strong id="count"></strong></div>
         <progress value="0" max="100" aria-label="<?= $t('Fortschritt', 'Progress') ?>"></progress>
         <dl>
-            <div><dt><?= $t('Gewertet', 'Rated') ?></dt><dd id="played"></dd></div>
+            <div><dt id="playedLabel"><?= $t('Gewertet', 'Rated') ?></dt><dd id="played"></dd></div>
             <div><dt><?= $t('Eingepasst', 'Passed out') ?></dt><dd id="passed"></dd></div>
             <div><dt><?= $t('Rechenzeit', 'Compute time') ?></dt><dd id="time"></dd></div>
-            <div><dt><?= $t('Spiele/s', 'Games/s') ?></dt><dd id="speed"></dd></div>
+            <div><dt id="speedLabel"><?= $t('Spiele/s', 'Games/s') ?></dt><dd id="speed"></dd></div>
         </dl>
     </section>
     <section>
+        <div id="bidding" data-previous="<?= SkatBidding::PREVIOUS ?>" data-current="<?= SkatBidding::CURRENT ?>" hidden>
+            <div class="line">
+                <h2><?= $t('Reizvergleich', 'Bidding comparison') ?></h2>
+                <strong id="bidPairs"></strong>
+            </div>
+            <p><?= $t('Am wechselnden Testplatz reizt A wie bisher und B mit der neuen Blattbewertung. Die beiden anderen Bots reizen wie A. Alle spielen mit Taktik 4.',
+                'At the rotating test seat, A uses the previous bidding strategy and B the new hand evaluation. The other bots bid like A. All use Tactics 4 for card play.') ?></p>
+            <table>
+                <thead>
+                    <tr>
+                        <th><?= $t('Reizung', 'Bidding') ?></th>
+                        <th><?= $t('Alleinsiege', 'Solo wins') ?></th>
+                        <th><?= $t('Punkte', 'Score') ?></th>
+                        <th><?= $t('Ø je Gebung', 'Avg per deal') ?></th>
+                    </tr>
+                </thead>
+                <tbody id="bidRates"></tbody>
+            </table>
+            <div class="estimate">
+                <div class="line">
+                    <strong><?= $t('Differenz B − A', 'Difference B − A') ?></strong>
+                    <strong id="bidDelta"></strong>
+                </div>
+                <p><?= $t('Jede Gebung zählt. Der Testplatz erhält die abgerechneten Spielpunkte als Alleinspieler und null Punkte im Gegenspiel oder beim Einpassen.',
+                    'Every deal counts. The test seat earns the settled score as declarer and zero points in defence or on a passed-out deal.') ?></p>
+            </div>
+            <p id="bidDetails"></p>
+        </div>
         <div id="comparison" hidden>
             <div class="line">
                 <h2><?= $t('Strategievergleich', 'Strategy comparison') ?></h2>

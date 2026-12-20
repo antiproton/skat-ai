@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  20.12.2026
- * Version:             0.9.9.10
+ * Version:             0.9.9.11
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -107,6 +107,7 @@ final class SkatBot {
     public static function auctionGame(int $dealer = 2, ?array $deal = null): array
     {
         $result = self::playAuction(self::prepareAuction($dealer, $deal ?? SkatCards::deal()));
+        $result['botBiddingVersion'] = SkatBidding::CURRENT;
         if ($result['mode'] !== null) {
             $result['botPlayStrategy'] = $result['auction']['announcement'] === 'none'
                 ? SkatTacticsV4::ID : 'announcement-v1';
@@ -114,10 +115,16 @@ final class SkatBot {
         return $result;
     }
 
-    // Beide Vergleichspartien übernehmen dieselbe Reizung und denselben gedrückten Skat.
+    // Der Strategievergleich übernimmt dieselbe Reizung und denselben gedrückten Skat.
     public static function prepareAuction(int $dealer, array $deal): array
     {
         $ratings = array_map([SkatBidding::class, 'evaluate'], $deal['hands']);
+        return self::prepareRatedAuction($dealer, $deal, $ratings);
+    }
+
+    // Beim Reizvergleich ändert sich nur die Blattbewertung am Testplatz.
+    public static function prepareRatedAuction(int $dealer, array $deal, array $ratings): array
+    {
         $auction = SkatAuction::run(array_column($ratings, 'limit'), $dealer);
         $winner = $auction['declarer'];
         if ($winner === null) {

@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
- * Letzte Bearbeitung:  19.12.2026
- * Version:             0.9.9.3
+ * Letzte Bearbeitung:  20.12.2026
+ * Version:             0.9.9.11
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -14,63 +14,78 @@ require_once __DIR__ . '/settlement.php';
 
 final class SkatBidding
 {
-    // Konservative Startheuristik ohne Kenntnis fremder Karten.
-    public static function evaluate(array $hand): array
+    public const PREVIOUS = '0.9.9.10';
+    public const CURRENT = '0.9.9.11';
+
+    // Die Referenz bildet das Reizen bis einschließlich 0.9.9.10 ab.
+    public static function evaluate(array $hand, bool $previous = false): array
     {
         if (count($hand) !== 10) {
             throw new InvalidArgumentException('Zehn Handkarten erforderlich');
         }
+        $ranks = array_count_values(array_column($hand, 'rank'));
+        $aces = $ranks['A'] ?? 0;
+        $jacks = $ranks['J'] ?? 0;
+        $suits = array_fill_keys(SkatCards::SUITS, []);
+        $jackBonus = 0;
+        foreach ($hand as $card) {
+            if ($card['rank'] === 'J') {
+                $jackBonus += self::JACK_BONUS[$card['suit']];
+            } else {
+                $suits[$card['suit']][$card['rank']] = true;
+            }
+        }
 
         $best = ['mode' => null, 'limit' => 0, 'strength' => 0];
-        $bases = ['C' => 12, 'S' => 11, 'H' => 10, 'D' => 9, 'grand' => 24];
-
-        foreach ($bases as $mode => $base) {
-            $trumps = 0;
-            $aces = 0;
-            $jacks = 0;
-
-            foreach ($hand as $card) {
-                if (SkatRules::isTrump($card, $mode)) {
-                    $trumps++;
-                }
-                if ($card['rank'] === 'A') {
-                    $aces++;
-                }
-                if ($card['rank'] === 'J') {
-                    $jacks++;
-                }
-            }
-
+        $candidate = null;
+        $quality = 0;
+        foreach (['C', 'S', 'H', 'D', 'grand'] as $mode) {
+            $trumps = $jacks + count($suits[$mode] ?? []);
             $strength = 3 * $trumps + 2 * $aces + $jacks;
             $eligible = $mode === 'grand'
                 ? $jacks >= 3 && $aces >= 3
                 : ($trumps >= 5 || ($trumps >= 4 && $aces >= 2)) && $strength >= 16;
-
             if (!$eligible) {
                 continue;
             }
+
             $announcement = self::strongHand($hand, $mode, $trumps, $jacks, $aces);
             $playHand = $announcement !== 'none' || $strength >= 34;
-            // Ein starker Grand soll nicht von einer bloß langen Farbe verdrängt werden.
-            if ($strength > $best['strength'] || ($mode === 'grand' && $announcement !== 'none')) {
-                // Unbekannter Skat: niedrigsten möglichen Grundspielwert bestimmen.
-                $known = array_column($hand, 'id');
-                $unknown = array_values(array_filter(SkatCards::createDeck(),
-                    static fn(array $card): bool => !in_array($card['id'], $known, true)));
-                $minimum = PHP_INT_MAX;
-                for ($i = 0; $i < count($unknown) - 1; $i++) {
-                    for ($j = $i + 1; $j < count($unknown); $j++) {
-                        $value = SkatGameValue::calculate(array_merge($hand, [$unknown[$i], $unknown[$j]]), $mode);
-                        $minimum = min($minimum, $value['value']);
-                    }
-                }
-                $estimate = SkatSettlement::details($hand, $mode, $playHand, $announcement);
-                // Unbekannte Spitzen im Skat bleiben im Minimum berücksichtigt.
-                $minimum += $estimate['value'] - SkatGameValue::calculate($hand, $mode)['value'];
-                $best = ['mode' => $mode, 'limit' => $minimum, 'strength' => $strength,
-                    'hand' => $playHand, 'announcement' => $announcement,
-                    'estimatedValue' => $estimate['value']];
+            $estimate = SkatSettlement::details($hand, $mode, $playHand, $announcement);
+            // Mit Kreuz-Bube können Spitzen nur hinzukommen. Ohne ihn kann der
+            // unbekannte Skat die Zahl der Spitzen bis auf eine verkürzen.
+            $minimum = $estimate['value'];
+            if (!$estimate['with']) {
+                $minimum -= ($estimate['matadors'] - 1) * $estimate['base'];
             }
+            $rating = [
+                'mode' => $mode,
+                'limit' => $minimum,
+                'strength' => $strength,
+                'hand' => $playHand,
+                'announcement' => $announcement,
+                'estimatedValue' => $estimate['value'],
+            ];
+            if ($strength > $best['strength'] || ($mode === 'grand' && $announcement !== 'none')) {
+                $best = $rating;
+            }
+            if (!$previous && $mode !== 'grand' && !$playHand) {
+                $value = self::suitQuality($suits, $mode, $trumps, $jackBonus);
+                if ($value > $quality) {
+                    $candidate = $rating;
+                    $quality = $value;
+                }
+            }
+        }
+        // Die bisherige Auswahl für Handspiele, Grand und Null bleibt erhalten.
+        if ($candidate !== null && $best['mode'] !== 'grand' && !$best['hand']) {
+            if ($quality < self::MINIMUM) {
+                return ['mode' => null, 'limit' => 0, 'strength' => 0];
+            }
+            if ($quality < self::FULL_BID) {
+                $candidate['limit'] = min($candidate['limit'], self::LOW_LIMIT);
+            }
+            return $candidate;
         }
 
         // Null nur bei fehlender geeigneter Farb- oder Grandoption.
@@ -86,6 +101,31 @@ final class SkatBidding
             }
         }
         return $best;
+    }
+
+    // Gewichte für die Blattauswahl, unabhängig von den Spielwerten der Abrechnung.
+    private const JACK_BONUS = ['C' => 8, 'S' => 6, 'H' => 4, 'D' => 3];
+    private const MINIMUM = 74;
+    private const FULL_BID = 80;
+    private const LOW_LIMIT = 20;
+
+    private static function suitQuality(array $suits, string $mode, int $trumps, int $jackBonus): int
+    {
+        $value = 9 * $trumps + $jackBonus;
+        foreach ($suits as $suit => $cards) {
+            if ($suit === $mode) {
+                $value += 8 * (int) isset($cards['A']) + 7 * (int) isset($cards['10']);
+                continue;
+            }
+            // Nebenasse bringen Stiche, kurze Farben erleichtern das Freispielen.
+            $value += isset($cards['A']) ? 16 : (isset($cards['10']) ? 6 : 0);
+            $value += match (count($cards)) {
+                0 => 6,
+                1 => 3,
+                default => 0,
+            };
+        }
+        return $value;
     }
 
     // Nach dem Drücken kann ein vorher unsicheres Nullspiel offen spielbar sein.

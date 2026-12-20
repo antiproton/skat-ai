@@ -358,3 +358,7 @@ Neue Serien und der CLI-Vergleich verwenden standardmäßig 20 000 Spiele. 50 00
 ## 0.9.9.10 (20.12.2026)
 
 Taktik 4 verbessert das Alleinspiel in Farbspielen. Der Vergleich mit Taktik 3 zeigt Siegquoten je Rolle und insgesamt. [Update](../README.md#update-mit-filezilla)
+
+## 0.9.9.11 (20.12.2026)
+
+Neue Blattbewertung für Farbspiele, Reizvergleich im Training und Kennung `botBiddingVersion` im Protokoll. Laufende Reizungen behalten ihre bisherige Strategie. [Update](../README.md#update-mit-filezilla)

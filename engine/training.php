@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
- * Letzte Bearbeitung:  19.12.2026
- * Version:             0.9.9.9
+ * Letzte Bearbeitung:  20.12.2026
+ * Version:             0.9.9.11
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -17,28 +17,42 @@ final class SkatTraining
     public const DEFAULT_GAMES = 20000;
     public const SIZES = [100, 1000, 10000, self::DEFAULT_GAMES, 50000];
     public const BATCH = 50;
+    public const MODES = ['series', 'compare', 'bidding'];
 
     public static function start(int $target, string $version, bool $compare = false): array
     {
+        return self::startMode($target, $version, $compare ? 'compare' : 'series');
+    }
+
+    public static function startMode(int $target, string $version, string $mode): array
+    {
+        if (!in_array($mode, self::MODES, true)) {
+            throw new InvalidArgumentException('Ungültiger Trainingsmodus.');
+        }
         if (!in_array($target, self::SIZES, true)) {
             throw new InvalidArgumentException('Ungültige Serienlänge.');
         }
-        $stats = ['solo' => 0, 'soloWins' => 0, 'defenceWins' => 0, 'score' => 0];
-        return [
+        $series = [
             'version' => $version,
-            'comparison' => $compare ? SkatComparison::start() : null,
+            'comparison' => $mode === 'compare' ? SkatComparison::start() : null,
             'startedUtc' => gmdate('c'),
             'target' => $target,
             'played' => 0,
             'passed' => 0,
             'seconds' => 0.0,
+        ];
+        if ($mode === 'bidding') {
+            return $series + ['bidding' => SkatBiddingComparison::start()];
+        }
+        $stats = ['solo' => 0, 'soloWins' => 0, 'defenceWins' => 0, 'score' => 0];
+        return $series + [
             'elo' => [1000, 1000, 1000],
             'bots' => array_fill(0, 3, $stats),
             'contracts' => array_fill_keys(SkatRules::GAMES, 0),
         ];
     }
 
-    // Auch nach Einpassen wechselt der Geber. Nur gewertete Spiele zählen zum Ziel.
+    // Im Reizvergleich zählt jede Reizung, sonst nur gewertete Spiele.
     public static function advance(array $series, ?callable $simulate = null): array
     {
         if ($series['played'] >= $series['target']) {
@@ -47,10 +61,12 @@ final class SkatTraining
         $simulate ??= [SkatBot::class, 'auctionGame'];
         $start = hrtime(true);
         for ($i = 0; $i < self::BATCH && $series['played'] < $series['target']; $i++) {
-            $dealer = ($series['played'] + $series['passed'] + 2) % 3;
-            if ($series['comparison'] !== null) {
+            if (isset($series['bidding'])) {
+                self::compareBidding($series);
+            } elseif ($series['comparison'] !== null) {
                 self::compare($series);
             } else {
+                $dealer = ($series['played'] + $series['passed'] + 2) % 3;
                 $result = $simulate($dealer);
                 if ($result['auction']['declarer'] === null) {
                     $series['passed']++;
@@ -67,13 +83,27 @@ final class SkatTraining
         return $series;
     }
 
+    // In neun Paaren kommt jede Kombination von Testplatz und Geber einmal vor.
+    private static function positions(int $n): array
+    {
+        $seat = $n % 3;
+        return [$seat, ($seat + intdiv($n, 3) + 2) % 3];
+    }
+
+    private static function compareBidding(array &$series): void
+    {
+        $stats = &$series['bidding'];
+        [$seat, $dealer] = self::positions($stats['pairs']);
+        $results = SkatBiddingComparison::pair($dealer, SkatCards::deal(), $seat);
+        SkatBiddingComparison::record($stats, $seat, $results);
+        $series['passed'] = array_sum($stats['passed']);
+        $series['played'] += 2;
+    }
+
     private static function compare(array &$series): void
     {
         $stats = &$series['comparison'];
-        $n = $stats['pairs'];
-        // In neun Paaren kommt jede Kombination von Testplatz und Geber einmal vor.
-        $seat = $n % 3;
-        $dealer = ($seat + intdiv($n, 3) + 2) % 3;
+        [$seat, $dealer] = self::positions($stats['pairs']);
         $prepared = SkatBot::prepareAuction($dealer, SkatCards::deal());
         $solo = $prepared['auction']['declarer'];
         if ($solo === null) {

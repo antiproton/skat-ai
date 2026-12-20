@@ -104,3 +104,22 @@ Aus ungerundeten Quoten ergeben sich +5,32 Prozentpunkte im Alleinspiel und +1,7
 & C:\xampp\php83\php.exe tests\strategy_benchmark.php
 & C:\xampp\php83\php.exe tests\strategy_benchmark.php --games=50000
 ```
+
+## 0.9.9.11 (20.12.2026)
+
+Reizvergleich unter Linux, PHP 8.4.28, Seed 11201226. Nur der wechselnde Testplatz reizt in B neu. Die beiden anderen Bots reizen wie A. Alle spielen mit Taktik 4. Gegenspiel und Einpassen zählen am Testplatz je null Spielpunkte.
+
+| 25 000 Gebungen, 50 000 Runden | A · 0.9.9.10 | B · 0.9.9.11 |
+|---|---:|---:|
+| Gewonnene Alleinspiele | 5 819 / 8 339 (69,78 %) | 4 923 / 6 054 (81,32 %) |
+| Siege in beiden Rollen zusammen | 10 838 | 10 595 |
+| Eingepasst / überreizt | 68 / 0 | 164 / 0 |
+| Spielpunkte | 40 480 | 98 084 |
+| Punkte je Gebung | 1,62 | 3,92 |
+
+B erzielte trotz weniger Siege im Mittel 2,30 Punkte mehr je Gebung. Bei den ersten 20 000 Runden betrug der Vorteil 2,28 Punkte (1,52 → 3,80). Die Alleinspielquoten beruhen auf unterschiedlich ausgewählten Blättern. Der Browser mischt neu.
+
+```powershell
+& C:\xampp\php83\php.exe tests\strategy_benchmark.php --bidding
+& C:\xampp\php83\php.exe tests\strategy_benchmark.php --bidding --games=50000
+```

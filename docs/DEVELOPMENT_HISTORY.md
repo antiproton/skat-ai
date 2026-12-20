@@ -314,3 +314,9 @@ Eigentest unter Linux mit PHP 8.4.28. Alle 18 Module und je 20 000 Spiele in bei
 Eigentest unter Linux mit PHP 8.4.28. Nach Ergänzung fehlender Stichdaten in einem Test bestanden alle 18 Module und 29 Spielvarianten über HTTP. Taktik 3 stimmte bei 45 000 Zügen mit 0.9.9.9 überein. Beide Trainingsmodi liefen mit je 20 000 und 50 000 Spielen. Der [Strategievergleich](BENCHMARK_HISTORY.md#09910-20122026) lieferte in Training und CLI dieselben Ergebnisse.
 
 Chromium prüfte Deutsch und Englisch, Rollenquoten, Pause, Fortsetzen und den JSON-Export alter und neuer Serien. XAMPP und IONOS stehen aus.
+
+Nutzer-Screenshot vom 20.12.2026 mit 25 000 Paaren. Taktik 3 gewann 45,08 %, Taktik 4 gewann 46,69 %. Alle 403 zusätzlichen Siege entfielen auf das Alleinspiel.
+
+## 0.9.9.11 (20.12.2026)
+
+Eigentest unter Linux mit PHP 8.4.28. 18 Module, 29 Spielvarianten über HTTP und alle drei Trainingsmodi mit je 20 000 und 50 000 Runden bestanden. Die Referenz stimmte bei 7500 Blättern mit 0.9.9.10 überein. Laufende und neue Reizungen wurden bis zum Spielende geprüft. Chromium bestätigte beide Sprachen, Pause, Fortsetzen und JSON-Export. [Ergebnisse](BENCHMARK_HISTORY.md#09911-20122026). XAMPP und IONOS stehen aus.

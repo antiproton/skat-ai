@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
  * Letzte Bearbeitung:  20.12.2026
- * Version:             0.9.9.10
+ * Version:             0.9.9.11
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -142,5 +142,65 @@ final class SkatComparison
         $radius = 100 * sqrt(2 * log(40) / $stats['pairs']);
         $delta = $stats['differencePP'];
         $stats['interval95PP'] = [max(-100, $delta - $radius), min(100, $delta + $radius)];
+    }
+}
+
+// Beim Reizen können sich Alleinspieler, Spielart und sogar das Zustandekommen
+// der Partie ändern. Beide Seiten zählen daher jede Gebung genau einmal.
+final class SkatBiddingComparison
+{
+    public static function start(): array
+    {
+        return [
+            'strategies' => [SkatBidding::PREVIOUS, SkatBidding::CURRENT],
+            'playStrategy' => SkatTacticsV4::ID,
+            'pairs' => 0,
+            'seats' => [0, 0, 0],
+            'solo' => [0, 0],
+            'soloWins' => [0, 0],
+            'defenceWins' => [0, 0],
+            'passed' => [0, 0],
+            'overbids' => [0, 0],
+            'score' => [0, 0],
+            'pointsPerDeal' => [null, null],
+            'difference' => null,
+            'higherA' => 0,
+            'higherB' => 0,
+        ];
+    }
+
+    public static function pair(int $dealer, array $deal, int $seat): array
+    {
+        $ratings = array_map(static fn(array $hand): array => SkatBidding::evaluate($hand, true), $deal['hands']);
+        $a = SkatBot::prepareRatedAuction($dealer, $deal, $ratings);
+        $ratings[$seat] = SkatBidding::evaluate($deal['hands'][$seat]);
+        $b = SkatBot::prepareRatedAuction($dealer, $deal, $ratings);
+        return [SkatBot::playAuction($a), SkatBot::playAuction($b)];
+    }
+
+    public static function record(array &$stats, int $seat, array $results): void
+    {
+        $n = ++$stats['pairs'];
+        $stats['seats'][$seat]++;
+        $points = [0, 0];
+        foreach ($results as $i => $result) {
+            $auction = $result['auction'];
+            if ($auction['declarer'] === null) {
+                $stats['passed'][$i]++;
+            } elseif ($auction['declarer'] === $seat) {
+                $settlement = $auction['settlement'];
+                $stats['solo'][$i]++;
+                $stats['soloWins'][$i] += (int) $settlement['won'];
+                $stats['overbids'][$i] += (int) $settlement['overbid'];
+                $points[$i] = $settlement['score'];
+                $stats['score'][$i] += $points[$i];
+            } else {
+                $stats['defenceWins'][$i] += (int) !$auction['settlement']['won'];
+            }
+            $stats['pointsPerDeal'][$i] = $stats['score'][$i] / $n;
+        }
+        $stats['higherA'] += (int) ($points[0] > $points[1]);
+        $stats['higherB'] += (int) ($points[1] > $points[0]);
+        $stats['difference'] = ($stats['score'][1] - $stats['score'][0]) / $n;
     }
 }

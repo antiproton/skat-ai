@@ -85,3 +85,7 @@ Neue reguläre Partien verwenden `tactics-v3`. In Farbspielen bewertet die Gegen
 ## 0.9.9.10 (20.12.2026)
 
 Neue reguläre Partien verwenden `tactics-v4`. Beim Ausspiel zählt der Alleinspieler seine Trümpfe. In Mittelhand berücksichtigt er, ob die Farbe schon lief und ob Hinterhand noch stechen kann. Er nutzt nur erlaubte Karten und öffentliche Stiche. Alle übrigen Entscheidungen folgen `tactics-v3`. Laufende Partien behalten ihre Strategie.
+
+## 0.9.9.11 (20.12.2026)
+
+Die Reizentscheidung nutzt nur die zehn Handkarten. Mit Kreuz-Bube können Spitzen hinzukommen, ohne ihn ist im ungünstigsten Skat nur eine Spitze sicher. `engine/bidding.php` berechnet die Grenze direkt. Der Reizvergleich in `engine/comparison.php` reizt zweimal mit demselben Geber und denselben Karten. Auch eingepasste Runden zählen zum Ziel. JSON enthält `bidding` mit den Ergebnissen für A und B, ohne Elo.

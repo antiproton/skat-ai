@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
  * Letzte Bearbeitung:  20.12.2026
- * Version:             0.9.9.10
+ * Version:             0.9.9.11
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -102,3 +102,48 @@ checkPair($c['pairs'] === 500 && array_sum($s['contracts']) === 1000
     && $c['soloWins'][0] + $c['defenceWins'][0] === $c['onlyA'] + $c['both']
     && $c['soloWins'][1] + $c['defenceWins'][1] === $c['onlyB'] + $c['both'], 'Siegquoten');
 echo "OK: Taktik, Obergrenze, Ausgangslage, Sitzwechsel, Paarstatistik und Intervall.\n";
+
+// Die beiden Reizungen können sogar zu unterschiedlichen Rollen führen.
+$pass = ['auction' => ['declarer' => null]];
+$win = ['auction' => ['declarer' => 0, 'settlement' => ['won' => true, 'score' => 36, 'overbid' => false]]];
+$loss = ['auction' => ['declarer' => 1, 'settlement' => ['won' => false, 'score' => -48, 'overbid' => true]]];
+$stats = SkatBiddingComparison::start();
+SkatBiddingComparison::record($stats, 0, [$pass, $win]);
+SkatBiddingComparison::record($stats, 1, [$loss, $pass]);
+SkatBiddingComparison::record($stats, 2, [$loss, $win]);
+checkPair($stats['pairs'] === 3 && $stats['passed'] === [1, 1] && $stats['solo'] === [1, 1]
+    && $stats['soloWins'] === [0, 1] && $stats['defenceWins'] === [1, 0] && $stats['overbids'] === [1, 0]
+    && $stats['score'] === [-48, 36] && $stats['pointsPerDeal'] == [-16, 12]
+    && $stats['difference'] == 28 && $stats['higherA'] === 0 && $stats['higherB'] === 2, 'Wertung je Gebung');
+
+mt_srand(1120);
+for ($i = 0; $i < 36; $i++) {
+    $seat = $i % 3;
+    $dealer = intdiv($i, 3) % 3;
+    $deal = SkatCards::deal();
+    $pair = SkatBiddingComparison::pair($dealer, $deal, $seat);
+    foreach ($pair as $index => $result) {
+        $limits = [];
+        foreach ($deal['hands'] as $player => $hand) {
+            $limits[] = SkatBidding::evaluate($hand, $index === 0 || $player !== $seat)['limit'];
+        }
+        $expected = SkatAuction::run($limits, $dealer);
+        checkPair($expected['log'] === $result['auction']['log']
+            && $expected['declarer'] === $result['auction']['declarer'], 'Reizung am Testplatz');
+        if ($expected['declarer'] !== null) {
+            checkPair($result['auction']['originalDeal'] === $deal
+                && !$result['auction']['settlement']['overbid'], 'Identische Ausgangskarten und sichere Grenze');
+        }
+    }
+}
+$series = SkatTraining::startMode(1000, 'test', 'bidding');
+do {
+    $series = SkatTraining::advance($series);
+    $stats = $series['bidding'];
+    checkPair($series['played'] === 2 * $stats['pairs'] && $series['passed'] === array_sum($stats['passed'])
+        && max($stats['seats']) - min($stats['seats']) <= 1, 'Vollständige Reizpaare und Sitzwechsel');
+} while ($series['played'] < $series['target']);
+checkPair($stats['strategies'] === ['0.9.9.10', '0.9.9.11'] && $stats['pairs'] === 500
+    && $stats['difference'] === ($stats['score'][1] - $stats['score'][0]) / 500
+    && SkatTraining::advance($series) === $series, 'Reizvergleich am Serienende');
+echo "OK: Reizvergleich, Sitzwechsel, Einpassen und Spielpunkte pro Gebung.\n";

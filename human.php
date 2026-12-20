@@ -3,7 +3,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 20.12.2026
- * Version: 0.9.9.10
+ * Version: 0.9.9.11
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -58,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $finalizeRound = true;
             $restartRound = true;
         } else {
-            unset($_SESSION['human_tactics'], $_SESSION['human_deal'], $_SESSION['human_auction'], $_SESSION['human_limits'], $_SESSION['human_contract'], $_SESSION['human_speech_id'], $_SESSION['human_moves'], $_SESSION['human_paused'], $_SESSION['human_redo'], $_SESSION['human_ended'], $_SESSION['human_original_deal'], $_SESSION['human_protocol_id']);
+            unset($_SESSION['human_bidding'], $_SESSION['human_tactics'], $_SESSION['human_deal'], $_SESSION['human_auction'], $_SESSION['human_limits'], $_SESSION['human_contract'], $_SESSION['human_speech_id'], $_SESSION['human_moves'], $_SESSION['human_paused'], $_SESSION['human_redo'], $_SESSION['human_ended'], $_SESSION['human_original_deal'], $_SESSION['human_protocol_id']);
             $_SESSION['human_dealer'] = (($_SESSION['human_dealer'] ?? 2)+1)%3;
         }
     } elseif (in_array($action, ['undo','redo'], true)) {
@@ -195,7 +195,14 @@ $_SESSION['human_protocol_id'] ??= bin2hex(random_bytes(12));
 $_SESSION['human_speech_id'] ??= bin2hex(random_bytes(12));
 $_SESSION['human_dealer'] ??= 2;
 $_SESSION['human_auction'] ??= HumanAuction::start($_SESSION['human_dealer']);
-$_SESSION['human_limits'] ??= [0, SkatBidding::evaluate($_SESSION['human_deal']['hands'][1])['limit'], SkatBidding::evaluate($_SESSION['human_deal']['hands'][2])['limit']];
+// Angefangene Reizungen mit denselben Grenzen und derselben Spielwahl beenden.
+$_SESSION['human_bidding'] ??= isset($_SESSION['human_limits']) ? SkatBidding::PREVIOUS : SkatBidding::CURRENT;
+$previousBidding = $_SESSION['human_bidding'] === SkatBidding::PREVIOUS;
+$_SESSION['human_limits'] ??= [
+    0,
+    SkatBidding::evaluate($_SESSION['human_deal']['hands'][1], $previousBidding)['limit'],
+    SkatBidding::evaluate($_SESSION['human_deal']['hands'][2], $previousBidding)['limit'],
+];
 $auction = $_SESSION['human_auction'];
 $turn = HumanAuction::turn($auction);
 $next = HumanAuction::value($auction);
@@ -205,7 +212,7 @@ if ($auction['done'] && $auction['winner'] !== null && !isset($_SESSION['human_c
     $winner = $auction['winner'];
     $contract = ['phase'=>'choice','hand'=>false,'mode'=>null];
     if ($winner !== 0) {
-        $rating = SkatBidding::evaluate($_SESSION['human_deal']['hands'][$winner]);
+        $rating = SkatBidding::evaluate($_SESSION['human_deal']['hands'][$winner], $previousBidding);
         $contract['mode'] = $rating['mode'] ?? 'grand';
         $contract['hand'] = !empty($rating['hand']);
         if (!$contract['hand']) {
@@ -330,6 +337,7 @@ if ($downloadProtocol || ($finalizeRound && $roundFinished)) {
         'paused' => $paused,
         'settlement' => $result,
         'gameValueDetails' => $valueDetails,
+        'botBiddingVersion' => $_SESSION['human_bidding'],
         'botPlayStrategy' => !$playing ? null : ($announcement === 'none'
             ? ($_SESSION['human_tactics'] ?? 'random-legal') : 'announcement-v1'),
         'hiddenCardsRevealed' => $roundFinished,
@@ -368,7 +376,7 @@ if ($finalizeRound && $roundFinished) {
     $id = $_SESSION['human_protocol_id'];
     $saveStatus = skatSaveGame('human', $id, static fn() => $protocol, true);
     if ($restartRound && $saveStatus !== 'failed') {
-        unset($_SESSION['human_tactics'], $_SESSION['human_deal'], $_SESSION['human_auction'], $_SESSION['human_limits'], $_SESSION['human_contract'], $_SESSION['human_speech_id'], $_SESSION['human_moves'], $_SESSION['human_paused'], $_SESSION['human_redo'], $_SESSION['human_ended'], $_SESSION['human_original_deal'], $_SESSION['human_protocol_id']);
+        unset($_SESSION['human_bidding'], $_SESSION['human_tactics'], $_SESSION['human_deal'], $_SESSION['human_auction'], $_SESSION['human_limits'], $_SESSION['human_contract'], $_SESSION['human_speech_id'], $_SESSION['human_moves'], $_SESSION['human_paused'], $_SESSION['human_redo'], $_SESSION['human_ended'], $_SESSION['human_original_deal'], $_SESSION['human_protocol_id']);
         $_SESSION['human_dealer'] = (($_SESSION['human_dealer'] ?? 2)+1)%3;
         header('Location: index.php', true, 303);
         exit;

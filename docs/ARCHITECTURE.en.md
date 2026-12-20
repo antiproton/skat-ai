@@ -85,3 +85,7 @@ New regular games use `tactics-v3`. In suit games, defenders evaluate leads, res
 ## 0.9.9.10 (20 December 2026)
 
 New ordinary games use `tactics-v4`. When leading, the declarer counts trumps in hand. In middlehand, the bot checks whether the suit has been led before and rearhand could still ruff. It uses only legal cards and public tricks. Other decisions follow `tactics-v3`. Games in progress keep their strategy.
+
+## 0.9.9.11 (20 December 2026)
+
+Bidding uses only the ten cards in hand. With the jack of clubs, the skat can only maintain or extend the run of matadors. Without it, only one is guaranteed. `engine/bidding.php` calculates the limit directly. The bidding comparison in `engine/comparison.php` runs two auctions with the same dealer and cards. Passed-out rounds count towards the target. JSON includes `bidding` with results for A and B, without Elo.
