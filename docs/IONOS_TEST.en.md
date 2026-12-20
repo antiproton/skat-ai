@@ -1,4 +1,4 @@
-# Testing Web Skat AI 0.9.9.13 on IONOS
+# Testing Web Skat AI 0.9.9.14 on IONOS
 
 [Deutsch](IONOS_TEST.md) · **English**
 
@@ -39,4 +39,4 @@ Alternatively, run these commands via SSH from the test folder with private sett
 
 Enable persistent game writes on the test installation only after verifying limits and database selection. When finished, set `enable_ionos_tests` back to `false`. Keep directory protection enabled.
 
-For the 0.9.9.13 update, follow the [FileZilla file list](../README.en.md#update-with-filezilla). With tests enabled, run the 100-game discard comparison under `training/` and export JSON. Check `discard.pairs` for 50 and `discard.strategies` for `0.9.9.12` and `0.9.9.13`. No SQL import.
+For 0.9.9.14 follow the [FileZilla list](../README.en.md#update-with-filezilla). Finish a three-bot game and check for ten tricks and 120 total card points including the skat. Compare the trick log with the JSON download. No SQL import.

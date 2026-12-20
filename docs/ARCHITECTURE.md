@@ -97,3 +97,7 @@ Die Reizentscheidung nutzt nur die zehn Handkarten. Mit Kreuz-Bube können Spitz
 ## 0.9.9.13 (20.12.2026)
 
 `SkatDiscard` wählt nur anhand der zwölf eigenen Karten. `SkatDiscardComparison` übernimmt für A und B dieselbe Reizung und Ausgangsverteilung. Nur Farbspiele mit Skataufnahme zählen, auch bei identischer Kartenwahl. Alle Bots spielen mit Taktik 5. JSON enthält unter `discard` die Anzahl abweichender Entscheidungen (`changed`), Siege, Augensummen einschließlich Skat (`eyes`), gedrückte Augen (`skatEyes`) und Spielpunkte (`score`).
+
+## 0.9.9.14 (20.12.2026)
+
+`game_view.php` zeigt die vorhandene Abrechnung in beiden Spielmodi. `game.js` öffnet sie nach dem letzten Stich oder nach dem Einpassen. Der JSON-Download prüft die Partie-ID und verwendet `skatBotProtocol` ohne weiteren Datenbankzugriff.

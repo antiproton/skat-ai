@@ -1,8 +1,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
- * Letzte Bearbeitung:  18.12.2026
- * Version:             0.9.9.0
+ * Letzte Bearbeitung:  20.12.2026
+ * Version:             0.9.9.14
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -72,6 +72,24 @@ const auctionLive = document.getElementById('auctionLive');
 const auctionHistory = document.getElementById('auctionHistory');
 const auctionDisplay = document.getElementById('auctionDisplay');
 const auctionHome = auctionDisplay.parentElement;
+const resultDialog = document.getElementById('gameResultDialog');
+const resultButton = document.getElementById('showGameResult');
+let finalTrickTimer = null;
+
+function showGameResult() {
+    if (!auctionDone || !frames[pos].finished || resultDialog.open) return;
+    if (finalTrickTimer !== null) {
+        clearTimeout(finalTrickTimer);
+        finalTrickTimer = null;
+        document.getElementById('trick').hidden = true;
+        document.getElementById('endMessage').hidden = false;
+        document.getElementById('playArrow')?.remove();
+    }
+    resultDialog.showModal();
+}
+resultButton.addEventListener('click', showGameResult);
+resultDialog.addEventListener('close', () => resultButton.focus({preventScroll: true}));
+
 function moveAuction(player) {
     const seat = document.getElementById('seat' + player);
     if (seat) seat.append(auctionDisplay);
@@ -151,18 +169,19 @@ function renderHand(hand, player, mode) {
     });
     document.getElementById('hand' + player).replaceChildren(...cards);
 }
-function render() {
+function render(keepFinalTrick = false) {
     saveProgress();
     const skatBox = document.getElementById('skatBox');
     const destination = auctionDone && !skatPhase && auction.winner !== null ? document.getElementById('seat' + auction.winner) : document.querySelector('.center-cards');
     if (skatPhase) announcing = true;
     if (skatBox.parentElement !== destination) destination.prepend(skatBox);
     const s=frames[pos];
+    const finished = auctionDone && s.finished;
     const original = auction.originalDeal;
     const visibleHands = original && (!auctionDone || skatPhase === 1) ? original.hands : s.hands;
     document.getElementById('auctionDisplay').hidden = !auction.automatic || (auctionDone && !auction.passed && !announcing);
     document.getElementById('trickTitle').hidden = true;
-    document.getElementById('trick').hidden = !auctionDone || !!skatPhase || auction.passed || s.finished;
+    document.getElementById('trick').hidden = !auctionDone || !!skatPhase || auction.passed || (s.finished && !keepFinalTrick);
     if (auctionDone && auction.passed) {
         auctionHome.prepend(auctionDisplay);
         auctionLive.textContent = tr('Alle drei Bots passen – neue Partie erforderlich');
@@ -183,10 +202,10 @@ function render() {
         const el=document.createElement('span');el.append(card(p.card),document.createTextNode('Bot '+(p.player+1)));return el;
     }));
     document.getElementById('status').textContent=auction.passed?tr('Alle passen – eingepasst'):s.finished?tr('Partie beendet – 10 Stiche'):(tr('Stiche: ')+s.history.length+tr('/10 · Zug ')+pos+'/30'+(!s.trick.length&&last?tr(' · Stich an Bot ')+(last.winner+1):''));
-    renderElo(auction.elo, auctionDone && s.finished);
+    renderElo(auction.elo, finished);
     const endMessage = document.getElementById('endMessage');
-    endMessage.hidden = !auctionDone || !s.finished || auction.passed;
-    if (!endMessage.hidden) {
+    endMessage.hidden = !finished || auction.passed || keepFinalTrick;
+    if (finished && !auction.passed) {
         const heading = endMessage.querySelector('strong');
         const detail = endMessage.querySelector('small');
         if (auction.winner !== null) {
@@ -220,8 +239,10 @@ function render() {
         const el = document.getElementById(id);
         if (el) el.hidden = id === 'skatBox' ? (auctionDone && (auction.passed || s.finished)) : !auctionDone;
     }
-    document.getElementById('start').disabled=auctionDone && s.finished;
-    document.getElementById('step').disabled=auctionDone && s.finished;
+    document.getElementById('start').disabled = finished;
+    document.getElementById('step').disabled = finished;
+    document.getElementById('pause').disabled = finished;
+    resultButton.hidden = !finished;
 }
 // Optionale deutsche Sprachausgabe während des Reizens.
 const speech = window.speechSynthesis;
@@ -371,18 +392,27 @@ function step() {
             speakAuction({player: auction.winner}, auctionLive.textContent);
         }
         render();
-        if (auction.passed) pause();
-        else if (timer !== null) { clearInterval(timer); timer = setInterval(step, interval()); }
+        if (auction.passed) {
+            pause();
+            showGameResult();
+        } else if (timer !== null) {
+            clearInterval(timer);
+            timer = setInterval(step, interval());
+        }
         return;
     }
-    if(pos<frames.length-1) {
+    if (pos < frames.length - 1) {
         const player = frames[pos].turn;
         pos++;
-        render();
-        if (Number.isInteger(player) && !frames[pos].finished) showPlayArrow(player);
-        if (frames[pos].finished) document.getElementById('playArrow')?.remove();
+        const finished = frames[pos].finished;
+        render(finished);
+        if (Number.isInteger(player)) showPlayArrow(player);
+        if (finished) {
+            pause();
+            // Wie im Mensch-Modus den vollständigen zehnten Stich kurz sichtbar lassen.
+            finalTrickTimer = setTimeout(showGameResult, 3000);
+        }
     }
-    if(pos===frames.length-1)pause();
 }
 document.getElementById('start').onclick=()=> {
     cancelAutoStart();

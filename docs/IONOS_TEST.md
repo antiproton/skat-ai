@@ -1,4 +1,4 @@
-# Web Skat AI 0.9.9.13 auf IONOS prüfen
+# Web Skat AI 0.9.9.14 auf IONOS prüfen
 
 **Deutsch** · [English](IONOS_TEST.en.md)
 
@@ -39,4 +39,4 @@ Alternativ per SSH im Testordner mit privater Konfiguration ausführen.
 
 Erst nach Prüfung der Limits und der Datenbankzuordnung dauerhafte Spielschreibzugriffe in der Testkopie gezielt freigeben. Abschließend `enable_ionos_tests` wieder auf `false` setzen. Den Verzeichnisschutz beibehalten.
 
-Für das Update auf 0.9.9.13 die [FileZilla-Dateiliste](../README.md#update-mit-filezilla) beachten. Bei aktiver Testfreigabe in `training/` den Drückvergleich mit 100 Spielen starten und JSON exportieren. `discard.pairs` muss 50 ergeben, `discard.strategies` enthält `0.9.9.12` und `0.9.9.13`. Kein SQL-Import.
+Für 0.9.9.14 die [FileZilla-Liste](../README.md#update-mit-filezilla) beachten. Nach einer ausgespielten Bot-Partie zehn Stiche und 120 Gesamtaugen einschließlich Skat prüfen. Stichprotokoll mit dem JSON-Download vergleichen. Kein SQL-Import.

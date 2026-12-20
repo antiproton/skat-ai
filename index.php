@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
- * Letzte Bearbeitung:  19.12.2026
- * Version:             0.9.9.4
+ * Letzte Bearbeitung:  20.12.2026
+ * Version:             0.9.9.14
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -16,7 +16,25 @@ if (isset($_GET['lang']) && in_array($_GET['lang'], ['de', 'en'], true)) {
     $_SESSION['skat_lang'] = $_GET['lang'];
 }
 $lang = $_SESSION['skat_lang'] ?? 'de';
-require_once __DIR__ . '/language.php';
+require_once __DIR__ . '/game_view.php';
+require_once __DIR__ . '/database/games.php';
+require_once __DIR__ . '/engine/bot_protocol.php';
+// Ein alter Browser-Tab darf weder eine neue Partie starten noch die falsche herunterladen.
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && ($_GET['download'] ?? '') === 'bot-protocol') {
+    $game = $_SESSION['skat_game'] ?? null;
+    session_write_close();
+    if (!isset($game['id']) || ($_GET['game'] ?? '') !== $game['id']) {
+        http_response_code(409);
+        exit;
+    }
+    $protocol = skatBotProtocol($game, skatBotStorageId($game['id']), $config['version']);
+    header('Content-Type: application/json; charset=utf-8');
+    header('Content-Disposition: attachment; filename="skat-bot-' . gmdate('Ymd-His') . '.json"');
+    header('Cache-Control: no-store');
+    header('X-Content-Type-Options: nosniff');
+    echo json_encode($protocol, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    exit;
+}
 if (isset($_GET['play']) && in_array($_GET['play'], ['human', 'bot'], true)) {
     $_SESSION['skat_play'] = $_GET['play'];
 }
@@ -24,8 +42,6 @@ if (($_SESSION['skat_play'] ?? 'bot') === 'human') {
     require __DIR__ . '/human.php';
     exit;
 }
-require_once __DIR__ . '/database/games.php';
-require_once __DIR__ . '/engine/bot_protocol.php';
 $_SESSION['skat_bot_storage_csrf'] ??= bin2hex(random_bytes(32));
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'retry_save') {
     $game = $_SESSION['skat_game'] ?? null;
@@ -88,7 +104,7 @@ $passed = $mode === 'auto' && $winner === null;
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Web Skat AI</title>
-        <link rel="stylesheet" href="assets/css/style.css?v=0.9.8.1">
+        <link rel="stylesheet" href="assets/css/style.css?v=<?= htmlspecialchars($config['version']) ?>">
     </head>
     <body>
         <main>
@@ -156,8 +172,31 @@ $passed = $mode === 'auto' && $winner === null;
                         <button id="start" type="button"><?= tr('Start / Fortsetzen') ?></button>
                         <button id="step" type="button"><?= tr('Einzelschritt') ?></button>
                         <button id="pause" type="button"><?= tr('Pause') ?></button>
-                        
+                        <button id="showGameResult" type="button" aria-haspopup="dialog" hidden><?= tr('Spielabrechnung') ?></button>
                     </div>
+                    <dialog id="gameResultDialog" aria-labelledby="resultTitle">
+                        <?php skatResultSummary(
+                            ['Bot 1', 'Bot 2', 'Bot 3'],
+                            $passed ? null : $frames[array_key_last($frames)],
+                            $contractLabel,
+                            $winner,
+                            $result['auction']['bid'] ?? null,
+                            $result['auction']['settlement'] ?? null
+                        ); ?>
+                        <p role="status"><?= htmlspecialchars(skatSaveLabel($saveStatus, $lang), ENT_QUOTES, 'UTF-8') ?></p>
+                        <p>
+                            <a class="protocol-download" href="index.php?download=bot-protocol&amp;game=<?= rawurlencode($saved['id']) ?>" download>
+                                <?= tr('Spielprotokoll herunterladen (JSON)') ?>
+                            </a>
+                        </p>
+                        <form method="dialog" class="game-controls result-actions">
+                            <button type="submit" form="newGameForm"><?= tr('Neue Skatrunde') ?></button>
+                            <?php if ($saveStatus === 'failed'): ?>
+                                <button type="submit" form="retrySaveForm"><?= $lang === 'en' ? 'Retry save' : 'Speicherung erneut versuchen' ?></button>
+                            <?php endif; ?>
+                            <button type="submit"><?= tr('Ergebnis schließen') ?></button>
+                        </form>
+                    </dialog>
                     <h2><?= tr('Spielübersicht') ?></h2>
                     
                     <p><?= tr('Spielart:') ?> <strong id="actualMode"><?= $contractLabel ?></strong></p>
@@ -177,7 +216,7 @@ $passed = $mode === 'auto' && $winner === null;
                     <p id="remaining"></p>
                     <p role="status"><?= htmlspecialchars(skatSaveLabel($saveStatus, $lang), ENT_QUOTES, 'UTF-8') ?></p>
                     <?php if ($saveStatus === 'failed'): ?>
-                    <form method="post">
+                    <form method="post" id="retrySaveForm">
                         <input type="hidden" name="action" value="retry_save">
                         <input type="hidden" name="csrf" value="<?= htmlspecialchars($storageCsrf) ?>">
                         <input type="hidden" name="game" value="<?= htmlspecialchars($saved['id']) ?>">
@@ -193,7 +232,7 @@ $passed = $mode === 'auto' && $winner === null;
         </main>
         <script type="application/json" id="auction"><?= json_encode(['originalDeal' => $result['auction']['originalDeal'] ?? null, 'hand' => $result['auction']['hand'] ?? false, 'winner' => $winner, 'passed' => $passed, 'log' => $result['auction']['log'] ?? [], 'automatic' => $mode === 'auto', 'mode' => $result['mode'], 'settlement' => $result['auction']['settlement'] ?? null, 'id' => $saved['id'], 'elo' => $elo], JSON_THROW_ON_ERROR) ?></script>
         <script type="application/json" id="frames"><?=json_encode($frames,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR)?></script>
-        <script src="assets/js/game.js?v=0.9.9.0"></script>
+        <script src="assets/js/game.js?v=<?= htmlspecialchars($config['version']) ?>"></script>
         <script>
             (() => {
                 const bot = document.getElementById('botMode');

@@ -3,7 +3,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 20.12.2026
- * Version: 0.9.9.13
+ * Version: 0.9.9.14
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -404,15 +404,6 @@ function humanText(string $de, string $en): string {
     global $lang;
     return htmlspecialchars($lang === 'en' ? $en : $de, ENT_QUOTES, 'UTF-8');
 }
-function humanCard(?array $card, int $i, int $count, bool $playable=false): void {
-    $suits = ['C'=>'club','S'=>'spade','H'=>'heart','D'=>'diamond'];
-    $ranks = ['A'=>'1','J'=>'jack','Q'=>'queen','K'=>'king'];
-    $symbol = $card === null ? 'back' : $suits[$card['suit']].'_'.($ranks[$card['rank']] ?? $card['rank']);
-    $offset = $i - ($count - 1)/2;
-    $angle = $offset * 3.5;
-    $lift = 27 * ($offset/4.5)**2;
-    echo '<svg class="card'.($playable?' playable':'').'" '.($playable?'tabindex="0" role="button"':'role="img"').' aria-label="'.htmlspecialchars($card['id'] ?? humanText('Verdeckte Karte','Face-down card'), ENT_QUOTES, 'UTF-8').'" viewBox="0 0 169.075 244.64" style="--angle:'.$angle.'deg;--lift:'.$lift.'px"><use href="assets/cards/svg-cards.svg#'.$symbol.'"/></svg>';
-}
 $async = ($_SERVER['HTTP_X_SKAT_ASYNC'] ?? '') === '1';
 if ($async) {
     ob_start();
@@ -424,7 +415,7 @@ if ($async) {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Web Skat AI</title>
-    <link rel="stylesheet" href="assets/css/style.css?v=0.9.8.1">
+    <link rel="stylesheet" href="assets/css/style.css?v=<?= htmlspecialchars($config['version']) ?>">
 <style>
 .human-bubble { background:#f7e8c5; color:#392c18; border:1px solid #c6aa72; border-radius:14px; padding:8px 14px; width:max-content; max-width:95%; margin:4px auto; text-align:center; font-size:14px; }
 #contractMode { max-width:100%; padding:6px; border:1px solid #aa8b50; border-radius:6px; font:inherit; background:#fffaf0; color:#392c18; }
@@ -487,20 +478,6 @@ if ($async) {
 .opponents .bot-seat.human-declarer .hand { translate:0 12px; }
 .declarer-contract { color:#ffe18a; font-weight:800; }
 .contract-summary { background:#f7e8c5; color:#392c18; border:1px solid #c6aa72; border-radius:8px; padding:8px 10px; }
-#gameResultDialog { background:#205b43; color:#fff; border:2px solid #e9bd50; border-radius:14px; padding:20px; width:min(580px,90vw); max-height:85vh; overflow:auto; box-sizing:border-box; text-align:center; }
-#gameResultDialog::backdrop { background:#0009; }
-#gameResultDialog h2 { margin:0 0 12px; }
-.result-outcome { background:#e9bd50; color:#382708; font-weight:bold; padding:10px; border-radius:8px; }
-.result-data { display:grid; grid-template-columns:1fr 1fr; gap:5px 12px; text-align:left; font-size:14px; }
-.result-data dd { margin:0; text-align:right; }
-.result-score { color:#ffe18a; font-size:20px; font-weight:bold; }
-.result-table { width:100%; border-collapse:collapse; font-size:13px; }
-.result-table th,.result-table td { padding:6px; border-bottom:1px solid #ffffff44; }
-.result-skat { display:flex; gap:6px; justify-content:center; margin-bottom:12px; }
-.result-skat svg.card { width:55px !important; height:auto !important; transform:none !important; margin:0 !important; position:static !important; }
-.result-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:14px 0; }
-.protocol-download { display:inline-block; padding:7px 10px; border:1px solid #c6aa72; border-radius:8px; background:#f7e8c5; color:#392c18; font-size:13px; font-weight:600; text-decoration:none; }
-.protocol-download:hover,.protocol-download:focus-visible { background:#e9bd50; }
 #gameProtocol h3 { font-size:14px; margin:10px 0 4px; }
 #gameProtocol p { margin:4px 0; font-size:13px; }
 </style>
@@ -513,14 +490,14 @@ if ($async) {
                 <div class="opponents">
                     <?php foreach ([1,2] as $p): ?>
                     <section class="bot-seat <?= $playing && $state['turn']===$p ? 'human-active' : '' ?> <?= $auction['done'] && $auction['winner']===$p ? 'human-declarer' : '' ?>" id="seat<?= $p ?>">
-                        <?php if ($skatOwner===$p): ?><div class="pressed-skat" aria-label="<?= humanText('Gedrückter Skat','Discarded skat') ?>"><span>Skat</span><div><?php humanCard(null,0,2); humanCard(null,1,2); ?></div></div><?php endif; ?>
-                        <?php if ($wonTricks[$p]>0): ?><div class="won-stack" aria-label="<?= humanText('Gewonnene Stiche','Won tricks') ?>: <?= $wonTricks[$p] ?>"><span><?= $wonTricks[$p] ?> <?= humanText('Stiche','Tricks') ?></span><div><?php for ($j=0;$j<min(3,$wonTricks[$p]*3);$j++) humanCard(null,$j,3); ?></div></div><?php endif; ?>
+                        <?php if ($skatOwner===$p): ?><div class="pressed-skat" aria-label="<?= humanText('Gedrückter Skat','Discarded skat') ?>"><span>Skat</span><div><?php skatCard(null,0,2); skatCard(null,1,2); ?></div></div><?php endif; ?>
+                        <?php if ($wonTricks[$p]>0): ?><div class="won-stack" aria-label="<?= humanText('Gewonnene Stiche','Won tricks') ?>: <?= $wonTricks[$p] ?>"><span><?= $wonTricks[$p] ?> <?= humanText('Stiche','Tricks') ?></span><div><?php for ($j=0;$j<min(3,$wonTricks[$p]*3);$j++) skatCard(null,$j,3); ?></div></div><?php endif; ?>
                         <h2 class="bot-avatar"><?= $playerNames[$p] ?> <small class="bot-elo"><?= htmlspecialchars(skatRatingLabel($botRatings[$p-1])) ?></small> · <?= $positions[($p-$auction['dealer']+2+3)%3] ?><?php if ($playing && $auction['winner']===$p): ?> · <span class="declarer-contract"><?= $contractLabel ?></span><?php endif; ?></h2>
                         <div class="hand">
                             <?php
                             $n = $playing ? count($state['hands'][$p]) : 10;
                             for ($i = 0; $i < $n; $i++) {
-                                humanCard($openSeat === $p ? $openCards[$i] : null, $i, $n);
+                                skatCard($openSeat === $p ? $openCards[$i] : null, $i, $n);
                             }
                             ?>
                         </div>
@@ -534,12 +511,12 @@ if ($async) {
                 </div>
                 <section class="skat">
                     <div class="center-cards">
-                        <div id="skatBox" <?= ($discarding || $skatOwner !== null) ? 'hidden' : '' ?> style="<?= ($discarding || $skatOwner !== null) ? 'display:none' : '' ?>"><span>Skat</span><div id="skat"><?php humanCard(null,0,2); humanCard(null,1,2); ?></div></div>
+                        <div id="skatBox" <?= ($discarding || $skatOwner !== null) ? 'hidden' : '' ?> style="<?= ($discarding || $skatOwner !== null) ? 'display:none' : '' ?>"><span>Skat</span><div id="skat"><?php skatCard(null,0,2); skatCard(null,1,2); ?></div></div>
                         <div id="humanTrick">
                         <?php foreach ($visibleTrick as $i=>$play): ?>
                             <div class="table-play" data-player="<?= $play['player'] ?>">
                                 <span><?= $playerNames[$play['player']] ?></span>
-                                <?php humanCard($play['card'],0,1); ?>
+                                <?php skatCard($play['card'],0,1); ?>
                             </div>
                         <?php endforeach; ?>
                         </div>
@@ -548,8 +525,8 @@ if ($async) {
                     </div>
                 </section>
                 <section class="bot-seat <?= $playing && $state['turn']===0 ? 'human-active' : '' ?> <?= $auction['done'] && $auction['winner']===0 ? 'human-declarer' : '' ?>" id="seat0">
-                    <?php if ($skatOwner===0): ?><div class="pressed-skat" aria-label="<?= humanText('Gedrückter Skat','Discarded skat') ?>"><span>Skat</span><div><?php humanCard(null,0,2); humanCard(null,1,2); ?></div></div><?php endif; ?>
-                    <?php if ($wonTricks[0]>0): ?><div class="won-stack" aria-label="<?= humanText('Gewonnene Stiche','Won tricks') ?>: <?= $wonTricks[0] ?>"><span><?= $wonTricks[0] ?> <?= humanText('Stiche','Tricks') ?></span><div><?php for ($j=0;$j<min(3,$wonTricks[0]*3);$j++) humanCard(null,$j,3); ?></div></div><?php endif; ?>
+                    <?php if ($skatOwner===0): ?><div class="pressed-skat" aria-label="<?= humanText('Gedrückter Skat','Discarded skat') ?>"><span>Skat</span><div><?php skatCard(null,0,2); skatCard(null,1,2); ?></div></div><?php endif; ?>
+                    <?php if ($wonTricks[0]>0): ?><div class="won-stack" aria-label="<?= humanText('Gewonnene Stiche','Won tricks') ?>: <?= $wonTricks[0] ?>"><span><?= $wonTricks[0] ?> <?= humanText('Stiche','Tricks') ?></span><div><?php for ($j=0;$j<min(3,$wonTricks[0]*3);$j++) skatCard(null,$j,3); ?></div></div><?php endif; ?>
                     <h2><?= humanText('Mensch','Human') ?> · <?= $positions[(2-$auction['dealer']+3)%3] ?><?php if ($playing && $auction['winner']===0): ?> · <span class="declarer-contract"><?= $contractLabel ?></span><?php endif; ?></h2>
                     <?php if (!$auction['done'] && $turn===0): ?>
                     <div class="human-bubble human-question" role="status">
@@ -628,13 +605,13 @@ if ($async) {
                         <?php foreach ($hand as $i=>$card): ?>
                             <label class="discard-card">
                                 <input type="checkbox" name="cards[]" value="<?= htmlspecialchars($card['id']) ?>">
-                                <?php humanCard($card,$i,count($hand)); ?>
+                                <?php skatCard($card,$i,count($hand)); ?>
                             </label>
                         <?php endforeach; ?>
                         </div>
                     </form>
                     <?php else: ?>
-                    <div class="hand" id="humanHand"><?php foreach ($hand as $i=>$card) humanCard($card,$i,count($hand),in_array($card['id'],$legal,true)); ?></div>
+                    <div class="hand" id="humanHand"><?php foreach ($hand as $i=>$card) skatCard($card,$i,count($hand),in_array($card['id'],$legal,true)); ?></div>
                     <?php endif; ?>
                 </section>
             </div>
@@ -667,7 +644,7 @@ if ($async) {
             <form method="post" action="index.php" class="game-controls">
                 <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf) ?>">
                 <input type="hidden" name="game" value="<?= htmlspecialchars($_SESSION['human_speech_id']) ?>">
-                <button type="submit"><?= $ended ? humanText('Neue Skatrunde','New Skat round') : tr('Neue Partie') ?></button>
+                <button type="submit"><?= $ended ? tr('Neue Skatrunde') : tr('Neue Partie') ?></button>
             </form>
             <?php if ($playing && !$ended): ?>
             <form method="post" action="index.php" class="game-controls" id="undoForm">
@@ -693,7 +670,7 @@ if ($async) {
                     <?php foreach ($lastCompleted['plays'] as $i=>$play): ?>
                     <div class="last-trick-card">
                         <span><?= $playerNames[$play['player']] ?></span>
-                        <?php humanCard($play['card'],0,1); ?>
+                        <?php skatCard($play['card'],0,1); ?>
                     </div>
                     <?php endforeach; ?>
                 </div>
@@ -702,57 +679,21 @@ if ($async) {
             </dialog>
             <?php endif; ?>
             <?php if ($roundFinished): ?>
-            <div class="game-controls"><button type="button" id="showGameResult"><?= humanText('Spielabrechnung','Game results') ?></button></div>
+            <div class="game-controls"><button type="button" id="showGameResult"><?= tr('Spielabrechnung') ?></button></div>
             <?php if ($ended): ?><p role="status"><?= humanText('Skat beendet','Skat ended') ?></p><?php endif; ?>
             <p role="status"><?= htmlspecialchars(skatSaveLabel($saveStatus, $lang), ENT_QUOTES, 'UTF-8') ?></p>
-            <dialog id="gameResultDialog" data-auto="<?= $ended ? '0' : '1' ?>">
-                <h2><?= humanText('Partie beendet','Game finished') ?></h2>
-                <?php if ($passed): ?>
-                    <p class="result-outcome"><?= humanText('Eingepasst – alle Spieler passen.','Passed in – all players passed.') ?></p>
-                    <p><?= humanText('Keine Spielpunkte.','No game points.') ?></p>
-                <?php else: ?>
-                    <p class="result-outcome"><?= $playerNames[$declarer] ?> · <?= $contractLabel ?> · <?= $result['won'] ? humanText('gewonnen','won') : humanText('verloren','lost') ?></p>
-                    <dl class="result-data">
-                        <dt><?= humanText('Gewinner','Winner') ?></dt><dd><?= $result['won'] ? $playerNames[$declarer] : implode(' &amp; ',array_values(array_diff_key($playerNames,[$declarer=>true]))) ?></dd>
-                        <dt><?= humanText('Reizwert','Bid') ?></dt><dd><?= $auction['bid'] ?></dd>
-                        <dt><?= humanText('Alleinspieler / Gegenpartei','Declarer / defenders') ?></dt><dd><?= $result['eyes'] ?> : <?= $result['opponentEyes'] ?> <?= humanText('Augen','points') ?></dd>
-                        <?php if ($valueDetails !== null): ?>
-                        <dt><?= humanText('Spitzen','Matadors') ?></dt><dd><?= $valueDetails['with'] ? humanText('Mit','With') : humanText('Ohne','Without') ?> <?= $valueDetails['matadors'] ?></dd>
-                        <dt><?= humanText('Grundwert × Gewinnstufen','Base × multiplier') ?></dt><dd><?= $valueDetails['base'] ?> × <?= $valueDetails['factor'] ?></dd>
-                        <?php endif; ?>
-                        <?php if ($announcement !== 'none'): ?>
-                        <dt><?= humanText('Ansage erfüllt','Announcement fulfilled') ?></dt><dd><?= $result['fulfilled'] ? humanText('Ja','Yes') : humanText('Nein','No') ?></dd>
-                        <?php endif; ?>
-                        <dt>Schneider / Schwarz</dt><dd><?= $contract['mode']==='null' ? '–' : (($result['schneider'] ? humanText('Ja','Yes') : humanText('Nein','No')).' / '.($result['schwarz'] ? humanText('Ja','Yes') : humanText('Nein','No'))) ?></dd>
-                        <dt><?= humanText('Überreizt','Overbid') ?></dt><dd><?= $result['overbid'] ? humanText('Ja','Yes') : humanText('Nein','No') ?></dd>
-                        <dt><?= humanText('Spielwert','Game value') ?></dt><dd><?= $result['gameValue'] ?></dd>
-                        <?php if ($result['chargedValue'] !== $result['gameValue']): ?>
-                        <dt><?= humanText('Abrechnungswert','Charged value') ?></dt><dd><?= $result['chargedValue'] ?></dd>
-                        <?php endif; ?>
-                        <dt><?= humanText('Spielpunkte des Alleinspielers','Declarer game score') ?></dt><dd class="result-score"><?= $result['score']>0 ? '+' : '' ?><?= $result['score'] ?></dd>
-                    </dl>
-                    <table class="result-table">
-                        <thead><tr><th><?= humanText('Spieler','Player') ?></th><th><?= humanText('Stiche','Tricks') ?></th><th><?= humanText('Stichaugen','Trick points') ?></th><th><?= humanText('Gesamtaugen','Total points') ?></th></tr></thead>
-                        <tbody><?php foreach ($playerNames as $p=>$name): ?><tr><td><?= $name ?><?= $p===$declarer ? ' ★' : '' ?></td><td><?= $wonTricks[$p] ?></td><td><?= $state['points'][$p] ?></td><td><?= $state['points'][$p]+($p===$declarer ? $skatEyes : 0) ?></td></tr><?php endforeach; ?></tbody>
-                    </table>
-                    <p>Skat · <?= $skatEyes ?> <?= humanText('Augen','points') ?></p>
-                    <div class="result-skat"><?php foreach ($state['skat'] as $card) humanCard($card,0,1); ?></div>
-                    <details><summary><?= humanText('Stichprotokoll','Trick log') ?></summary>
-                        <table class="result-table"><thead><tr><th>#</th><th><?= humanText('Karten in Spielreihenfolge','Cards in play order') ?></th><th><?= humanText('Gewinner','Winner') ?></th><th><?= humanText('Augen','Points') ?></th></tr></thead><tbody>
-                        <?php foreach ($state['history'] as $i=>$entry): ?><tr><td><?= $i+1 ?></td><td><?php foreach ($entry['plays'] as $play): ?><div><?= $playerNames[$play['player']] ?>: <?= htmlspecialchars($play['card']['id']) ?></div><?php endforeach; ?></td><td><?= $playerNames[$entry['winner']] ?></td><td><?= $entry['points'] ?></td></tr><?php endforeach; ?>
-                        </tbody></table>
-                    </details>
-                <?php endif; ?>
+            <dialog id="gameResultDialog" aria-labelledby="resultTitle" data-auto="<?= $ended ? '0' : '1' ?>">
+                <?php skatResultSummary($playerNames, $state, $contractLabel, $auction['winner'], $auction['bid'], $result); ?>
                 <p role="status"><?= htmlspecialchars(skatSaveLabel($saveStatus, $lang), ENT_QUOTES, 'UTF-8') ?></p>
-                <p><a class="protocol-download" href="index.php?play=human&amp;download=protocol" download><?= humanText('Spielprotokoll herunterladen (JSON)','Download game log (JSON)') ?></a></p>
+                <p><a class="protocol-download" href="index.php?play=human&amp;download=protocol" download><?= tr('Spielprotokoll herunterladen (JSON)') ?></a></p>
                 <form method="post" action="index.php" class="game-controls result-actions">
                     <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf) ?>">
                     <input type="hidden" name="game" value="<?= htmlspecialchars($_SESSION['human_speech_id']) ?>">
-                    <button name="action" value="new"><?= humanText('Neue Skatrunde','New Skat round') ?></button>
+                    <button name="action" value="new"><?= tr('Neue Skatrunde') ?></button>
                     <?php if (!$ended || $saveStatus === 'failed'): ?><button name="action" value="end"><?= $saveStatus === 'failed' ? humanText('Speicherung erneut versuchen','Retry save') : humanText('Skat beenden','End Skat') ?></button><?php endif; ?>
                     <?php if ($saveStatus === 'failed'): ?><button name="action" value="new_without_save"><?= humanText('Ohne Speichern neue Runde','New round without saving') ?></button><?php endif; ?>
                 </form>
-                <form method="dialog"><button><?= humanText('Ergebnis schließen','Close results') ?></button></form>
+                <form method="dialog"><button><?= tr('Ergebnis schließen') ?></button></form>
             </dialog>
             <?php endif; ?>
             <h2><?= tr('Spielübersicht') ?></h2>
@@ -786,7 +727,7 @@ if ($async) {
             <?php endforeach; ?>
             <?php endif; ?>
             </details>
-            <p><a class="protocol-download" href="index.php?play=human&amp;download=protocol" download><?= humanText('Spielprotokoll herunterladen (JSON)','Download game log (JSON)') ?></a></p>
+            <p><a class="protocol-download" href="index.php?play=human&amp;download=protocol" download><?= tr('Spielprotokoll herunterladen (JSON)') ?></a></p>
         </aside>
     </div>
     <footer class="game-footer"><strong>Web Skat AI</strong><span>Version <?= htmlspecialchars($config['version']) ?> – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>

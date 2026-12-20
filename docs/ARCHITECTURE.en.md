@@ -97,3 +97,7 @@ Bidding uses only the ten cards in hand. With the jack of clubs, the skat can on
 ## 0.9.9.13 (20 December 2026)
 
 `SkatDiscard` chooses using only the declarer’s twelve cards. `SkatDiscardComparison` uses the same auction and original deal for A and B. Only suit games with skat pickup count, including identical choices. All bots use Tactics 5. JSON stores differing choices (`changed`), wins, total card points including the skat (`eyes`), discarded card points (`skatEyes`) and game scores (`score`) under `discard`.
+
+## 0.9.9.14 (20 December 2026)
+
+`game_view.php` renders the existing settlement in both modes. `game.js` opens the dialog after the final trick or when all players pass. The JSON download checks the game ID and uses `skatBotProtocol` without another database query.

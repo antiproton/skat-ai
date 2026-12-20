@@ -370,3 +370,7 @@ Tactics 5 improves defence in suit games without additional announcements. Train
 ## 0.9.9.13 (20 December 2026)
 
 New evaluation of the 66 possible discards in suit games, a discard comparison in training and `botDiscardVersion` in the game log. Grand, Null and Hand games remain unchanged. [Update](../README.en.md#update-with-filezilla)
+
+## 0.9.9.14 (20 December 2026)
+
+The results dialog now opens after a three-bot game. Review the tricks, download the JSON log or start a new round from the dialog. [Update](../README.en.md#update-with-filezilla)

@@ -335,4 +335,10 @@ User screenshot on 20 December 2026 with 10,000 pairs in the defence comparison.
 
 Development tests on Linux with PHP 8.4.28. A new test now checks forehand on the first turn because the game state has no dealer field. All 18 modules, 66 pair positions and 29 game variants over HTTP passed. The reference matched the original on 7,500 hands. All five training modes ran at 20,000 and 50,000 games or rounds. [Discard comparison](BENCHMARK_HISTORY.en.md#09913-20-december-2026)
 
-Chromium confirmed both languages, pause, resume and JSON export of earlier and current series. XAMPP and IONOS remain untested.
+Chromium confirmed both languages, pause, resume and JSON export of earlier and current series.
+
+User screenshots on 20 December 2026. In the local discard comparison, wins rose from 7,606 to 8,141 across 10,000 pairs (+5.35 percentage points). IONOS passed the read and temporary Elo tests with 3 and 17 SQL statements respectively. The 500-pair comparison produced 365 and 401 wins. The human game finished correctly. The user requested the same results dialog for three bots.
+
+## 0.9.9.14 (20 December 2026)
+
+Development tests on Linux with PHP 8.4.28. All 19 modules and 29 game variants over HTTP passed. Chromium covered German and English, autoplay, single steps, passing, overbidding, JSON export, reopening results and starting a new round. The two-tab test passed after the test script switched to a shared browser context. The update was applied locally to the 0.9.9.13 package. XAMPP and IONOS checks remain open.

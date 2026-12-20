@@ -8,6 +8,8 @@
 
 Play against two bots or watch three bots bid and play. Adjust card size, speed and spoken bids. Pause, advance one step at a time and review the game log and scores.
 
+After the tenth trick, **Game results** shows all three players, the skat and the trick log. In bot mode the last trick stays visible for three seconds. Reopen the results or download the JSON log before starting a new round.
+
 The project studies autonomous development under human supervision. Monte Carlo search and evolutionary optimisation are research goals.
 
 ## Declaring a game in human mode
@@ -39,7 +41,7 @@ In suit games with skat pickup, the bot evaluates all 66 possible discards. It p
 
 ## Installation
 
-This guide covers Web Skat AI **0.9.9.13**. For existing installations, see [updating XAMPP](#updating-xampp-to-09913) and [updating IONOS with FileZilla](#update-with-filezilla).
+This guide covers Web Skat AI **0.9.9.14**. For existing installations, see [updating XAMPP](#updating-xampp-to-09914) and [updating IONOS with FileZilla](#update-with-filezilla).
 
 ### Installing XAMPP on Windows
 
@@ -58,9 +60,9 @@ Set-Location C:\xampp\htdocs\skat-ai
 
 A fresh installation should return `"ok": true` and three bots with 1000 Elo and zero games each. Open the [game](http://localhost/skat-ai/) and [local system tests](http://localhost/skat-ai/tests/index.php).
 
-### Updating XAMPP to 0.9.9.13
+### Updating XAMPP to 0.9.9.14
 
-Finish or export any training runs in progress before updating. On `main` in GitHub Desktop, choose **Fetch origin** and **Pull origin**. Keep the private settings and database. No SQL import is needed. Reload any open game pages and start a new game. In [System tests](http://localhost/skat-ai/tests/), select the full profile with 18 modules.
+Finish or export any training runs in progress before updating. On `main` in GitHub Desktop, choose **Fetch origin** and **Pull origin**. Keep the private settings and database. No SQL import is needed. Reload any open game pages and start a new game. In [System tests](http://localhost/skat-ai/tests/), select the full profile with 19 modules.
 
 ### Setting up the IONOS test installation
 
@@ -83,14 +85,14 @@ Upload the **contents** while preserving the directory structure. This file sele
 |---|---|
 | Complete directories | `assets/`, `engine/`, `ionos/`, `training/` |
 | Database module | Tracked files under `database/`, excluding private settings and database exports |
-| Project root | `config.php`, `human.php`, `index.php`, `language.php`, `protokoll.php` |
+| Project root | `config.php`, `game_view.php`, `human.php`, `index.php`, `language.php`, `protokoll.php` |
 
 - Overwrite only the selected project files. Leave the demo at `/netreal/skat-ai/` unchanged.
 - Preserve the existing `.htaccess`, `.htpasswd` and private `skat-private/` directory on IONOS. Keep credentials out of Git.
 - Keep `.git/`, `docs/`, `python/` and `tests/` local. The IONOS test page is in `ionos/`.
 - **Skip the SQL import for routine updates.** Copying `schema.sql` does not run it. Games, statistics and ratings remain in their respective databases. If a release changes the schema, back up the target database before migration.
 
-**Update 0.9.9.12 → 0.9.9.13** Upload `engine/discard.php`, `engine/bot.php`, `engine/bot_protocol.php`, `engine/comparison.php`, `engine/training.php`, `human.php`, `training/index.php`, `training/training.js` and finally `config.php`. No SQL import. For older versions, use the full file list above.
+**Update 0.9.9.13 → 0.9.9.14** Upload `language.php`, `game_view.php`, `assets/css/style.css`, `assets/js/game.js`, `index.php`, `human.php` and finally `config.php`. No SQL import. For older versions, use the full list above.
 
 ### Checking IONOS after upload
 
@@ -98,7 +100,8 @@ Upload the **contents** while preserving the directory structure. This file sele
 2. **Run read test** checks PHP, PDO MySQL, MariaDB, JSON, five InnoDB tables and the three bot ratings.
 3. **Run Elo test** checks Elo, statistics, duplicate protection and rollback in temporary tables. The account needs `CREATE TEMPORARY TABLES`. This does not verify permanent write access to game tables.
 4. With tests enabled, run a 100-game discard comparison in [Bot training](https://netreal.de/skat-ai-test/training/).
-5. After the checks, reset `enable_ionos_tests` to `false`, remove any temporary `ionos/diagnose.php` and keep directory protection enabled.
+5. Play a [three-bot game](https://netreal.de/skat-ai-test/?play=bot) to the end. Check that the results open automatically, then close and reopen them.
+6. After the checks, reset `enable_ionos_tests` to `false`, remove any temporary `ionos/diagnose.php` and keep directory protection enabled.
 
 If HTTP 404 appears after login, check the directory name, test switch and forwarding of `HTTPS` along with `REMOTE_USER` or `REDIRECT_REMOTE_USER`. The [IONOS guide](docs/IONOS_TEST.en.md) includes SSH commands and alternative configuration paths.
 

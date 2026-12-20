@@ -335,4 +335,10 @@ Nutzer-Screenshot vom 20.12.2026 mit 10 000 Paaren im Gegenspielvergleich. Takti
 
 Eigentest unter Linux mit PHP 8.4.28. Ein neuer Test prüft die Vorhand jetzt am ersten Zug, da der Spielzustand kein Geberfeld enthält. Alle 18 Module, 66 Paarpositionen und 29 Spielvarianten über HTTP bestanden. Die Referenz stimmte bei 7500 Blättern mit dem Original überein. Alle fünf Trainingsmodi liefen mit 20 000 und 50 000 Spielen bzw. Runden. [Drückvergleich](BENCHMARK_HISTORY.md#09913-20122026)
 
-Chromium bestätigte beide Sprachen, Pause, Fortsetzen und den JSON-Export alter und neuer Serien. XAMPP und IONOS stehen aus.
+Chromium bestätigte beide Sprachen, Pause, Fortsetzen und den JSON-Export alter und neuer Serien.
+
+Nutzerberichte vom 20.12.2026. Beim lokalen Drückvergleich mit 10 000 Paaren stiegen die Siege von 7606 auf 8141 (+5,35 Prozentpunkte). Auf IONOS bestanden Lesetest und temporärer Elo-Test mit 3 bzw. 17 SQL-Abfragen. Der Drückvergleich mit 500 Paaren ergab 365 und 401 Siege. Die Mensch-Partie lief bis zur Abrechnung. Gewünscht wurde dasselbe Fenster bei drei Bots.
+
+## 0.9.9.14 (20.12.2026)
+
+Eigentest unter Linux mit PHP 8.4.28. Alle 19 Module und 29 Spielvarianten über HTTP bestanden. Chromium prüfte Deutsch und Englisch, Automatik und Einzelschritte, Einpassen, Überreizen, JSON-Export, erneutes Öffnen und eine neue Runde. Der Test mit zwei Tabs bestand nach Umstellung des Testskripts auf einen gemeinsamen Browserkontext. Das Update wurde lokal auf das Paket 0.9.9.13 angewendet. Abnahme auf XAMPP und IONOS offen.

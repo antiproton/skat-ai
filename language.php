@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    16.12.2026
- * Letzte Bearbeitung:  19.12.2026
- * Version:             0.9.9.3
+ * Letzte Bearbeitung:  20.12.2026
+ * Version:             0.9.9.14
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -48,6 +48,31 @@ function tr(string $de): string {
         'Warte auf eine Partie …' => 'Waiting for a game …',
         'Stich' => 'Trick',
         'Ausgespielte Karten' => 'Cards played',
+        'Verdeckte Karte' => 'Face-down card',
+        'Spielabrechnung' => 'Game results',
+        'Eingepasst – alle Spieler passen.' => 'Passed in – all players passed.',
+        'Keine Spielpunkte.' => 'No game points.',
+        'gewonnen' => 'won',
+        'verloren' => 'lost',
+        'Alleinspieler / Gegenpartei' => 'Declarer / defenders',
+        'Spitzen' => 'Matadors',
+        'Mit' => 'With',
+        'Ohne' => 'Without',
+        'Grundwert × Gewinnstufen' => 'Base × multiplier',
+        'Ansage erfüllt' => 'Announcement fulfilled',
+        'Ja' => 'Yes',
+        'Nein' => 'No',
+        'Überreizt' => 'Overbid',
+        'Spielwert' => 'Game value',
+        'Abrechnungswert' => 'Charged value',
+        'Spielpunkte des Alleinspielers' => 'Declarer game score',
+        'Stichaugen' => 'Trick points',
+        'Gesamtaugen' => 'Total points',
+        'Stichprotokoll' => 'Trick log',
+        'Karten in Spielreihenfolge' => 'Cards in play order',
+        'Spielprotokoll herunterladen (JSON)' => 'Download game log (JSON)',
+        'Neue Skatrunde' => 'New Skat round',
+        'Ergebnis schließen' => 'Close results',
         'Gewinner' => 'Winner'];
     return htmlspecialchars($lang === 'en' ? ($en[$de] ?? $de) : $de, ENT_QUOTES, 'UTF-8');
 }

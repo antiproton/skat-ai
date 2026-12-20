@@ -1,0 +1,69 @@
+<?php
+/**
+ * Projekt:             Web Skat AI
+ * Erstellungsdatum:    20.12.2026
+ * Letzte Bearbeitung:  20.12.2026
+ * Version:             0.9.9.14
+ * Ersteller:           ChatGPT / Dr. R. Urban
+ * Lizenz:              MIT
+ */
+declare(strict_types=1);
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit;
+}
+require_once __DIR__ . '/../game_view.php';
+require_once __DIR__ . '/../engine/bot.php';
+
+function checkView(bool $ok, string $message): void
+{
+    if (!$ok) {
+        throw new RuntimeException($message);
+    }
+}
+
+// Festes Blatt, immer die erste erlaubte Karte. Auch ein Sitz ohne Stich muss erscheinen.
+$deck = SkatCards::createDeck();
+$deal = ['hands' => array_chunk(array_slice($deck, 0, 30), 10), 'skat' => array_slice($deck, 30)];
+$players = ['Bot 1', 'Bot 2', 'Bot 3'];
+foreach (['de', 'en'] as $lang) {
+    foreach (['H', 'grand', 'null'] as $seat => $mode) {
+        $auction = [
+            'declarer' => $seat, 'bid' => 144, 'hand' => true,
+            'announcement' => $mode === 'grand' ? 'schneider' : 'none',
+        ];
+        $game = SkatBot::playAuction(
+            ['dealer' => 2, 'deal' => $deal, 'auction' => $auction, 'mode' => $mode],
+            static fn(SkatGame $game): string => $game->legalCards()[0]['id']
+        );
+        $state = $game['frames'][30];
+        $score = $game['auction']['settlement'];
+        $contract = skatContractLabel(['mode' => $mode] + $auction, $lang);
+        ob_start();
+        skatResultSummary($players, $state, $contract, $seat, $auction['bid'], $score);
+        $html = ob_get_clean();
+        checkView(str_contains($html, $contract) && str_contains($html, $players[$seat] . ' ★'), 'Spielart oder Alleinspieler');
+        checkView(str_contains($html, 'class="result-score">' . sprintf('%+d', $score['score']) . '<'), 'Spielpunkte');
+        checkView(str_contains($html, $lang === 'de' ? 'Stichprotokoll' : 'Trick log'), 'Sprache');
+        checkView(substr_count($html, '<svg ') === 2 && substr_count($html, '<tr>') === 15, 'Skat und Stichprotokoll');
+        checkView(str_contains($html, tr('Spitzen')) === ($mode !== 'null'), 'Null ohne Spitzen');
+        checkView(str_contains($html, tr('Ansage erfüllt')) === ($mode === 'grand'), 'Zusatzansage');
+        checkView(str_contains($html, tr('Abrechnungswert')) === ($score['chargedValue'] !== $score['gameValue']), 'Überreizung');
+        $tricks = array_count_values(array_column($state['history'], 'winner'));
+        foreach ($players as $p => $name) {
+            $total = $state['points'][$p] + ($seat === $p ? SkatCards::countPoints($deal['skat']) : 0);
+            $row = [$name . ($seat === $p ? ' ★' : ''), $tricks[$p] ?? 0, $state['points'][$p], $total];
+            checkView(str_contains(preg_replace('/>\s+</', '><', $html), '<td>' . implode('</td><td>', $row) . '</td>'), 'Spielerzeile ' . $p);
+        }
+    }
+    ob_start();
+    skatResultSummary($players, null, '', null, 0, null);
+    $passed = ob_get_clean();
+    checkView(str_contains($passed, tr('Keine Spielpunkte.')) && !str_contains($passed, '<table'), 'Eingepasst');
+    ob_start();
+    skatResultSummary($players, $state, 'Null', null, null, null);
+    $manual = ob_get_clean();
+    checkView(!str_contains($manual, '★') && !str_contains($manual, 'result-score')
+        && str_contains($manual, 'result-skat'), 'Simulation ohne Alleinspieler');
+    echo "OK: Spielabrechnung, Skat, Stichprotokoll und Einpassen ($lang)\n";
+}

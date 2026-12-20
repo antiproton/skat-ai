@@ -15,6 +15,7 @@
 - **0.9.9.11** bewertet Farbspiele vor dem Reizen neu und vergleicht Reizstrategien anhand der Punkte je Gebung.
 - **0.9.9.12** vergleicht Taktik 4 und 5 im Gegenspiel und setzt Taktik 5 in neuen Partien ein.
 - **0.9.9.13** verbessert das Drücken in Farbspielen und vergleicht beide Drückstrategien.
+- **0.9.9.14** zeigt auch bei drei Bots die Spielabrechnung mit JSON-Download.
 
 ## Ursprüngliche Planung und Zwischenstände
 

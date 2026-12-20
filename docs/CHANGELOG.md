@@ -370,3 +370,7 @@ Taktik 5 verbessert das Gegenspiel in Farbspielen ohne Zusatzansage. Das Trainin
 ## 0.9.9.13 (20.12.2026)
 
 Neue Bewertung der 66 Kartenpaare in Farbspielen, Drückvergleich im Training und `botDiscardVersion` im Protokoll. Grand, Null und Handspiele bleiben unverändert. [Update](../README.md#update-mit-filezilla)
+
+## 0.9.9.14 (20.12.2026)
+
+Die Spielabrechnung öffnet sich auch nach einer Partie mit drei Bots. Stichprotokoll, JSON-Download und neue Runde sind direkt im Fenster verfügbar. [Update](../README.md#update-mit-filezilla)

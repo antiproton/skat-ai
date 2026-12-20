@@ -1,8 +1,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
- * Letzte Bearbeitung:  17.12.2026
- * Version:             0.9.8.1
+ * Letzte Bearbeitung:  20.12.2026
+ * Version:             0.9.9.14
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -1093,3 +1093,119 @@ main {
 
 /* Kompakte Elo-Anzeige neben dem Bot-Namen. */
 .bot-elo { font-size: 11px; font-weight: 500; color: #e6e9d8; white-space: nowrap; }
+
+/* Gemeinsame Spielabrechnung für beide Spielmodi. */
+.game-controls #showGameResult {
+    grid-column: 1 / -1;
+}
+#gameResultDialog {
+    background: #205b43;
+    color: #fff;
+    border: 2px solid #e9bd50;
+    border-radius: 14px;
+    padding: 20px;
+    width: min(580px, 90vw);
+    max-height: 85vh;
+    overflow: auto;
+    overscroll-behavior: contain;
+    text-align: center;
+}
+#gameResultDialog::backdrop {
+    background: #0009;
+}
+#gameResultDialog h2 {
+    margin: 0 0 12px;
+    /* Der Startfokus liegt auf der Überschrift, ohne sie als Schaltfläche zu markieren. */
+    outline: none;
+}
+.result-outcome {
+    background: #e9bd50;
+    color: #382708;
+    font-weight: bold;
+    padding: 10px;
+    border-radius: 8px;
+}
+.result-data {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px 12px;
+    text-align: left;
+    font-size: 14px;
+}
+.result-data dd {
+    margin: 0;
+    text-align: right;
+}
+.result-score {
+    color: #ffe18a;
+    font-size: 20px;
+    font-weight: bold;
+}
+#gameResultDialog .result-table {
+    font-size: 13px;
+}
+.result-table th,
+.result-table td {
+    padding: 6px;
+    border-bottom: 1px solid #ffffff44;
+}
+.result-skat {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    margin-bottom: 12px;
+}
+.result-skat svg.card {
+    width: 55px;
+}
+#gameResultDialog summary {
+    cursor: pointer;
+}
+#gameResultDialog .result-actions,
+#gameResultDialog form[method="dialog"] {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 14px 0 0;
+    padding: 0;
+    border: none;
+}
+.protocol-download {
+    display: inline-block;
+    padding: 7px 10px;
+    border: 1px solid #c6aa72;
+    border-radius: 8px;
+    background: #f7e8c5;
+    color: #392c18;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+.protocol-download:hover,
+.protocol-download:focus-visible {
+    background: #e9bd50;
+}
+@media (max-width: 480px) {
+    #gameResultDialog {
+        width: 96vw;
+        padding: 12px 8px;
+    }
+    #gameResultDialog .result-table {
+        font-size: 12px;
+    }
+    .result-table th,
+    .result-table td {
+        padding: 5px 3px;
+    }
+    .result-table th,
+    .result-data dt {
+        overflow-wrap: anywhere;
+        hyphens: auto;
+    }
+    .result-data {
+        grid-template-columns: 55% 1fr;
+        gap: 6px;
+        font-size: 13px;
+    }
+}

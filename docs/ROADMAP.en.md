@@ -15,6 +15,7 @@
 - **0.9.9.11** evaluates suit games before bidding and compares bidding strategies by points per deal.
 - **0.9.9.12** compares Tactics 4 and 5 in defence and uses Tactics 5 in new games.
 - **0.9.9.13** improves discards in suit games and compares both discard strategies.
+- **0.9.9.14** shows game results and a downloadable JSON log for three bots.
 
 ## Original plan and intermediate milestones
 
