@@ -139,3 +139,19 @@ Across 25,000 pairs, only A won 1,700 times and only B won 2,741 times. The cons
 & C:\xampp\php83\php.exe tests\strategy_benchmark.php --defence
 & C:\xampp\php83\php.exe tests\strategy_benchmark.php --defence --games=50000
 ```
+
+## 0.9.9.13 (20 December 2026)
+
+Discard comparison on Linux, PHP 8.4.28, seed 13201226. Only suit games with skat pickup. All bots use Tactics 5. The longer run includes the first 10,000 pairs.
+
+| Games | Pairs | A · 0.9.9.12 | B · 0.9.9.13 | Additional wins | Gain in percentage points |
+|---:|---:|---:|---:|---:|---:|
+| 20,000 | 10,000 | 7,553 (75.53%) | 8,099 (80.99%) | 546 | 5.46 |
+| 50,000 | 25,000 | 18,938 (75.75%) | 20,171 (80.68%) | 1,233 | 4.93 |
+
+The strategies chose different cards in 18,216 of 25,000 pairs. Only A won 1,180 times and only B won 2,413 times. The 95% Hoeffding interval runs from +3.21 to +6.65 percentage points, rounded outwards. Average discarded card points fell from 10.53 to 9.46. Total card points rose from 74.60 to 77.69 and average score per game rose from 10.93 to 15.65. The browser shuffles again.
+
+```powershell
+& C:\xampp\php83\php.exe tests\strategy_benchmark.php --discard
+& C:\xampp\php83\php.exe tests\strategy_benchmark.php --discard --games=50000
+```

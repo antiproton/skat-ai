@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
  * Letzte Bearbeitung:  20.12.2026
- * Version:             0.9.9.12
+ * Version:             0.9.9.13
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -21,6 +21,7 @@ let pausing = false;
 let failed = false;
 
 function seriesMode(series) {
+    if (series.discard) return 'discard';
     if (series.defence) return 'defence';
     if (series.bidding) return 'bidding';
     return series.comparison ? 'compare' : 'series';
@@ -34,6 +35,13 @@ function describe() {
         element('description').textContent = t(
             'Jede der ' + pairs + ' Verteilungen wird zweimal gereizt. Auch eingepasste Runden zählen.',
             'Each of the ' + pairs + ' deals is auctioned twice. Passed-out rounds count too.'
+        );
+        return;
+    }
+    if (element('mode').value === 'discard') {
+        element('description').textContent = t(
+            'Der Alleinspieler bekommt in jedem der ' + pairs + ' Paare dieselben zwölf Karten. Beide Strategien bewerten alle 66 Möglichkeiten zum Drücken.',
+            'The declarer gets the same twelve cards in each of the ' + pairs + ' pairs. Both strategies evaluate all 66 possible discards.'
         );
         return;
     }
@@ -61,6 +69,14 @@ function showRole(row, wins, total) {
     }
 }
 
+function showVersion(row, label, version) {
+    const name = row.insertCell();
+    name.textContent = label;
+    const number = document.createElement('span');
+    number.textContent = version;
+    name.append(number);
+}
+
 function renderBidding(stats) {
     const n = stats?.pairs ?? 0;
     element('bidPairs').textContent = format(n) + t(' Paare', ' pairs');
@@ -68,11 +84,7 @@ function renderBidding(stats) {
     body.replaceChildren();
     for (const [i, label] of ['A', 'B'].entries()) {
         const row = body.insertRow();
-        const name = row.insertCell();
-        name.textContent = label;
-        const number = document.createElement('span');
-        number.textContent = stats?.strategies[i] ?? element('bidding').dataset[i ? 'current' : 'previous'];
-        name.append(number);
+        showVersion(row, label, stats?.strategies[i] ?? element('bidding').dataset[i ? 'current' : 'previous']);
         showRole(row, stats?.soloWins[i], stats?.solo[i]);
         row.insertCell().textContent = n ? format(stats.score[i]) : '–';
         row.insertCell().textContent = n ? format(stats.pointsPerDeal[i], 2) : '–';
@@ -85,6 +97,30 @@ function renderBidding(stats) {
         t('Eingepasst ', 'Passed out ') + counts(stats.passed),
         t('Überreizt ', 'Overbid ') + counts(stats.overbids)
     ].join(' · ') : '';
+}
+
+function renderDiscard(stats, body, n) {
+    element('opponents').textContent = t(
+        'Nur der Alleinspieler ändert das Drücken. Alle spielen mit Taktik 5. „Ø Skat“ zeigt die gedrückten Augen, „Ø Augen“ die Gesamtaugen einschließlich Skat.',
+        'Only the declarer’s discard strategy changes. All bots use Tactics 5. “Avg skat” counts the discarded card points. “Avg total” includes the skat.'
+    );
+    for (const [i, label] of ['A', 'B'].entries()) {
+        const row = body.insertRow();
+        showVersion(row, label, stats?.strategies[i] ?? element('discardHead').dataset[i ? 'current' : 'previous']);
+        row.insertCell().textContent = n ? format(stats.skatEyes[i] / n, 2) : '–';
+        row.insertCell().textContent = n ? format(stats.eyes[i] / n, 2) : '–';
+        showRole(row, stats?.wins[i], n);
+    }
+    element('discardDetails').textContent = n ? [
+        t('Abweichende Kartenpaare ', 'Different discards ') + format(stats.changed) + ' / ' + format(n),
+        t('Spielpunkte je Partie ', 'Score per game ') + 'A ' + format(stats.score[0] / n, 2)
+            + ' / B ' + format(stats.score[1] / n, 2)
+    ].join(' · ') : '';
+    const skipped = format(stats?.skipped ?? 0);
+    element('excluded').textContent = t(
+        'Nur Farbspiele mit Skataufnahme zählen. Übersprungen wurden ' + skipped + ' Gebungen mit Handspiel, Grand oder Null.',
+        'Only suit games with skat pickup count. The comparison skipped ' + skipped + ' deals with Hand, Grand or Null.'
+    );
 }
 
 function renderDefence(stats, body, n) {
@@ -141,20 +177,24 @@ function renderStrategies(stats, body, n) {
     }
 }
 
-function renderComparison(stats, defence) {
+function renderComparison(stats, mode) {
     const n = stats?.pairs ?? 0;
-    element('comparisonTitle').textContent = defence ? t('Gegenspielvergleich', 'Defence comparison')
-        : t('Strategievergleich', 'Strategy comparison');
+    const options = {
+        compare: ['strategyHead', renderStrategies],
+        defence: ['defenceHead', renderDefence],
+        discard: ['discardHead', renderDiscard]
+    };
+    const [head, drawRows] = options[mode];
+    element('comparisonTitle').textContent = element('mode').querySelector('option[value="' + mode + '"]').textContent;
     element('pairs').textContent = format(n) + t(' Paare', ' pairs');
-    element('strategyHead').hidden = defence;
-    element('defenceHead').hidden = element('excluded').hidden = !defence;
+    for (const [id] of Object.values(options)) {
+        element(id).hidden = id !== head;
+    }
+    element('excluded').hidden = mode === 'compare';
+    element('discardDetails').hidden = mode !== 'discard';
     const body = element('rates');
     body.replaceChildren();
-    if (defence) {
-        renderDefence(stats, body, n);
-    } else {
-        renderStrategies(stats, body, n);
-    }
+    drawRows(stats, body, n);
     const signed = value => (value > 0 ? '+' : '') + format(value, 2);
     const unit = t(' Prozentpunkte', ' percentage points');
     element('delta').textContent = n ? signed(stats.differencePP) + unit : '–';
@@ -212,20 +252,19 @@ function render() {
     const selection = element('mode').value;
     const mode = s ? seriesMode(s) : selection;
     element('selectionNote').hidden = !s || (selection === mode && Number(element('target').value) === target);
-    const compare = mode === 'compare';
-    const defence = mode === 'defence';
+    const paired = mode === 'compare' || mode === 'defence' || mode === 'discard';
     const bidding = mode === 'bidding';
     element('playedLabel').textContent = bidding ? t('Reizungen', 'Auctions') : t('Gewertet', 'Rated');
     element('speedLabel').textContent = bidding ? t('Runden/s', 'Rounds/s') : t('Spiele/s', 'Games/s');
     element('bidding').hidden = !bidding;
-    element('comparison').hidden = !compare && !defence;
-    element('regular').hidden = compare || bidding || defence;
+    element('comparison').hidden = !paired;
+    element('regular').hidden = paired || bidding;
     if (bidding) {
         renderBidding(s?.bidding);
         return;
     }
-    if (compare || defence) {
-        renderComparison(defence ? s?.defence : s?.comparison, defence);
+    if (paired) {
+        renderComparison(s?.[mode === 'compare' ? 'comparison' : mode], mode);
         return;
     }
     const body = element('seats');

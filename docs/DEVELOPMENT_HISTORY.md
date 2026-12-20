@@ -328,3 +328,11 @@ Nutzer-Screenshots vom 20.12.2026 mit je 10 000 Paaren. Im Strategievergleich ge
 Eigentest unter Linux mit PHP 8.4.28. Ein Test erwartete für neue Partien noch das Ausspiel von Taktik 4. Er prüft jetzt beide Taktiken getrennt. Alle 18 Module und 29 Spielvarianten über HTTP bestanden. Alle vier Trainingsmodi liefen mit 20 000 und 50 000 Spielen bzw. Runden. Die bisherigen Vergleiche blieben bei gleichem Seed reproduzierbar. [Gegenspielvergleich](BENCHMARK_HISTORY.md#09912-20122026)
 
 Chromium bestätigte beide Sprachen, Pause, Fortsetzen und JSON-Export einschließlich früherer Serien. Nach Korrektur des Zahlenumbruchs blieb die Siegzahl auch bei 320 Pixeln in einer Zeile. XAMPP und IONOS stehen aus.
+
+Nutzer-Screenshot vom 20.12.2026 mit 10 000 Paaren im Gegenspielvergleich. Taktik 4 gewann 1952 Spiele (19,52 %), Taktik 5 gewann 2359 (23,59 %). Das entspricht 407 zusätzlichen Siegen.
+
+## 0.9.9.13 (20.12.2026)
+
+Eigentest unter Linux mit PHP 8.4.28. Ein neuer Test prüft die Vorhand jetzt am ersten Zug, da der Spielzustand kein Geberfeld enthält. Alle 18 Module, 66 Paarpositionen und 29 Spielvarianten über HTTP bestanden. Die Referenz stimmte bei 7500 Blättern mit dem Original überein. Alle fünf Trainingsmodi liefen mit 20 000 und 50 000 Spielen bzw. Runden. [Drückvergleich](BENCHMARK_HISTORY.md#09913-20122026)
+
+Chromium bestätigte beide Sprachen, Pause, Fortsetzen und den JSON-Export alter und neuer Serien. XAMPP und IONOS stehen aus.

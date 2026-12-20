@@ -93,3 +93,7 @@ Bidding uses only the ten cards in hand. With the jack of clubs, the skat can on
 ## 0.9.9.12 (20 December 2026)
 
 `SkatTacticsV5` uses only legal cards, the current trick and public trick history. `SkatDefenceComparison` plays each eligible deal twice with the same auction and skat. Both defenders switch together. The declarer and the existing comparisons keep their prior tactics. JSON stores team wins, total card points and paired results under `defence`. `passed` counts passed-out deals and `defence.skipped` counts other excluded deals.
+
+## 0.9.9.13 (20 December 2026)
+
+`SkatDiscard` chooses using only the declarer’s twelve cards. `SkatDiscardComparison` uses the same auction and original deal for A and B. Only suit games with skat pickup count, including identical choices. All bots use Tactics 5. JSON stores differing choices (`changed`), wins, total card points including the skat (`eyes`), discarded card points (`skatEyes`) and game scores (`score`) under `discard`.

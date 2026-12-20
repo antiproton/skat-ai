@@ -93,3 +93,7 @@ Die Reizentscheidung nutzt nur die zehn Handkarten. Mit Kreuz-Bube können Spitz
 ## 0.9.9.12 (20.12.2026)
 
 `SkatTacticsV5` nutzt nur erlaubte eigene Karten, den aktuellen Stich und öffentliche Stiche. `SkatDefenceComparison` spielt jede geeignete Gebung mit gleicher Reizung und gleichem Skat zweimal. Beide Verteidiger wechseln gemeinsam. Der Alleinspieler und die bisherigen Vergleiche behalten ihre Taktiken. JSON enthält unter `defence` die Teamsiege, Augensummen und Paarstatistik. `passed` zählt eingepasste, `defence.skipped` andere ausgeschlossene Gebungen.
+
+## 0.9.9.13 (20.12.2026)
+
+`SkatDiscard` wählt nur anhand der zwölf eigenen Karten. `SkatDiscardComparison` übernimmt für A und B dieselbe Reizung und Ausgangsverteilung. Nur Farbspiele mit Skataufnahme zählen, auch bei identischer Kartenwahl. Alle Bots spielen mit Taktik 5. JSON enthält unter `discard` die Anzahl abweichender Entscheidungen (`changed`), Siege, Augensummen einschließlich Skat (`eyes`), gedrückte Augen (`skatEyes`) und Spielpunkte (`score`).

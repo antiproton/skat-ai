@@ -328,3 +328,11 @@ User screenshots on 20 December 2026 with 10,000 pairs each. In the strategy com
 Development tests on Linux with PHP 8.4.28. One test still expected the Tactics 4 opening in new games. It now checks both tactics separately. All 18 modules and 29 game variants over HTTP passed. All four training modes ran at 20,000 and 50,000 games or rounds. The earlier comparisons remained reproducible with the same seed. [Defence comparison](BENCHMARK_HISTORY.en.md#09912-20-december-2026)
 
 Chromium confirmed both languages, pause, resume and JSON export including earlier series. After a wrapping fix, win counts stayed on one line even at 320 pixels. XAMPP and IONOS remain untested.
+
+User screenshot on 20 December 2026 with 10,000 pairs in the defence comparison. Tactics 4 won 1,952 games (19.52%) and Tactics 5 won 2,359 (23.59%), a gain of 407 wins.
+
+## 0.9.9.13 (20 December 2026)
+
+Development tests on Linux with PHP 8.4.28. A new test now checks forehand on the first turn because the game state has no dealer field. All 18 modules, 66 pair positions and 29 game variants over HTTP passed. The reference matched the original on 7,500 hands. All five training modes ran at 20,000 and 50,000 games or rounds. [Discard comparison](BENCHMARK_HISTORY.en.md#09913-20-december-2026)
+
+Chromium confirmed both languages, pause, resume and JSON export of earlier and current series. XAMPP and IONOS remain untested.

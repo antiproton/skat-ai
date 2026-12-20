@@ -139,3 +139,19 @@ Bei 25 000 Paaren gewann nur A 1700-mal und nur B 2741-mal. Das konservative 95-
 & C:\xampp\php83\php.exe tests\strategy_benchmark.php --defence
 & C:\xampp\php83\php.exe tests\strategy_benchmark.php --defence --games=50000
 ```
+
+## 0.9.9.13 (20.12.2026)
+
+Drückvergleich unter Linux, PHP 8.4.28, Seed 13201226. Nur Farbspiele mit Skataufnahme. Alle Bots spielen mit Taktik 5. Der längere Lauf umfasst die ersten 10 000 Paare.
+
+| Partien | Paare | A · 0.9.9.12 | B · 0.9.9.13 | Zusätzliche Siege | Vorteil in Prozentpunkten |
+|---:|---:|---:|---:|---:|---:|
+| 20 000 | 10 000 | 7553 (75,53 %) | 8099 (80,99 %) | 546 | 5,46 |
+| 50 000 | 25 000 | 18 938 (75,75 %) | 20 171 (80,68 %) | 1233 | 4,93 |
+
+Bei 25 000 Paaren änderte sich die Wahl 18 216-mal. Nur A gewann 1180-mal, nur B 2413-mal. Das 95-%-Intervall nach Hoeffding reicht nach außen gerundet von +3,21 bis +6,65 Prozentpunkten. Die gedrückten Augen sanken im Mittel von 10,53 auf 9,46. Die Gesamtaugen stiegen von 74,60 auf 77,69 und die Spielpunkte je Partie von 10,93 auf 15,65. Im Browser werden die Karten neu gemischt.
+
+```powershell
+& C:\xampp\php83\php.exe tests\strategy_benchmark.php --discard
+& C:\xampp\php83\php.exe tests\strategy_benchmark.php --discard --games=50000
+```

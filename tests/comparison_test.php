@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
  * Letzte Bearbeitung:  20.12.2026
- * Version:             0.9.9.12
+ * Version:             0.9.9.13
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -208,3 +208,74 @@ checkPair($stats['strategies'] === ['tactics-v4', 'tactics-v5'] && $stats['decla
     && $n === 500 && $stats['skipped'] > 0 && $series['passed'] > 0 && !isset($series['elo'])
     && SkatTraining::advance($series) === $series, 'Gegenspielvergleich am Serienende');
 echo "OK: Gegenspiel, Referenz, Ausschlüsse, Augen, Teamsiege und Intervall.\n";
+
+// Beim Drückvergleich ist ausschließlich die Aufteilung der zwölf Karten variabel.
+foreach ([[null, false], ['null', false], ['grand', false], ['S', true]] as [$mode, $hand]) {
+    $prepared = ['mode' => $mode, 'auction' => ['hand' => $hand, 'announcement' => 'none']];
+    checkPair(!SkatDiscardComparison::accepts($prepared), 'Unpassende Gebung im Drückvergleich');
+    try {
+        SkatDiscardComparison::pair($prepared);
+        throw new RuntimeException('Falsche Gebung angenommen');
+    } catch (InvalidArgumentException $expected) {
+    }
+}
+
+mt_srand(1312);
+$stats = SkatDiscardComparison::start();
+$expected = array_fill(0, 2, ['wins' => 0, 'score' => 0, 'eyes' => 0, 'skatEyes' => 0]);
+$changed = 0;
+for ($i = 0; $i < 60; $i++) {
+    $dealer = $i % 3;
+    $deal = SkatCards::deal();
+    $prepared = SkatBot::prepareAuction($dealer, $deal);
+    if (!SkatDiscardComparison::accepts($prepared)) {
+        continue;
+    }
+    $pair = SkatDiscardComparison::pair($prepared);
+    SkatDiscardComparison::record($stats, $pair);
+    $solo = $prepared['auction']['declarer'];
+    $start = $pair[1]['frames'][0];
+    $changed += (int) ($pair[0]['frames'][0]['skat'] !== $start['skat']);
+    foreach ($pair as $index => $result) {
+        $reference = SkatBot::prepareAuction($dealer, $deal, previousDiscard: $index === 0);
+        checkPair($result === SkatBot::playAuction($reference), 'Drückstrategie oder Ausspiel vertauscht');
+        $auction = $result['auction'];
+        $settlement = $auction['settlement'];
+        unset($auction['settlement']);
+        checkPair($auction === $prepared['auction'] && $result['mode'] === $prepared['mode'],
+            'Reizung, Spielwert und Ausgangskarten müssen gleich bleiben');
+        $frames = $result['frames'];
+        checkPair($frames[30]['finished'] && $frames[0]['turn'] === ($dealer + 1) % 3, 'Vorhand und vollständiges Spiel');
+        foreach ([0, 1, 2] as $player) {
+            if ($player !== $solo) {
+                checkPair($frames[0]['hands'][$player] === $deal['hands'][$player], 'Hand des Gegenspielers');
+            }
+        }
+        $pressed = SkatCards::countPoints($frames[0]['skat']);
+        $eyes = $frames[30]['points'][$solo] + $pressed;
+        $expected[$index]['wins'] += (int) ($eyes >= 61);
+        $expected[$index]['score'] += $settlement['score'];
+        $expected[$index]['eyes'] += $eyes;
+        $expected[$index]['skatEyes'] += $pressed;
+    }
+}
+foreach (array_keys($expected[0]) as $field) {
+    checkPair($stats[$field] === array_column($expected, $field), 'Drückvergleich wertet ' . $field . ' falsch');
+}
+checkPair($stats['changed'] === $changed && $changed > 0 && $changed < $stats['pairs'],
+    'Gleiche und unterschiedliche Entscheidungen zählen');
+
+$series = SkatTraining::startMode(1000, 'test', 'discard');
+do {
+    $series = SkatTraining::advance($series);
+    $stats = $series['discard'];
+    $n = $stats['pairs'];
+    checkPair($series['played'] === 2 * $n && array_sum($stats['contracts']) === $n
+        && $stats['onlyA'] + $stats['onlyB'] + $stats['both'] + $stats['neither'] === $n
+        && $stats['wins'] === [$stats['both'] + $stats['onlyA'], $stats['both'] + $stats['onlyB']]
+        && ($stats['interval95PP'] !== null) === ($series['played'] === 1000), 'Vollständige Drückpaare');
+} while ($series['played'] < $series['target']);
+checkPair($stats['strategies'] === ['0.9.9.12', '0.9.9.13'] && $stats['playStrategy'] === 'tactics-v5'
+    && $n === 500 && $stats['skipped'] > 0 && $series['passed'] > 0 && !isset($series['elo'])
+    && SkatTraining::advance($series) === $series, 'Drückvergleich am Serienende');
+echo "OK: Drückvergleich, identische Gebungen, Siege, Augen, Spielpunkte und Intervall.\n";

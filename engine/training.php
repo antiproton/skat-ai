@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
  * Letzte Bearbeitung:  20.12.2026
- * Version:             0.9.9.12
+ * Version:             0.9.9.13
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -17,7 +17,7 @@ final class SkatTraining
     public const DEFAULT_GAMES = 20000;
     public const SIZES = [100, 1000, 10000, self::DEFAULT_GAMES, 50000];
     public const BATCH = 50;
-    public const MODES = ['series', 'compare', 'bidding', 'defence'];
+    public const MODES = ['series', 'compare', 'bidding', 'defence', 'discard'];
 
     public static function start(int $target, string $version, bool $compare = false): array
     {
@@ -41,6 +41,9 @@ final class SkatTraining
             'passed' => 0,
             'seconds' => 0.0,
         ];
+        if ($mode === 'discard') {
+            return $series + ['discard' => SkatDiscardComparison::start()];
+        }
         if ($mode === 'defence') {
             return $series + ['defence' => SkatDefenceComparison::start()];
         }
@@ -64,8 +67,8 @@ final class SkatTraining
         $simulate ??= [SkatBot::class, 'auctionGame'];
         $start = hrtime(true);
         for ($i = 0; $i < self::BATCH && $series['played'] < $series['target']; $i++) {
-            if (isset($series['defence'])) {
-                self::compareDefence($series);
+            if (isset($series['defence']) || isset($series['discard'])) {
+                self::compareSuitGames($series);
             } elseif (isset($series['bidding'])) {
                 self::compareBidding($series);
             } elseif ($series['comparison'] !== null) {
@@ -105,20 +108,23 @@ final class SkatTraining
         $series['played'] += 2;
     }
 
-    private static function compareDefence(array &$series): void
+    private static function compareSuitGames(array &$series): void
     {
-        $stats = &$series['defence'];
+        $discard = isset($series['discard']);
+        $comparison = $discard ? SkatDiscardComparison::class : SkatDefenceComparison::class;
+        $stats = &$series[$discard ? 'discard' : 'defence'];
         $dealer = ($stats['pairs'] + 2) % 3;
-        $prepared = SkatBot::prepareAuction($dealer, SkatCards::deal());
+        // Für den bisherigen Gegenspielvergleich bleibt auch das Drücken unverändert.
+        $prepared = SkatBot::prepareAuction($dealer, SkatCards::deal(), previousDiscard: !$discard);
         if ($prepared['mode'] === null) {
             $series['passed']++;
             return;
         }
-        if (!SkatDefenceComparison::accepts($prepared)) {
+        if (!$comparison::accepts($prepared)) {
             $stats['skipped']++;
             return;
         }
-        SkatDefenceComparison::record($stats, SkatDefenceComparison::pair($prepared));
+        $comparison::record($stats, $comparison::pair($prepared));
         $series['played'] += 2;
         if ($series['played'] === $series['target']) {
             SkatComparison::finish($stats);
@@ -129,7 +135,7 @@ final class SkatTraining
     {
         $stats = &$series['comparison'];
         [$seat, $dealer] = self::positions($stats['pairs']);
-        $prepared = SkatBot::prepareAuction($dealer, SkatCards::deal());
+        $prepared = SkatBot::prepareAuction($dealer, SkatCards::deal(), previousDiscard: true);
         $solo = $prepared['auction']['declarer'];
         if ($solo === null) {
             $series['passed']++;

@@ -366,3 +366,7 @@ New suit hand evaluation, bidding comparison in training and `botBiddingVersion`
 ## 0.9.9.12 (20 December 2026)
 
 Tactics 5 improves defence in suit games without additional announcements. Training adds a defence comparison. Games in progress retain their saved tactics. [Update](../README.en.md#update-with-filezilla)
+
+## 0.9.9.13 (20 December 2026)
+
+New evaluation of the 66 possible discards in suit games, a discard comparison in training and `botDiscardVersion` in the game log. Grand, Null and Hand games remain unchanged. [Update](../README.en.md#update-with-filezilla)

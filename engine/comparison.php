@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
  * Letzte Bearbeitung:  20.12.2026
- * Version:             0.9.9.12
+ * Version:             0.9.9.13
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -147,8 +147,9 @@ final class SkatComparison
     }
 
     // Bestehende Vergleiche behalten Taktik 4 auch bei einem neuen Standardbot.
-    public static function play(array $prepared, string $defence = SkatTacticsV4::ID): array
-    {
+    public static function play(
+        array $prepared, string $defence = SkatTacticsV4::ID, string $declarer = SkatTacticsV4::ID
+    ): array {
         $solo = $prepared['auction']['declarer'];
         if ($solo === null) {
             return SkatBot::playAuction($prepared);
@@ -156,7 +157,7 @@ final class SkatComparison
         $mode = $prepared['mode'];
         $announcement = $prepared['auction']['announcement'];
         return SkatBot::playAuction($prepared, static fn(SkatGame $game): string => SkatBot::playCard(
-            $game, $mode, $solo, $announcement, $game->turn() === $solo ? SkatTacticsV4::ID : $defence
+            $game, $mode, $solo, $announcement, $game->turn() === $solo ? $declarer : $defence
         ));
     }
 
@@ -197,9 +198,9 @@ final class SkatBiddingComparison
     public static function pair(int $dealer, array $deal, int $seat): array
     {
         $ratings = array_map(static fn(array $hand): array => SkatBidding::evaluate($hand, true), $deal['hands']);
-        $a = SkatBot::prepareRatedAuction($dealer, $deal, $ratings);
+        $a = SkatBot::prepareRatedAuction($dealer, $deal, $ratings, previousDiscard: true);
         $ratings[$seat] = SkatBidding::evaluate($deal['hands'][$seat]);
-        $b = SkatBot::prepareRatedAuction($dealer, $deal, $ratings);
+        $b = SkatBot::prepareRatedAuction($dealer, $deal, $ratings, previousDiscard: true);
         return [SkatComparison::play($a), SkatComparison::play($b)];
     }
 
@@ -272,6 +273,69 @@ final class SkatDefenceComparison
             $stats['wins'][$i] += (int) $wins[$i];
             $stats['eyes'][$i] += $settlement['opponentEyes'];
         }
+        SkatComparison::recordOutcome($stats, $wins[0], $wins[1]);
+    }
+}
+
+// Die zwölf Karten, die Reizung und Taktik 5 sind für beide Durchläufe gleich.
+final class SkatDiscardComparison
+{
+    public static function start(): array
+    {
+        return [
+            'strategies' => [SkatDiscard::PREVIOUS, SkatDiscard::CURRENT],
+            'playStrategy' => SkatTacticsV5::ID,
+            'skipped' => 0,
+            'contracts' => array_fill_keys(SkatCards::SUITS, 0),
+            'changed' => 0,
+            'wins' => [0, 0],
+            'eyes' => [0, 0],
+            'skatEyes' => [0, 0],
+            'score' => [0, 0],
+        ] + SkatComparison::outcomes();
+    }
+
+    public static function accepts(array $prepared): bool
+    {
+        return in_array($prepared['mode'], SkatCards::SUITS, true)
+            && !$prepared['auction']['hand'] && $prepared['auction']['announcement'] === 'none';
+    }
+
+    // Aus der aktuellen Vorbereitung die frühere Variante rekonstruieren.
+    // Bei Farbspielen hängt der Grundspielwert von allen zwölf Karten ab.
+    public static function pair(array $prepared): array
+    {
+        if (!self::accepts($prepared)) {
+            throw new InvalidArgumentException('Nur Farbspiele mit Skataufnahme vergleichen.');
+        }
+        $old = $prepared;
+        $auction = $prepared['auction'];
+        $old['deal'] = SkatDiscard::apply(
+            $auction['originalDeal'], $auction['declarer'], $prepared['mode'], previous: true
+        );
+        return [
+            SkatComparison::play($old, SkatTacticsV5::ID, SkatTacticsV5::ID),
+            SkatComparison::play($prepared, SkatTacticsV5::ID, SkatTacticsV5::ID),
+        ];
+    }
+
+    public static function record(array &$stats, array $results): void
+    {
+        $stats['contracts'][$results[0]['mode']]++;
+        $wins = [];
+        $skat = [];
+        foreach ($results as $i => $result) {
+            $settlement = $result['auction']['settlement'];
+            $wins[$i] = $settlement['won'];
+            $stats['wins'][$i] += (int) $wins[$i];
+            $stats['eyes'][$i] += $settlement['eyes'];
+            $stats['score'][$i] += $settlement['score'];
+            $cards = $result['frames'][0]['skat'];
+            $stats['skatEyes'][$i] += SkatCards::countPoints($cards);
+            $skat[$i] = array_column($cards, 'id');
+        }
+        // Auch bei gleicher Wahl zählt das Paar. Die Reihenfolge ist unerheblich.
+        $stats['changed'] += (int) (array_diff($skat[0], $skat[1]) !== []);
         SkatComparison::recordOutcome($stats, $wins[0], $wins[1]);
     }
 }

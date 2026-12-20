@@ -53,3 +53,7 @@ Aus 25 000 simulierten Verteilungen und weiteren Probeläufen wurden die Gewicht
 ## 0.9.9.12 (20.12.2026)
 
 In Probeläufen mit denselben 4800 Farbspielen half es, kleine Karten auszuspielen und hohe Karten zurückzuhalten. Blindes Schmieren in Mittelhand kostete Siege. Die gewählte Variante nutzt bekannte Fehlfarben und schont Trumpf, sofern kein entscheidender Stich erkennbar ist. Die [Abschlussmessung](BENCHMARK_HISTORY.md#09912-20122026) nutzt einen eigenen Seed.
+
+## 0.9.9.13 (20.12.2026)
+
+Für 29 000 Farbspiele wurden 481 524 Varianten mit zwei gedrückten Nebenfarbkarten simuliert. Ein hoher Bonus für freie Farben kostete Siege. Die gewählte Bewertung bevorzugt kurze Nebenfarben und schützt Ass und Zehn. Die Trumpfzahl hat Vorrang. Bei gleichwertigen Blättern zählen die gedrückten Augen. Die [Abschlussmessung](BENCHMARK_HISTORY.md#09913-20122026) nutzt einen eigenen Seed.

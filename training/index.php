@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
  * Letzte Bearbeitung:  20.12.2026
- * Version:             0.9.9.12
+ * Version:             0.9.9.13
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -92,6 +92,7 @@ $initial = json_encode(compact('token', 'revision', 'series', 'version'), JSON_T
                 <option value="compare"><?= $t('Strategievergleich', 'Strategy comparison') ?></option>
                 <option value="bidding"><?= $t('Reizvergleich', 'Bidding comparison') ?></option>
                 <option value="defence"><?= $t('Gegenspielvergleich', 'Defence comparison') ?></option>
+                <option value="discard"><?= $t('Drückvergleich', 'Discard comparison') ?></option>
             </select>
             <label for="target" id="targetLabel"><?= $t('Spiele', 'Games') ?></label>
             <select id="target">
@@ -156,6 +157,12 @@ $initial = json_encode(compact('token', 'revision', 'series', 'version'), JSON_T
             <p id="opponents"></p>
             <table>
                 <thead>
+                    <tr id="discardHead" data-previous="<?= SkatDiscard::PREVIOUS ?>" data-current="<?= SkatDiscard::CURRENT ?>" hidden>
+                        <th><?= $t('Drücken', 'Discard') ?></th>
+                        <th><?= $t('Ø Skat', 'Avg skat') ?></th>
+                        <th><?= $t('Ø Augen', 'Avg total') ?></th>
+                        <th><?= $t('Siegquote', 'Win rate') ?></th>
+                    </tr>
                     <tr id="defenceHead" hidden>
                         <th><?= $t('Gegenspiel', 'Defence') ?></th>
                         <th><?= $t('Ø Augen', 'Avg card points') ?></th>
@@ -179,6 +186,7 @@ $initial = json_encode(compact('token', 'revision', 'series', 'version'), JSON_T
                 <p id="interval"></p>
                 <strong id="verdict"></strong>
             </div>
+            <p id="discardDetails" hidden></p>
             <p id="outcomes"></p>
             <p id="excluded" hidden></p>
         </div>

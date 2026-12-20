@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
  * Letzte Bearbeitung:  20.12.2026
- * Version:             0.9.9.12
+ * Version:             0.9.9.13
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -20,7 +20,7 @@ $reference = SkatTacticsV3::ID;
 $games = SkatTraining::DEFAULT_GAMES;
 $mode = null;
 foreach (array_slice($argv, 1) as $option) {
-    if ($option === '--bidding' || $option === '--defence') {
+    if (in_array($option, ['--bidding', '--defence', '--discard'], true)) {
         if ($mode !== null) {
             throw new InvalidArgumentException('Bitte genau einen Vergleich auswählen.');
         }
@@ -39,14 +39,18 @@ foreach (array_slice($argv, 1) as $option) {
         '--v2' => SkatTacticsV2::ID,
         '--v1' => SkatComparison::V1,
         '--standard' => SkatComparison::STANDARD,
-        default => throw new InvalidArgumentException('Erlaubt sind --defence, --bidding, --v2, --v1, --standard oder --games=Anzahl'),
+        default => throw new InvalidArgumentException('Erlaubt sind --discard, --defence, --bidding, --v2, --v1, --standard oder --games=Anzahl'),
     };
 }
 if ($mode !== null) {
     if ($reference !== SkatTacticsV3::ID) {
         throw new InvalidArgumentException('Dieser Vergleich hat eine feste Referenz.');
     }
-    $seed = $mode === 'defence' ? 12201226 : 11201226;
+    $seed = match ($mode) {
+        'discard' => 13201226,
+        'defence' => 12201226,
+        'bidding' => 11201226,
+    };
     mt_srand($seed);
     $series = SkatTraining::startMode($games, (require __DIR__ . '/../config.php')['version'], $mode);
     while ($series['played'] < $games) {
@@ -69,7 +73,7 @@ while ($stats['pairs'] < $targetPairs) {
     $n = $stats['pairs'];
     $seat = $n % 3;
     $dealer = ($seat + intdiv($n, 3) + 2) % 3;
-    $prepared = SkatBot::prepareAuction($dealer, SkatCards::deal());
+    $prepared = SkatBot::prepareAuction($dealer, SkatCards::deal(), previousDiscard: true);
     $solo = $prepared['auction']['declarer'];
     if ($solo === null) {
         $passed++;

@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  20.12.2026
- * Version:             0.9.9.12
+ * Version:             0.9.9.13
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -110,6 +110,9 @@ final class SkatBot {
         $result = self::playAuction(self::prepareAuction($dealer, $deal ?? SkatCards::deal()));
         $result['botBiddingVersion'] = SkatBidding::CURRENT;
         if ($result['mode'] !== null) {
+            if (!$result['auction']['hand']) {
+                $result['botDiscardVersion'] = SkatDiscard::CURRENT;
+            }
             $result['botPlayStrategy'] = $result['auction']['announcement'] === 'none'
                 ? SkatTacticsV5::ID : 'announcement-v1';
         }
@@ -117,15 +120,16 @@ final class SkatBot {
     }
 
     // Der Strategievergleich übernimmt dieselbe Reizung und denselben gedrückten Skat.
-    public static function prepareAuction(int $dealer, array $deal): array
+    public static function prepareAuction(int $dealer, array $deal, bool $previousDiscard = false): array
     {
         $ratings = array_map([SkatBidding::class, 'evaluate'], $deal['hands']);
-        return self::prepareRatedAuction($dealer, $deal, $ratings);
+        return self::prepareRatedAuction($dealer, $deal, $ratings, $previousDiscard);
     }
 
     // Beim Reizvergleich ändert sich nur die Blattbewertung am Testplatz.
-    public static function prepareRatedAuction(int $dealer, array $deal, array $ratings): array
-    {
+    public static function prepareRatedAuction(
+        int $dealer, array $deal, array $ratings, bool $previousDiscard = false
+    ): array {
         $auction = SkatAuction::run(array_column($ratings, 'limit'), $dealer);
         $winner = $auction['declarer'];
         if ($winner === null) {
@@ -135,7 +139,9 @@ final class SkatBot {
         $hand = $ratings[$winner]['hand'] ?? false;
         $auction['hand'] = $hand;
         $auction['originalDeal'] = $deal;
-        if (!$hand) $deal = SkatDiscard::apply($deal, $winner, $mode);
+        if (!$hand) {
+            $deal = SkatDiscard::apply($deal, $winner, $mode, $previousDiscard);
+        }
         $announcement = SkatBidding::announcement($ratings[$winner], $deal['hands'][$winner]);
         $auction['announcement'] = $announcement;
         $cards = array_merge($deal['hands'][$winner], $deal['skat']);

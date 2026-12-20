@@ -366,3 +366,7 @@ Neue Blattbewertung für Farbspiele, Reizvergleich im Training und Kennung `botB
 ## 0.9.9.12 (20.12.2026)
 
 Taktik 5 verbessert das Gegenspiel in Farbspielen ohne Zusatzansage. Das Training ergänzt den Gegenspielvergleich. Laufende Partien behalten ihre gespeicherte Taktik. [Update](../README.md#update-mit-filezilla)
+
+## 0.9.9.13 (20.12.2026)
+
+Neue Bewertung der 66 Kartenpaare in Farbspielen, Drückvergleich im Training und `botDiscardVersion` im Protokoll. Grand, Null und Handspiele bleiben unverändert. [Update](../README.md#update-mit-filezilla)

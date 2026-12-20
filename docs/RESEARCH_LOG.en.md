@@ -53,3 +53,7 @@ Weights and thresholds for ordinary suit games were derived from 25,000 simulate
 ## 0.9.9.12 (20 December 2026)
 
 Trials on the same 4,800 suit games favoured leading low and holding back high cards. Adding points blindly in middlehand lost games. The selected variant uses known voids and saves trumps unless a trick looks decisive. The [final comparison](BENCHMARK_HISTORY.en.md#09912-20-december-2026) uses a separate seed.
+
+## 0.9.9.13 (20 December 2026)
+
+Trials on 29,000 suit games simulated 481,524 choices of two non-trumps. A large bonus for voids cost wins. The selected evaluation favours short side suits and protects aces and tens. Trump count takes priority. Discarded card points break ties. The [final comparison](BENCHMARK_HISTORY.en.md#09913-20-december-2026) uses a separate seed.
