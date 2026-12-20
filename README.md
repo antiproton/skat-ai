@@ -29,14 +29,14 @@ Das Spiel nutzt PHP, JavaScript und JSON. MariaDB speichert Partien, Bot-Statist
 
 [Training unter XAMPP](http://localhost/skat-ai/training/) öffnen. Beide Modi starten mit 20 000 Spielen als Voreinstellung. Wählbar bleiben 100, 1000, 10 000 und 50 000 Spiele. Tab offen lassen. Pause, Fortsetzen und JSON-Export sind möglich. Keine Datenbankänderung.
 
-In Farbspielen ohne Zusatzansage spielen die Gegenspieler hohe Karten früher aus, unterstützen kleine Anspiele des Partners und sparen Trumpf. Sie nutzen nur erlaubte Karten und öffentliche Stiche. Alleinspiel, Grand, Null, Reizen und Drücken bleiben unverändert.
+Als Alleinspieler in Farbspielen ohne Zusatzansage spart Taktik 4 Trumpf-Ass und Trumpf-Zehn zum Stechen, solange höhere Trümpfe ausstehen können. Gegenspiel, Grand, Null, Reizen und Drücken bleiben gleich.
 
 - **Bot-Serie** mit drei aktuellen Bots ab je 1000 Elo.
-- **Strategievergleich** mit identischen Karten für A (Taktik 2) und B (Taktik 3) am wechselnden Testplatz. Die beiden anderen Bots spielen wie A. 20 000 Spiele ergeben 10 000 Paare. Das 95-%-Intervall für B − A erscheint am Ende. Enthält es null, bleibt der Vergleich offen. [Ergebnisse und Befehle](docs/BENCHMARK_HISTORY.md#0999-19122026)
+- **Strategievergleich** mit identischen Karten für A (Taktik 3) und B (Taktik 4) am wechselnden Testplatz. Die beiden anderen Bots spielen wie A. 20 000 Spiele ergeben 10 000 Paare. Die Tabelle zeigt Siegquoten je Rolle und insgesamt. Enthält das 95-%-Intervall für den Gesamtunterschied null, bleibt der Vergleich offen. [Ergebnisse und Befehle](docs/BENCHMARK_HISTORY.md#09910-20122026)
 
 ## Installation
 
-Die Anleitung gilt für Web Skat AI **0.9.9.9**. Für bestehende Installationen direkt zum [XAMPP-Update](#xampp-auf-0999-aktualisieren) oder zum [IONOS-Update mit FileZilla](#update-mit-filezilla) springen.
+Die Anleitung gilt für Web Skat AI **0.9.9.10**. Für bestehende Installationen direkt zum [XAMPP-Update](#xampp-auf-09910-aktualisieren) oder zum [IONOS-Update mit FileZilla](#update-mit-filezilla) springen.
 
 ### XAMPP unter Windows
 
@@ -55,9 +55,9 @@ Set-Location C:\xampp\htdocs\skat-ai
 
 Bei einer frischen Installation meldet die Prüfung `"ok": true` und drei Bots mit jeweils 1000 Elo und null Partien. Anschließend [Spiel](http://localhost/skat-ai/) und [lokale Systemtests](http://localhost/skat-ai/tests/index.php) öffnen.
 
-### XAMPP auf 0.9.9.9 aktualisieren
+### XAMPP auf 0.9.9.10 aktualisieren
 
-In GitHub Desktop auf `main` **Fetch origin** und **Pull origin** wählen. Die private Konfiguration und die Datenbank bleiben erhalten. Kein SQL-Import erforderlich. Offene Spielseiten neu laden und eine neue Partie starten. Unter [Systemtests](http://localhost/skat-ai/tests/) das vollständige Profil mit 18 Modulen wählen.
+Laufende Trainingsserien vor dem Update abschließen oder exportieren. In GitHub Desktop auf `main` **Fetch origin** und **Pull origin** wählen. Die private Konfiguration und die Datenbank bleiben erhalten. Kein SQL-Import erforderlich. Offene Spielseiten neu laden und eine neue Partie starten. Unter [Systemtests](http://localhost/skat-ai/tests/) das vollständige Profil mit 18 Modulen wählen.
 
 ### IONOS-Testumgebung einrichten
 
@@ -87,7 +87,7 @@ Den **Inhalt** unter Beibehaltung der Verzeichnisstruktur hochladen. Für die Er
 - `.git/`, `docs/`, `python/` und `tests/` bleiben lokal. Die IONOS-Testseite liegt in `ionos/`.
 - **Bei einem normalen Update kein SQL importieren.** Das Kopieren von `schema.sql` führt die Datei nicht aus. Partien, Statistiken und Elo-Werte bleiben in den jeweiligen Datenbanken. Falls eine Version eine Schemaänderung erfordert, vor der Migration die Zieldatenbank sichern.
 
-**Update 0.9.9.8 → 0.9.9.9** `engine/training.php`, `training/index.php`, `training/training.js` und zuletzt `config.php` übertragen. Kein SQL-Import. Bei älteren Versionen die vollständige Dateiliste oben verwenden.
+**Update 0.9.9.9 → 0.9.9.10** `engine/tactics.php`, `engine/bot.php`, `engine/comparison.php`, `human.php`, `training/index.php`, `training/training.css`, `training/training.js` und zuletzt `config.php` übertragen. Kein SQL-Import. Bei älteren Versionen die vollständige Dateiliste oben verwenden.
 
 ### IONOS nach dem Upload prüfen
 

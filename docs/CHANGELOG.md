@@ -354,3 +354,7 @@ Taktik 3 verbessert das Gegenspiel in Farbspielen. Der Strategievergleich nutzt 
 ## 0.9.9.9 (19.12.2026)
 
 Neue Serien und der CLI-Vergleich verwenden standardmäßig 20 000 Spiele. 50 000 bleiben wählbar. [Update](../README.md#update-mit-filezilla)
+
+## 0.9.9.10 (20.12.2026)
+
+Taktik 4 verbessert das Alleinspiel in Farbspielen. Der Vergleich mit Taktik 3 zeigt Siegquoten je Rolle und insgesamt. [Update](../README.md#update-mit-filezilla)

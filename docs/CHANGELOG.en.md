@@ -354,3 +354,7 @@ Tactics 3 improves defence in suit games. Strategy comparison uses Tactics 2 as 
 ## 0.9.9.9 (19 December 2026)
 
 New series and the CLI comparison default to 20,000 games. The 50,000 option remains available. [Update](../README.en.md#update-with-filezilla)
+
+## 0.9.9.10 (20 December 2026)
+
+Tactics 4 improves declarer play in suit games. The comparison with Tactics 3 shows win rates by role and overall. [Update](../README.en.md#update-with-filezilla)

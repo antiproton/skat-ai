@@ -2,7 +2,7 @@
 
 [Deutsch](ROADMAP.md) · **English**
 
-## Status on 19 December 2026
+## Status on 20 December 2026
 
 - **0.9.9.3** adds announcements, exposed hands and Null bid checks. [Acceptance results](DEVELOPMENT_HISTORY.en.md#acceptance-checks-for-0993-on-19-december-2026)
 - **0.9.9.4** adds [bot training](../README.en.md#bot-training) with per-series Elo.
@@ -11,6 +11,7 @@
 - **0.9.9.7** uses Tactics 2 in games with a declarer and no extra announcement.
 - **0.9.9.8** improves defence in suit games. Training compares Tactics 2 and 3.
 - **0.9.9.9** defaults to 20,000 games in training and the CLI comparison.
+- **0.9.9.10** adjusts trump play for declarers in suit games and shows win rates by role.
 
 ## Original plan and intermediate milestones
 

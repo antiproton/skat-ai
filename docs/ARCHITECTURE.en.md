@@ -81,3 +81,7 @@ In human mode, replay determines the remaining exposed cards. During an ouvert g
 ## 0.9.9.8 (19 December 2026)
 
 New regular games use `tactics-v3`. In suit games, defenders evaluate leads, responses to partner leads and trumping in third seat. Reaching 60 points takes priority. Other decisions use `tactics-v2`. Both strategies derive card memory from the current play history. Games in progress retain their strategy ID.
+
+## 0.9.9.10 (20 December 2026)
+
+New ordinary games use `tactics-v4`. When leading, the declarer counts trumps in hand. In middlehand, the bot checks whether the suit has been led before and rearhand could still ruff. It uses only legal cards and public tricks. Other decisions follow `tactics-v3`. Games in progress keep their strategy.

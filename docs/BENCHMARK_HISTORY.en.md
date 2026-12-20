@@ -87,3 +87,20 @@ Linux, PHP 8.4.28. The first 10,000 pairs of the previous comparison (seed 98191
 & C:\xampp\php83\php.exe tests\strategy_benchmark.php
 & C:\xampp\php83\php.exe tests\strategy_benchmark.php --games=50000
 ```
+
+## 0.9.9.10 (20 December 2026)
+
+Linux, PHP 8.4.28, seed 10201226. 50,000 games in 25,000 pairs with identical cards and bidding. Only the rotating test seat uses Tactics 4 in the second game. Both other bots keep Tactics 3.
+
+| Test seat | Pairs | Tactics 3 wins | Tactics 4 wins |
+|---|---:|---:|---:|
+| Declarer | 8,380 | 5,460 (65.16%) | 5,906 (70.48%) |
+| Defence | 16,620 | 5,796 (34.87%) | 5,796 (34.87%) |
+| Overall | 25,000 | 11,256 (45.02%) | 11,702 (46.81%) |
+
+Unrounded rates give a gain of 5.32 percentage points as declarer and 1.784 overall (95% Hoeffding interval +0.066 to +3.502). The first 20,000 games alone were inconclusive (+1.69, interval −1.03 to +4.41). The second command repeats the full comparison. Optional flags `--v2`, `--v1` and `--standard` select earlier references.
+
+```powershell
+& C:\xampp\php83\php.exe tests\strategy_benchmark.php
+& C:\xampp\php83\php.exe tests\strategy_benchmark.php --games=50000
+```

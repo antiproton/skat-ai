@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
- * Letzte Bearbeitung:  19.12.2026
- * Version:             0.9.9.9
+ * Letzte Bearbeitung:  20.12.2026
+ * Version:             0.9.9.10
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -70,6 +70,10 @@ for ($i = 0; $i < 18; $i++) {
     }
     $seat = intdiv($i, 3) % 3;
     [$a, $b] = SkatComparison::pair($prepared, $seat);
+    if ($seat !== $prepared['auction']['declarer'] || $prepared['auction']['announcement'] !== 'none'
+        || !in_array($prepared['mode'], SkatCards::SUITS, true)) {
+        checkPair($a === $b, 'Nur das Alleinspiel in Farbspielen ohne Zusatzansage darf sich ändern');
+    }
     unset($a['auction']['settlement'], $b['auction']['settlement']);
     checkPair($a['frames'][0] === $b['frames'][0] && $a['auction'] === $b['auction']
         && $a['mode'] === $b['mode'] && count($a['frames']) === 31 && count($b['frames']) === 31,
@@ -92,6 +96,8 @@ do {
         && max($c['seats']) - min($c['seats']) <= 1, 'Rotation und vollständige Paare');
     checkPair(($c['interval95PP'] === null) === ($s['played'] < 1000), 'Zeitpunkt der Auswertung');
 } while ($s['played'] < 1000);
+checkPair($c['strategies'] === ['tactics-v3', 'tactics-v4']
+    && $c['defenceWins'][0] === $c['defenceWins'][1], 'Taktik 4 im Strategievergleich');
 checkPair($c['pairs'] === 500 && array_sum($s['contracts']) === 1000
     && $c['soloWins'][0] + $c['defenceWins'][0] === $c['onlyA'] + $c['both']
     && $c['soloWins'][1] + $c['defenceWins'][1] === $c['onlyB'] + $c['both'], 'Siegquoten');

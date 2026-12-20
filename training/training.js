@@ -1,8 +1,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
- * Letzte Bearbeitung:  19.12.2026
- * Version:             0.9.9.9
+ * Letzte Bearbeitung:  20.12.2026
+ * Version:             0.9.9.10
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -34,13 +34,22 @@ function renderComparison(stats) {
     element('pairs').textContent = format(n) + t(' Paare', ' pairs');
     const body = element('rates');
     body.replaceChildren();
-    const fraction = (wins, total) => total ? format(wins) + '/' + format(total) : '–';
+    const rate = (wins, total) => total ? format(100 * wins / total, 2) + ' %' : '–';
+    const showRole = (row, wins, total) => {
+        const cell = row.insertCell();
+        cell.textContent = rate(wins, total);
+        if (total) {
+            const count = document.createElement('span');
+            count.textContent = format(wins) + '/' + format(total);
+            cell.append(count);
+        }
+    };
     // Frühere Berichte behalten die damaligen Bezeichnungen.
     const candidate = stats?.strategies?.[1];
-    let names = [t('A · Taktik 2', 'A · Tactics 2'), t('B · Taktik 3', 'B · Tactics 3')];
+    let names = [t('A · Taktik 3', 'A · Tactics 3'), t('B · Taktik 4', 'B · Tactics 4')];
     let details = t(
-        'In Farbspielen setzt B als Gegenspieler hohe Karten früher ein und spart Trumpf. Die beiden anderen Bots spielen wie A.',
-        'When defending suit games, B plays high cards earlier and saves trumps. The other two bots use A.'
+        'Nur als Alleinspieler in Farbspielen ändert B das Trumpfspiel. Die beiden anderen Bots spielen wie A.',
+        'B changes how it plays trumps only as declarer in suit games. The other two bots use A.'
     );
     if (candidate === 'tactics-v1') {
         names = ['A · Standard', t('B · Taktik', 'B · Tactics')];
@@ -50,18 +59,20 @@ function renderComparison(stats) {
         names = ['A · 0.9.9.6', t('B · Taktik 2', 'B · Tactics 2')];
         details = t('A spielt wie in 0.9.9.6. B merkt sich gespielte Karten und fehlende Farben. Die beiden anderen Bots spielen wie A.',
             'A plays as in 0.9.9.6. B tracks played cards and missing suits. The two other bots use A.');
+    } else if (candidate === 'tactics-v3') {
+        names = [t('A · Taktik 2', 'A · Tactics 2'), t('B · Taktik 3', 'B · Tactics 3')];
+        details = t('In Farbspielen setzt B als Gegenspieler hohe Karten früher ein und spart Trumpf. Die beiden anderen Bots spielen wie A.',
+            'When defending suit games, B plays high cards earlier and saves trumps. The other two bots use A.');
     }
     element('opponents').textContent = details;
     for (const [i, name] of names.entries()) {
         const solo = stats?.soloWins[i] ?? 0;
         const defence = stats?.defenceWins[i] ?? 0;
         const row = body.insertRow();
-        for (const value of [
-            name, fraction(solo, stats?.solo), fraction(defence, n - (stats?.solo ?? 0)),
-            n ? format(100 * (solo + defence) / n, 2) + ' %' : '–'
-        ]) {
-            row.insertCell().textContent = value;
-        }
+        row.insertCell().textContent = name;
+        showRole(row, solo, stats?.solo);
+        showRole(row, defence, n - (stats?.solo ?? 0));
+        row.insertCell().textContent = rate(solo + defence, n);
     }
     const signed = value => (value > 0 ? '+' : '') + format(value, 2);
     const unit = t(' Prozentpunkte', ' percentage points');

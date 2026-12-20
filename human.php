@@ -2,8 +2,8 @@
 /**
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
- * Letzte Bearbeitung: 19.12.2026
- * Version: 0.9.9.8
+ * Letzte Bearbeitung: 20.12.2026
+ * Version: 0.9.9.10
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -215,7 +215,7 @@ if ($auction['done'] && $auction['winner'] !== null && !isset($_SESSION['human_c
         $contract['phase'] = 'announce';
     }
     $_SESSION['human_contract'] = $contract;
-    $_SESSION['human_tactics'] = SkatTacticsV3::ID;
+    $_SESSION['human_tactics'] = SkatTacticsV4::ID;
 }
 $contract = $_SESSION['human_contract'] ?? null;
 if ($auction['winner'] !== null && $auction['winner'] !== 0 && ($contract['phase'] ?? '')==='announce') {

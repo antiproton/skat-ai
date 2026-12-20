@@ -87,3 +87,20 @@ Linux, PHP 8.4.28. Die ersten 10 000 Paare des vorigen Vergleichs (Seed 98191228
 & C:\xampp\php83\php.exe tests\strategy_benchmark.php
 & C:\xampp\php83\php.exe tests\strategy_benchmark.php --games=50000
 ```
+
+## 0.9.9.10 (20.12.2026)
+
+Linux, PHP 8.4.28, Seed 10201226. 50 000 Spiele in 25 000 Paaren mit identischen Karten und gleicher Reizung. Nur der wechselnde Testplatz spielt im zweiten Durchgang Taktik 4. Beide anderen Bots bleiben bei Taktik 3.
+
+| Testplatz | Paare | Siege Taktik 3 | Siege Taktik 4 |
+|---|---:|---:|---:|
+| Alleinspiel | 8 380 | 5 460 (65,16 %) | 5 906 (70,48 %) |
+| Gegenspiel | 16 620 | 5 796 (34,87 %) | 5 796 (34,87 %) |
+| Gesamt | 25 000 | 11 256 (45,02 %) | 11 702 (46,81 %) |
+
+Aus ungerundeten Quoten ergeben sich +5,32 Prozentpunkte im Alleinspiel und +1,784 insgesamt (95 % nach Hoeffding +0,066 bis +3,502). Die ersten 20 000 Spiele allein blieben offen (+1,69, Intervall −1,03 bis +4,41). Der zweite Befehl wiederholt den vollständigen Vergleich. Optional wählen `--v2`, `--v1` oder `--standard` eine ältere Referenz.
+
+```powershell
+& C:\xampp\php83\php.exe tests\strategy_benchmark.php
+& C:\xampp\php83\php.exe tests\strategy_benchmark.php --games=50000
+```

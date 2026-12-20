@@ -81,3 +81,7 @@ Im Mensch-Modus wird die offene Resthand aus dem aktuellen Spielstand nach dem R
 ## 0.9.9.8 (19.12.2026)
 
 Neue reguläre Partien verwenden `tactics-v3`. In Farbspielen bewertet die Gegenpartei das Ausspiel, Anspiele des Partners und das Stechen in Hinterhand. 60 Augen haben Vorrang. Die übrigen Entscheidungen übernimmt `tactics-v2`. Beide Strategien leiten das Kartengedächtnis aus dem jeweiligen Spielverlauf ab. Laufende Partien behalten ihre Kennung.
+
+## 0.9.9.10 (20.12.2026)
+
+Neue reguläre Partien verwenden `tactics-v4`. Beim Ausspiel zählt der Alleinspieler seine Trümpfe. In Mittelhand berücksichtigt er, ob die Farbe schon lief und ob Hinterhand noch stechen kann. Er nutzt nur erlaubte Karten und öffentliche Stiche. Alle übrigen Entscheidungen folgen `tactics-v3`. Laufende Partien behalten ihre Strategie.

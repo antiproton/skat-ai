@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
- * Letzte Bearbeitung:  19.12.2026
- * Version:             0.9.9.9
+ * Letzte Bearbeitung:  20.12.2026
+ * Version:             0.9.9.10
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -16,7 +16,7 @@ if (PHP_SAPI !== 'cli') {
 require_once __DIR__ . '/../engine/training.php';
 
 // Der Testplatz wechselt wie im Webtraining. Eigener Seed für die Abschlussmessung.
-$reference = SkatTacticsV2::ID;
+$reference = SkatTacticsV3::ID;
 $games = SkatTraining::DEFAULT_GAMES;
 foreach (array_slice($argv, 1) as $option) {
     if (str_starts_with($option, '--games=')) {
@@ -28,14 +28,15 @@ foreach (array_slice($argv, 1) as $option) {
         continue;
     }
     $reference = match ($option) {
+        '--v2' => SkatTacticsV2::ID,
         '--v1' => SkatComparison::V1,
         '--standard' => SkatComparison::STANDARD,
-        default => throw new InvalidArgumentException('Erlaubt sind --v1, --standard oder --games=Anzahl'),
+        default => throw new InvalidArgumentException('Erlaubt sind --v2, --v1, --standard oder --games=Anzahl'),
     };
 }
 // Dieselbe Verteilung wird genau einmal pro Strategie gespielt.
 $targetPairs = intdiv($games, 2);
-$seed = 98191228;
+$seed = 10201226;
 mt_srand($seed);
 $stats = SkatComparison::start($reference);
 $score = [0, 0];

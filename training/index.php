@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
- * Letzte Bearbeitung:  19.12.2026
- * Version:             0.9.9.9
+ * Letzte Bearbeitung:  20.12.2026
+ * Version:             0.9.9.10
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -128,14 +128,14 @@ $initial = json_encode(compact('token', 'revision', 'series', 'version'), JSON_T
                         <th><?= $t('Strategie', 'Strategy') ?></th>
                         <th><?= $t('Allein', 'Solo') ?></th>
                         <th><?= $t('Gegen', 'Defence') ?></th>
-                        <th><?= $t('Siegquote', 'Win rate') ?></th>
+                        <th><?= $t('Gesamt', 'Overall') ?></th>
                     </tr>
                 </thead>
                 <tbody id="rates"></tbody>
             </table>
             <div class="estimate">
                 <div class="line">
-                    <strong><?= $t('Differenz B − A', 'Difference B − A') ?></strong>
+                    <strong><?= $t('Gesamtdifferenz B − A', 'Overall difference B − A') ?></strong>
                     <strong id="delta"></strong>
                 </div>
                 <p id="interval"></p>

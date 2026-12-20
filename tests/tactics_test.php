@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
- * Letzte Bearbeitung:  19.12.2026
- * Version:             0.9.9.8
+ * Letzte Bearbeitung:  20.12.2026
+ * Version:             0.9.9.10
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -94,18 +94,62 @@ checkTactic($defend(['H7', 'HA'], ['H8'], 2, 'null') === 'H7', 'Null unveränder
 checkTactic($defend(['H7', 'HA'], ['H8'], 1) === $pick(['H7', 'HA'], ['H8'], 1, 'S'), 'Alleinspiel unverändert');
 checkTactic($defend(['C7', 'HA'], [], 1, 'grand') === 'C7', 'Grand unverändert');
 
+// Taktik 4 schont die Trumpfvollen beim Ausspiel und sticht damit in Nebenfarben.
+$declare = static function (
+    array $allowed, array $trick, array $history = [], string $mode = 'S'
+) use ($cards, $plays): string {
+    $solo = count($trick);
+    return SkatTacticsV4::choose($cards($allowed), $plays($trick), $mode, $solo, $solo, $history);
+};
+checkTactic($defend(['SA', 'D7'], [], 0) === 'SA', 'Taktik 3 bleibt als Referenz erhalten');
+checkTactic($declare(['SA', 'D7'], []) === 'D7', 'Letztes Trumpf-Ass unter fremden Buben halten');
+checkTactic($declare(['S10', 'SA', 'D7'], []) === 'D7', 'Zwei Trumpfvolle halten');
+checkTactic($declare(['SK', 'S8', 'HA'], []) === 'S8', 'Billig Trumpf ziehen');
+checkTactic($declare(['CJ', 'S8', 'HA'], []) === 'CJ', 'Mit dem höchsten Buben ziehen');
+checkTactic($declare(['CJ', 'S8', 'HA'], [], [
+    ['plays' => $plays(['SJ', 'D7', 'C7'])],
+]) === 'HA', 'Kein Trumpfzug, wenn beide Gegenspieler trumpffrei sind');
+checkTactic($declare(['S7', 'SA'], ['HA']) === 'SA', 'Erste Farbrunde in Mittelhand');
+$secondLead = [['plays' => $plays(['HK', 'H8', 'H7']), 'winner' => 0, 'points' => 4]];
+checkTactic($declare(['S7', 'SA'], ['HA'], $secondLead) === 'S7', 'Überstich beim Nachspiel beachten');
+checkTactic($declare(['S7', 'SA'], ['HA'], [
+    ['plays' => $plays(['CJ', 'S8', 'C7']), 'winner' => 0, 'points' => 2], ...$secondLead,
+]) === 'SA', 'Trumpffreie Hinterhand kann nicht überstechen');
+checkTactic($declare(['S7', 'S10'], ['HA', 'H9']) === 'S10', 'Trumpf-Zehn heimbringen');
+checkTactic($declare(['S7', 'SA'], ['HA', 'CJ']) === 'S7', 'Keine Vollen an den Kreuz-Buben abgeben');
+checkTactic($declare(['S7', 'SA'], ['HA', 'H9'], [
+    ['winner' => 2, 'points' => 26], ['winner' => 2, 'points' => 24],
+]) === 'S7', 'Kleinster Trumpf genügt für 61 Augen');
+checkTactic($declare(['S7', 'SA'], ['HA', 'H9'], [
+    ['winner' => 2, 'points' => 26], ['winner' => 2, 'points' => 23],
+]) === 'SA', 'Sieg mit Trumpf-Ass sichern');
+checkTactic($declare(['S7', 'SA'], ['CJ']) === 'S7', 'Trumpf bedienen');
+checkTactic($declare(['S7', 'SA'], ['HA'], $secondLead, 'D') === 'S7', 'Spielart beachten');
+
 // Andere verdeckte Hände und anderer Skat bei gleicher eigener Hand und gleichem Stich.
+$hiddenGames = static function (array $fixed) use ($deck, $cards): Generator {
+    $rest = array_values(array_diff_key($deck, array_flip($fixed)));
+    foreach ([$rest, array_reverse($rest)] as $hidden) {
+        $deal = [
+            'hands' => [$cards($fixed), array_slice($hidden, 0, 10), array_slice($hidden, 10, 10)],
+            'skat' => array_slice($hidden, 20),
+        ];
+        yield new SkatGame('S', 2, $deal);
+    }
+};
 $fixed = ['CJ', 'CA', 'C10', 'S9', 'HA', 'H10', 'H8', 'D7', 'DK', 'S7'];
-$rest = array_values(array_diff_key($deck, array_flip($fixed)));
-foreach ([$rest, array_reverse($rest)] as $hidden) {
-    $deal = [
-        'hands' => [$cards($fixed), array_slice($hidden, 0, 10), array_slice($hidden, 10, 10)],
-        'skat' => array_slice($hidden, 20),
-    ];
-    $game = new SkatGame('S', 2, $deal);
+foreach ($hiddenGames($fixed) as $game) {
     checkTactic(SkatBot::playCard($game, 'S', 0, 'none') === 'CJ', 'Verdeckte Karten ignorieren');
     checkTactic(SkatBot::playCard($game, 'S', 1, 'none') === 'CA', 'Verdeckte Karten im Gegenspiel');
     checkTactic(SkatBot::playCard($game, 'S', 1, 'none', SkatTacticsV2::ID) === 'D7', 'Laufende Partie');
+    checkTactic(SkatBot::playCard($game, 'S', 1, 'none', SkatTacticsV3::ID) === 'CA', 'Taktik 3 im Gegenspiel');
+}
+
+// Gleiche Ausgangslage mit einer echten Wahl zwischen alter und neuer Taktik.
+$fixed = ['SA', 'S10', 'S8', 'SK', 'C7', 'C9', 'HK', 'H8', 'D9', 'D7'];
+foreach ($hiddenGames($fixed) as $game) {
+    checkTactic(SkatBot::playCard($game, 'S', 0, 'none', SkatTacticsV3::ID) === 'SK', 'Alte Partie mit Taktik 3');
+    checkTactic(SkatBot::playCard($game, 'S', 0, 'none') === 'S8', 'Taktik 4 unabhängig von verdeckten Karten');
 }
 
 mt_srand(9707);
@@ -140,17 +184,21 @@ mt_srand(9707);
 $result = SkatBot::auctionGame();
 checkTactic(($result['auction']['announcement'] ?? '') === 'none', 'Spiel ohne Zusatzansage');
 $saved = ['mode' => 'auto', 'result' => $result];
-$protocol = skatBotProtocol($saved, str_repeat('a', 24), '0.9.9.8');
-checkTactic($protocol['botPlayStrategy'] === 'tactics-v3', 'Neue Bot-Partie');
-$saved['result']['botPlayStrategy'] = 'tactics-v2';
-$previous = skatBotProtocol($saved, str_repeat('c', 24), '0.9.9.8');
-checkTactic($previous['botPlayStrategy'] === 'tactics-v2', 'Gespeicherte Taktik 2');
+$version = (require __DIR__ . '/../config.php')['version'];
+$protocol = skatBotProtocol($saved, str_repeat('a', 24), $version);
+checkTactic($protocol['botPlayStrategy'] === 'tactics-v4', 'Neue Bot-Partie');
+foreach (['tactics-v2', 'tactics-v3'] as $strategy) {
+    $saved['result']['botPlayStrategy'] = $strategy;
+    $previous = skatBotProtocol($saved, str_repeat('c', 24), $version);
+    checkTactic($previous['botPlayStrategy'] === $strategy, 'Gespeicherte Strategie ' . $strategy);
+}
 unset($saved['result']['botPlayStrategy']);
 $saved['program_version'] = '0.9.9.6';
-$old = skatBotProtocol($saved, str_repeat('b', 24), '0.9.9.8');
+$old = skatBotProtocol($saved, str_repeat('b', 24), $version);
 checkTactic($old['botPlayStrategy'] === 'random-legal', 'Altprotokoll');
-checkTactic(SkatComparison::start()['strategies'] === ['tactics-v2', 'tactics-v3']
-    && SkatComparison::start(SkatComparison::V1)['strategies'] === ['tactics-v1', 'tactics-v3']
-    && SkatComparison::start(SkatComparison::STANDARD)['strategies'] === ['standard-0.9.9.6', 'tactics-v3'],
+checkTactic(SkatComparison::start()['strategies'] === ['tactics-v3', 'tactics-v4']
+    && SkatComparison::start(SkatTacticsV2::ID)['strategies'] === ['tactics-v2', 'tactics-v4']
+    && SkatComparison::start(SkatComparison::V1)['strategies'] === ['tactics-v1', 'tactics-v4']
+    && SkatComparison::start(SkatComparison::STANDARD)['strategies'] === ['standard-0.9.9.6', 'tactics-v4'],
     'Referenzen');
 echo "OK: Ausspiel, Rollen, Gedächtnis, Null, Endspiel, sechs Spielarten und Protokolle.\n";

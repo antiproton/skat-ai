@@ -2,7 +2,7 @@
 
 **Deutsch** · [English](ROADMAP.en.md)
 
-## Stand 19.12.2026
+## Stand 20.12.2026
 
 - **0.9.9.3** ergänzt Zusatzansagen, Ouvert-Anzeige und Reizwertprüfung für Null. [Abnahme](DEVELOPMENT_HISTORY.md#abnahme-von-0993-am-19122026)
 - **0.9.9.4** bietet [Bot-Training](../README.md#bot-training) mit Serien-Elo.
@@ -11,6 +11,7 @@
 - **0.9.9.7** setzt Taktik 2 in Partien mit Alleinspieler ohne Zusatzansage ein.
 - **0.9.9.8** verbessert das Gegenspiel in Farbspielen. Das Training vergleicht Taktik 2 und 3.
 - **0.9.9.9** gibt im Training und im CLI-Vergleich 20 000 Spiele vor.
+- **0.9.9.10** verbessert das Trumpfspiel des Alleinspielers in Farbspielen und zeigt die Siegquoten je Rolle.
 
 ## Ursprüngliche Planung und Zwischenstände
 

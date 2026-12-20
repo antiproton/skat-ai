@@ -308,3 +308,9 @@ Nutzer-Screenshot mit 25 000 Paaren. Taktik 2 gewann 42,16 %, Taktik 3 gewann 46
 ## 0.9.9.9 (19.12.2026)
 
 Eigentest unter Linux mit PHP 8.4.28. Alle 18 Module und je 20 000 Spiele in beiden Trainingsmodi bestanden. Nach Korrektur des Browserpfads im Testskript bestätigte Chromium 10 000 Paare, das Fortsetzen einer 50 000er-Serie und den JSON-Export älterer Ergebnisse. XAMPP und IONOS stehen aus.
+
+## 0.9.9.10 (20.12.2026)
+
+Eigentest unter Linux mit PHP 8.4.28. Nach Ergänzung fehlender Stichdaten in einem Test bestanden alle 18 Module und 29 Spielvarianten über HTTP. Taktik 3 stimmte bei 45 000 Zügen mit 0.9.9.9 überein. Beide Trainingsmodi liefen mit je 20 000 und 50 000 Spielen. Der [Strategievergleich](BENCHMARK_HISTORY.md#09910-20122026) lieferte in Training und CLI dieselben Ergebnisse.
+
+Chromium prüfte Deutsch und Englisch, Rollenquoten, Pause, Fortsetzen und den JSON-Export alter und neuer Serien. XAMPP und IONOS stehen aus.

@@ -41,3 +41,7 @@ Ein erster Probelauf zeigte Verluste im Gegenspiel. Taktik 2 schmiert jetzt erst
 ## 0.9.9.8 (19.12.2026)
 
 In den Probespielen half es, hohe Farbkarten früh auszuspielen. Pauschales Hochspielen in Mittelhand schadete dem Alleinspieler. Bei 25 000 Paaren mit vorgegebenem Grand ohne Reizung auf Zufallsblättern zeigte der Entwurf keinen klaren Vorteil (Seed 98191227, insgesamt −0,27 Prozentpunkte, 95-%-Intervall −1,99 bis +1,45). Deshalb ändert sich nur das Gegenspiel in Farbspielen. Die [Abschlussmessung](BENCHMARK_HISTORY.md#0998-19122026) nutzt einen eigenen Seed.
+
+## 0.9.9.10 (20.12.2026)
+
+In 8848 Farbspielen zur Auswahl der Strategie half es, beim Trumpfziehen wenige Augen anzubieten und die Trumpfvollen zum Stechen aufzuheben. Die [Abschlussmessung](BENCHMARK_HISTORY.md#09910-20122026) nutzt einen anderen Seed. Die Ergebnisse gelten für die getesteten Bots.

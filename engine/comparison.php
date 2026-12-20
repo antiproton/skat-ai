@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
- * Letzte Bearbeitung:  19.12.2026
- * Version:             0.9.9.8
+ * Letzte Bearbeitung:  20.12.2026
+ * Version:             0.9.9.10
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -65,10 +65,10 @@ final class SkatComparison
     public const STANDARD = 'standard-0.9.9.6';
     public const V1 = 'tactics-v1';
 
-    public static function start(string $reference = SkatTacticsV2::ID): array
+    public static function start(string $reference = SkatTacticsV3::ID): array
     {
         return [
-            'strategies' => [$reference, SkatTacticsV3::ID],
+            'strategies' => [$reference, SkatTacticsV4::ID],
             'pairs' => 0,
             'seats' => [0, 0, 0],
             'solo' => 0,
@@ -84,7 +84,7 @@ final class SkatComparison
     }
 
     public static function pair(
-        array $prepared, int $seat, string $reference = SkatTacticsV2::ID
+        array $prepared, int $seat, string $reference = SkatTacticsV3::ID
     ): array {
         $mode = $prepared['mode'];
         $solo = $prepared['auction']['declarer'];
