@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
- * Letzte Bearbeitung:  20.12.2026
- * Version:             0.9.9.14
+ * Letzte Bearbeitung:  25.12.2026
+ * Version:             0.9.9.15
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -11,13 +11,14 @@ declare(strict_types=1);
 $config=require __DIR__.'/config.php';
 require_once __DIR__.'/engine/bot.php';
 require_once __DIR__ . '/training/access.php';
-session_start();
+require_once __DIR__ . '/storage/files.php';
+skatStartSession();
 if (isset($_GET['lang']) && in_array($_GET['lang'], ['de', 'en'], true)) {
     $_SESSION['skat_lang'] = $_GET['lang'];
 }
 $lang = $_SESSION['skat_lang'] ?? 'de';
 require_once __DIR__ . '/game_view.php';
-require_once __DIR__ . '/database/games.php';
+require_once __DIR__ . '/storage/games.php';
 require_once __DIR__ . '/engine/bot_protocol.php';
 // Ein alter Browser-Tab darf weder eine neue Partie starten noch die falsche herunterladen.
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && ($_GET['download'] ?? '') === 'bot-protocol') {
@@ -78,7 +79,7 @@ if (!isset($_SESSION['skat_game']) || !isset($_SESSION['skat_game']['id'], $_SES
     ];
 }
 $saved = $_SESSION['skat_game'];
-require_once __DIR__ . '/database/ratings.php';
+require_once __DIR__ . '/storage/ratings.php';
 $storageId = skatBotStorageId($saved['id']);
 $saveStatus = skatSaveGame('bot', $storageId, static fn() => skatBotProtocol($saved, $storageId, $config['version']));
 $elo = $_SESSION['skat_saved_game_bot']['elo'] ?? null;

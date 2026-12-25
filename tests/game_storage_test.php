@@ -2,14 +2,14 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    18.12.2026
- * Letzte Bearbeitung:  18.12.2026
- * Version:             0.9.8.2
+ * Letzte Bearbeitung:  25.12.2026
+ * Version:             0.9.9.15
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { http_response_code(403); exit; }
-require_once __DIR__ . '/../database/games.php';
+require_once __DIR__ . '/../storage/games.php';
 require_once __DIR__ . '/../engine/bot.php';
 require_once __DIR__ . '/../engine/bot_protocol.php';
 
@@ -106,4 +106,20 @@ storageCheck(skatSaveGame('human', $humanId, $buildHuman, false, $failingWriter)
     && $attempts === 1, 'Kein automatischer Wiederholungsversuch beim Neuladen');
 storageCheck(skatSaveGame('human', $humanId, $buildHuman, true, $writer) === 'saved' && $calls === 2,
     'Bewusster Wiederholungsversuch nach Fehler erfolgreich');
-echo "Alle Speicherlogik-Tests bestanden (simulierter SQL-Schreiber).\n";
+
+$files = new SkatFiles(true);
+try {
+    storageCheck($files->save($humanRecord, false) === null && $files->stats()['games'] === 0,
+        'Mensch-Partie bleibt ohne Wertung');
+    $rated = $humanRecord;
+    $rated[0] = str_repeat('d', 24);
+    $rated[2] = 'bot';
+    $rated[5] = -36;
+    $rated[6] = json_encode(['gameId' => $rated[0]], JSON_THROW_ON_ERROR);
+    $first = $files->save($rated, true);
+    storageCheck($first == $files->save($rated, true) && $files->stats()['games'] === 1
+        && $files->stats()['elo'] == [984, 1008, 1008], 'Niederlage nur einmal werten');
+} finally {
+    $files->removeTestData();
+}
+echo "Alle Speicherlogik-Tests bestanden.\n";

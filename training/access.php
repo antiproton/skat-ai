@@ -2,20 +2,20 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
- * Letzte Bearbeitung:  19.12.2026
- * Version:             0.9.9.4
+ * Letzte Bearbeitung:  25.12.2026
+ * Version:             0.9.9.15
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
 declare(strict_types=1);
 
-require_once __DIR__ . '/../database/ionos_probe.php';
+require_once __DIR__ . '/../storage/ionos_probe.php';
 
 function skatTrainingAllowed(array $server): bool
 {
     if (basename(dirname(__DIR__)) === 'skat-ai-test') {
         try {
-            return skatTestAccess($server) && SkatDatabase::testPageEnabled();
+            return skatTestAccess($server) && skatTestPageEnabled();
         } catch (Throwable $error) {
             return false;
         }

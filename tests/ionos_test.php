@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    18.12.2026
- * Letzte Bearbeitung:  18.12.2026
- * Version:             0.9.9.2
+ * Letzte Bearbeitung:  25.12.2026
+ * Version:             0.9.9.15
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -12,7 +12,7 @@ if (PHP_SAPI !== 'cli') {
     http_response_code(403);
     exit;
 }
-require_once __DIR__ . '/../database/ionos_probe.php';
+require_once __DIR__ . '/../storage/ionos_probe.php';
 
 $server = ['REMOTE_USER' => 'test', 'HTTPS' => 'on'];
 if (!skatTestAccess($server)
@@ -45,3 +45,9 @@ if (skatTestAction($post, $token) !== 'read'
     throw new RuntimeException('Ungültige Testanforderung akzeptiert.');
 }
 echo "OK: Formulartoken und Aktionsauswahl\n";
+
+$report = skatTestRun('elo');
+if ($report['error'] !== null || !isset($report['steps']['elo'])) {
+    throw new RuntimeException('Datei-Elo-Test fehlgeschlagen.');
+}
+echo "OK: Dateispeicher, Elo, Statistik und Dublettenschutz\n";

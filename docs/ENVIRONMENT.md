@@ -2,6 +2,8 @@
 
 **Deutsch** · [English](ENVIRONMENT.en.md)
 
+**0.9.9.15** MySQL-Anbindung entfernt. PHP speichert Sitzungen, Partien und Bot-Wertungen unter `data/`. [Dateispeicherung](../storage/README.md). Frühere Stände folgen.
+
 Stand 16.12.2026.
 
 Windows/XAMPP, lokales Repository C:\\xampp\\htdocs\\skat-ai, GitHub Desktop (Fetch origin / Pull origin), PHP/JavaScript, Python 3.13.17 lokal gemeldet. Bisherige Benchmarks mit sechs logischen Prozessoren. IONOS Managed Hosting, Live-Demo https://netreal.de/skat-ai/, Python 3.13.5 dort gemeldet. Keine Zugangsdaten dokumentieren.

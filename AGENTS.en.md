@@ -7,7 +7,7 @@
 - The repository is `antiproton/skat-ai`. The project branch is `main`.
 - Develop and test changes before committing directly to GitHub when authorised.
 - The user synchronises through GitHub Desktop with **Fetch origin** and **Pull origin**. Write synchronisation instructions for GitHub Desktop.
-- The local environment uses Windows and XAMPP at `C:\xampp\htdocs\skat-ai`, PHP 8.0.28 or later and MySQL. The current reference installation uses PHP 8.3 and MariaDB.
+- The local environment uses Windows and XAMPP at `C:\xampp\htdocs\skat-ai`, PHP 8.0.28 or later with Apache. Runtime files belong in the protected `data/` directory.
 - Target IONOS hosting without requiring Composer.
 - Use JavaScript, PHP and SQL. Project code is MIT licensed. Keep the interface available in German and English.
 - Separate rules, interface, bots and training. Report actual tests and limitations.

@@ -342,3 +342,9 @@ Nutzerberichte vom 20.12.2026. Beim lokalen Drückvergleich mit 10 000 Paaren st
 ## 0.9.9.14 (20.12.2026)
 
 Eigentest unter Linux mit PHP 8.4.28. Alle 19 Module und 29 Spielvarianten über HTTP bestanden. Chromium prüfte Deutsch und Englisch, Automatik und Einzelschritte, Einpassen, Überreizen, JSON-Export, erneutes Öffnen und eine neue Runde. Der Test mit zwei Tabs bestand nach Umstellung des Testskripts auf einen gemeinsamen Browserkontext. Das Update wurde lokal auf das Paket 0.9.9.13 angewendet. Abnahme auf XAMPP und IONOS offen.
+
+Die öffentliche Version 0.9.9.14 wurde anschließend auf netreal.de geprüft. Das Ergebnisfenster zeigte zehn Stiche und 14 Skataugen. Die dauerhafte Speicherung war deaktiviert.
+
+## 0.9.9.15 (25.12.2026)
+
+Eigentest unter Linux mit PHP 8.4.28 ohne PDO. 19 Module, 29 Spielvarianten über HTTP, neun Bot-Szenarien in Chromium und ein Training über 100 Spiele bestanden. Nach dem Ordnerwechsel musste der externe Testaufbau den neuen Pfad verwenden. Apache sperrte Testdateien mit HTTP 403. Bei 120 parallelen Aufrufen für 40 verschiedene Partien entstanden 40 Wertungen. Wiederaufnahme nach simuliertem Abbruch bestanden. XAMPP und IONOS stehen aus.

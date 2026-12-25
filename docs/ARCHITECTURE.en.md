@@ -2,6 +2,8 @@
 
 [Deutsch](ARCHITECTURE.md) · **English**
 
+**0.9.9.15** Removed MySQL integration. PHP stores sessions, games and bot ratings under `data/`. [File storage](../storage/README.en.md). Earlier versions follow.
+
 Conceptual overview as of 16 December 2026.
 
 PHP handles cards, rules, game state, bidding, evaluation, discarding, scoring and bot simulation. JavaScript replays precomputed bot games and handles display, controls, speech and the local log. The PHP session holds the game. The browser stores playback progress. Players can choose German or English. Python provides an independent rules engine, comparisons, experimental strategies and parallel benchmarks. MySQL was planned for persistent storage.

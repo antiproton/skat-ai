@@ -2,13 +2,13 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    18.12.2026
- * Letzte Bearbeitung:  18.12.2026
- * Version:             0.9.9.0
+ * Letzte Bearbeitung:  25.12.2026
+ * Version:             0.9.9.15
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
 declare(strict_types=1);
-require_once __DIR__ . '/elo.php';
+require_once __DIR__ . '/files.php';
 
 // Eine stabile 96-Bit-ID für bereits vorhandene 128-Bit-Wiedergabe-IDs.
 function skatBotStorageId(string $id): string
@@ -55,36 +55,6 @@ function skatGameRecord(string $mode, array $protocol): array
     ];
 }
 
-// Der Primärschlüssel der Partie entscheidet, welcher Aufruf werten darf.
-function skatWriteGame(array $record, bool $rated, ?SkatDatabase $db = null): ?array
-{
-    $db ??= SkatDatabase::connect();
-    $sql = 'INSERT INTO games (id,program_version,mode,declarer,bid,score,protocol_json)
-            VALUES (?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE id=id';
-    if (!$rated) {
-        $db->query($sql, $record);
-        return null;
-    }
-    return $db->transaction(static function () use ($db, $sql, $record): ?array {
-        // PDO ohne CLIENT_FOUND_ROWS: unverändertes Duplikat meldet null betroffene Zeilen.
-        if ($db->query($sql, $record)->rowCount() !== 1) {
-            $history = $db->query(
-                'SELECT h.rating_before, h.rating_after FROM elo_history h
-                 JOIN players p ON p.id = h.player_id WHERE h.game_id = ? ORDER BY p.code',
-                [$record[0]]
-            )->fetchAll();
-            if (count($history) !== 3) {
-                return null;
-            }
-            return [
-                'before' => array_map('floatval', array_column($history, 'rating_before')),
-                'after' => array_map('floatval', array_column($history, 'rating_after')),
-            ];
-        }
-        return skatUpdateElo($db, $record[0], $record[3], $record[5] > 0);
-    });
-}
-
 // Pro Modus nur den aktuellen Speicherstatus in der Sitzung halten.
 // Nach Fehlern kein automatischer erneuter Zugriff bei jedem Reload.
 function skatSaveGame(string $mode, string $id, callable $buildProtocol, bool $retry = false, ?callable $writer = null): string
@@ -95,7 +65,7 @@ function skatSaveGame(string $mode, string $id, callable $buildProtocol, bool $r
     }
     $elo = null;
     try {
-        if ($writer === null && !SkatDatabase::gameWritesEnabled()) {
+        if ($writer === null && !skatGameWritesEnabled()) {
             $status = 'disabled';
         } else {
             $protocol = $buildProtocol();
@@ -106,12 +76,12 @@ function skatSaveGame(string $mode, string $id, callable $buildProtocol, bool $r
             if ($writer !== null) {
                 $writer($record);
             } else {
-                $elo = skatWriteGame($record, SkatElo::eligible($mode, $protocol));
+                $elo = (new SkatFiles())->save($record, SkatElo::eligible($mode, $protocol));
             }
             $status = 'saved';
         }
     } catch (Throwable $e) {
-        // Keine Datenbankdetails, Zugangsdaten oder Karten in Fehlermeldungen ausgeben.
+        // Keine Dateipfade, Zugangsdaten oder Karten in Fehlermeldungen ausgeben.
         $status = 'failed';
     }
     $_SESSION['skat_saved_game_' . $mode] = ['id' => $id, 'status' => $status, 'elo' => $elo];
@@ -122,9 +92,9 @@ function skatSaveLabel(string $status, string $lang): string
 {
     $messages = [
         'pending' => ['Speicherung nach Bestätigung der Partie.', 'Saved after confirming the game.'],
-        'saved' => ['Partie in Datenbank gespeichert.', 'Game saved to database.'],
+        'saved' => ['Partie in data/ gespeichert.', 'Game saved in data/.'],
         'failed' => ['Partie noch nicht gespeichert. Bitte erneut versuchen.', 'Game not saved yet. Please retry.'],
-        'disabled' => ['Datenbankspeicherung deaktiviert.', 'Database storage disabled.'],
+        'disabled' => ['Partiespeicherung deaktiviert.', 'Game storage disabled.'],
     ];
     return ($messages[$status] ?? $messages['pending'])[$lang === 'en' ? 1 : 0];
 }

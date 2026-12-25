@@ -1,6 +1,8 @@
-"""Web Skat AI | 16.12.2026 | 0.8.8
+"""Web Skat AI | 16.12.2026 | 25.12.2026 | 0.9.9.15
 ChatGPT / Dr. R. Urban | MIT
 """
+import sys
+sys.dont_write_bytecode = True
 import argparse
 import random
 import time
@@ -106,7 +108,7 @@ def report(results, args, start):
     folder.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     base = folder / ("benchmark-" + stamp)
-    payload = dict(version="0.8.8", games=args.games, seed=args.seed, samples=args.samples,
+    payload = dict(version="0.9.9.15", games=args.games, seed=args.seed, samples=args.samples,
                    workers=args.workers, elapsed_seconds=elapsed, results=rows,
                    paired=[dict(a=KEYS[args.selected[a]], b=KEYS[args.selected[b]],
                                 a_only=v[0], b_only=v[1]) for (a,b),v in pairs.items()])
@@ -143,6 +145,10 @@ def main():
     parser.add_argument("--strategies", nargs="+", choices=KEYS, default=list(KEYS))
     parser.add_argument("--output", default="benchmark-results")
     args = parser.parse_args()
+    root = Path(__file__).resolve().parents[1] / "data"
+    args.output = (root / args.output).resolve()
+    if root not in args.output.parents:
+        parser.error("Choose a subdirectory of data/")
     args.selected = tuple(KEYS.index(k) for k in dict.fromkeys(args.strategies))
     if args.games < 1 or args.samples < 1 or not 1 <= args.workers <= (os.cpu_count() or 1):
         parser.error("Invalid games, samples or workers")

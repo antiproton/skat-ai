@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    18.12.2026
- * Letzte Bearbeitung:  18.12.2026
- * Version:             0.9.9.1
+ * Letzte Bearbeitung:  25.12.2026
+ * Version:             0.9.9.15
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -12,10 +12,10 @@ ini_set('display_errors', '0');
 header('Cache-Control: no-store');
 header('Referrer-Policy: no-referrer');
 header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'");
-require_once __DIR__ . '/../database/ionos_probe.php';
+require_once __DIR__ . '/../storage/ionos_probe.php';
 
 try {
-    $allowed = skatTestAccess($_SERVER) && SkatDatabase::testPageEnabled();
+    $allowed = skatTestAccess($_SERVER) && skatTestPageEnabled();
 } catch (Throwable $exception) {
     $allowed = false;
 }
@@ -24,13 +24,10 @@ if (!$allowed) {
     exit;
 }
 session_name('SKATTESTID');
-if (!session_start([
+skatStartSession([
     'cookie_secure' => true, 'cookie_httponly' => true, 'cookie_samesite' => 'Strict',
     'use_only_cookies' => true, 'use_strict_mode' => true,
-])) {
-    http_response_code(503);
-    exit;
-}
+]);
 $config = require __DIR__ . '/../config.php';
 $en = ($_GET['lang'] ?? 'de') === 'en';
 $t = static fn(string $de, string $eng): string => $en ? $eng : $de;
@@ -52,12 +49,10 @@ $token = $_SESSION['token'];
 $report = $_SESSION['report'] ?? null;
 session_write_close();
 $labels = [
-    'php' => 'PHP / PDO',
-    'connect' => $t('Datenbankverbindung', 'Database connection'),
-    'server' => $t('Serverversion und JSON', 'Server version and JSON'),
-    'schema' => $t('InnoDB-Tabellen', 'InnoDB tables'),
+    'php' => 'PHP',
+    'files' => $t('Dateispeicher', 'File storage'),
     'bots' => $t('Elo von Bot 1 bis 3', 'Bot 1–3 ratings'),
-    'elo' => $t('Elo, Statistik, Dublettenschutz und Rollback', 'Elo, statistics, duplicate protection and rollback'),
+    'elo' => $t('Elo, Statistik und Dublettenschutz', 'Elo, statistics and duplicate protection'),
 ];
 ?>
 <!doctype html>
@@ -88,7 +83,7 @@ $labels = [
         <a href="?lang=de">Deutsch</a><a href="?lang=en">English</a>
     </nav>
     <h1><?= $t('IONOS-Systemtest', 'IONOS system test') ?></h1>
-    <p><?= $t('Prüfe zuerst die Verbindung, die fünf Tabellen und die drei Bots. Der separate Elo-Test schreibt ausschließlich in temporäre Tabellen.', 'Check the connection, five tables and three bots first. The separate Elo test writes only to temporary tables.') ?></p>
+    <p><?= $t('Der Lesetest prüft die Bot-Wertungen in data/. Der Elo-Test nutzt einen eigenen temporären Unterordner.', 'The read test checks bot ratings in data/. The Elo test uses a separate temporary subdirectory.') ?></p>
     <form method="post">
         <input type="hidden" name="token" value="<?= $escape($token) ?>">
         <button name="action" value="read"><?= $t('Lesetest starten', 'Run read test') ?></button>
@@ -105,7 +100,7 @@ $labels = [
             <li class="error"><?= $t('Fehler bei', 'Failed at') ?> <?= $escape($labels[$report['error']]) ?></li>
             <?php endif; ?>
         </ul>
-        <small><?= $report['ms'] ?> ms · <?= $report['queries'] ?> / <?= $report['budget'] ?? '–' ?> <?= $t('logische SQL-Abfragen pro Verbindung', 'logical queries per connection') ?></small>
+        <small><?= $report['ms'] ?> ms</small>
     </section>
     <?php endif; ?>
 </main>

@@ -1,8 +1,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
- * Letzte Bearbeitung:  20.12.2026
- * Version:             0.9.9.13
+ * Letzte Bearbeitung:  25.12.2026
+ * Version:             0.9.9.15
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -55,8 +55,8 @@ function describe() {
     element('description').textContent = element('mode').value === 'compare'
         ? t('Die Bots spielen jede der ' + pairs + ' Verteilungen zweimal. Nur am Testplatz wechselt die Strategie.',
             'The bots play each of the ' + pairs + ' deals twice. Only the test seat changes strategy.')
-        : t('Drei Bots mit festen Strategien. Jede Serie startet bei 1000 Elo. Die Datenbank bleibt unverändert.',
-            'Three bots with fixed strategies. Each series starts at 1000 Elo. Database ratings stay unchanged.');
+        : t('Drei Bots mit festen Strategien. Jede Serie startet bei 1000 Elo. Die gespeicherten Wertungen bleiben unverändert.',
+            'Three bots with fixed strategies. Each series starts at 1000 Elo. Saved ratings stay unchanged.');
 }
 
 function showRole(row, wins, total) {

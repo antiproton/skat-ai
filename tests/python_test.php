@@ -2,8 +2,8 @@
 /**
  * Projekt: Web Skat AI
  * Erstellungsdatum: 15.12.2026
- * Letzte Bearbeitung: 15.12.2026
- * Version: 0.7.1
+ * Letzte Bearbeitung: 25.12.2026
+ * Version: 0.9.9.15
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -18,7 +18,7 @@ function runPython(array $command, string $root): void {
     fclose($pipes[0]);
     if (proc_close($process) !== 0) throw new RuntimeException('Python-Test fehlgeschlagen. Python-Pfad gegebenenfalls über SKAT_PYTHON setzen.');
 }
-runPython([$python, $root . '/python/test_engine.py'], $root);
+runPython([$python, '-B', $root . '/python/test_engine.py'], $root);
 $cases = [];
 $runs = in_array('--quick', $argv, true) ? 5 : 50;
 foreach (SkatRules::GAMES as $mode) {
@@ -38,11 +38,13 @@ foreach (SkatRules::GAMES as $mode) {
         $cases[] = $case;
     }
 }
-$file = tempnam(sys_get_temp_dir(), 'skat_compare_');
-if ($file === false) throw new RuntimeException('Temporäre Datei fehlt');
+require_once $root . '/storage/files.php';
+$file = skatDataPath() . '/compare-' . bin2hex(random_bytes(12)) . '.tmp';
 try {
     if (file_put_contents($file, json_encode($cases, JSON_THROW_ON_ERROR)) === false) throw new RuntimeException('JSON konnte nicht geschrieben werden');
-    runPython([$python, $root . '/python/compare_engine.py', $file], $root);
+    runPython([$python, '-B', $root . '/python/compare_engine.py', $file], $root);
 } finally {
-    unlink($file);
+    if (is_file($file)) {
+        unlink($file);
+    }
 }

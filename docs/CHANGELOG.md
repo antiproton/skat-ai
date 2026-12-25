@@ -374,3 +374,7 @@ Neue Bewertung der 66 Kartenpaare in Farbspielen, Drückvergleich im Training un
 ## 0.9.9.14 (20.12.2026)
 
 Die Spielabrechnung öffnet sich auch nach einer Partie mit drei Bots. Stichprotokoll, JSON-Download und neue Runde sind direkt im Fenster verfügbar. [Update](../README.md#update-mit-filezilla)
+
+## 0.9.9.15 (25.12.2026)
+
+MySQL-Anbindung entfernt. PHP speichert Sitzungen, Partien und Bot-Wertungen unter `data/`.

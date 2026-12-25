@@ -2,7 +2,7 @@
 
 **Deutsch** · [English](ROADMAP.en.md)
 
-## Stand 20.12.2026
+## Stand 25.12.2026
 
 - **0.9.9.3** ergänzt Zusatzansagen, Ouvert-Anzeige und Reizwertprüfung für Null. [Abnahme](DEVELOPMENT_HISTORY.md#abnahme-von-0993-am-19122026)
 - **0.9.9.4** bietet [Bot-Training](../README.md#bot-training) mit Serien-Elo.
@@ -16,6 +16,7 @@
 - **0.9.9.12** vergleicht Taktik 4 und 5 im Gegenspiel und setzt Taktik 5 in neuen Partien ein.
 - **0.9.9.13** verbessert das Drücken in Farbspielen und vergleicht beide Drückstrategien.
 - **0.9.9.14** zeigt auch bei drei Bots die Spielabrechnung mit JSON-Download.
+- **0.9.9.15** MySQL-Anbindung entfernt. PHP speichert Sitzungen, Partien und Bot-Wertungen unter `data/`.
 
 ## Ursprüngliche Planung und Zwischenstände
 

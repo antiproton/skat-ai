@@ -2,6 +2,8 @@
 
 [Deutsch](ENVIRONMENT.md) · **English**
 
+**0.9.9.15** Removed MySQL integration. PHP stores sessions, games and bot ratings under `data/`. [File storage](../storage/README.en.md). Earlier versions follow.
+
 Initial snapshot on 16 December 2026.
 
 Windows/XAMPP with a local repository at `C:\xampp\htdocs\skat-ai`, GitHub Desktop (Fetch origin / Pull origin), PHP and JavaScript. The reported local Python version was 3.13.17. Earlier benchmarks used six logical processors. IONOS managed hosting runs the [live demo](https://netreal.de/skat-ai/). Python 3.13.5 was reported there. Keep credentials out of documentation.

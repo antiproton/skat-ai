@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
- * Letzte Bearbeitung:  18.12.2026
- * Version:             0.9.8.2
+ * Letzte Bearbeitung:  25.12.2026
+ * Version:             0.9.9.15
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -18,7 +18,8 @@ if (PHP_OS_FAMILY !== 'Windows' || !in_array($_SERVER['REMOTE_ADDR'] ?? '', ['12
 
 $config = require __DIR__ . '/../config.php';
 
-session_start();
+require_once __DIR__ . '/../storage/files.php';
+skatStartSession();
 $_SESSION['test_token'] ??= bin2hex(random_bytes(32));
 $files = glob(__DIR__ . '/*_test.php') ?: [];
 $results = [];
@@ -53,7 +54,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             // Temporäre Datei vermeidet blockierende Ausgabepipes.
-            $output = tmpfile();
+            $logPath = skatDataPath() . '/test-' . bin2hex(random_bytes(12)) . '.tmp';
+            $output = fopen($logPath, 'x+b');
             if ($output === false) {
                 $error = 'Temporäre Datei konnte nicht erstellt werden.';
                 break;
@@ -61,6 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $process = proc_open($command, [0 => ['pipe', 'r'], 1 => $output, 2 => $output], $pipes, __DIR__, null, ['bypass_shell' => true]);
             if (!is_resource($process)) {
                 fclose($output);
+                unlink($logPath);
                 $error = 'Testprozess konnte nicht gestartet werden.';
                 break;
             }
@@ -82,6 +85,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             rewind($output);
             $log = stream_get_contents($output);
             fclose($output);
+            unlink($logPath);
             $results[] = [
                 'name' => basename($file),
                 'ok' => !$timeout && $status['exitcode'] === 0,

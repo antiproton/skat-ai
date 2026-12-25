@@ -2,7 +2,7 @@
 
 [Deutsch](ROADMAP.md) · **English**
 
-## Status on 20 December 2026
+## Status on 25 December 2026
 
 - **0.9.9.3** adds announcements, exposed hands and Null bid checks. [Acceptance results](DEVELOPMENT_HISTORY.en.md#acceptance-checks-for-0993-on-19-december-2026)
 - **0.9.9.4** adds [bot training](../README.en.md#bot-training) with per-series Elo.
@@ -16,6 +16,7 @@
 - **0.9.9.12** compares Tactics 4 and 5 in defence and uses Tactics 5 in new games.
 - **0.9.9.13** improves discards in suit games and compares both discard strategies.
 - **0.9.9.14** shows game results and a downloadable JSON log for three bots.
+- **0.9.9.15** Removed MySQL integration. PHP stores sessions, games and bot ratings under `data/`.
 
 ## Original plan and intermediate milestones
 

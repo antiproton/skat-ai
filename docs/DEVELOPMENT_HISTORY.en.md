@@ -342,3 +342,9 @@ User screenshots on 20 December 2026. In the local discard comparison, wins rose
 ## 0.9.9.14 (20 December 2026)
 
 Development tests on Linux with PHP 8.4.28. All 19 modules and 29 game variants over HTTP passed. Chromium covered German and English, autoplay, single steps, passing, overbidding, JSON export, reopening results and starting a new round. The two-tab test passed after the test script switched to a shared browser context. The update was applied locally to the 0.9.9.13 package. XAMPP and IONOS checks remain open.
+
+Public version 0.9.9.14 was subsequently checked on netreal.de. The result dialog showed ten tricks and 14 skat points. Persistent recording was disabled.
+
+## 0.9.9.15 (25 December 2026)
+
+Local Linux checks with PHP 8.4.28 without PDO passed 19 modules, 29 game variants over HTTP, nine bot scenarios in Chromium and a 100-game training run. The external test fixture needed the updated directory path. Apache blocked test files with HTTP 403. A total of 120 concurrent requests for 40 distinct games produced 40 rating updates. Recovery from a simulated interruption passed. XAMPP and IONOS checks are pending.

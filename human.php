@@ -2,8 +2,8 @@
 /**
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
- * Letzte Bearbeitung: 20.12.2026
- * Version: 0.9.9.14
+ * Letzte Bearbeitung: 25.12.2026
+ * Version: 0.9.9.15
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -16,7 +16,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 require_once __DIR__.'/engine/human_auction.php';
 require_once __DIR__.'/engine/discard.php';
 require_once __DIR__.'/engine/settlement.php';
-require_once __DIR__.'/database/games.php';
+require_once __DIR__.'/storage/games.php';
 $finalizeRound = false;
 $restartRound = false;
 $_SESSION['human_csrf'] ??= bin2hex(random_bytes(32));
@@ -397,7 +397,7 @@ if ($downloadProtocol) {
     echo json_encode($protocol, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
     exit;
 }
-require_once __DIR__ . '/database/ratings.php';
+require_once __DIR__ . '/storage/ratings.php';
 $botRatings = skatRatingSnapshot($_SESSION['human_protocol_id'], 'human');
 session_write_close();
 function humanText(string $de, string $en): string {

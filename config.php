@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
- * Letzte Bearbeitung:  20.12.2026
- * Version:             0.9.9.14
+ * Letzte Bearbeitung:  25.12.2026
+ * Version:             0.9.9.15
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 return [
     'app_name' => 'Web Skat AI',
-    'version' => '0.9.9.14',
+    'version' => '0.9.9.15',
     'language' => 'de',
     'show_title' => true,
     'show_version' => true,

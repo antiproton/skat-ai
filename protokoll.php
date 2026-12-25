@@ -2,13 +2,14 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
- * Letzte Bearbeitung:  15.12.2026
- * Version:             0.7.15
+ * Letzte Bearbeitung:  25.12.2026
+ * Version:             0.9.9.15
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
 declare(strict_types=1);
-session_start();
+require_once __DIR__ . '/storage/files.php';
+skatStartSession();
 $lang = $_SESSION['skat_lang'] ?? 'de';
 session_write_close();
 require_once __DIR__ . '/language.php';

@@ -374,3 +374,7 @@ New evaluation of the 66 possible discards in suit games, a discard comparison i
 ## 0.9.9.14 (20 December 2026)
 
 The results dialog now opens after a three-bot game. Review the tricks, download the JSON log or start a new round from the dialog. [Update](../README.en.md#update-with-filezilla)
+
+## 0.9.9.15 (25 December 2026)
+
+Removed MySQL integration. PHP stores sessions, games and bot ratings under `data/`.

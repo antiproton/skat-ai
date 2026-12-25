@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
- * Letzte Bearbeitung:  20.12.2026
- * Version:             0.9.9.13
+ * Letzte Bearbeitung:  25.12.2026
+ * Version:             0.9.9.15
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -19,10 +19,8 @@ if (!skatTrainingAllowed($_SERVER)) {
 }
 $config = require __DIR__ . '/../config.php';
 require_once __DIR__ . '/../engine/training.php';
-if (!session_start(['use_only_cookies' => true, 'use_strict_mode' => true])) {
-    http_response_code(503);
-    exit;
-}
+require_once __DIR__ . '/../storage/files.php';
+skatStartSession();
 $version = $config['version'];
 $series = $_SESSION['training'] ?? null;
 $token = $_SESSION['training_token'] ??= bin2hex(random_bytes(32));
