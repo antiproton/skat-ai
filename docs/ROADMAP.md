@@ -27,6 +27,7 @@
 - **0.9.9.23** „Wartende Spieler“ zeigt die Zahl offener Tische und blinkt bei Angeboten goldfarben. Bei reduzierter Bewegung bleibt die Markierung statisch.
 - **0.9.9.24** Beim Warten auf Mitspieler bleibt nur das zentrierte Wartefenster sichtbar.
 - **0.9.9.25** Hinter dem Wartefenster erscheint eine abgedunkelte Ansicht des Web-Skat-AI-Tisches mit verdeckten Karten. Sie startet keine Partie.
+- **0.9.9.26** Online-Tische bieten Spieltöne, Textchat mit Vorlesen sowie Sprach- und Videoanrufe nach Zustimmung aller Menschen.
 
 ## Ursprüngliche Planung und Zwischenstände
 

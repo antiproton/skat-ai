@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.25
+ * Version:             0.9.9.26
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -27,6 +27,21 @@ $csrf = $_SESSION['online_csrf'] ??= bin2hex(random_bytes(24));
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && (!is_string($_POST['csrf'] ?? null)
     || !hash_equals($csrf, $_POST['csrf']))) {
     http_response_code(403);
+    exit;
+}
+if (isset($_GET['chat'])) {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        http_response_code(405);
+        exit;
+    }
+    header('Content-Type: application/json; charset=utf-8');
+    try {
+        echo json_encode(OnlineTables::request($_POST, true), JSON_THROW_ON_ERROR);
+    } catch (InvalidArgumentException $exception) {
+        http_response_code(409);
+    } catch (Throwable $exception) {
+        http_response_code(503);
+    }
     exit;
 }
 if (isset($_POST['join'])) {
@@ -97,6 +112,8 @@ if (!$fragment): ?>
     <link rel="stylesheet" href="online/offer.css?v=<?= $config['version'] ?>">
     <script defer src="assets/js/dialog.js?v=<?= $config['version'] ?>"></script>
     <script defer src="online/offer.js?v=<?= $config['version'] ?>"></script>
+    <link rel="stylesheet" href="online/chat.css?v=<?= $config['version'] ?>">
+    <script defer src="online/chat.js?v=<?= $config['version'] ?>"></script>
     <script defer src="online/table.js?v=<?= $config['version'] ?>"></script>
 </head>
 <body>
@@ -158,7 +175,11 @@ if (!$fragment): ?>
 <p id="network" role="alert" hidden><?= $t('Verbindung unterbrochen. Neuer Versuch …', 'Connection interrupted. Retrying …') ?></p>
 <main>
 <?php endif; ?>
-<form method="post" data-stamp="<?= $stamp ?>">
+<form method="post" data-stamp="<?= $stamp ?>"
+    <?php if (!empty($table['round'])): ?>
+        data-seat="<?= $view['seat'] ?>"
+        data-players="<?= $escape(json_encode(array_slice($table['names'], 0, $table['humans']), JSON_THROW_ON_ERROR)) ?>"
+    <?php endif; ?>>
     <input type="hidden" name="csrf" value="<?= $csrf ?>">
     <?php if ($error): ?><p role="alert"><?= $error ?></p><?php endif; ?>
     <?php if (!$table): ?>
@@ -213,6 +234,7 @@ if (!$fragment): ?>
 </form>
 <?php if (!$fragment): ?>
 </main>
+<aside id="communication" hidden aria-label="<?= $t('Kommunikation', 'Communication') ?>"></aside>
 <footer>Web Skat AI · <?= $config['version'] ?></footer>
 <?php skatOfferDialog($lang); ?>
 </body>

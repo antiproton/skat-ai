@@ -418,3 +418,7 @@ Beim Warten auf Mitspieler bleibt nur das zentrierte Wartefenster sichtbar.
 ## 0.9.9.25 (26.12.2026)
 
 Hinter dem Wartefenster erscheint eine abgedunkelte Ansicht des Web-Skat-AI-Tisches mit verdeckten Karten. Sie startet keine Partie.
+
+## 0.9.9.26 (26.12.2026)
+
+Online-Tische bieten Spieltöne, Textchat mit Vorlesen sowie Sprach- und Videoanrufe nach Zustimmung aller Menschen.

@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.20
+ * Version:             0.9.9.26
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -34,7 +34,7 @@ final class OnlineTables
     }
 
     // Platz und Tisch werden aus der Sitzung ermittelt, niemals aus einem Zug.
-    public static function request(array $post): array
+    public static function request(array $post, bool $chat = false): array
     {
         $dir = skatDirectory(skatDataPath() . '/online');
         $lock = fopen($dir . '/tables.lock', 'c');
@@ -43,6 +43,25 @@ final class OnlineTables
         }
         try {
             clearstatcache();
+            if ($chat) {
+                require_once __DIR__ . '/chat.php';
+                $id = $_SESSION['online_table'] ?? '';
+                if (!$id || ($post['id'] ?? '') !== $id) {
+                    throw new InvalidArgumentException();
+                }
+                $view = self::update($dir, []);
+                if (empty($view['table']['round'])) {
+                    throw new InvalidArgumentException();
+                }
+                $path = "$dir/$id.json.chat";
+                $room = is_file($path) ? self::read($path) : [];
+                $before = $room;
+                $result = TableChat::apply($room, $view['seat'], $view['table']['humans'], $post, time());
+                if ($room !== $before) {
+                    self::save($path, $room);
+                }
+                return $result;
+            }
             return self::update($dir, $post);
         } finally {
             fclose($lock);
@@ -92,6 +111,7 @@ final class OnlineTables
                 }
                 if ($action === 'leave' || $action === 'withdraw') {
                     if ($seat === 0 || $table['round']) {
+                        if (is_file($path . '.chat')) unlink($path . '.chat');
                         if (!unlink($path)) {
                             throw new RuntimeException();
                         }
@@ -122,6 +142,7 @@ final class OnlineTables
         $count = 0;
         foreach (glob($dir . '/*.json') as $path) {
             if (time() - filemtime($path) >= 1800) {
+                if (is_file($path . '.chat')) unlink($path . '.chat');
                 unlink($path);
                 continue;
             }

@@ -1,0 +1,365 @@
+/**
+ * Projekt:             Web Skat AI
+ * Erstellungsdatum:    26.12.2026
+ * Letzte Bearbeitung:  26.12.2026
+ * Version:             0.9.9.26
+ * Ersteller:           ChatGPT / Dr. R. Urban
+ * Lizenz:              MIT
+ */
+'use strict';
+
+(() => {
+    const box = document.getElementById('communication');
+    const main = document.querySelector('main');
+    const t = (de, en) => document.documentElement.lang === 'en' ? en : de;
+    const voice = t('Sprachchat', 'Voice chat');
+    const video = t('Videochat', 'Video chat');
+    const text = t('Textchat', 'Text chat');
+    const sound = t('Ton', 'Sound');
+    const icon = path => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+    // Nur feste Beschriftungen. Namen und Nachrichten werden als Text eingefügt.
+    box.innerHTML = `
+        <div class="chat-tools">
+            <button id="tones" aria-pressed="false">${icon('M3 9h4l5-4v14l-5-4H3z M16 8q4 4 0 8 M19 5q7 7 0 14')}<span></span></button>
+            <button id="video">${icon('M2 5h13v14H2z M15 10l7-4v12l-7-4')}${video}</button>
+            <button id="voice">${icon('M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0z M5 11a7 7 0 0 0 14 0 M12 18v4 M9 22h6')}${voice}</button>
+            <button id="text" aria-expanded="false" aria-controls="writing">${icon('M3 4h18v13H9l-6 4z M7 9h10 M7 13h7')}${text}</button>
+        </div>
+        <div id="chatError" role="status"></div>
+        <div id="calling" hidden>
+            <strong id="callNote" role="status"></strong>
+            <small>${t('Direktverbindung mit Google STUN · Mitspieler können deine IP-Adresse sehen.', 'Direct connection with Google STUN · Other players may see your IP address.')}</small>
+            <div id="screens"></div>
+            <div class="chat-tools">
+                <button id="accept">${t('Annehmen', 'Accept')}</button>
+                <button id="mute"></button>
+                <button id="playMedia" hidden>${t('Ton wiedergeben', 'Play audio')}</button>
+                <button id="stop"></button>
+            </div>
+        </div>
+        <div id="writing" hidden>
+            <div class="line"><strong>${text}</strong>
+                <label><input id="readChat" type="checkbox"> ${t('Vorlesen', 'Read aloud')}</label>
+                <button id="closeChat" aria-label="${t('Schließen','Close')}">×</button></div>
+            <div id="messages" role="log"></div>
+            <form id="sendChat"><input aria-label="${text}" autocomplete="off" maxlength="500" required
+                placeholder="${t('Nachricht an den Tisch …','Message the table …')}">
+                <button>${t('Senden','Send')}</button></form>
+        </div>`;
+    const el = id => box.querySelector('#' + id);
+    let room, audio, enabled = false;
+    function tone(high = false) {
+        if (!enabled || !audio) return;
+        const osc = audio.createOscillator();
+        const gain = audio.createGain();
+        osc.frequency.value = high ? 740 : 490;
+        gain.gain.value = 0.1;
+        gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.23);
+        osc.connect(gain).connect(audio.destination);
+        osc.start();
+        osc.stop(audio.currentTime + 0.24);
+    }
+    function soundLabel() {
+        el('tones').setAttribute('aria-pressed', enabled);
+        el('tones').querySelector('span').textContent = sound + (enabled ? t(' an',' on') : t(' aus',' off'));
+    }
+    soundLabel();
+    el('tones').onclick = () => {
+        audio ??= new AudioContext();
+        audio.resume();
+        enabled = !enabled;
+        soundLabel();
+        tone();
+    };
+    el('readChat').parentElement.hidden = !window.speechSynthesis;
+    const error = msg => { el('chatError').textContent = msg; };
+    const closeTracks = stream => stream?.getTracks().forEach(track => track.stop());
+    function release(r) {
+        const c = r.media;
+        r.media = null;
+        if (c) {
+            clearTimeout(c.timer);
+            c.peers.forEach(pc => pc.close());
+            closeTracks(c.stream);
+        }
+        el('screens').replaceChildren();
+        el('playMedia').hidden = true;
+        el('calling').hidden = true;
+        el('voice').disabled = el('video').disabled = false;
+    }
+
+    // Pro Browser nur eine Anfrage gleichzeitig, unabhängig vom Spielzug.
+    function send(op, extra = {}, r = room) {
+        if (!r || r !== room) return;
+        clearTimeout(r.timer);
+        r.queue = r.queue.then(async () => {
+            if (r !== room) return;
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 9000);
+            try {
+                const known = r.call && Object.keys(r.call.signals).length === r.names.length - 1 ? r.call.id : '';
+                const response = await fetch('online.php?chat=1', {
+                    method: 'POST', body: new URLSearchParams({...r.base, known, op, ...extra}), signal: controller.signal
+                });
+                if (!response.ok) throw Error();
+                const data = await response.json();
+                if (room !== r) return;
+                r.last = Date.now();
+                if (r.network || op === 'text' || op === 'open') { error(''); r.network = false; }
+                updateText(r, data);
+                if (known && data.call?.id === known && data.call.mine) data.call.signals = r.call.signals;
+                updateCall(r, data.call);
+                return true;
+            } catch {
+                if (room !== r) return;
+                if (op === 'signal' || Date.now() - r.last > 16000) {
+                    if (r.call?.mine && r.ending !== r.call.id) hangup(r);
+                    else release(r);
+                }
+                r.network = op === 'poll';
+                error(t('Chat nicht verfügbar. Bitte erneut versuchen.', 'Chat unavailable. Please try again.'));
+            } finally {
+                clearTimeout(timeout);
+                if (room === r) {
+                    clearTimeout(r.timer);
+                    r.timer = setTimeout(() => send('poll', {}, r), r.call ? 950 : 1800);
+                }
+            }
+        });
+        return r.queue;
+    }
+
+    function writing(show) {
+        el('writing').hidden = !show;
+        el('text').setAttribute('aria-expanded', show);
+        if (show) {
+            el('messages').scrollTop = el('messages').scrollHeight;
+            box.scrollIntoView({block:'nearest'});
+        } else {
+            window.speechSynthesis?.cancel();
+        }
+    }
+    function updateText(r, data) {
+        const id = data.open?.id || 0;
+        if (r.seq === id) return;
+        const incoming = r.seq !== undefined && data.open && data.open.from !== r.seat;
+        const log = el('messages');
+        log.replaceChildren();
+        for (const msg of data.messages) {
+            const line = document.createElement('div');
+            const name = document.createElement('strong');
+            name.textContent = r.names[msg.from] + ' · ';
+            line.append(name, msg.text);
+            log.append(line);
+            if (msg.id > r.seq && msg.from !== r.seat && el('readChat').checked) {
+                const speech = new SpeechSynthesisUtterance(msg.text);
+                speech.lang = t('de-DE', 'en-US');
+                window.speechSynthesis.speak(speech);
+            }
+        }
+        r.seq = id;
+        if (incoming) {
+            tone(true);
+            if (el('writing').hidden) writing(true);
+        }
+        log.scrollTop = log.scrollHeight;
+    }
+    el('text').onclick = () => {
+        writing(el('writing').hidden);
+        if (!el('writing').hidden) {
+            send('open');
+            el('sendChat').querySelector('input').focus();
+        }
+    };
+    el('closeChat').onclick = () => writing(false);
+    el('sendChat').onsubmit = async event => {
+        event.preventDefault();
+        const input = el('sendChat').querySelector('input');
+        if (!input.value.trim() || input.disabled) return;
+        input.disabled = true;
+        if (await send('text', {text: input.value})) input.value = '';
+        input.disabled = false;
+        input.focus();
+    };
+    el('readChat').onchange = () => { if (!el('readChat').checked) window.speechSynthesis.cancel(); };
+
+    function hangup(r, msg = '') {
+        if (r !== room || !r.call) return;
+        const call = r.call.id;
+        r.ending = call;
+        release(r);
+        error(msg);
+        send('stop', {call}, r);
+    }
+    const failed = t('Verbindung fehlgeschlagen. Geräte und Netzwerk prüfen.', 'Connection failed. Check devices and network.');
+    function screen(r, seat, stream) {
+        const tile = document.createElement('div');
+        const player = document.createElement('video');
+        player.autoplay = player.playsInline = true;
+        player.muted = r.seat === seat;
+        player.hidden = r.call.mode === 'voice';
+        player.srcObject = stream;
+        tile.append(player, r.names[seat]);
+        el('screens').append(tile);
+        player.play().catch(() => { if (player.isConnected) el('playMedia').hidden = false; });
+    }
+    el('playMedia').onclick = () => {
+        el('playMedia').hidden = true;
+        box.querySelectorAll('video').forEach(player => player.play().catch(() => { el('playMedia').hidden = false; }));
+    };
+
+    // Je Paar beginnt der Spieler mit der kleineren Sitznummer. Jeder Teilnehmer sendet genau eine SDP je Gegenstelle.
+    async function describe(r, c, pc, to) {
+        await pc.setLocalDescription();
+        if (pc.iceGatheringState !== 'complete') {
+            await new Promise(resolve => {
+                const limit = setTimeout(resolve, 5000);
+                pc.onicegatheringstatechange = () => {
+                    if (pc.iceGatheringState === 'complete') { clearTimeout(limit); resolve(); }
+                };
+            });
+        }
+        if (r.media === c) send('signal', {call:c.id, to, sdp:pc.localDescription.sdp}, r);
+    }
+    async function advance(r, c) {
+        if (c.busy) return;
+        c.busy = true;
+        try {
+            if (!c.stream) {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    audio: true, video: r.call.mode === 'video' ? {width:{ideal:640}, height:{ideal:480}} : false
+                });
+                if (r.media !== c) { closeTracks(stream); return; }
+                c.stream = stream;
+                screen(r, r.seat, stream);
+                el('mute').hidden = false;
+                for (const track of stream.getTracks()) track.onended = () => {
+                    if (r.media === c) hangup(r, failed);
+                };
+                for (let i = 0; i < r.names.length; i++) {
+                    if (i === r.seat) continue;
+                    const pc = new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+                    c.peers.set(i, pc);
+                    pc.ontrack = event => {
+                        if (r.media !== c || c.received.has(i)) return;
+                        c.received.add(i);
+                        screen(r, i, event.streams[0]);
+                    };
+                    pc.onconnectionstatechange = () => {
+                        if (r.media !== c) return;
+                        if (pc.connectionState === 'failed') hangup(r, failed);
+                        else if ([...c.peers.values()].every(peer => peer.connectionState === 'connected')) {
+                            clearTimeout(c.timer);
+                            el('callNote').textContent = r.call.mode === 'video' ? video : voice;
+                        }
+                    };
+                    stream.getTracks().forEach(track => pc.addTrack(track, stream));
+                }
+            }
+            for (const [i, pc] of c.peers) {
+                if (r.media !== c) return;
+                if (i > r.seat && !pc.localDescription) await describe(r, c, pc, i);
+                const sdp = r.call.signals[i];
+                if (sdp && !pc.remoteDescription) {
+                    await pc.setRemoteDescription({type:i < r.seat ? 'offer' : 'answer', sdp});
+                    if (i < r.seat && r.media === c) await describe(r, c, pc, i);
+                }
+            }
+        } catch {
+            if (r.media === c) hangup(r, failed);
+        } finally {
+            c.busy = false;
+        }
+    }
+    function updateCall(r, call) {
+        const changed = r.call?.id !== call?.id;
+        if (changed) release(r);
+        r.call = call;
+        if (!call || r.ending === call.id) return;
+        const otherTab = !call.mine && call.accepted.includes(r.seat);
+        const incoming = !call.mine && !otherTab;
+        const mode = call.mode === 'video' ? video : voice;
+        el('calling').hidden = false;
+        el('video').disabled = el('voice').disabled = true;
+        el('accept').hidden = !incoming;
+        el('stop').hidden = otherTab;
+        el('stop').textContent = incoming ? t('Ablehnen','Decline') : t('Beenden','End call');
+        if (changed) {
+            el('mute').hidden = true;
+            el('mute').textContent = t('Stummschalten','Mute');
+            if (incoming) tone(true);
+            box.scrollIntoView({block:'nearest'});
+        }
+        if (otherTab) {
+            el('callNote').textContent = t('Anruf in anderem Tab','Call in another tab');
+        } else if (incoming) {
+            el('callNote').textContent = r.names[call.from] + ' · ' + mode + '?';
+        } else if (!call.live) {
+            el('callNote').textContent = mode + ' · ' + t('Zugesagt','Accepted') + ' ' + call.accepted.length + '/' + r.names.length;
+        } else if (call.mine) {
+            if (!r.media) {
+                el('callNote').textContent = mode + ' · ' + t('Verbinde …','Connecting …');
+                r.media = {id:call.id, peers:new Map(), received:new Set(), timer:setTimeout(() => hangup(r, failed), 45000)};
+            }
+            advance(r, r.media);
+        }
+    }
+    function invite(mode) {
+        error('');
+        if (!navigator.mediaDevices?.getUserMedia || !window.RTCPeerConnection) {
+            error(t('Für Anrufe HTTPS oder localhost mit WebRTC verwenden.', 'Use HTTPS or localhost with WebRTC for calls.'));
+            return;
+        }
+        if (mode) send('invite', {mode});
+        else if (room.call) send('accept', {call:room.call.id});
+    }
+    el('video').onclick = () => invite('video');
+    el('voice').onclick = () => invite('voice');
+    el('accept').onclick = () => invite();
+    el('stop').onclick = () => hangup(room);
+    el('mute').onclick = () => {
+        for (const track of room.media.stream.getAudioTracks()) {
+            track.enabled = !track.enabled;
+            el('mute').textContent = track.enabled ? t('Stummschalten','Mute') : t('Mikrofon an','Unmute');
+        }
+    };
+    function leave() {
+        if (!room) return;
+        const r = room;
+        room = null;
+        clearTimeout(r.timer);
+        release(r);
+        if (r.call?.mine) {
+            navigator.sendBeacon('online.php?chat=1', new URLSearchParams({...r.base, op:'stop', call:r.call.id}));
+        }
+        writing(false);
+        el('messages').replaceChildren();
+        el('sendChat').reset();
+        el('readChat').checked = false;
+        error('');
+        box.hidden = true;
+    }
+    // Der Chat liegt außerhalb des bei jedem Zug ersetzten Formulars.
+    function attach() {
+        const form = main.querySelector('form[data-players]');
+        const id = form?.querySelector('[name=id]').value;
+        if (room && room.base.id !== id) leave();
+        if (!form) return;
+        if (room) {
+            if (room.stamp !== form.dataset.stamp) tone(!!form.querySelector('.seats div:last-child.active'));
+            room.stamp = form.dataset.stamp;
+            return;
+        }
+        const client = Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2,'0')).join('');
+        room = {
+            base:{id, client, csrf:form.querySelector('[name=csrf]').value}, names:JSON.parse(form.dataset.players),
+            seat:Number(form.dataset.seat), stamp:form.dataset.stamp, queue:Promise.resolve(), last:Date.now()
+        };
+        box.hidden = false;
+        send('poll');
+    }
+    new MutationObserver(attach).observe(main, {childList:true});
+    window.addEventListener('pagehide', leave);
+    window.addEventListener('pageshow', attach);
+    attach();
+})();

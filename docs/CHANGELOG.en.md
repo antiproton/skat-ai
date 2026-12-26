@@ -418,3 +418,7 @@ Only the centered waiting panel is visible while waiting for players.
 ## 0.9.9.25 (26 December 2026)
 
 The waiting panel overlays a dimmed Web Skat AI table with face-down cards. This preview starts no game.
+
+## 0.9.9.26 (26 December 2026)
+
+Online tables offer game sounds, text chat with read-aloud, and voice and video calls once all human players agree.

@@ -27,6 +27,7 @@
 - **0.9.9.23** Waiting players shows the number of open tables and pulses gold when offers are available. With reduced motion the highlight stays steady.
 - **0.9.9.24** Only the centered waiting panel is visible while waiting for players.
 - **0.9.9.25** The waiting panel overlays a dimmed Web Skat AI table with face-down cards. This preview starts no game.
+- **0.9.9.26** Online tables offer game sounds, text chat with read-aloud, and voice and video calls once all human players agree.
 
 ## Original plan and intermediate milestones
 

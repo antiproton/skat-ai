@@ -16,7 +16,11 @@ The project studies autonomous development under human supervision. Monte Carlo 
 
 Select **Offer an online game** at the table or in the [lobby](http://localhost/skat-ai/online.php). Enter your name, select **Human vs. Human vs. Bot** or **Human vs. Human vs. Human** and publish the offer. Waiting players shows the number of open tables and pulses gold when offers are available. With reduced motion the highlight stays steady. Open **Waiting players** for a live list of tables. Enter your name, check the table and variant, then select **Join**. Use **Resume online game** to return to your existing table. Names and offers are public. Use a separate browser or profile for each seat.
 
-Withdrawing an offer returns directly to the Web Skat AI table with the same language and game mode. Play starts when the table fills. All humans confirm the next round. Reloading in the same session preserves your seat. Leaving an active table closes it for everyone. Tables expire after 30 minutes without a game action. No account, chat or Elo rating in online mode.
+Withdrawing an offer returns directly to the Web Skat AI table with the same language and game mode. Play starts when the table fills. All humans confirm the next round. Reloading in the same session preserves your seat. Leaving an active table closes it for everyone. Tables expire after 30 minutes without a game action. No account or Elo rating in online mode.
+
+**Sound** enables game and notification tones. **Text chat** opens chat for the table. Read-aloud is optional. Reloading leaves chat closed. The last 50 messages of up to 500 characters each and connection data are kept under `data/online/` and removed with the table.
+
+**Voice chat** and **Video chat** require HTTPS or localhost. Only after all human players agree does the browser request microphone access and, for video, camera access. Mute affects your microphone. End call disconnects the group. WebRTC uses Google STUN and direct connections. Players may see each other's IP address. Some networks may block calls without TURN. The server stores no audio or video.
 
 ## Declaring a game in human mode
 
@@ -62,6 +66,8 @@ Update the password-protected test copy `/netreal/skat-ai-test/` first, then `/n
 **First installation** – In addition to the update list below, upload `assets/`, `engine/`, `game_view.php` and `language.php`. Omit `engine/comparison.php` and `engine/training.php` on the public site. Include `training/training.css` only on the test site.
 
 ### Update with FileZilla
+
+**0.9.9.25 → 0.9.9.26** – For both sites upload `online/chat.php`, `online/chat.css`, `online/chat.js`, `online/tables.php`, `online.php` and finally `config.php`. Preserve `data/`.
 
 **0.9.9.24 → 0.9.9.25** – For both sites upload `online/table.css`, `online.php` and finally `config.php`. Preserve `data/`.
 

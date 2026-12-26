@@ -388,3 +388,7 @@ Linux mit PHP 8.4.28 und Chromium. Alle 20 Testmodule bestanden. Zentrierung bei
 ## 0.9.9.25 (26.12.2026)
 
 Linux mit PHP 8.4.28 und Chromium. Alle 20 Testmodule bestanden. Beide Online-Varianten bei 320 und 1440 Pixeln geprüft, einschließlich Tischvorschau, Spielstart und Rücknahme. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.26 (26.12.2026)
+
+Linux mit PHP 8.4.28 und Chromium. Alle 21 Testmodule bestanden. Zwei und drei Browserprofile mit simulierten Geräten. Text, Neuladen, Zugwechsel, Zugriffsschutz, Löschen, Ablehnen, Zustimmung, Medienfreigabe, SDP-Austausch, Stummschalten und Auflegen geprüft. Medienempfang lief ohne nutzbare ICE-Adressen in ein Zeitlimit. Echte Bild- und Tonübertragung, Vorlesen, Firefox, XAMPP und IONOS stehen aus.
