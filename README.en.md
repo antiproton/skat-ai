@@ -14,7 +14,7 @@ The project studies autonomous development under human supervision. Monte Carlo 
 
 ## Play online
 
-Select **Offer an online game** at the table or in the [lobby](http://localhost/skat-ai/online.php). Enter your name, select **Human vs. Human vs. Bot** or **Human vs. Human vs. Human** and publish the offer. Others open **Waiting players**, enter their names and join. Use **Resume online game** to return to your existing table. Names and offers are public. Use a separate browser or profile for each seat.
+Select **Offer an online game** at the table or in the [lobby](http://localhost/skat-ai/online.php). Enter your name, select **Human vs. Human vs. Bot** or **Human vs. Human vs. Human** and publish the offer. Open **Waiting players** for a live list of tables. Enter your name, check the table and variant, then select **Join**. Use **Resume online game** to return to your existing table. Names and offers are public. Use a separate browser or profile for each seat.
 
 Play starts when the table fills. All humans confirm the next round. Reloading in the same session preserves your seat. Leaving an active table closes it for everyone. Tables expire after 30 minutes without a game action. No account, chat or Elo rating in online mode.
 
@@ -62,6 +62,8 @@ Update the password-protected test copy `/netreal/skat-ai-test/` first, then `/n
 **First installation** – In addition to the update list below, upload `assets/`, `engine/`, `game_view.php` and `language.php`. Omit `engine/comparison.php` and `engine/training.php` on the public site. Include `training/training.css` only on the test site.
 
 ### Update with FileZilla
+
+**0.9.9.17 → 0.9.9.18** – On both sites upload `online/offer.php`, `online/offer.css`, `online/offer.js`, `online/table.js`, `online.php` and finally `config.php`. Preserve `data/`.
 
 **0.9.9.16 → 0.9.9.17** – Upload the entire `online/` folder, `assets/js/game.js`, `assets/js/human.js`, `online.php`, `index.php`, `human.php` and finally `config.php` on both sites. Preserve `data/`.
 

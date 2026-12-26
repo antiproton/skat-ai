@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.17
+ * Version:             0.9.9.18
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -12,7 +12,7 @@
     gap: 8px;
     width: 100%;
 }
-.offer-menu a {
+.offer-menu a, button.waiting-open {
     padding: 8px;
     border: 1px solid #afbfab;
     border-radius: 9px;
@@ -22,7 +22,7 @@
     font-weight: 600;
     text-decoration: none;
 }
-.offer-menu a:hover { background: #e0eadb; }
+.offer-menu a:hover, button.waiting-open:hover { background: #e0eadb; }
 button.offer-open, #offerDialog .offer-publish {
     width: 100%;
     border: 1px solid #e8ba6a;
@@ -100,3 +100,14 @@ button.offer-open {
 @media (max-width: 410px) {
     #offerDialog select { font-size: 14px; padding-inline: 5px; }
 }
+
+button.waiting-open {
+    width: 100%;
+    font: 600 15px/1.45 system-ui, sans-serif;
+    cursor: pointer;
+}
+.lobby .waiting-open { padding: 16px 12px; }
+#offerDialog form[hidden] { display: none; }
+#offerDialog :disabled { opacity: .68; cursor: default; }
+#waitingVariant { display: block; color: #ffe2a0; margin-top: 8px; overflow-wrap: anywhere; }
+#offerDialog #waitingError { margin: 12px 0 0; color: #ffdab1; background: transparent; padding: 0; }

@@ -356,3 +356,7 @@ Linux, PHP 8.4.28 ohne PDO. Alle 20 Module bestanden. Drei gleichzeitige Anfrage
 ## 0.9.9.17 (26.12.2026)
 
 Linux mit PHP 8.4.28 und Chromium. 20 Testmodule bestanden. Dialog auf Deutsch und Englisch, Abbrechen, Escape und Breiten von 320, 375, 390 und 1200 Pixeln geprüft. Beide Angebote führten bis zur nächsten Runde. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.18 (26.12.2026)
+
+Linux mit PHP 8.4.28 und Chromium. 20 Testmodule bestanden. Leere Liste, neue und zurückgezogene Angebote, doppelte Namen, Tischwechsel, Abbrechen und beide Spielvarianten bis zur nächsten Runde geprüft. Der Dialog passt auf 320 Pixel Breite. Firefox, XAMPP und IONOS stehen aus.

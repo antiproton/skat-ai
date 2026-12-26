@@ -356,3 +356,7 @@ Linux, PHP 8.4.28 without PDO. All 20 modules passed. Three simultaneous request
 ## 0.9.9.17 (26 December 2026)
 
 Linux with PHP 8.4.28 and Chromium. All 20 test modules passed. Checked German and English dialogs, Cancel, Escape and widths of 320, 375, 390 and 1200 pixels. Both offers led to completed games and rematches. Firefox, XAMPP and IONOS are pending.
+
+## 0.9.9.18 (26 December 2026)
+
+Linux with PHP 8.4.28 and Chromium. All 20 test modules passed. Checked empty lists, new and withdrawn offers, duplicate names, switching tables, cancelling and both game types through the next deal. The dialog fits at 320 pixels. Firefox, XAMPP and IONOS are pending.

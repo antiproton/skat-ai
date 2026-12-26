@@ -386,3 +386,7 @@ Public offers for two humans with a bot or three humans. Automatic start, scorin
 ## 0.9.9.17 (26 December 2026)
 
 Gold button and green offer dialog at the table and in the lobby. Choose a name and variant, then publish or cancel.
+
+## 0.9.9.18 (26 December 2026)
+
+Waiting players uses the offer dialog with live tables, game variants and a Join button.

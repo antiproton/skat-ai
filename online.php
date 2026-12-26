@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.17
+ * Version:             0.9.9.18
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -53,8 +53,22 @@ try {
     http_response_code(503);
     exit;
 }
-$name = $escape($_SESSION['online_name'] ?? '');
 session_write_close();
+if (isset($_GET['waiting'])) {
+    // Nur öffentliche Angebotsdaten ausgeben, niemals Sitzschlüssel oder Karten.
+    $offers = [];
+    foreach ($view['offers'] ?? [] as $offer) {
+        $offers[] = [
+            'id' => $offer['id'], 'names' => $offer['names'],
+            'variant' => $mode($offer['humans']), 'seats' => $offer['humans'],
+        ];
+    }
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode([
+        'offers' => $offers, 'seated' => isset($view['table']), 'error' => $error,
+    ], JSON_THROW_ON_ERROR);
+    exit;
+}
 if (!$error && ($_POST['action'] ?? '') === 'create' && !isset($_GET['fragment'])) {
     header('Location: online.php?lang=' . $lang, true, 303);
     exit;
@@ -105,23 +119,10 @@ if (!$fragment): ?>
                 <?php skatOfferButton($lang); ?>
             </section>
             <section>
-                <h2><?= $t('Wartende Spieler', 'Waiting players') ?> · <?= count($view['offers']) ?></h2>
-                <?php if (!$view['offers']): ?>
-                    <p><?= $t('Noch kein offener Tisch. Biete selbst ein Spiel an.', 'No open tables yet. Offer a game to get started.') ?></p>
-                <?php endif; ?>
-                <?php if ($view['offers']): ?>
-                    <label class="name"><?= $t('Dein Spielername', 'Your player name') ?>
-                        <input name="name" value="<?= $name ?>" maxlength="20" required autocomplete="off"
-                            placeholder="<?= $t('Name eingeben', 'Enter name') ?>">
-                    </label>
-                <?php endif; ?>
-                <?php foreach ($view['offers'] as $offer): ?>
-                    <article>
-                        <strong><?= $escape(implode(' · ', $offer['names'])) ?></strong>
-                        <p><?= $mode($offer['humans']) ?> · <?= count($offer['names']) ?>/<?= $offer['humans'] ?></p>
-                        <button name="join" value="<?= $offer['id'] ?>"><?= $t('Beitreten', 'Join') ?></button>
-                    </article>
-                <?php endforeach; ?>
+                <h2><?= $t('Spiel beitreten', 'Join a game') ?></h2>
+                <p><?= $t('Wähle einen offenen Tisch. Die Liste wird automatisch aktualisiert.',
+                    'Choose an open table. The list updates automatically.') ?></p>
+                <?php skatWaitingButton($lang, count($view['offers'])); ?>
             </section>
         </div>
         <p><?= $t('Der Tisch startet automatisch, sobald alle Plätze besetzt sind.', 'Play starts automatically when all seats are filled.') ?></p>

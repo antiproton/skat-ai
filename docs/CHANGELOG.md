@@ -386,3 +386,7 @@ MySQL-Anbindung entfernt. PHP speichert Sitzungen, Partien und Bot-Wertungen unt
 ## 0.9.9.17 (26.12.2026)
 
 Goldene Schaltfläche und grünes Angebotsfenster am Spieltisch und in der Lobby. Name und Variante wählen, Angebot veröffentlichen oder abbrechen.
+
+## 0.9.9.18 (26.12.2026)
+
+„Wartende Spieler“ nutzt das Angebotsfenster mit aktualisierter Tischliste, Spielvariante und direktem Beitritt.
