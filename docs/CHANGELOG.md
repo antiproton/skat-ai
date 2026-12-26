@@ -398,3 +398,7 @@ Lobby, Wartefenster, Spielabrechnung, letzter Stich und Rückfragen verwenden da
 ## 0.9.9.20 (26.12.2026)
 
 „Angebot zurückziehen“ führt direkt zum Web-Skat-AI-Spieltisch zurück. Sprache und Spielmodus bleiben erhalten.
+
+## 0.9.9.21 (26.12.2026)
+
+Die rechte Seitenleiste gruppiert Spielmodus, Online-Angebote, Einstellungen, Steuerung und Spielübersicht. Der gewählte Modus ist hervorgehoben.

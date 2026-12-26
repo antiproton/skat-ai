@@ -3,7 +3,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 26.12.2026
- * Version: 0.9.9.19
+ * Version: 0.9.9.21
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -417,6 +417,7 @@ if ($async) {
     <title>Web Skat AI</title>
     <link rel="stylesheet" href="assets/css/style.css?v=<?= htmlspecialchars($config['version']) ?>">
     <link rel="stylesheet" href="online/offer.css?v=<?= $config['version'] ?>">
+    <link rel="stylesheet" href="assets/css/sidebar.css?v=<?= $config['version'] ?>">
     <script defer src="assets/js/dialog.js?v=<?= $config['version'] ?>"></script>
     <script defer src="online/offer.js?v=<?= $config['version'] ?>"></script>
 <style>
@@ -627,26 +628,11 @@ if ($async) {
         </form>
         <?php endif; ?>
         <aside class="scoreboard">
-            <nav aria-label="Language" style="text-align:right;font-size:12px"><a href="?lang=de">Deutsch</a> | <a href="?lang=en">English</a>
-                <?php if (skatTrainingAllowed($_SERVER)): ?>
-                    · <a href="training/?lang=<?= $lang ?>"><?= $lang === 'en' ? 'Bot training' : 'Bot-Training' ?></a>
-                <?php endif; ?>
-            </nav>
-            <fieldset class="play-mode">
-                <legend><?= tr('Spielmodus') ?></legend>
-                <label><input type="checkbox" id="botMode"> Bot vs. Bot</label>
-                <label><input type="checkbox" checked id="humanMode"> <?= tr('Mensch vs. Bot') ?></label>
-            </fieldset>
-            <?php skatOnlineMenu($lang); ?>
-            <div class="game-settings">
-                <label><input type="checkbox" id="humanSound" checked> <?= humanText('Ton','Sound') ?></label>
-                <label for="cardSize"><?= tr('Kartengröße:') ?> <output id="cardSizeValue">100 %</output></label>
-                <input type="range" id="cardSize" min="70" max="130" step="5" value="100">
-            </div>
+            <?php skatSidebar($lang, true); ?>
             <form method="post" action="index.php" class="game-controls">
                 <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf) ?>">
                 <input type="hidden" name="game" value="<?= htmlspecialchars($_SESSION['human_speech_id']) ?>">
-                <button type="submit"><?= $ended ? tr('Neue Skatrunde') : tr('Neue Partie') ?></button>
+                <button type="submit" class="new-round"><?= skatMenuIcon('new') ?><?= $ended ? tr('Neue Skatrunde') : tr('Neue Partie') ?></button>
             </form>
             <?php if ($playing && !$ended): ?>
             <form method="post" action="index.php" class="game-controls" id="undoForm">
@@ -698,15 +684,23 @@ if ($async) {
                 <form method="dialog"><button><?= tr('Ergebnis schließen') ?></button></form>
             </dialog>
             <?php endif; ?>
-            <h2><?= tr('Spielübersicht') ?></h2>
+            <h2 class="menu-section"><?= skatMenuIcon('scores') ?><?= tr('Spielübersicht') ?></h2>
             <?php if ($playing): ?>
             <p class="contract-summary"><?= humanText('Spielart','Contract') ?>: <strong><?= $contractLabel ?></strong></p>
             <?php endif; ?>
             <?php if ($playing): ?>
             <p><?= humanText('Stiche','Tricks') ?>: <?= count($state['history']) ?>/10</p>
-            <?php foreach ($state['points'] as $p=>$points): ?>
-            <p><?= $playerNames[$p] ?>: <?= $points ?></p>
-            <?php endforeach; endif; ?>
+            <table>
+                <thead><tr><th><?= tr('Spieler') ?></th><th><?= tr('Stiche') ?></th><th><?= tr('Augen') ?></th></tr></thead>
+                <tbody>
+                    <?php foreach ($state['points'] as $p => $points): ?>
+                        <tr <?= $p === $state['turn'] ? 'class="active-bot"' : '' ?>>
+                            <td><?= $playerNames[$p] ?></td><td><?= $wonTricks[$p] ?></td><td><?= $points ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+            <?php endif; ?>
             <p><?= tr('Reizwert') ?>: <?= $auction['bid'] ?></p>
             <?php if ($auction['done']): ?>
                 <p role="status"><?= $auction['winner']===null ? humanText('Alle passen','All pass') : tr('Alleinspieler:').' '.$playerNames[$auction['winner']] ?></p>

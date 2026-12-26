@@ -22,6 +22,7 @@
 - **0.9.9.18** „Wartende Spieler“ nutzt das Angebotsfenster mit aktualisierter Tischliste, Spielvariante und direktem Beitritt.
 - **0.9.9.19** Lobby, Wartefenster, Spielabrechnung, letzter Stich und Rückfragen verwenden das grün-goldene Format des Angebotsfensters.
 - **0.9.9.20** „Angebot zurückziehen“ führt direkt zum Web-Skat-AI-Spieltisch zurück. Sprache und Spielmodus bleiben erhalten.
+- **0.9.9.21** Die rechte Seitenleiste gruppiert Spielmodus, Online-Angebote, Einstellungen, Steuerung und Spielübersicht. Der gewählte Modus ist hervorgehoben.
 
 ## Ursprüngliche Planung und Zwischenstände
 

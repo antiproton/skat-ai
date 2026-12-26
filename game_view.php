@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    20.12.2026
- * Letzte Bearbeitung:  20.12.2026
- * Version:             0.9.9.14
+ * Letzte Bearbeitung:  26.12.2026
+ * Version:             0.9.9.21
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -130,5 +130,63 @@ function skatResultSummary(
             </tbody>
         </table>
     </details>
+    <?php
+}
+
+// Einheitliche Symbole für beide Seitenleisten.
+function skatMenuIcon(string $icon): string
+{
+    $paths = [
+        'training' => 'M4 20V4m0 16h16M8 16v-4m5 4V6m5 10V9',
+        'mode' => 'M9 4h10v15H9zM6 6l-4 1 4 14 9-2M14 9v5m-2.5-2.5h5',
+        'online' => 'M4 18v-1a5 5 0 0 1 10 0v1M6 7a3 3 0 1 0 6 0 3 3 0 1 0-6 0M16 5a3 3 0 0 1 0 6m1 2a5 5 0 0 1 4 5',
+        'settings' => 'M4 7h3m4 0h9M4 17h9m4 0h3M7 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0m6 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+        'controls' => 'M3 5h18v14H3zM10 9l5 3-5 3z',
+        'scores' => 'M4 4h16v16H4zM4 10h16M4 15h16M14 10v10',
+        'new' => 'M4 10a8 8 0 1 1 1 7M4 4v6h6',
+        'play' => 'M7 4l12 8-12 8z',
+        'step' => 'M5 5l10 7-10 7zM19 5v14',
+        'pause' => 'M8 5v14M16 5v14',
+    ];
+    return '<svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"'
+        . ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' . $paths[$icon] . '"/></svg>';
+}
+
+function skatSidebar(string $lang, bool $human): void
+{
+    $en = $lang === 'en';
+    ?>
+    <nav class="menu-nav" aria-label="<?= $en ? 'Language and training' : 'Sprache und Training' ?>">
+        <div>
+            <a href="?lang=de" lang="de" aria-label="Deutsch" <?= !$en ? 'aria-current="true"' : '' ?>>DE</a>
+            <a href="?lang=en" lang="en" aria-label="English" <?= $en ? 'aria-current="true"' : '' ?>>EN</a>
+        </div>
+        <?php if (skatTrainingAllowed($_SERVER)): ?>
+            <a href="training/?lang=<?= $lang ?>"><?= skatMenuIcon('training') ?><?= $en ? 'Bot training' : 'Bot-Training' ?></a>
+        <?php endif; ?>
+    </nav>
+    <fieldset class="play-mode">
+        <legend><?= skatMenuIcon('mode') ?><?= tr('Spielmodus') ?></legend>
+        <div class="mode-options">
+            <label><input type="radio" name="localMode" id="botMode" <?= !$human ? 'checked' : '' ?>>Bot vs. Bot</label>
+            <label><input type="radio" name="localMode" id="humanMode" <?= $human ? 'checked' : '' ?>><?= tr('Mensch vs. Bot') ?></label>
+        </div>
+    </fieldset>
+    <h2 class="menu-section"><?= skatMenuIcon('online') ?><?= $en ? 'Play online' : 'Online spielen' ?></h2>
+    <?php skatOnlineMenu($lang); ?>
+    <h2 class="menu-section"><?= skatMenuIcon('settings') ?><?= $en ? 'Settings' : 'Einstellungen' ?></h2>
+    <div class="game-settings">
+        <label class="sound-setting"><?= tr('Ton') ?>
+            <?php if (!$human): ?><span id="soundState"><?= tr('an') ?></span><?php endif; ?>
+            <input type="checkbox" role="switch" id="<?= $human ? 'humanSound' : 'auctionSound' ?>" checked>
+        </label>
+        <label for="cardSize"><?= $en ? 'Card size' : 'Kartengröße' ?><output id="cardSizeValue" for="cardSize">100 %</output></label>
+        <input type="range" id="cardSize" min="70" max="130" step="5" value="100">
+        <?php if (!$human): ?>
+            <label for="gameSpeed"><?= $en ? 'Game speed' : 'Spieltempo' ?><output id="gameSpeedValue" for="gameSpeed"><?= tr('0,9 s/Zug') ?></output></label>
+            <input type="range" id="gameSpeed" min="100" max="5400" step="100" value="900">
+        <?php endif; ?>
+    </div>
+    <h2 class="menu-section"><?= skatMenuIcon('controls') ?><?= $en ? 'Game controls' : 'Spielsteuerung' ?></h2>
     <?php
 }

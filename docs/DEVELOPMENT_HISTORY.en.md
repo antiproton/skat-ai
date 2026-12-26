@@ -368,3 +368,7 @@ Linux with PHP 8.4.28 and Chromium. All 20 test modules passed. Checked both onl
 ## 0.9.9.20 (26 December 2026)
 
 Linux with PHP 8.4.28 and Chromium. All 20 test modules passed. Confirmed direct return for both variants, including a three-person table with one guest. Guests cannot withdraw the offer. Firefox, XAMPP and IONOS are pending.
+
+## 0.9.9.21 (26 December 2026)
+
+Linux with PHP 8.4.28 and Chromium. All 20 test modules passed. The header initially overflowed by one pixel. After the fix both game modes passed at widths of 320, 375, 1024 and 1440 pixels. Firefox, XAMPP and IONOS are pending.

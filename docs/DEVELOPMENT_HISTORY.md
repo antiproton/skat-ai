@@ -368,3 +368,7 @@ Linux mit PHP 8.4.28 und Chromium. Alle 20 Testmodule bestanden. Beide Online-Va
 ## 0.9.9.20 (26.12.2026)
 
 Linux mit PHP 8.4.28 und Chromium. Alle 20 Testmodule bestanden. Direkte Rückkehr nach Rücknahme in beiden Varianten bestätigt, auch mit einem Gast am Dreiertisch. Gäste können das Angebot nicht zurückziehen. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.21 (26.12.2026)
+
+Linux mit PHP 8.4.28 und Chromium. Alle 20 Testmodule bestanden. Die Kopfzeile ragte zunächst einen Pixel über den Rand. Nach der Korrektur beide Spielmodi bei 320, 375, 1024 und 1440 Pixeln Breite erfolgreich geprüft. Firefox, XAMPP und IONOS stehen aus.

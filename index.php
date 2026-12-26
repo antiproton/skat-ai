@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.17
+ * Version:             0.9.9.21
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -109,6 +109,7 @@ $passed = $mode === 'auto' && $winner === null;
         <title>Web Skat AI</title>
         <link rel="stylesheet" href="assets/css/style.css?v=<?= htmlspecialchars($config['version']) ?>">
         <link rel="stylesheet" href="online/offer.css?v=<?= $config['version'] ?>">
+        <link rel="stylesheet" href="assets/css/sidebar.css?v=<?= $config['version'] ?>">
         <script defer src="online/offer.js?v=<?= $config['version'] ?>"></script>
     </head>
     <body>
@@ -150,34 +151,15 @@ $passed = $mode === 'auto' && $winner === null;
                     </div>
                 </div>
                 <aside class="scoreboard">
-                    <nav aria-label="Language" style="text-align:right;font-size:12px;margin-bottom:6px"><a href="?lang=de" <?= $lang === 'de' ? 'aria-current="true"' : '' ?>>Deutsch</a> | <a href="?lang=en" <?= $lang === 'en' ? 'aria-current="true"' : '' ?>>English</a>
-                        <?php if (skatTrainingAllowed($_SERVER)): ?>
-                            · <a href="training/?lang=<?= $lang ?>"><?= $lang === 'en' ? 'Bot training' : 'Bot-Training' ?></a>
-                        <?php endif; ?>
-                    </nav>
-                    <form method="post" id="newGameForm">
-                        <fieldset class="play-mode">
-                            <legend><?= tr('Spielmodus') ?></legend>
-                            <label><input type="checkbox" id="botMode" checked> Bot vs. Bot</label>
-                            <label><input type="checkbox" id="humanMode"> <?= tr('Mensch vs. Bot') ?></label>
-                            <p id="humanNotice" role="status" hidden><?= tr('Mensch vs. Bot – noch nicht implementiert.') ?></p>
-                        </fieldset>
+                    <?php skatSidebar($lang, false); ?>
+                    <form method="post" id="newGameForm" hidden>
                         <input type="hidden" name="mode" value="auto">
                     </form>
-                    <?php skatOnlineMenu($lang); ?>
-                    <div class="game-settings">
-                        <label class="sound-setting"><input type="checkbox" id="auctionSound" checked> <?= tr('Ton') ?> <span id="soundState"><?= tr('an') ?></span></label>
-                        <label for="cardSize"><?= tr('Kartengröße:') ?> <output id="cardSizeValue">100 %</output></label>
-                        <input type="range" id="cardSize" min="70" max="130" step="5" value="100">
-                        <label for="gameSpeed"><?= tr('Spielgeschwindigkeit:') ?> <output id="gameSpeedValue"><?= tr('0,9 s/Zug') ?></output></label>
-                        <input type="range" id="gameSpeed" min="100" max="5400" step="100" value="900">
-
-                    </div>
                     <div class="game-controls">
-                        <button id="newGame" type="submit" form="newGameForm"><?= tr('Neue Partie') ?></button>
-                        <button id="start" type="button"><?= tr('Start / Fortsetzen') ?></button>
-                        <button id="step" type="button"><?= tr('Einzelschritt') ?></button>
-                        <button id="pause" type="button"><?= tr('Pause') ?></button>
+                        <button id="newGame" type="submit" form="newGameForm"><?= skatMenuIcon('new') ?><?= tr('Neue Partie') ?></button>
+                        <button id="start" type="button" title="<?= tr('Start / Fortsetzen') ?>"><?= skatMenuIcon('play') ?>Start</button>
+                        <button id="step" type="button"><?= skatMenuIcon('step') ?><?= tr('Einzelschritt') ?></button>
+                        <button id="pause" type="button"><?= skatMenuIcon('pause') ?><?= tr('Pause') ?></button>
                         <button id="showGameResult" type="button" aria-haspopup="dialog" hidden><?= tr('Spielabrechnung') ?></button>
                     </div>
                     <dialog id="gameResultDialog" aria-labelledby="resultTitle">
@@ -203,9 +185,9 @@ $passed = $mode === 'auto' && $winner === null;
                             <button type="submit"><?= tr('Ergebnis schließen') ?></button>
                         </form>
                     </dialog>
-                    <h2><?= tr('Spielübersicht') ?></h2>
+                    <h2 class="menu-section"><?= skatMenuIcon('scores') ?><?= tr('Spielübersicht') ?></h2>
                     
-                    <p><?= tr('Spielart:') ?> <strong id="actualMode"><?= $contractLabel ?></strong></p>
+                    <p class="contract-summary"><?= tr('Spielart:') ?> <strong id="actualMode"><?= $contractLabel ?></strong></p>
                     <?php if ($winner !== null): ?><p id="auctionWinner"><?= tr('Alleinspieler:') ?> Bot <?= $winner + 1 ?> · <?= tr('Reizwert') ?> <?= $result['auction']['bid'] ?></p><?php endif; ?>
                     <?php if ($mode === 'auto'): ?><details id="auctionDetails"><summary><?= tr('Reizprotokoll') ?></summary><?php foreach ($result['auction']['log'] as $entry): ?><p>Bot <?= $entry['player'] + 1 ?>: <?= tr(['pass'=>'passt','bid'=>'reizt','hold'=>'hält'][$entry['action']]) ?> <?= $entry['value'] ?></p><?php endforeach; ?></details><?php endif; ?>
                     <p id="activeBot"></p>
@@ -243,7 +225,6 @@ $passed = $mode === 'auto' && $winner === null;
             (() => {
                 const bot = document.getElementById('botMode');
                 const human = document.getElementById('humanMode');
-                const notice = document.getElementById('humanNotice');
                 const button = document.getElementById('newGame');
                 function selectHuman(selected) {
                     human.checked = selected;
