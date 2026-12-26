@@ -406,3 +406,7 @@ The right sidebar groups game modes, online offers, settings, controls and score
 ## 0.9.9.22 (26 December 2026)
 
 The waiting window now has a maximum width of 420 pixels instead of 550 and uses tighter spacing.
+
+## 0.9.9.23 (26 December 2026)
+
+Waiting players shows the number of open tables and pulses gold when offers are available. With reduced motion the highlight stays steady.

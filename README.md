@@ -14,7 +14,7 @@ Das Projekt untersucht autonome Entwicklung unter menschlicher Aufsicht. Monte-C
 
 ## Online spielen
 
-Am Spieltisch oder in der [Lobby](http://localhost/skat-ai/online.php) **Online-Spielangebot machen** wählen. Namen eingeben, **Mensch vs. Mensch vs. Bot** oder **Mensch vs. Mensch vs. Mensch** wählen und das Spielangebot veröffentlichen. Über **Wartende Spieler** öffnet sich die automatisch aktualisierte Tischliste. Namen eingeben, Tisch und Variante prüfen und **Beitreten** wählen. Mit **Online-Partie fortsetzen** gelangst du an deinen bestehenden Tisch. Namen und Angebote sind öffentlich. Für jeden Platz einen eigenen Browser oder ein eigenes Profil verwenden.
+Am Spieltisch oder in der [Lobby](http://localhost/skat-ai/online.php) **Online-Spielangebot machen** wählen. Namen eingeben, **Mensch vs. Mensch vs. Bot** oder **Mensch vs. Mensch vs. Mensch** wählen und das Spielangebot veröffentlichen. „Wartende Spieler“ zeigt die Zahl offener Tische und blinkt bei Angeboten goldfarben. Bei reduzierter Bewegung bleibt die Markierung statisch. Über **Wartende Spieler** öffnet sich die automatisch aktualisierte Tischliste. Namen eingeben, Tisch und Variante prüfen und **Beitreten** wählen. Mit **Online-Partie fortsetzen** gelangst du an deinen bestehenden Tisch. Namen und Angebote sind öffentlich. Für jeden Platz einen eigenen Browser oder ein eigenes Profil verwenden.
 
 „Angebot zurückziehen“ führt direkt zum Web-Skat-AI-Spieltisch zurück. Sprache und Spielmodus bleiben erhalten. Die Partie startet bei voller Besetzung. Alle Menschen bestätigen die nächste Runde. Nach einem Neuladen bleibt der Platz in derselben Sitzung erhalten. Wer einen laufenden Tisch verlässt, schließt ihn für alle. Nach 30 Minuten ohne Spielaktion verfällt der Tisch. Keine Anmeldung, kein Chat und keine Elo-Wertung im Online-Modus.
 
@@ -62,6 +62,8 @@ Zuerst die passwortgeschützte Testkopie `/netreal/skat-ai-test/` aktualisieren,
 **Erstinstallation** – Zusätzlich zur folgenden Update-Liste `assets/`, `engine/`, `game_view.php` und `language.php` übertragen. Öffentlich `engine/comparison.php` und `engine/training.php` auslassen. Nur für die Testkopie auch `training/training.css` hochladen.
 
 ### Update mit FileZilla
+
+**0.9.9.22 → 0.9.9.23** – Für beide Installationen `online/offer.php`, `online/offer.css`, `online/offer.js` und zuletzt `config.php` übertragen. `data/` unverändert lassen.
 
 **0.9.9.21 → 0.9.9.22** – Für beide Installationen `online/table.css` und zuletzt `config.php` übertragen. `data/` unverändert lassen.
 

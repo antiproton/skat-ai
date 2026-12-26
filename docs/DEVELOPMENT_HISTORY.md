@@ -376,3 +376,7 @@ Linux mit PHP 8.4.28 und Chromium. Alle 20 Testmodule bestanden. Die Kopfzeile r
 ## 0.9.9.22 (26.12.2026)
 
 Linux mit PHP 8.4.28 und Chromium. Alle 20 Testmodule bestanden. Beide Online-Varianten mit 20 Zeichen langen Namen bei 320, 375 und 1440 Pixeln geprüft. Die direkte Rückkehr nach Rücknahme funktioniert. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.23 (26.12.2026)
+
+Linux mit PHP 8.4.28 und Chromium. Alle 20 Testmodule bestanden. Nach einem Zug im Mensch-Modus fehlte zunächst die Markierung. Nach der Korrektur beide Seitenleisten und die Lobby mit Angebot, Beitritt, Rücknahme und reduzierter Bewegung geprüft. Firefox, XAMPP und IONOS stehen aus.

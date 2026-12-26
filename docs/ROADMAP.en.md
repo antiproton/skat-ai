@@ -24,6 +24,7 @@
 - **0.9.9.20** Withdrawing an offer returns directly to the Web Skat AI table with the same language and game mode.
 - **0.9.9.21** The right sidebar groups game modes, online offers, settings, controls and scores. The selected mode is highlighted.
 - **0.9.9.22** The waiting window now has a maximum width of 420 pixels instead of 550 and uses tighter spacing.
+- **0.9.9.23** Waiting players shows the number of open tables and pulses gold when offers are available. With reduced motion the highlight stays steady.
 
 ## Original plan and intermediate milestones
 

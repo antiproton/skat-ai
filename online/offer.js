@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.18
+ * Version:             0.9.9.23
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -18,6 +18,10 @@
     const error = document.getElementById('waitingError');
     const join = waiting.querySelector('button[type=submit]');
     const text = (de, en) => document.documentElement.lang === 'en' ? en : de;
+    const findIndicator = () => document.querySelector('.offer-menu .waiting-open');
+    let indicator = findIndicator();
+    let available = 0;
+    const label = indicator?.textContent.trim();
     let timer;
     let request;
     let snapshot;
@@ -64,7 +68,22 @@
         if (help.textContent !== message) help.textContent = message;
     }
 
-    async function refresh(body = null) {
+    function indicate(count) {
+        available = count;
+        if (!indicator) return;
+        const title = count ? label + ' · ' + count : label;
+        if (indicator.textContent !== title) indicator.textContent = title;
+        indicator.toggleAttribute('data-available', count > 0);
+    }
+
+    // Die Online-Lobby aktualisiert sich bereits über table.js.
+    function monitor() {
+        if (!indicator || dialog.open) return;
+        if (document.hidden) stop();
+        else refresh(null, true);
+    }
+
+    async function refresh(body = null, background = false) {
         stop();
         const current = new AbortController();
         request = current;
@@ -82,6 +101,8 @@
             if (!response.ok) throw new Error();
             const data = await response.json();
             if (request !== current) return;
+            indicate(data.offers.length);
+            if (background) return;
             if (data.seated) {
                 location.assign(waiting.action);
                 return;
@@ -93,13 +114,15 @@
             }
         } catch {
             if (request !== current) return;
+            indicate(0);
+            if (background) return;
             help.textContent = text('Verbindung unterbrochen. Neuer Versuch …', 'Connection interrupted. Retrying …');
             join.disabled = tables.disabled = true;
         } finally {
             clearTimeout(timeout);
             if (request === current) {
                 request = null;
-                timer = setTimeout(refresh, 2000);
+                timer = background ? setTimeout(monitor, 5000) : setTimeout(refresh, 2000);
             }
         }
     }
@@ -133,7 +156,26 @@
         }
         dialog.showModal();
     });
-    dialog.addEventListener('close', stop);
+    dialog.addEventListener('close', () => {
+        stop();
+        monitor();
+    });
+    // Im Mensch-Modus ersetzt jeder Zug den Hauptbereich samt Seitenleiste.
+    if (indicator) {
+        const parent = indicator.closest('main')?.parentElement;
+        if (parent) {
+            new MutationObserver(() => {
+                const next = findIndicator();
+                if (next === indicator) return;
+                const appeared = !indicator && next;
+                indicator = next;
+                indicate(available);
+                if (appeared) monitor();
+            }).observe(parent, { childList: true });
+        }
+    }
+    document.addEventListener('visibilitychange', monitor);
+    monitor();
     dialog.querySelectorAll('.offer-cancel').forEach(button => button.addEventListener('click', () => dialog.close()));
     dialog.addEventListener('submit', event => event.stopPropagation());
 })();

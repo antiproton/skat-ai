@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.19
+ * Version:             0.9.9.23
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -138,4 +138,21 @@ dialog:is(#offerDialog, #gameResultDialog, #lastTrickDialog, .skat-window) { max
 :is(#gameResultDialog, .summary) > .result-table th:last-child { width: 31%; }
 @media (max-width: 360px) {
     :is(#gameResultDialog, .summary) .result-table { font-size: 11px; }
+}
+
+/* Die Schrift bleibt beim Blinken durchgehend lesbar. */
+button.waiting-open[data-available],
+.scoreboard .offer-menu button.waiting-open[data-available] {
+    box-shadow: 0 0 0 2px #c28a2f;
+    background-color: #ffe4a8;
+    color: #174630;
+}
+@media (prefers-reduced-motion: no-preference) {
+    button.waiting-open[data-available] {
+        animation: waiting-offer 1.6s ease-in-out infinite alternate;
+    }
+    @keyframes waiting-offer {
+        from { background-color: #fff3d4; box-shadow: 0 0 0 1px #e0b461; }
+        to { background-color: #ffca65; box-shadow: 0 0 0 2px #c28a2f, 0 0 12px #edae4770; }
+    }
 }

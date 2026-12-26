@@ -376,3 +376,7 @@ Linux with PHP 8.4.28 and Chromium. All 20 test modules passed. The header initi
 ## 0.9.9.22 (26 December 2026)
 
 Linux with PHP 8.4.28 and Chromium. All 20 test modules passed. Checked both online modes with 20-character names at 320, 375 and 1440 pixels. Withdrawing an offer returns directly to the table. Firefox, XAMPP and IONOS are pending.
+
+## 0.9.9.23 (26 December 2026)
+
+Linux with PHP 8.4.28 and Chromium. All 20 test modules passed. The highlight initially disappeared after a turn in human mode. After the fix we checked both sidebars and the lobby with offers, joining, withdrawal and reduced motion. Firefox, XAMPP and IONOS are pending.

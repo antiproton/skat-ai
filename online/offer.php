@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.18
+ * Version:             0.9.9.23
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -23,7 +23,8 @@ function skatOfferButton(string $lang): void
 function skatWaitingButton(string $lang, ?int $count = null): void
 {
     ?>
-    <button class="waiting-open" type="button" aria-haspopup="dialog" aria-controls="offerDialog">
+    <button class="waiting-open" type="button" <?= $count > 0 ? 'data-available' : '' ?>
+            aria-live="polite" aria-haspopup="dialog" aria-controls="offerDialog">
         <?= $lang === 'en' ? 'Waiting players' : 'Wartende Spieler' ?><?= $count === null ? '' : ' · ' . $count ?>
     </button>
     <?php
