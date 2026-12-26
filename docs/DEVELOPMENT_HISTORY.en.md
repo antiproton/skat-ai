@@ -404,3 +404,7 @@ Linux with PHP 8.4.28 and Chromium. All 21 test modules passed. Checked chat and
 ## 0.9.9.29 (26 December 2026)
 
 Linux with PHP 8.4.28 and Chromium. All 21 test modules passed. Checked the revised chat controls and seats for both table sizes at eight widths from 320 to 1440 pixels, including 899 and 900 pixels. Played the first trick with three browser profiles. Video tiles simulated. Real media delivery, Firefox, XAMPP and IONOS remain unverified.
+
+## 0.9.9.30 (26 December 2026)
+
+Linux with PHP 8.4.28 and Chromium. All 21 test modules passed. Checked bidding and the first trick in three browser profiles with simulated German and English speech. Two simulated bot moves, sound toggles and reloads produced no repeats. The test browser had no voices. Listening tests, Firefox, XAMPP and IONOS remain pending.

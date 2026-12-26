@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.29
+ * Version:             0.9.9.30
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -53,6 +53,70 @@
         </div>`;
     const el = id => box.querySelector('#' + id);
     let room, audio, enabled = false;
+    // Spielansagen und Chat teilen eine Stimme, bleiben aber getrennt abschaltbar.
+    const synthesis = window.speechSynthesis;
+    const canSpeak = Boolean(synthesis && window.SpeechSynthesisUtterance);
+    let speaking = null;
+    let pending = [];
+    function nextSpeech() {
+        if (speaking || !pending.length) return;
+        const item = speaking = pending.shift();
+        const utterance = new SpeechSynthesisUtterance(item.message);
+        utterance.lang = t('de-DE', 'en-US');
+        utterance.rate = item.channel === 'game' ? 1.12 : 1;
+        utterance.onend = utterance.onerror = () => {
+            if (speaking !== item) return;
+            speaking = null;
+            nextSpeech();
+        };
+        synthesis.speak(utterance);
+    }
+    function speak(channel, message) {
+        if (!canSpeak) return;
+        pending.push({channel, message});
+        nextSpeech();
+    }
+    function silence(channel) {
+        pending = pending.filter(item => item.channel !== channel);
+        if (speaking?.channel === channel) {
+            speaking = null;
+            synthesis.cancel();
+            nextSpeech();
+        }
+    }
+
+    const suits = {
+        C: t('Kreuz', 'clubs'), S: t('Pik', 'spades'),
+        H: t('Herz', 'hearts'), D: t('Karo', 'diamonds')
+    };
+    const ranks = {
+        7: t('Sieben', 'seven'), 8: t('Acht', 'eight'), 9: t('Neun', 'nine'),
+        10: t('Zehn', 'ten'), J: t('Bube', 'jack'), Q: t('Dame', 'queen'),
+        K: t('König', 'king'), A: t('Ass', 'ace')
+    };
+    function announce(r, form, initial = false) {
+        const {dealer, bids, moves} = JSON.parse(form.dataset.plays);
+        const sameRound = r.dealer === dealer;
+        if (!sameRound) silence('game');
+        if (enabled && !initial) {
+            const name = seat => r.names[seat] ?? 'Bot';
+            const verbs = {bid:t('reizt', 'bids'), hold:t('hält', 'holds'), pass:t('passt', 'passes')};
+            for (const [seat, action, value] of bids.slice(sameRound ? r.bids : 0)) {
+                const amount = action === 'pass' ? '' : ' ' + value;
+                speak('game', name(seat) + ' ' + verbs[action] + amount + '.');
+            }
+            // Ein Bot kann den Stich beenden und direkt wieder ausspielen.
+            for (const [seat, id] of moves.slice(sameRound ? r.moves : 0)) {
+                const suit = suits[id[0]];
+                const rank = ranks[id.slice(1)];
+                speak('game', name(seat) + t(' spielt ' + suit + ' ' + rank, ' plays the ' + rank + ' of ' + suit) + '.');
+            }
+        }
+        r.dealer = dealer;
+        r.bids = bids.length;
+        r.moves = moves.length;
+    }
+
     function tone(high = false) {
         if (!enabled || !audio) return;
         const osc = audio.createOscillator();
@@ -65,18 +129,23 @@
         osc.stop(audio.currentTime + 0.24);
     }
     function soundLabel() {
+        el('tones').title = canSpeak ? t('Reizen, Karten und Hinweistöne', 'Bids, cards and alerts')
+            : t('Nur Hinweistöne · Sprachausgabe nicht verfügbar', 'Alerts only · Speech unavailable');
         el('tones').setAttribute('aria-pressed', enabled);
         el('tones').querySelector('span').textContent = sound + (enabled ? t(' an',' on') : t(' aus',' off'));
     }
     soundLabel();
     el('tones').onclick = () => {
-        audio ??= new AudioContext();
-        audio.resume();
+        if (window.AudioContext) {
+            audio ??= new AudioContext();
+            audio.resume();
+        }
         enabled = !enabled;
+        if (!enabled) silence('game');
         soundLabel();
         tone();
     };
-    el('readChat').parentElement.hidden = !window.speechSynthesis;
+    el('readChat').parentElement.hidden = !canSpeak;
     const error = msg => { el('chatError').textContent = msg; };
     const closeTracks = stream => stream?.getTracks().forEach(track => track.stop());
     function release(r) {
@@ -142,7 +211,7 @@
             el('messages').scrollTop = el('messages').scrollHeight;
             box.scrollIntoView({block:'nearest'});
         } else {
-            window.speechSynthesis?.cancel();
+            silence('chat');
         }
     }
     function updateText(r, data) {
@@ -158,9 +227,7 @@
             line.append(name, msg.text);
             log.append(line);
             if (msg.id > r.seq && msg.from !== r.seat && el('readChat').checked) {
-                const speech = new SpeechSynthesisUtterance(msg.text);
-                speech.lang = t('de-DE', 'en-US');
-                window.speechSynthesis.speak(speech);
+                speak('chat', msg.text);
             }
         }
         r.seq = id;
@@ -187,7 +254,7 @@
         input.disabled = false;
         input.focus();
     };
-    el('readChat').onchange = () => { if (!el('readChat').checked) window.speechSynthesis.cancel(); };
+    el('readChat').onchange = () => { if (!el('readChat').checked) silence('chat'); };
 
     function hangup(r, msg = '') {
         if (r !== room || !r.call) return;
@@ -347,6 +414,7 @@
         if (!room) return;
         const r = room;
         room = null;
+        silence('game');
         clearTimeout(r.timer);
         release(r);
         if (r.call?.mine) {
@@ -367,6 +435,7 @@
         if (!form) return;
         if (room) {
             if (room.stamp !== form.dataset.stamp) tone(!!form.querySelector('.seats div:last-child.active'));
+            announce(room, form);
             room.stamp = form.dataset.stamp;
             return;
         }
@@ -375,6 +444,7 @@
             base:{id, client, csrf:form.querySelector('[name=csrf]').value}, names:JSON.parse(form.dataset.players),
             seat:Number(form.dataset.seat), stamp:form.dataset.stamp, queue:Promise.resolve(), last:Date.now()
         };
+        announce(room, form, true);
         box.hidden = false;
         send('poll');
     }

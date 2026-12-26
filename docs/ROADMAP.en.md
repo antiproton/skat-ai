@@ -31,6 +31,7 @@
 - **0.9.9.27** After 2 minutes without a game action, a countdown appears. The table closes for everyone after 5 minutes total. A move resets the timer. Chat and reloads do not extend it.
 - **0.9.9.28** At widths of 900 pixels or more, chats appear to the right of the online table. On narrower screens they appear below it.
 - **0.9.9.29** Player seats and turn indicators are highlighted. Table chat groups video, voice and text side by side with a separate sound control.
+- **0.9.9.30** Sound enables spoken bids and card plays with player names at online tables.
 
 ## Original plan and intermediate milestones
 

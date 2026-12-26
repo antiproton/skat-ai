@@ -434,3 +434,7 @@ Ab 900 Pixeln Breite stehen die Chats rechts neben dem Online-Spieltisch. Auf sc
 ## 0.9.9.29 (26.12.2026)
 
 Spielerplätze und Zuganzeige sind deutlicher markiert. Im Tischchat stehen Video, Sprache und Text nebeneinander, der Ton ist separat schaltbar.
+
+## 0.9.9.30 (26.12.2026)
+
+Der Tonschalter aktiviert am Online-Tisch die Ansage von Reizaktionen und ausgespielten Karten mit Spielernamen.

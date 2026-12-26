@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.27
+ * Version:             0.9.9.30
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -182,7 +182,16 @@ if (!$fragment): ?>
 <main>
 <?php endif; ?>
 <form method="post" data-stamp="<?= $stamp ?>"
-    <?php if (!empty($table['round'])): ?>
+    <?php if (!empty($table['round'])):
+        // Ausschließlich öffentliche Reizaktionen und bereits gespielte Karten.
+        $round = $table['round'];
+        $plays = [
+            'dealer' => $round['auction']['dealer'],
+            'bids' => array_map(static fn($b) => [$b['player'], $b['action'], $b['value']], $round['auction']['log']),
+            'moves' => array_map(static fn($m) => [$m['player'], $m['id']], $round['moves']),
+        ];
+        ?>
+        data-plays="<?= $escape(json_encode($plays, JSON_THROW_ON_ERROR)) ?>"
         data-seat="<?= $view['seat'] ?>"
         data-players="<?= $escape(json_encode(array_slice($table['names'], 0, $table['humans']), JSON_THROW_ON_ERROR)) ?>"
     <?php endif; ?>>

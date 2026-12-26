@@ -18,7 +18,7 @@ Am Spieltisch oder in der [Lobby](http://localhost/skat-ai/online.php) **Online-
 
 „Angebot zurückziehen“ führt direkt zum Web-Skat-AI-Spieltisch zurück. Sprache und Spielmodus bleiben erhalten. Die Partie startet bei voller Besetzung. Alle Menschen bestätigen die nächste Runde. Nach einem Neuladen bleibt der Platz in derselben Sitzung erhalten. Wer einen laufenden Tisch verlässt, schließt ihn für alle. Nach 2 Minuten ohne Spielaktion erscheint ein Countdown. Nach insgesamt 5 Minuten schließt der Tisch für alle. Ein Spielzug setzt die Frist zurück, Chat und Neuladen verlängern sie nicht. Keine Anmeldung und keine Elo-Wertung im Online-Modus.
 
-Ab 900 Pixeln Breite stehen die Chats rechts neben dem Online-Spieltisch. Auf schmaleren Bildschirmen stehen sie darunter. **Ton** schaltet Spiel- und Hinweistöne ein. **Textchat** öffnet den Chat am Tisch. Vorlesen ist optional. Nach dem Neuladen bleibt der Chat geschlossen. Die letzten 50 Nachrichten mit je bis zu 500 Zeichen und die Verbindungsdaten liegen unter `data/online/` und werden mit dem Tisch gelöscht.
+Ab 900 Pixeln Breite stehen die Chats rechts neben dem Online-Spieltisch. Auf schmaleren Bildschirmen stehen sie darunter. **Ton** aktiviert Hinweistöne und liest neue Reizaktionen und ausgespielte Karten mit Spielernamen vor. Die Sprachausgabe benötigt eine passende Browserstimme. **Textchat** öffnet den Chat am Tisch. Vorlesen ist optional. Nach dem Neuladen bleibt der Chat geschlossen. Die letzten 50 Nachrichten mit je bis zu 500 Zeichen und die Verbindungsdaten liegen unter `data/online/` und werden mit dem Tisch gelöscht.
 
 **Sprachchat** und **Videochat** erfordern HTTPS oder localhost. Erst wenn alle Menschen zustimmen, fragt der Browser nach dem Mikrofon und bei Video nach der Kamera. Stummschalten betrifft das eigene Mikrofon. Beenden trennt den Gruppenanruf. WebRTC nutzt Google STUN und direkte Verbindungen. Dabei können Mitspieler die IP-Adresse sehen. Ohne TURN können manche Netze Anrufe verhindern. Der Server speichert keine Bild- oder Tondaten.
 
@@ -66,6 +66,8 @@ Zuerst die passwortgeschützte Testkopie `/netreal/skat-ai-test/` aktualisieren,
 **Erstinstallation** – Zusätzlich zur folgenden Update-Liste `assets/`, `engine/`, `game_view.php` und `language.php` übertragen. Öffentlich `engine/comparison.php` und `engine/training.php` auslassen. Nur für die Testkopie auch `training/training.css` hochladen.
 
 ### Update mit FileZilla
+
+**0.9.9.29 → 0.9.9.30** – Für beide Installationen `online/chat.js`, `online.php` und zuletzt `config.php` übertragen. `data/` unverändert lassen.
 
 **0.9.9.28 → 0.9.9.29** – Für beide Installationen `online/chat.css`, `online/chat.js`, `online/table.css`, `online/view.php` und zuletzt `config.php` übertragen. `data/` unverändert lassen.
 
