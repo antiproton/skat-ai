@@ -382,3 +382,7 @@ Removed MySQL integration. PHP stores sessions, games and bot ratings under `dat
 ## 0.9.9.16 (26 December 2026)
 
 Public offers for two humans with a bot or three humans. Automatic start, scoring and rematches with a rotating dealer.
+
+## 0.9.9.17 (26 December 2026)
+
+Gold button and green offer dialog at the table and in the lobby. Choose a name and variant, then publish or cancel.

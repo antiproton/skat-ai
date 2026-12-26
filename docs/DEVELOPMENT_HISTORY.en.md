@@ -352,3 +352,7 @@ Local Linux checks with PHP 8.4.28 without PDO passed 19 modules, 29 game varian
 ## 0.9.9.16 (26 December 2026)
 
 Linux, PHP 8.4.28 without PDO. All 20 modules passed. Three simultaneous requests for two open seats admitted two players. Checked reload, hidden cards, invalid moves and stale requests. The first browser run required adapting the test script to the content security policy. Initially, concurrent rematch votes blocked each other with three humans. After the fix, both modes passed through the next deal in separate Chromium sessions. XAMPP, Firefox and IONOS are pending.
+
+## 0.9.9.17 (26 December 2026)
+
+Linux with PHP 8.4.28 and Chromium. All 20 test modules passed. Checked German and English dialogs, Cancel, Escape and widths of 320, 375, 390 and 1200 pixels. Both offers led to completed games and rematches. Firefox, XAMPP and IONOS are pending.

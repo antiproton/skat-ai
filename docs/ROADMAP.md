@@ -18,6 +18,7 @@
 - **0.9.9.14** zeigt auch bei drei Bots die Spielabrechnung mit JSON-Download.
 - **0.9.9.15** MySQL-Anbindung entfernt. PHP speichert Sitzungen, Partien und Bot-Wertungen unter `data/`.
 - **0.9.9.16** Öffentliche Spielangebote für zwei Menschen mit Bot oder drei Menschen. Automatischer Start, Abrechnung und nächste Runde mit wechselndem Geber.
+- **0.9.9.17** Goldene Schaltfläche und grünes Angebotsfenster am Spieltisch und in der Lobby. Name und Variante wählen, Angebot veröffentlichen oder abbrechen.
 
 ## Ursprüngliche Planung und Zwischenstände
 

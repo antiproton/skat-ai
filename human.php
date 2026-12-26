@@ -3,7 +3,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 26.12.2026
- * Version: 0.9.9.16
+ * Version: 0.9.9.17
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -416,6 +416,8 @@ if ($async) {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Web Skat AI</title>
     <link rel="stylesheet" href="assets/css/style.css?v=<?= htmlspecialchars($config['version']) ?>">
+    <link rel="stylesheet" href="online/offer.css?v=<?= $config['version'] ?>">
+    <script defer src="online/offer.js?v=<?= $config['version'] ?>"></script>
 <style>
 .human-bubble { background:#f7e8c5; color:#392c18; border:1px solid #c6aa72; border-radius:14px; padding:8px 14px; width:max-content; max-width:95%; margin:4px auto; text-align:center; font-size:14px; }
 #contractMode { max-width:100%; padding:6px; border:1px solid #aa8b50; border-radius:6px; font:inherit; background:#fffaf0; color:#392c18; }
@@ -635,8 +637,8 @@ if ($async) {
                 <legend><?= tr('Spielmodus') ?></legend>
                 <label><input type="checkbox" id="botMode"> Bot vs. Bot</label>
                 <label><input type="checkbox" checked id="humanMode"> <?= tr('Mensch vs. Bot') ?></label>
-                <a class="protocol-download" href="online.php?lang=<?= $lang ?>"><?= $lang === 'en' ? 'Play online' : 'Online spielen' ?></a>
             </fieldset>
+            <?php skatOnlineMenu($lang); ?>
             <div class="game-settings">
                 <label><input type="checkbox" id="humanSound" checked> <?= humanText('Ton','Sound') ?></label>
                 <label for="cardSize"><?= tr('Kartengröße:') ?> <output id="cardSizeValue">100 %</output></label>
@@ -745,7 +747,8 @@ if ($async) {
     'done'=>$auction['done'],
     'next'=>$next
 ], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT),true),'moveCount'=>count($moves),'paused'=>$paused,'completedTrick'=>$completedTrick,'humanWonTrick'=>$completedTrick && $lastCompleted['winner']===0],JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?></script>
-<script src="assets/js/human.js?v=0.9.9.3" defer></script>
+<script src="assets/js/human.js?v=<?= $config['version'] ?>" defer></script>
+<?php skatOfferDialog($lang); ?>
 </body>
 </html>
 <?php

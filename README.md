@@ -14,7 +14,7 @@ Das Projekt untersucht autonome Entwicklung unter menschlicher Aufsicht. Monte-C
 
 ## Online spielen
 
-Im Spielmodus **Online spielen** wählen oder [lokal öffnen](http://localhost/skat-ai/online.php). Namen eingeben, **Mensch vs. Mensch vs. Bot** oder **Mensch vs. Mensch vs. Mensch** wählen und das Spielangebot veröffentlichen. Die anderen öffnen dieselbe Seite, geben einen eigenen Namen ein und wählen unter **Wartende Spieler** den Tisch. Namen und Angebote sind öffentlich. Für jeden Platz einen eigenen Browser oder ein eigenes Profil verwenden.
+Am Spieltisch oder in der [Lobby](http://localhost/skat-ai/online.php) **Online-Spielangebot machen** wählen. Namen eingeben, **Mensch vs. Mensch vs. Bot** oder **Mensch vs. Mensch vs. Mensch** wählen und das Spielangebot veröffentlichen. Die anderen öffnen **Wartende Spieler**, geben ihren Namen ein und treten dem Tisch bei. Mit **Online-Partie fortsetzen** gelangst du an deinen bestehenden Tisch. Namen und Angebote sind öffentlich. Für jeden Platz einen eigenen Browser oder ein eigenes Profil verwenden.
 
 Die Partie startet bei voller Besetzung. Alle Menschen bestätigen die nächste Runde. Nach einem Neuladen bleibt der Platz in derselben Sitzung erhalten. Wer einen laufenden Tisch verlässt, schließt ihn für alle. Nach 30 Minuten ohne Spielaktion verfällt der Tisch. Keine Anmeldung, kein Chat und keine Elo-Wertung im Online-Modus.
 
@@ -62,6 +62,8 @@ Zuerst die passwortgeschützte Testkopie `/netreal/skat-ai-test/` aktualisieren,
 **Erstinstallation** – Zusätzlich zur folgenden Update-Liste `assets/`, `engine/`, `game_view.php` und `language.php` übertragen. Öffentlich `engine/comparison.php` und `engine/training.php` auslassen. Nur für die Testkopie auch `training/training.css` hochladen.
 
 ### Update mit FileZilla
+
+**0.9.9.16 → 0.9.9.17** – Auf Test- und öffentlicher Seite `online/` vollständig, `assets/js/game.js`, `assets/js/human.js`, `online.php`, `index.php`, `human.php` und zuletzt `config.php` hochladen. `data/` unverändert lassen.
 
 **0.9.9.15 → 0.9.9.16** – Für Test und öffentliche Seite den ganzen Ordner `online/`, die Datei `online.php`, `index.php`, `human.php` und zuletzt `config.php` übertragen. PHP legt `data/online/` selbst an. Bei Erstinstallation und älteren Versionen auch die folgenden Schritte beachten.
 

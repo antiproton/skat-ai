@@ -352,3 +352,7 @@ Eigentest unter Linux mit PHP 8.4.28 ohne PDO. 19 Module, 29 Spielvarianten übe
 ## 0.9.9.16 (26.12.2026)
 
 Linux, PHP 8.4.28 ohne PDO. Alle 20 Module bestanden. Drei gleichzeitige Anfragen für zwei freie Plätze ergaben zwei Beitritte. Neuladen, verdeckte Karten, ungültige Züge und veraltete Anfragen geprüft. Der erste Browserlauf benötigte eine Anpassung des Testskripts an die Sicherheitsrichtlinie. Bei drei Menschen blockierten sich zunächst zeitgleiche Zusagen zur nächsten Runde. Nach Korrektur bestanden beide Spielarten in getrennten Chromium-Sitzungen bis zur nächsten Runde. XAMPP, Firefox und IONOS stehen aus.
+
+## 0.9.9.17 (26.12.2026)
+
+Linux mit PHP 8.4.28 und Chromium. 20 Testmodule bestanden. Dialog auf Deutsch und Englisch, Abbrechen, Escape und Breiten von 320, 375, 390 und 1200 Pixeln geprüft. Beide Angebote führten bis zur nächsten Runde. Firefox, XAMPP und IONOS stehen aus.

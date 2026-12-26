@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.16
+ * Version:             0.9.9.17
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -14,6 +14,7 @@ header('X-Frame-Options: DENY');
 header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
 require_once __DIR__ . '/online/tables.php';
 require_once __DIR__ . '/game_view.php';
+require_once __DIR__ . '/online/offer.php';
 $config = require __DIR__ . '/config.php';
 skatStartSession();
 $lang = ($_GET['lang'] ?? $_SESSION['skat_lang'] ?? 'de') === 'en' ? 'en' : 'de';
@@ -54,6 +55,10 @@ try {
 }
 $name = $escape($_SESSION['online_name'] ?? '');
 session_write_close();
+if (!$error && ($_POST['action'] ?? '') === 'create' && !isset($_GET['fragment'])) {
+    header('Location: online.php?lang=' . $lang, true, 303);
+    exit;
+}
 $table = $view['table'] ?? null;
 $stamp = $table ? $table['id'] . '-' . $table['revision'] : 'lobby-' . hash('sha256', $csrf . json_encode(
     array_map(static fn($offer) => $offer['revision'], $view['offers'])
@@ -71,6 +76,8 @@ if (!$fragment): ?>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Web Skat AI · Online</title>
     <link rel="stylesheet" href="online/table.css?v=<?= $config['version'] ?>">
+    <link rel="stylesheet" href="online/offer.css?v=<?= $config['version'] ?>">
+    <script defer src="online/offer.js?v=<?= $config['version'] ?>"></script>
     <script defer src="online/table.js?v=<?= $config['version'] ?>"></script>
 </head>
 <body>
@@ -90,23 +97,23 @@ if (!$fragment): ?>
         <?php if ($view['expired']): ?>
             <p role="status"><?= $t('Der Tisch wurde geschlossen.', 'The table was closed.') ?></p>
         <?php endif; ?>
-        <label class="name"><?= $t('Dein Spielername', 'Your player name') ?>
-            <input name="name" value="<?= $name ?>" maxlength="20" required autocomplete="off"
-                placeholder="<?= $t('Name eingeben', 'Enter name') ?>">
-        </label>
         <div class="lobby">
             <section>
-                <h2><?= $t('Spiel anbieten', 'Offer a game') ?></h2>
-                <?php foreach ([2, 3] as $n): ?>
-                    <label class="option"><input type="radio" name="humans" value="<?= $n ?>" <?= $n === 2 ? 'checked' : '' ?>>
-                        <?= $mode($n) ?></label>
-                <?php endforeach; ?>
-                <button name="action" value="create"><?= $t('Spielangebot veröffentlichen', 'Publish offer') ?></button>
+                <h2><?= $t('Eigener Tisch', 'Host a table') ?></h2>
+                <p><?= $t('Spiele mit einem weiteren Menschen und einem Bot oder mit zwei weiteren Menschen.',
+                    'Play with one other person and a bot or with two other people.') ?></p>
+                <?php skatOfferButton($lang); ?>
             </section>
             <section>
                 <h2><?= $t('Wartende Spieler', 'Waiting players') ?> · <?= count($view['offers']) ?></h2>
                 <?php if (!$view['offers']): ?>
                     <p><?= $t('Noch kein offener Tisch. Biete selbst ein Spiel an.', 'No open tables yet. Offer a game to get started.') ?></p>
+                <?php endif; ?>
+                <?php if ($view['offers']): ?>
+                    <label class="name"><?= $t('Dein Spielername', 'Your player name') ?>
+                        <input name="name" value="<?= $name ?>" maxlength="20" required autocomplete="off"
+                            placeholder="<?= $t('Name eingeben', 'Enter name') ?>">
+                    </label>
                 <?php endif; ?>
                 <?php foreach ($view['offers'] as $offer): ?>
                     <article>
@@ -145,6 +152,7 @@ if (!$fragment): ?>
 <?php if (!$fragment): ?>
 </main>
 <footer>Web Skat AI · <?= $config['version'] ?></footer>
+<?php skatOfferDialog($lang); ?>
 </body>
 </html>
 <?php endif; ?>

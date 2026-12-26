@@ -18,6 +18,7 @@
 - **0.9.9.14** shows game results and a downloadable JSON log for three bots.
 - **0.9.9.15** Removed MySQL integration. PHP stores sessions, games and bot ratings under `data/`.
 - **0.9.9.16** Public offers for two humans with a bot or three humans. Automatic start, scoring and rematches with a rotating dealer.
+- **0.9.9.17** Gold button and green offer dialog at the table and in the lobby. Choose a name and variant, then publish or cancel.
 
 ## Original plan and intermediate milestones
 

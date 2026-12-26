@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.16
+ * Version:             0.9.9.17
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -13,11 +13,13 @@ require_once __DIR__.'/engine/bot.php';
 require_once __DIR__ . '/training/access.php';
 require_once __DIR__ . '/storage/files.php';
 skatStartSession();
+$_SESSION['online_csrf'] ??= bin2hex(random_bytes(24));
 if (isset($_GET['lang']) && in_array($_GET['lang'], ['de', 'en'], true)) {
     $_SESSION['skat_lang'] = $_GET['lang'];
 }
 $lang = $_SESSION['skat_lang'] ?? 'de';
 require_once __DIR__ . '/game_view.php';
+require_once __DIR__ . '/online/offer.php';
 require_once __DIR__ . '/storage/games.php';
 require_once __DIR__ . '/engine/bot_protocol.php';
 // Ein alter Browser-Tab darf weder eine neue Partie starten noch die falsche herunterladen.
@@ -106,6 +108,8 @@ $passed = $mode === 'auto' && $winner === null;
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Web Skat AI</title>
         <link rel="stylesheet" href="assets/css/style.css?v=<?= htmlspecialchars($config['version']) ?>">
+        <link rel="stylesheet" href="online/offer.css?v=<?= $config['version'] ?>">
+        <script defer src="online/offer.js?v=<?= $config['version'] ?>"></script>
     </head>
     <body>
         <main>
@@ -156,11 +160,11 @@ $passed = $mode === 'auto' && $winner === null;
                             <legend><?= tr('Spielmodus') ?></legend>
                             <label><input type="checkbox" id="botMode" checked> Bot vs. Bot</label>
                             <label><input type="checkbox" id="humanMode"> <?= tr('Mensch vs. Bot') ?></label>
-                            <a class="protocol-download" href="online.php?lang=<?= $lang ?>"><?= $lang === 'en' ? 'Play online' : 'Online spielen' ?></a>
                             <p id="humanNotice" role="status" hidden><?= tr('Mensch vs. Bot – noch nicht implementiert.') ?></p>
                         </fieldset>
                         <input type="hidden" name="mode" value="auto">
                     </form>
+                    <?php skatOnlineMenu($lang); ?>
                     <div class="game-settings">
                         <label class="sound-setting"><input type="checkbox" id="auctionSound" checked> <?= tr('Ton') ?> <span id="soundState"><?= tr('an') ?></span></label>
                         <label for="cardSize"><?= tr('Kartengröße:') ?> <output id="cardSizeValue">100 %</output></label>
@@ -293,5 +297,6 @@ $passed = $mode === 'auto' && $winner === null;
                 selectHuman(false);
             })();
         </script>
-    </body>
+    <?php skatOfferDialog($lang); ?>
+</body>
 </html>
