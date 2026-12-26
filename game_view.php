@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    20.12.2026
  * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.32
+ * Version:             0.9.9.33
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -165,6 +165,14 @@ function skatSidebar(string $lang, bool $human): void
             <a href="training/?lang=<?= $lang ?>"><?= skatMenuIcon('training') ?><?= $en ? 'Bot training' : 'Bot-Training' ?></a>
         <?php endif; ?>
     </nav>
+    <details class="presence" hidden>
+        <summary>
+            <span class="presence-dot" aria-hidden="true"></span>
+            <?= $en ? 'Who is online?' : 'Wer ist online?' ?>
+            <span class="presence-count">…</span>
+        </summary>
+        <ul></ul>
+    </details>
     <h2 class="menu-section"><?= skatMenuIcon('online') ?><?= $en ? 'Play online' : 'Online spielen' ?></h2>
     <?php skatOnlineMenu($lang); ?>
     <h2 class="menu-section"><?= skatMenuIcon('settings') ?><?= $en ? 'Settings' : 'Einstellungen' ?></h2>

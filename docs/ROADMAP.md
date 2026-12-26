@@ -34,6 +34,7 @@
 - **0.9.9.30** Der Tonschalter aktiviert am Online-Tisch die Ansage von Reizaktionen und ausgespielten Karten mit Spielernamen.
 - **0.9.9.31** Der Tonschalter zeigt die nächste Aktion an. Bei aktivem Ton steht dort „Ton aus“, sonst „Ton an“.
 - **0.9.9.32** „Spielmodus“ steht in beiden Spielansichten direkt über „Spielsteuerung“.
+- **0.9.9.33** „Wer ist online?“ zeigt aktive Sitzungen, öffentliche Spielernamen am Tisch und die Zahl der übrigen Gäste.
 
 ## Ursprüngliche Planung und Zwischenstände
 

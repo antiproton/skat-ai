@@ -14,6 +14,8 @@ Das Projekt untersucht autonome Entwicklung unter menschlicher Aufsicht. Monte-C
 
 ## Online spielen
 
+„Wer ist online?“ zeigt aktive Sitzungen, öffentliche Spielernamen am Tisch und die Zahl der übrigen Gäste. Die eigene Sitzung zählt mit, Bots nicht. Die Liste aktualisiert sich alle 15 Sekunden. Nach 60 Sekunden ohne Rückmeldung entfällt der Eintrag.
+
 Am Spieltisch oder in der [Lobby](http://localhost/skat-ai/online.php) **Online-Spielangebot machen** wählen. Namen eingeben, **Mensch vs. Mensch vs. Bot** oder **Mensch vs. Mensch vs. Mensch** wählen und das Spielangebot veröffentlichen. „Wartende Spieler“ zeigt die Zahl offener Tische und blinkt bei Angeboten goldfarben. Bei reduzierter Bewegung bleibt die Markierung statisch. Über **Wartende Spieler** öffnet sich die automatisch aktualisierte Tischliste. Namen eingeben, Tisch und Variante prüfen und **Beitreten** wählen. Mit **Online-Partie fortsetzen** gelangst du an deinen bestehenden Tisch. Namen und Angebote sind öffentlich. Für jeden Platz einen eigenen Browser oder ein eigenes Profil verwenden.
 
 „Angebot zurückziehen“ führt direkt zum Web-Skat-AI-Spieltisch zurück. Sprache und Spielmodus bleiben erhalten. Die Partie startet bei voller Besetzung. Alle Menschen bestätigen die nächste Runde. Nach einem Neuladen bleibt der Platz in derselben Sitzung erhalten. Wer einen laufenden Tisch verlässt, schließt ihn für alle. Nach 2 Minuten ohne Spielaktion erscheint ein Countdown. Nach insgesamt 5 Minuten schließt der Tisch für alle. Ein Spielzug setzt die Frist zurück, Chat und Neuladen verlängern sie nicht. Keine Anmeldung und keine Elo-Wertung im Online-Modus.
@@ -66,6 +68,8 @@ Zuerst die passwortgeschützte Testkopie `/netreal/skat-ai-test/` aktualisieren,
 **Erstinstallation** – Zusätzlich zur folgenden Update-Liste `assets/`, `engine/`, `game_view.php` und `language.php` übertragen. Öffentlich `engine/comparison.php` und `engine/training.php` auslassen. Nur für die Testkopie auch `training/training.css` hochladen.
 
 ### Update mit FileZilla
+
+**0.9.9.32 → 0.9.9.33** – Für beide Installationen `online/presence.php`, `online/offer.js`, `assets/css/sidebar.css`, `game_view.php` und zuletzt `config.php` übertragen. `data/` unverändert lassen.
 
 **0.9.9.31 → 0.9.9.32** – Für beide Installationen `assets/css/sidebar.css`, `game_view.php` und zuletzt `config.php` übertragen. `data/` unverändert lassen.
 

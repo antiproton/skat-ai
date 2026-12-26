@@ -446,3 +446,7 @@ The sound button shows the next action. It reads “Sound off” when sound is e
 ## 0.9.9.32 (26 December 2026)
 
 Game mode now appears directly above Game controls in both views.
+
+## 0.9.9.33 (26 December 2026)
+
+“Who is online?” shows active sessions, public player names at tables and the number of other guests.

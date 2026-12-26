@@ -34,6 +34,7 @@
 - **0.9.9.30** Sound enables spoken bids and card plays with player names at online tables.
 - **0.9.9.31** The sound button shows the next action. It reads “Sound off” when sound is enabled and “Sound on” otherwise.
 - **0.9.9.32** Game mode now appears directly above Game controls in both views.
+- **0.9.9.33** “Who is online?” shows active sessions, public player names at tables and the number of other guests.
 
 ## Original plan and intermediate milestones
 

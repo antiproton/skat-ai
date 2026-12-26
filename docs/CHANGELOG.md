@@ -446,3 +446,7 @@ Der Tonschalter zeigt die nächste Aktion an. Bei aktivem Ton steht dort „Ton 
 ## 0.9.9.32 (26.12.2026)
 
 „Spielmodus“ steht in beiden Spielansichten direkt über „Spielsteuerung“.
+
+## 0.9.9.33 (26.12.2026)
+
+„Wer ist online?“ zeigt aktive Sitzungen, öffentliche Spielernamen am Tisch und die Zahl der übrigen Gäste.

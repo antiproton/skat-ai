@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.32
+ * Version:             0.9.9.33
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -72,7 +72,7 @@ aside.scoreboard {
     line-height: 1.25;
     font-weight: 700;
 }
-.scoreboard .play-mode legend, .scoreboard h2.menu-section:not(.menu-nav + h2) {
+.scoreboard .play-mode legend, .scoreboard h2.menu-section:not(.presence[hidden] + h2) {
     width: 100%;
     margin-top: 13px;
     border-top: 1px solid var(--line);
@@ -239,3 +239,50 @@ aside.scoreboard {
 @media (max-width: 1000px) {
     .scoreboard .mode-options label, .scoreboard > .game-controls button { min-height: 43px; }
 }
+
+/* Die Anzahl bleibt auch bei geschlossener Namensliste sichtbar. */
+.scoreboard .presence {
+    color: #163f30;
+    background: #edf5ee;
+    border: 1px solid #c8dece;
+    border-radius: 10px;
+    font-size: 14px;
+}
+.presence summary {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 11px;
+    font-weight: 650;
+    cursor: pointer;
+    list-style: none;
+}
+.presence summary::-webkit-details-marker { display: none; }
+.presence summary::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border: solid var(--green);
+    border-width: 0 2px 2px 0;
+    transform: translateY(-2px) rotate(45deg);
+}
+.presence[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.presence-dot { width: 8px; height: 8px; border-radius: 50%; background: #89968c; }
+.presence[data-live] .presence-dot { background: #16834e; box-shadow: 0 0 0 3px #d1eada; }
+.presence-count {
+    margin-left: auto;
+    border-radius: 14px;
+    padding: 2px 8px;
+    background: #18543d;
+    color: white;
+    font-size: 13px;
+}
+.presence ul {
+    list-style: none;
+    max-height: 160px;
+    overflow: auto;
+    overflow-wrap: anywhere;
+    margin: 0 10px;
+    padding: 0;
+}
+.presence li { padding: 6px 2px; border-top: 1px solid #d1e4d7; }

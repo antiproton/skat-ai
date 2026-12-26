@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.23
+ * Version:             0.9.9.33
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -178,4 +178,79 @@
     monitor();
     dialog.querySelectorAll('.offer-cancel').forEach(button => button.addEventListener('click', () => dialog.close()));
     dialog.addEventListener('submit', event => event.stopPropagation());
+})();
+
+// Auch Lobby und Online-Tische melden Anwesenheit, ohne den Spieltimer zu verändern.
+(() => {
+    const csrf = document.querySelector('#offerForm input[name=csrf]').value;
+    const en = document.documentElement.lang === 'en';
+    let panel = document.querySelector('.presence');
+    let state;
+    let timer;
+    let busy = false;
+
+    function display() {
+        if (!panel) return;
+        panel.hidden = false;
+        panel.toggleAttribute('data-live', !!state);
+        const count = panel.querySelector('.presence-count');
+        const entries = [];
+        if (state) {
+            count.textContent = 1 + state.players.length + state.guests;
+            const self = en ? 'You' : 'Du';
+            entries.push(state.self ? state.self + ' (' + self + ')' : self, ...state.players);
+            if (state.guests) {
+                const unit = state.guests === 1 ? (en ? 'guest' : 'Gast') : (en ? 'guests' : 'Gäste');
+                entries.push(state.guests + ' ' + unit);
+            }
+        } else {
+            count.textContent = state === undefined ? '…' : '–';
+            entries.push(state === undefined ? (en ? 'Loading …' : 'Lade …')
+                : (en ? 'Connection interrupted' : 'Verbindung unterbrochen'));
+        }
+        panel.querySelector('ul').replaceChildren(...entries.map(name => {
+            const item = document.createElement('li');
+            item.textContent = name;
+            return item;
+        }));
+    }
+
+    async function refresh() {
+        clearTimeout(timer);
+        if (busy) return;
+        busy = true;
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 10000);
+        try {
+            const response = await fetch('online/presence.php', {
+                method: 'POST', body: new URLSearchParams({csrf}), signal: controller.signal, cache: 'no-store'
+            });
+            if (!response.ok) throw Error();
+            state = await response.json();
+        } catch {
+            state = null;
+        } finally {
+            busy = false;
+            clearTimeout(timeout);
+            timer = setTimeout(refresh, 15000);
+            display();
+        }
+    }
+
+    if (panel) {
+        document.addEventListener('toggle', event => {
+            if (event.target === panel && panel.open) refresh();
+        }, true);
+        display();
+        new MutationObserver(() => {
+            const next = document.querySelector('.presence');
+            if (!next || panel === next) return;
+            next.open = panel.open;
+            panel = next;
+            display();
+        }).observe(document.body, {childList:true});
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+    window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
+    refresh();
 })();
