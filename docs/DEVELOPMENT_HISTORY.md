@@ -392,3 +392,7 @@ Linux mit PHP 8.4.28 und Chromium. Alle 20 Testmodule bestanden. Beide Online-Va
 ## 0.9.9.26 (26.12.2026)
 
 Linux mit PHP 8.4.28 und Chromium. Alle 21 Testmodule bestanden. Zwei und drei Browserprofile mit simulierten Geräten. Text, Neuladen, Zugwechsel, Zugriffsschutz, Löschen, Ablehnen, Zustimmung, Medienfreigabe, SDP-Austausch, Stummschalten und Auflegen geprüft. Medienempfang lief ohne nutzbare ICE-Adressen in ein Zeitlimit. Echte Bild- und Tonübertragung, Vorlesen, Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.27 (26.12.2026)
+
+Linux mit PHP 8.4.28 und Chromium. Alle 21 Testmodule bestanden. Grenzwerte bei 119, 120, 299 und 300 Sekunden geprüft. In beiden Online-Varianten mit simulierten Zeitstempeln Countdown, Chat, Neuladen, Zug, Rückkehr zur Lobby und Löschen der Dateien geprüft. Firefox, XAMPP und IONOS stehen aus.

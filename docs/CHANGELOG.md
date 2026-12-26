@@ -422,3 +422,7 @@ Hinter dem Wartefenster erscheint eine abgedunkelte Ansicht des Web-Skat-AI-Tisc
 ## 0.9.9.26 (26.12.2026)
 
 Online-Tische bieten Spieltöne, Textchat mit Vorlesen sowie Sprach- und Videoanrufe nach Zustimmung aller Menschen.
+
+## 0.9.9.27 (26.12.2026)
+
+Nach 2 Minuten ohne Spielaktion erscheint ein Countdown. Nach insgesamt 5 Minuten schließt der Tisch für alle. Ein Spielzug setzt die Frist zurück, Chat und Neuladen verlängern sie nicht.

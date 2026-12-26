@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.20
+ * Version:             0.9.9.27
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -12,6 +12,24 @@ const main = document.querySelector('main');
 const offline = document.querySelector('#network');
 let timer;
 let request;
+
+// Die Zeit kommt auch bei unverändertem Spielfeld vom Server.
+const warning = document.getElementById('idleWarning');
+let countdown;
+function showWarning(seconds) {
+    clearInterval(countdown);
+    warning.hidden = !seconds;
+    if (!seconds) return;
+    const deadline = Date.now() + seconds * 1000;
+    function tick() {
+        const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+        warning.querySelector('strong').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+        if (!left) clearInterval(countdown);
+    }
+    tick();
+    countdown = setInterval(tick, 1000);
+}
+showWarning(Number(warning.dataset.seconds));
 
 async function sync(body = null) {
     clearTimeout(timer);
@@ -40,6 +58,8 @@ async function sync(body = null) {
             main.innerHTML = html;
             if (details && main.querySelector('details')) main.querySelector('details').open = true;
         }
+        if (request !== current) return;
+        showWarning(Number(response.headers.get('X-Skat-Warning')));
         offline.hidden = true;
     } catch (error) {
         if (request === current) offline.hidden = false;

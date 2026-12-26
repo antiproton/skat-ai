@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.26
+ * Version:             0.9.9.27
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -13,6 +13,14 @@ require_once __DIR__ . '/../storage/files.php';
 
 final class OnlineTables
 {
+    private const IDLE_LIMIT = 300;
+    private const WARN_AFTER = 120;
+
+    public static function warningSeconds(int $idle): int
+    {
+        return $idle >= self::WARN_AFTER ? max(0, self::IDLE_LIMIT - $idle) : 0;
+    }
+
     private static function read(string $path): array
     {
         return json_decode(file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
@@ -49,6 +57,11 @@ final class OnlineTables
                 if (!$id || ($post['id'] ?? '') !== $id) {
                     throw new InvalidArgumentException();
                 }
+                // Die Spielabfrage meldet dem Browser einen abgelaufenen Tisch.
+                $gamePath = "$dir/$id.json";
+                if (!is_file($gamePath) || time() - filemtime($gamePath) >= self::IDLE_LIMIT) {
+                    throw new InvalidArgumentException();
+                }
                 $view = self::update($dir, []);
                 if (empty($view['table']['round'])) {
                     throw new InvalidArgumentException();
@@ -81,7 +94,7 @@ final class OnlineTables
         $expired = false;
         if ($id !== '') {
             $path = "$dir/$id.json";
-            if (is_file($path) && time() - filemtime($path) < 1800) {
+            if (is_file($path) && time() - filemtime($path) < self::IDLE_LIMIT) {
                 $table = self::read($path);
                 $seat = array_search($key, $table['keys'], true);
             }
@@ -135,13 +148,16 @@ final class OnlineTables
                 $table['seen'][$seat] = time();
                 self::save($path, $table);
             }
-            return compact('table', 'seat');
+            // Nur eine gültige Spielaktion schreibt die laufende Partie neu.
+            clearstatcache(true, $path);
+            $warning = $table['round'] ? self::warningSeconds(time() - filemtime($path)) : 0;
+            return compact('table', 'seat', 'warning');
         }
 
         $offers = [];
         $count = 0;
         foreach (glob($dir . '/*.json') as $path) {
-            if (time() - filemtime($path) >= 1800) {
+            if (time() - filemtime($path) >= self::IDLE_LIMIT) {
                 if (is_file($path . '.chat')) unlink($path . '.chat');
                 unlink($path);
                 continue;

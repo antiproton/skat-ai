@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.16
+ * Version:             0.9.9.27
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -12,7 +12,7 @@ if (PHP_SAPI !== 'cli') {
     http_response_code(403);
     exit;
 }
-require_once __DIR__ . '/../online/round.php';
+require_once __DIR__ . '/../online/tables.php';
 
 function onlineCheck(bool $ok): void
 {
@@ -89,4 +89,8 @@ foreach ([2, 3] as $humans) {
         }
     }
 }
+onlineCheck(OnlineTables::warningSeconds(119) === 0);
+onlineCheck(OnlineTables::warningSeconds(120) === 180);
+onlineCheck(OnlineTables::warningSeconds(299) === 1);
+onlineCheck(OnlineTables::warningSeconds(300) === 0);
 echo "OK: Online-Spiel mit zwei und drei Menschen, Zugrechte, Einpassen und nächste Runde.\n";

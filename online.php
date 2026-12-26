@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.26
+ * Version:             0.9.9.27
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -93,6 +93,8 @@ if (!$error && ($_POST['action'] ?? '') === 'create' && !isset($_GET['fragment']
     exit;
 }
 $table = $view['table'] ?? null;
+$warning = $view['warning'] ?? 0;
+header('X-Skat-Warning: ' . $warning);
 $stamp = $table ? $table['id'] . '-' . $table['revision'] : 'lobby-' . hash('sha256', $csrf . json_encode(
     array_map(static fn($offer) => $offer['revision'], $view['offers'])
 ));
@@ -173,6 +175,10 @@ if (!$fragment): ?>
     <a href="?lang=<?= $t('en', 'de') ?>"><?= $t('English', 'Deutsch') ?></a>
 </header>
 <p id="network" role="alert" hidden><?= $t('Verbindung unterbrochen. Neuer Versuch …', 'Connection interrupted. Retrying …') ?></p>
+<div id="idleWarning" hidden data-seconds="<?= $warning ?>">
+    <span role="alert"><?= $t('Ohne weitere Spielaktion schließt der Tisch in', 'Without further play, the table closes in') ?></span>
+    <strong role="timer"></strong>
+</div>
 <main>
 <?php endif; ?>
 <form method="post" data-stamp="<?= $stamp ?>"

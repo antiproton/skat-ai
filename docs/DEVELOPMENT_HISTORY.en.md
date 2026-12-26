@@ -392,3 +392,7 @@ Linux with PHP 8.4.28 and Chromium. All 20 test modules passed. Checked both onl
 ## 0.9.9.26 (26 December 2026)
 
 Linux with PHP 8.4.28 and Chromium. All 21 test modules passed. Two and three browser profiles with simulated devices. Checked text, reload, turns, access control, cleanup, decline, consent, media capture, SDP exchange, mute and hang-up. Receiving media timed out without usable ICE candidates. Real audio and video, read-aloud, Firefox, XAMPP and IONOS remain unverified.
+
+## 0.9.9.27 (26 December 2026)
+
+Linux with PHP 8.4.28 and Chromium. All 21 test modules passed. Checked thresholds at 119, 120, 299 and 300 seconds. Tested countdown, chat, reload, move, lobby return and file cleanup with simulated timestamps in both online modes. Firefox, XAMPP and IONOS are pending.
