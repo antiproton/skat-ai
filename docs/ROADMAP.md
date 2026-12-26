@@ -23,6 +23,7 @@
 - **0.9.9.19** Lobby, Wartefenster, Spielabrechnung, letzter Stich und Rückfragen verwenden das grün-goldene Format des Angebotsfensters.
 - **0.9.9.20** „Angebot zurückziehen“ führt direkt zum Web-Skat-AI-Spieltisch zurück. Sprache und Spielmodus bleiben erhalten.
 - **0.9.9.21** Die rechte Seitenleiste gruppiert Spielmodus, Online-Angebote, Einstellungen, Steuerung und Spielübersicht. Der gewählte Modus ist hervorgehoben.
+- **0.9.9.22** Das Wartefenster ist jetzt maximal 420 statt 550 Pixel breit und hat kleinere Abstände.
 
 ## Ursprüngliche Planung und Zwischenstände
 

@@ -402,3 +402,7 @@ Lobby, Wartefenster, Spielabrechnung, letzter Stich und Rückfragen verwenden da
 ## 0.9.9.21 (26.12.2026)
 
 Die rechte Seitenleiste gruppiert Spielmodus, Online-Angebote, Einstellungen, Steuerung und Spielübersicht. Der gewählte Modus ist hervorgehoben.
+
+## 0.9.9.22 (26.12.2026)
+
+Das Wartefenster ist jetzt maximal 420 statt 550 Pixel breit und hat kleinere Abstände.

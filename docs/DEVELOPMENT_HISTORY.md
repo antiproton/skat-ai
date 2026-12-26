@@ -372,3 +372,7 @@ Linux mit PHP 8.4.28 und Chromium. Alle 20 Testmodule bestanden. Direkte Rückke
 ## 0.9.9.21 (26.12.2026)
 
 Linux mit PHP 8.4.28 und Chromium. Alle 20 Testmodule bestanden. Die Kopfzeile ragte zunächst einen Pixel über den Rand. Nach der Korrektur beide Spielmodi bei 320, 375, 1024 und 1440 Pixeln Breite erfolgreich geprüft. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.22 (26.12.2026)
+
+Linux mit PHP 8.4.28 und Chromium. Alle 20 Testmodule bestanden. Beide Online-Varianten mit 20 Zeichen langen Namen bei 320, 375 und 1440 Pixeln geprüft. Die direkte Rückkehr nach Rücknahme funktioniert. Firefox, XAMPP und IONOS stehen aus.

@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.19
+ * Version:             0.9.9.22
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -46,9 +46,23 @@ body:has(main .skat-window) header { border-color: #ffffff26; }
 body:has(main .skat-window) header a { color: #e2eee7; }
 body:has(main .skat-window) main { margin-block: auto; }
 body:has(main .skat-window) footer { color: #adcabb; }
-.waiting-room .room-label { margin: 14px 0 6px; color: #d7e8da; font-size: 16px; }
+/* Kompaktes Wartefenster, auch bei zwei langen Spielernamen. */
+section.waiting-room:has(> #roomTitle) {
+    width: min(420px, 100%);
+    padding: clamp(14px, 4vw, 20px);
+    font-size: 15px;
+    line-height: 1.4;
+}
+.waiting-room #roomTitle { font-size: clamp(21px, 5vw, 24px); }
+.waiting-room.skat-window > p { margin: 10px 0 14px; }
+.waiting-room .room-label { margin: 10px 0 4px; color: #d7e8da; font-size: 14px; }
+.waiting-room:has(> #roomTitle) .offer-publish {
+    margin: 16px 0 3px;
+    padding: 11px 10px;
+    font-size: 16px;
+}
 .room-field {
-    padding: 11px 12px;
+    padding: 7px 10px;
     background: #0e3427;
     border: 1px solid #668672;
     border-radius: 10px;
