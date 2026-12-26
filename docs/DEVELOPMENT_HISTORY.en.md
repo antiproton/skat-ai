@@ -380,3 +380,7 @@ Linux with PHP 8.4.28 and Chromium. All 20 test modules passed. Checked both onl
 ## 0.9.9.23 (26 December 2026)
 
 Linux with PHP 8.4.28 and Chromium. All 20 test modules passed. The highlight initially disappeared after a turn in human mode. After the fix we checked both sidebars and the lobby with offers, joining, withdrawal and reduced motion. Firefox, XAMPP and IONOS are pending.
+
+## 0.9.9.24 (26 December 2026)
+
+Linux with PHP 8.4.28 and Chromium. All 20 test modules passed. Checked centering at 320 and 1440 pixels in both modes. The header and footer return when play starts or the lobby reopens. Firefox, XAMPP and IONOS are pending.

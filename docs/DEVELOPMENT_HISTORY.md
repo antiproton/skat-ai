@@ -380,3 +380,7 @@ Linux mit PHP 8.4.28 und Chromium. Alle 20 Testmodule bestanden. Beide Online-Va
 ## 0.9.9.23 (26.12.2026)
 
 Linux mit PHP 8.4.28 und Chromium. Alle 20 Testmodule bestanden. Nach einem Zug im Mensch-Modus fehlte zunächst die Markierung. Nach der Korrektur beide Seitenleisten und die Lobby mit Angebot, Beitritt, Rücknahme und reduzierter Bewegung geprüft. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.24 (26.12.2026)
+
+Linux mit PHP 8.4.28 und Chromium. Alle 20 Testmodule bestanden. Zentrierung bei 320 und 1440 Pixeln in beiden Varianten geprüft. Nach Spielstart oder Rückkehr zur Lobby erscheinen Kopf- und Fußzeile wieder. Firefox, XAMPP und IONOS stehen aus.

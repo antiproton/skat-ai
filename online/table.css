@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.22
+ * Version:             0.9.9.24
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -46,6 +46,8 @@ body:has(main .skat-window) header { border-color: #ffffff26; }
 body:has(main .skat-window) header a { color: #e2eee7; }
 body:has(main .skat-window) main { margin-block: auto; }
 body:has(main .skat-window) footer { color: #adcabb; }
+/* Nur während der Platzsuche bleibt das Wartefenster allein sichtbar. */
+body:has(main .waiting-room) > :is(header, footer) { display: none; }
 /* Kompaktes Wartefenster, auch bei zwei langen Spielernamen. */
 section.waiting-room:has(> #roomTitle) {
     width: min(420px, 100%);

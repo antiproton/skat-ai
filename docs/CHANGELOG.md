@@ -410,3 +410,7 @@ Das Wartefenster ist jetzt maximal 420 statt 550 Pixel breit und hat kleinere Ab
 ## 0.9.9.23 (26.12.2026)
 
 „Wartende Spieler“ zeigt die Zahl offener Tische und blinkt bei Angeboten goldfarben. Bei reduzierter Bewegung bleibt die Markierung statisch.
+
+## 0.9.9.24 (26.12.2026)
+
+Beim Warten auf Mitspieler bleibt nur das zentrierte Wartefenster sichtbar.

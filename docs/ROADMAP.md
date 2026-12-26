@@ -25,6 +25,7 @@
 - **0.9.9.21** Die rechte Seitenleiste gruppiert Spielmodus, Online-Angebote, Einstellungen, Steuerung und Spielübersicht. Der gewählte Modus ist hervorgehoben.
 - **0.9.9.22** Das Wartefenster ist jetzt maximal 420 statt 550 Pixel breit und hat kleinere Abstände.
 - **0.9.9.23** „Wartende Spieler“ zeigt die Zahl offener Tische und blinkt bei Angeboten goldfarben. Bei reduzierter Bewegung bleibt die Markierung statisch.
+- **0.9.9.24** Beim Warten auf Mitspieler bleibt nur das zentrierte Wartefenster sichtbar.
 
 ## Ursprüngliche Planung und Zwischenstände
 
