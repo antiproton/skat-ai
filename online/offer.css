@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.18
+ * Version:             0.9.9.19
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -23,7 +23,9 @@
     text-decoration: none;
 }
 .offer-menu a:hover, button.waiting-open:hover { background: #e0eadb; }
-button.offer-open, #offerDialog .offer-publish {
+button.offer-open, :is(#offerDialog, .skat-window) .offer-publish,
+#gameResultDialog .result-actions button:first-of-type,
+#lastTrickDialog form button {
     width: 100%;
     border: 1px solid #e8ba6a;
     border-radius: 10px;
@@ -44,14 +46,12 @@ button.offer-open {
     padding: 12px 14px;
 }
 .offer-open span { font-size: 25px; line-height: 1; }
-.scoreboard button.offer-open:hover:not(:disabled), .offer-open:hover, #offerDialog .offer-publish:hover {
+.scoreboard button.offer-open:hover:not(:disabled), .offer-open:hover, :is(#offerDialog, .skat-window) .offer-publish:hover {
     background: linear-gradient(110deg, #ffe4a8, #f8c46f);
 }
-#offerDialog {
+:is(#offerDialog, #gameResultDialog, #lastTrickDialog, .skat-window):is(dialog, section) {
     width: min(550px, 94vw);
     max-width: 94vw;
-    max-height: 92vh;
-    max-height: 92dvh;
     margin: auto;
     padding: clamp(18px, 4vw, 28px);
     border: 1px solid #69907c;
@@ -65,13 +65,13 @@ button.offer-open {
     overscroll-behavior: contain;
     font: 17px/1.55 system-ui, sans-serif;
 }
-#offerDialog::backdrop { background: #031810b8; }
-#offerDialog h2 {
+:is(#offerDialog, #gameResultDialog, #lastTrickDialog, .skat-window)::backdrop { background: #031810b8; }
+:is(#offerDialog, #gameResultDialog, #lastTrickDialog, .skat-window) h2 {
     margin: 0;
     font: 600 clamp(23px, 5vw, 30px)/1.22 Georgia, serif;
     color: #fff3d4;
 }
-#offerDialog p { margin: 20px 0; }
+#offerDialog p, .skat-window > p { margin: 20px 0; }
 #offerDialog label { display: block; margin: 14px 0 6px; font-size: 16px; color: #d7e8da; }
 #offerDialog input:not([type=hidden]), #offerDialog select {
     display: block;
@@ -85,8 +85,8 @@ button.offer-open {
     font: 16px system-ui, sans-serif;
 }
 #offerDialog input::placeholder { color: #bed0c3; }
-#offerDialog .offer-publish { margin: 25px 0 15px; }
-#offerDialog .offer-cancel {
+:is(#offerDialog, .skat-window) .offer-publish { margin: 25px 0 15px; }
+:is(#offerDialog, .skat-window) .offer-cancel, #gameResultDialog form button {
     padding: 12px 17px;
     background: #214f3e;
     color: #fffaf0;
@@ -95,8 +95,8 @@ button.offer-open {
     font: 600 16px/1.5 system-ui, sans-serif;
     cursor: pointer;
 }
-#offerDialog .offer-cancel:hover { background: #31614c; }
-#offerDialog :focus-visible { outline: 2px solid #ffd583; outline-offset: 2px; }
+:is(#offerDialog, .skat-window) .offer-cancel:hover { background: #31614c; }
+:is(#offerDialog, .skat-window) :focus-visible { outline: 2px solid #ffd583; outline-offset: 2px; }
 @media (max-width: 410px) {
     #offerDialog select { font-size: 14px; padding-inline: 5px; }
 }
@@ -106,8 +106,36 @@ button.waiting-open {
     font: 600 15px/1.45 system-ui, sans-serif;
     cursor: pointer;
 }
-.lobby .waiting-open { padding: 16px 12px; }
+.lobby .waiting-open { padding: 14px 12px; margin-top: 10px; }
 #offerDialog form[hidden] { display: none; }
-#offerDialog :disabled { opacity: .68; cursor: default; }
+:is(#offerDialog, .skat-window) :disabled { opacity: .68; cursor: default; }
 #waitingVariant { display: block; color: #ffe2a0; margin-top: 8px; overflow-wrap: anywhere; }
 #offerDialog #waitingError { margin: 12px 0 0; color: #ffdab1; background: transparent; padding: 0; }
+
+dialog:is(#offerDialog, #gameResultDialog, #lastTrickDialog, .skat-window) { max-height: 92vh; max-height: 92dvh; }
+#lastTrickDialog .last-trick-cards { margin-top: 20px; }
+#lastTrickDialog .last-trick-card { min-width: 0; }
+#lastTrickDialog .last-trick-card svg.card { max-width: 100%; }
+#lastTrickDialog form { padding: 0; border: 0; }
+#gameResultDialog .result-actions, #gameResultDialog form[method=dialog] { justify-content: flex-start; }
+:is(#gameResultDialog, .summary) .result-table { width: 100%; table-layout: fixed; overflow-wrap: anywhere; }
+:is(#gameResultDialog, .summary) details .result-table th:first-child { width: 10%; }
+:is(#gameResultDialog, .summary) details .result-table th:nth-child(2) { width: 46%; }
+:is(#gameResultDialog, .summary) .result-table :is(th,td) { text-align: left; }
+@media (max-width: 480px) {
+    :is(#gameResultDialog, .summary) .result-table { font-size: 12px; }
+    :is(#gameResultDialog, .summary) .result-table :is(th,td) { padding: 5px 2px; }
+}
+:is(#gameResultDialog, .summary) .result-outcome {
+    color: #ffdc84;
+    font: 700 19px/1.4 system-ui, sans-serif;
+    background: transparent;
+    padding: 0;
+    margin: 16px 0;
+}
+:is(#gameResultDialog, .summary) .result-data { font-size: 15px; }
+:is(#gameResultDialog, .summary) > .result-table th:nth-child(2) { width: 16%; }
+:is(#gameResultDialog, .summary) > .result-table th:last-child { width: 31%; }
+@media (max-width: 360px) {
+    :is(#gameResultDialog, .summary) .result-table { font-size: 11px; }
+}

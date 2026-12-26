@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.16
+ * Version:             0.9.9.19
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -34,10 +34,13 @@ if ($phase === 'end'):
         );
     }
     ?>
-    <section class="summary">
+    <section class="summary skat-window">
         <?php skatResultSummary($names, $state, $label, $solo, $a['bid'], $result); ?>
-        <button name="action" value="ready" <?= isset($r['ready'][$seat]) ? 'disabled' : '' ?>>
+        <button class="offer-publish" name="action" value="ready" <?= isset($r['ready'][$seat]) ? 'disabled' : '' ?>>
             <?= $t('Nächste Runde', 'Next round') ?> · <?= count($r['ready']) ?>/<?= $table['humans'] ?>
+        </button>
+        <button class="offer-cancel" name="action" value="leave" data-confirm>
+            <?= $t('Tisch verlassen', 'Leave table') ?>
         </button>
     </section>
     <?php return;

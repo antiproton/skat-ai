@@ -390,3 +390,7 @@ Goldene Schaltfläche und grünes Angebotsfenster am Spieltisch und in der Lobby
 ## 0.9.9.18 (26.12.2026)
 
 „Wartende Spieler“ nutzt das Angebotsfenster mit aktualisierter Tischliste, Spielvariante und direktem Beitritt.
+
+## 0.9.9.19 (26.12.2026)
+
+Lobby, Wartefenster, Spielabrechnung, letzter Stich und Rückfragen verwenden das grün-goldene Format des Angebotsfensters.

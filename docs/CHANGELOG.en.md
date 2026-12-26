@@ -390,3 +390,7 @@ Gold button and green offer dialog at the table and in the lobby. Choose a name 
 ## 0.9.9.18 (26 December 2026)
 
 Waiting players uses the offer dialog with live tables, game variants and a Join button.
+
+## 0.9.9.19 (26 December 2026)
+
+The lobby, waiting room, results, last trick and confirmation dialogs share the green and gold offer design.

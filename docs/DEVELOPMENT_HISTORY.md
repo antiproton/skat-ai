@@ -360,3 +360,7 @@ Linux mit PHP 8.4.28 und Chromium. 20 Testmodule bestanden. Dialog auf Deutsch u
 ## 0.9.9.18 (26.12.2026)
 
 Linux mit PHP 8.4.28 und Chromium. 20 Testmodule bestanden. Leere Liste, neue und zurückgezogene Angebote, doppelte Namen, Tischwechsel, Abbrechen und beide Spielvarianten bis zur nächsten Runde geprüft. Der Dialog passt auf 320 Pixel Breite. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.19 (26.12.2026)
+
+Linux mit PHP 8.4.28 und Chromium. Alle 20 Testmodule bestanden. Beide Online-Varianten vom Warten bis zur nächsten Runde geprüft, ebenso Tisch verlassen und Abbrechen, letzter Stich sowie Trainingsneustart. Die Spalte Gesamtaugen wurde verbreitert und bei 375 Pixeln erneut geprüft. Firefox, XAMPP und IONOS stehen aus.

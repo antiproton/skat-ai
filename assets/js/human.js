@@ -2,7 +2,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 26.12.2026
- * Version: 0.9.9.17
+ * Version: 0.9.9.19
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -275,7 +275,12 @@ document.addEventListener('submit', async event => {
         busy=false;
         console.error(error);
         // Keine POST-Wiederholung: Serverzustand könnte bereits geändert sein.
-        alert((document.documentElement.lang==='en'?'Game request failed. Reloading current game.':'Spielanfrage fehlgeschlagen. Der aktuelle Spielstand wird neu geladen.')+'\n'+error.message);
+        const en = document.documentElement.lang === 'en';
+        await skatPrompt(
+            en ? 'Game request failed' : 'Spielanfrage fehlgeschlagen',
+            en ? 'The current game will be reloaded.' : 'Der aktuelle Spielstand wird neu geladen.',
+            en ? 'Reload' : 'Neu laden'
+        );
         location.reload();
     }
 });

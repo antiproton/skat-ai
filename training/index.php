@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
- * Letzte Bearbeitung:  25.12.2026
- * Version:             0.9.9.15
+ * Letzte Bearbeitung:  26.12.2026
+ * Version:             0.9.9.19
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -72,6 +72,8 @@ $initial = json_encode(compact('token', 'revision', 'series', 'version'), JSON_T
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= $t('Bot-Training', 'Bot training') ?> · Web Skat AI</title>
     <link rel="stylesheet" href="training.css?v=<?= $version ?>">
+    <link rel="stylesheet" href="../online/offer.css?v=<?= $version ?>">
+    <script defer src="../assets/js/dialog.js?v=<?= $version ?>"></script>
     <script defer src="training.js?v=<?= $version ?>"></script>
 </head>
 <body>

@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.16
+ * Version:             0.9.9.19
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -34,14 +34,28 @@ section {
     border-radius: 18px;
     box-shadow: 0 6px 24px #1035290c;
 }
-.lobby { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(345px,100%),1fr)); gap: 20px; }
-.name { display: block; max-width: 440px; margin-bottom: 24px; font-weight: 600; }
-.name input { width: 100%; margin-top: 6px; }
-.option, article { display: block; border-top: 1px solid #dfece4; padding: 14px 0; }
-.option { cursor: pointer; }
-.option:last-of-type { margin-bottom: 12px; }
-input { accent-color: #166449; }
-button, select, .name input {
+/* Die Online-Fenster stehen mittig vor dem abgedunkelten Tisch. */
+body:has(main .skat-window) {
+    background: radial-gradient(ellipse at center, #144331, #061f17);
+    color: #e2eee7;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+}
+body:has(main .skat-window) header { border-color: #ffffff26; }
+body:has(main .skat-window) header a { color: #e2eee7; }
+body:has(main .skat-window) main { margin-block: auto; }
+body:has(main .skat-window) footer { color: #adcabb; }
+.waiting-room .room-label { margin: 14px 0 6px; color: #d7e8da; font-size: 16px; }
+.room-field {
+    padding: 11px 12px;
+    background: #0e3427;
+    border: 1px solid #668672;
+    border-radius: 10px;
+}
+.room-field div::before { content: '●'; color: #ffda87; font-size: .75rem; margin-right: 10px; }
+.room-field div + div { margin-top: 6px; }
+button, select {
     border: 1px solid #b5cabe;
     border-radius: 9px;
     padding: 11px 15px;
@@ -57,8 +71,8 @@ button:disabled { opacity: .58; cursor: default; }
 .seats { margin: 14px 0; align-items: stretch; }
 .seats div { flex: 1; min-width: 0; padding: 9px; border-radius: 10px; text-align: center; background: #fff; }
 .seats .active { background: #ffdf91; }
-.felt, .summary { text-align: center; background: radial-gradient(ellipse at center,#22634b,#0d402f); color: white; }
-.felt button, .summary button { background: #ffdc84; color: #243f2e; margin: 4px; }
+.felt { text-align: center; background: radial-gradient(ellipse at center,#22634b,#0d402f); color: white; }
+.felt button { background: #ffdc84; color: #243f2e; margin: 4px; }
 .felt select { color: #163d32; }
 .bids { flex-wrap: wrap; justify-content: center; font-size: .94rem; min-height: 52px; }
 .bids span { background: #0c362a88; padding: 4px 10px; border-radius: 8px; }
@@ -75,15 +89,13 @@ button:disabled { opacity: .58; cursor: default; }
 .cards input:checked + svg, .cards input:focus-visible + svg { outline: 3px solid #ffdc84; }
 .dim { opacity: .66; }
 .open { max-width: 500px; }
-.summary { max-width: 740px; margin: 16px auto; }
-.result-data { display: grid; grid-template-columns: auto auto; text-align: left; }
+.result-data { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 5px 12px; text-align: left; font-size: 15px; }
 dd { text-align: right; margin: 0; }
 .result-score, .result-outcome { color: #ffdc84; font-size: 1.25rem; font-weight: 700; }
 table { width: 100%; border-collapse: collapse; text-align: left; font-size: clamp(.74rem,2vw,.95rem); }
 td, th { padding: 6px 3px; border-bottom: 1px solid #ffffff36; }
 .result-skat { display: flex; justify-content: center; gap: 8px; margin-bottom: 16px; }
 .result-skat svg { margin: 0; width: 65px; }
-.summary button { margin-top: 20px; }
 [role=alert] { padding: 12px; background: #ffe1d2; color: #8d2911; }
 @media (max-width: 640px) {
     .cards { display: grid; grid-template-columns: repeat(5,1fr); gap: 12px 3px; }

@@ -3,7 +3,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 26.12.2026
- * Version: 0.9.9.17
+ * Version: 0.9.9.19
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -417,6 +417,7 @@ if ($async) {
     <title>Web Skat AI</title>
     <link rel="stylesheet" href="assets/css/style.css?v=<?= htmlspecialchars($config['version']) ?>">
     <link rel="stylesheet" href="online/offer.css?v=<?= $config['version'] ?>">
+    <script defer src="assets/js/dialog.js?v=<?= $config['version'] ?>"></script>
     <script defer src="online/offer.js?v=<?= $config['version'] ?>"></script>
 <style>
 .human-bubble { background:#f7e8c5; color:#392c18; border:1px solid #c6aa72; border-radius:14px; padding:8px 14px; width:max-content; max-width:95%; margin:4px auto; text-align:center; font-size:14px; }
@@ -471,8 +472,6 @@ if ($async) {
 /* Linker Bot (Bot 1): Skat und Stiche oben links, bei Bedarf gestapelt. */
 #seat1 .pressed-skat, #seat1 .won-stack { left:5px; right:auto; }
 .human-bubble.trick-winner { background:#e9bd50; color:#382708; border:1px solid #f7d879; font-weight:700; box-shadow:0 2px 6px #0003; }
-#lastTrickDialog { border:1px solid #c6aa72; border-radius:14px; padding:20px; background:#205b43; color:white; text-align:center; max-width:90vw; }
-#lastTrickDialog::backdrop { background:#0008; }
 .last-trick-cards { display:flex; justify-content:center; gap:10px; }
 .last-trick-card { display:flex; flex-direction:column; align-items:center; gap:6px; }
 .last-trick-card svg.card { width:80px !important; height:auto !important; position:static !important; margin:0 !important; transform:none !important; }

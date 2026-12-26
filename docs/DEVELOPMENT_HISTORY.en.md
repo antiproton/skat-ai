@@ -360,3 +360,7 @@ Linux with PHP 8.4.28 and Chromium. All 20 test modules passed. Checked German a
 ## 0.9.9.18 (26 December 2026)
 
 Linux with PHP 8.4.28 and Chromium. All 20 test modules passed. Checked empty lists, new and withdrawn offers, duplicate names, switching tables, cancelling and both game types through the next deal. The dialog fits at 320 pixels. Firefox, XAMPP and IONOS are pending.
+
+## 0.9.9.19 (26 December 2026)
+
+Linux with PHP 8.4.28 and Chromium. All 20 test modules passed. Checked both online modes from waiting through the next deal, leaving and cancelling, the last trick and training restart. Widened the total points column and checked it again at 375 pixels. Firefox, XAMPP and IONOS are pending.

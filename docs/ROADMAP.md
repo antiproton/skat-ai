@@ -20,6 +20,7 @@
 - **0.9.9.16** Öffentliche Spielangebote für zwei Menschen mit Bot oder drei Menschen. Automatischer Start, Abrechnung und nächste Runde mit wechselndem Geber.
 - **0.9.9.17** Goldene Schaltfläche und grünes Angebotsfenster am Spieltisch und in der Lobby. Name und Variante wählen, Angebot veröffentlichen oder abbrechen.
 - **0.9.9.18** „Wartende Spieler“ nutzt das Angebotsfenster mit aktualisierter Tischliste, Spielvariante und direktem Beitritt.
+- **0.9.9.19** Lobby, Wartefenster, Spielabrechnung, letzter Stich und Rückfragen verwenden das grün-goldene Format des Angebotsfensters.
 
 ## Ursprüngliche Planung und Zwischenstände
 

@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.18
+ * Version:             0.9.9.19
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -58,10 +58,19 @@ main.addEventListener('change', () => {
     if (discard) discard.disabled = main.querySelectorAll('input:checked').length !== 2;
 });
 
-main.addEventListener('submit', event => {
+main.addEventListener('submit', async event => {
     event.preventDefault();
     const button = event.submitter;
-    if (!button || main.inert || (button.dataset.confirm && !confirm(button.dataset.confirm))) return;
+    if (!button || main.inert) return;
+    if (button.hasAttribute('data-confirm')) {
+        const en = document.documentElement.lang === 'en';
+        const confirmed = await skatPrompt(
+            en ? 'Leave table?' : 'Tisch verlassen?',
+            en ? 'This closes the table for everyone.' : 'Damit schließt du den Tisch für alle Spieler.',
+            en ? 'Leave table' : 'Tisch verlassen', en ? 'Cancel' : 'Abbrechen'
+        );
+        if (!confirmed || !event.target.isConnected) return;
+    }
     const body = new FormData(event.target);
     body.set(button.name, button.value);
     sync(body);

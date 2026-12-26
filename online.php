@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.18
+ * Version:             0.9.9.19
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -91,6 +91,7 @@ if (!$fragment): ?>
     <title>Web Skat AI · Online</title>
     <link rel="stylesheet" href="online/table.css?v=<?= $config['version'] ?>">
     <link rel="stylesheet" href="online/offer.css?v=<?= $config['version'] ?>">
+    <script defer src="assets/js/dialog.js?v=<?= $config['version'] ?>"></script>
     <script defer src="online/offer.js?v=<?= $config['version'] ?>"></script>
     <script defer src="online/table.js?v=<?= $config['version'] ?>"></script>
 </head>
@@ -107,25 +108,16 @@ if (!$fragment): ?>
     <input type="hidden" name="csrf" value="<?= $csrf ?>">
     <?php if ($error): ?><p role="alert"><?= $error ?></p><?php endif; ?>
     <?php if (!$table): ?>
-        <h1><?= $t('Online spielen', 'Play online') ?></h1>
-        <?php if ($view['expired']): ?>
-            <p role="status"><?= $t('Der Tisch wurde geschlossen.', 'The table was closed.') ?></p>
-        <?php endif; ?>
-        <div class="lobby">
-            <section>
-                <h2><?= $t('Eigener Tisch', 'Host a table') ?></h2>
-                <p><?= $t('Spiele mit einem weiteren Menschen und einem Bot oder mit zwei weiteren Menschen.',
-                    'Play with one other person and a bot or with two other people.') ?></p>
-                <?php skatOfferButton($lang); ?>
-            </section>
-            <section>
-                <h2><?= $t('Spiel beitreten', 'Join a game') ?></h2>
-                <p><?= $t('Wähle einen offenen Tisch. Die Liste wird automatisch aktualisiert.',
-                    'Choose an open table. The list updates automatically.') ?></p>
-                <?php skatWaitingButton($lang, count($view['offers'])); ?>
-            </section>
-        </div>
-        <p><?= $t('Der Tisch startet automatisch, sobald alle Plätze besetzt sind.', 'Play starts automatically when all seats are filled.') ?></p>
+        <section class="lobby skat-window">
+            <h2><?= $t('Online spielen', 'Play online') ?></h2>
+            <?php if ($view['expired']): ?>
+                <p role="status"><?= $t('Der Tisch wurde geschlossen.', 'The table was closed.') ?></p>
+            <?php endif; ?>
+            <p><?= $t('Eröffne einen Tisch oder tritt einem Spiel bei. Sobald alle Plätze besetzt sind, beginnt die Partie.',
+                'Host a table or join a game. Play starts when all seats are filled.') ?></p>
+            <?php skatOfferButton($lang); ?>
+            <?php skatWaitingButton($lang, count($view['offers'])); ?>
+        </section>
     <?php else:
         $seat = $view['seat'];
         $names = array_map($escape, $table['names']);
@@ -133,21 +125,36 @@ if (!$fragment): ?>
         ?>
         <input type="hidden" name="id" value="<?= $table['id'] ?>">
         <input type="hidden" name="revision" value="<?= $table['revision'] ?>">
-        <div class="line"><strong><?= $mode($table['humans']) ?></strong>
-            <button class="quiet" formnovalidate name="action" value="leave"
-                data-confirm="<?= $r ? $t('Tisch für alle schließen?', 'Close table for everyone?') : '' ?>">
-                <?= !$r && !$seat ? $t('Angebot zurückziehen', 'Withdraw offer') : $t('Tisch verlassen', 'Leave table') ?>
-            </button>
-        </div>
         <?php if (!$r): ?>
-            <section>
-                <h1><?= $t('Warten auf Mitspieler', 'Waiting for players') ?></h1>
-                <p><?= implode(' · ', $names) ?> (<?= count($names) ?>/<?= $table['humans'] ?>)</p>
-                <p><?= $t('Lass diese Seite geöffnet. Deine Mitspieler finden dich unter „Wartende Spieler“.', 'Keep this page open. Others can find you under “Waiting players”.') ?></p>
+            <section class="skat-window waiting-room" aria-labelledby="roomTitle">
+                <h2 id="roomTitle"><?= $t('Warten auf Mitspieler', 'Waiting for players') ?></h2>
+                <p><?= $t('Lass diese Seite geöffnet. Die Partie beginnt automatisch, sobald alle Plätze besetzt sind.',
+                    'Keep this page open. Play starts automatically when all seats are filled.') ?></p>
+                <div class="room-label"><?= $t('Variante', 'Variant') ?></div>
+                <div class="room-field"><?= $mode($table['humans']) ?></div>
+                <div role="status">
+                    <div class="room-label"><?= $t('Spieler am Tisch', 'Players at the table') ?>
+                        · <?= count($names) ?>/<?= $table['humans'] ?></div>
+                    <div class="room-field">
+                        <?php foreach ($names as $i => $name): ?>
+                            <div><?= $name ?><?= $i === $seat ? $t(' (Du)', ' (you)') : '' ?></div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+                <button class="offer-publish" name="action" value="leave">
+                    <?= $seat === 0 ? $t('Angebot zurückziehen', 'Withdraw offer') : $t('Tisch verlassen', 'Leave table') ?>
+                </button>
             </section>
-        <?php else:
-            require __DIR__ . '/online/view.php';
-        endif; ?>
+        <?php else: ?>
+            <?php if ($r['phase'] !== 'end'): ?>
+                <div class="line"><strong><?= $mode($table['humans']) ?></strong>
+                    <button class="quiet" formnovalidate name="action" value="leave" data-confirm>
+                        <?= $t('Tisch verlassen', 'Leave table') ?>
+                    </button>
+                </div>
+            <?php endif; ?>
+            <?php require __DIR__ . '/online/view.php'; ?>
+        <?php endif; ?>
     <?php endif; ?>
 </form>
 <?php if (!$fragment): ?>

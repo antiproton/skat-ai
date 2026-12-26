@@ -1,8 +1,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
- * Letzte Bearbeitung:  25.12.2026
- * Version:             0.9.9.15
+ * Letzte Bearbeitung:  26.12.2026
+ * Version:             0.9.9.19
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -296,7 +296,11 @@ async function request(action) {
 
 async function run(fresh) {
     if (running || failed) return;
-    if (fresh && state.series && !confirm(t('Bisherige Serie ersetzen?', 'Replace the current series?'))) return;
+    if (fresh && state.series && !await skatPrompt(
+        t('Bisherige Serie ersetzen?', 'Replace the current series?'),
+        t('Die bisherigen Ergebnisse werden überschrieben.', 'The previous results will be overwritten.'),
+        t('Neue Serie starten', 'Start new series'), t('Abbrechen', 'Cancel')
+    )) return;
     if (!fresh) {
         element('mode').value = seriesMode(state.series);
         element('target').value = state.series.target;
