@@ -29,6 +29,7 @@
 - **0.9.9.25** Hinter dem Wartefenster erscheint eine abgedunkelte Ansicht des Web-Skat-AI-Tisches mit verdeckten Karten. Sie startet keine Partie.
 - **0.9.9.26** Online-Tische bieten Spieltöne, Textchat mit Vorlesen sowie Sprach- und Videoanrufe nach Zustimmung aller Menschen.
 - **0.9.9.27** Nach 2 Minuten ohne Spielaktion erscheint ein Countdown. Nach insgesamt 5 Minuten schließt der Tisch für alle. Ein Spielzug setzt die Frist zurück, Chat und Neuladen verlängern sie nicht.
+- **0.9.9.28** Ab 900 Pixeln Breite stehen die Chats rechts neben dem Online-Spieltisch. Auf schmaleren Bildschirmen stehen sie darunter.
 
 ## Ursprüngliche Planung und Zwischenstände
 

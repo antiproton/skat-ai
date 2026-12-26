@@ -426,3 +426,7 @@ Online tables offer game sounds, text chat with read-aloud, and voice and video 
 ## 0.9.9.27 (26 December 2026)
 
 After 2 minutes without a game action, a countdown appears. The table closes for everyone after 5 minutes total. A move resets the timer. Chat and reloads do not extend it.
+
+## 0.9.9.28 (26 December 2026)
+
+At widths of 900 pixels or more, chats appear to the right of the online table. On narrower screens they appear below it.

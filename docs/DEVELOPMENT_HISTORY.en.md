@@ -396,3 +396,7 @@ Linux with PHP 8.4.28 and Chromium. All 21 test modules passed. Two and three br
 ## 0.9.9.27 (26 December 2026)
 
 Linux with PHP 8.4.28 and Chromium. All 21 test modules passed. Checked thresholds at 119, 120, 299 and 300 seconds. Tested countdown, chat, reload, move, lobby return and file cleanup with simulated timestamps in both online modes. Firefox, XAMPP and IONOS are pending.
+
+## 0.9.9.28 (26 December 2026)
+
+Linux with PHP 8.4.28 and Chromium. All 21 test modules passed. Checked chat and game layout for both table sizes at eight widths from 320 to 1440 pixels, including 899 and 900 pixels. Video tiles simulated. Real media delivery, Firefox, XAMPP and IONOS remain unverified.

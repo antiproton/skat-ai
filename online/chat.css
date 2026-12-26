@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.26
+ * Version:             0.9.9.28
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -73,4 +73,67 @@
     #screens { flex-wrap: wrap; }
     #screens > div { flex-basis: 45%; }
     #screens video { max-height: 140px; }
+}
+
+/* Nur die laufende Partie teilt sich die Breite mit dem Chat. */
+@media (min-width: 900px) {
+    body:has(main .felt):has(#communication:not([hidden])) {
+        display: grid;
+        width: min(96%, 1340px);
+        margin: 0 auto;
+        grid-template-columns: minmax(0, 1fr) clamp(292px, 26vw, 348px);
+        column-gap: clamp(14px, 1.5vw, 22px);
+        align-items: start;
+    }
+    body:has(main .felt) > :is(header, #network, #idleWarning, footer) {
+        grid-column: 1 / -1;
+        width: 100%;
+        max-width: 1340px;
+    }
+    body:has(main .felt) > main {
+        grid-column: 1;
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+    }
+    body:has(main .felt) > #communication {
+        grid-column: 2;
+        position: sticky;
+        top: 10px;
+        margin: 0;
+        width: 100%;
+        min-width: 0;
+        padding: 10px;
+        max-height: calc(100dvh - 20px);
+        overflow-y: auto;
+        scrollbar-width: thin;
+    }
+    body:has(main .felt) .felt { padding: clamp(14px, 2vw, 28px); }
+    #communication > .chat-tools {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .chat-tools, #screens, #sendChat { gap: 7px; }
+    #communication .chat-tools button {
+        font-size: 14px;
+        gap: 6px;
+        flex-basis: 44%;
+    }
+    #calling, #writing { padding: 10px; margin-top: 10px; }
+    #communication #sendChat button { padding-inline: 10px; }
+    #sendChat input { padding-inline: 8px; }
+    #messages { max-height: clamp(130px, 28vh, 300px); }
+    #calling:not([hidden]) + #writing #messages { max-height: 120px; }
+    #screens { flex-wrap: wrap; }
+    #screens > div { flex-basis: 44%; font-size: 14px; }
+    #screens video { aspect-ratio: 4 / 3; object-fit: contain; max-height: 155px; }
+    #screens:has(> div:nth-child(3)) > div:first-child {
+        order: 1;
+        flex-basis: 100%;
+    }
+    #screens:has(> div:nth-child(3)) > div:first-child video {
+        width: 40%;
+        margin: auto;
+        max-height: 86px;
+    }
 }

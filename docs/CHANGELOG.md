@@ -426,3 +426,7 @@ Online-Tische bieten Spieltöne, Textchat mit Vorlesen sowie Sprach- und Videoan
 ## 0.9.9.27 (26.12.2026)
 
 Nach 2 Minuten ohne Spielaktion erscheint ein Countdown. Nach insgesamt 5 Minuten schließt der Tisch für alle. Ein Spielzug setzt die Frist zurück, Chat und Neuladen verlängern sie nicht.
+
+## 0.9.9.28 (26.12.2026)
+
+Ab 900 Pixeln Breite stehen die Chats rechts neben dem Online-Spieltisch. Auf schmaleren Bildschirmen stehen sie darunter.

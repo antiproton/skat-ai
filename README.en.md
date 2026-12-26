@@ -18,7 +18,7 @@ Select **Offer an online game** at the table or in the [lobby](http://localhost/
 
 Withdrawing an offer returns directly to the Web Skat AI table with the same language and game mode. Play starts when the table fills. All humans confirm the next round. Reloading in the same session preserves your seat. Leaving an active table closes it for everyone. After 2 minutes without a game action, a countdown appears. The table closes for everyone after 5 minutes total. A move resets the timer. Chat and reloads do not extend it. No account or Elo rating in online mode.
 
-**Sound** enables game and notification tones. **Text chat** opens chat for the table. Read-aloud is optional. Reloading leaves chat closed. The last 50 messages of up to 500 characters each and connection data are kept under `data/online/` and removed with the table.
+At widths of 900 pixels or more, chats appear to the right of the online table. On narrower screens they appear below it. **Sound** enables game and notification tones. **Text chat** opens chat for the table. Read-aloud is optional. Reloading leaves chat closed. The last 50 messages of up to 500 characters each and connection data are kept under `data/online/` and removed with the table.
 
 **Voice chat** and **Video chat** require HTTPS or localhost. Only after all human players agree does the browser request microphone access and, for video, camera access. Mute affects your microphone. End call disconnects the group. WebRTC uses Google STUN and direct connections. Players may see each other's IP address. Some networks may block calls without TURN. The server stores no audio or video.
 
@@ -66,6 +66,8 @@ Update the password-protected test copy `/netreal/skat-ai-test/` first, then `/n
 **First installation** – In addition to the update list below, upload `assets/`, `engine/`, `game_view.php` and `language.php`. Omit `engine/comparison.php` and `engine/training.php` on the public site. Include `training/training.css` only on the test site.
 
 ### Update with FileZilla
+
+**0.9.9.27 → 0.9.9.28** – For both sites upload `online/chat.css` and finally `config.php`. Preserve `data/`.
 
 **0.9.9.26 → 0.9.9.27** – For both sites upload `online/table.css`, `online/table.js`, `online/tables.php`, `online.php` and finally `config.php`. Preserve `data/`.
 

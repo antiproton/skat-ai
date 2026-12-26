@@ -396,3 +396,7 @@ Linux mit PHP 8.4.28 und Chromium. Alle 21 Testmodule bestanden. Zwei und drei B
 ## 0.9.9.27 (26.12.2026)
 
 Linux mit PHP 8.4.28 und Chromium. Alle 21 Testmodule bestanden. Grenzwerte bei 119, 120, 299 und 300 Sekunden geprüft. In beiden Online-Varianten mit simulierten Zeitstempeln Countdown, Chat, Neuladen, Zug, Rückkehr zur Lobby und Löschen der Dateien geprüft. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.28 (26.12.2026)
+
+Linux mit PHP 8.4.28 und Chromium. Alle 21 Testmodule bestanden. Chat und Spieltisch für beide Besetzungen bei acht Breiten von 320 bis 1440 Pixeln geprüft, einschließlich 899 und 900 Pixeln. Videoflächen simuliert. Echte Medienübertragung, Firefox, XAMPP und IONOS stehen aus.
