@@ -16,7 +16,7 @@ The project studies autonomous development under human supervision. Monte Carlo 
 
 Select **Offer an online game** at the table or in the [lobby](http://localhost/skat-ai/online.php). Enter your name, select **Human vs. Human vs. Bot** or **Human vs. Human vs. Human** and publish the offer. Open **Waiting players** for a live list of tables. Enter your name, check the table and variant, then select **Join**. Use **Resume online game** to return to your existing table. Names and offers are public. Use a separate browser or profile for each seat.
 
-Play starts when the table fills. All humans confirm the next round. Reloading in the same session preserves your seat. Leaving an active table closes it for everyone. Tables expire after 30 minutes without a game action. No account, chat or Elo rating in online mode.
+Withdrawing an offer returns directly to the Web Skat AI table with the same language and game mode. Play starts when the table fills. All humans confirm the next round. Reloading in the same session preserves your seat. Leaving an active table closes it for everyone. Tables expire after 30 minutes without a game action. No account, chat or Elo rating in online mode.
 
 ## Declaring a game in human mode
 
@@ -62,6 +62,8 @@ Update the password-protected test copy `/netreal/skat-ai-test/` first, then `/n
 **First installation** – In addition to the update list below, upload `assets/`, `engine/`, `game_view.php` and `language.php`. Omit `engine/comparison.php` and `engine/training.php` on the public site. Include `training/training.css` only on the test site.
 
 ### Update with FileZilla
+
+**0.9.9.19 → 0.9.9.20** – On both sites upload `online/tables.php`, `online/table.js`, `online.php` and finally `config.php`.
 
 **0.9.9.18 → 0.9.9.19** – On both sites upload `assets/js/dialog.js`, `assets/js/human.js`, `online/offer.css`, `online/table.css`, `online/table.js`, `online/view.php`, `online.php` and `human.php`. On the test site also upload `training/index.php` and `training/training.js`. Upload `config.php` last on each site. Preserve `data/`.
 

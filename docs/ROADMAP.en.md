@@ -21,6 +21,7 @@
 - **0.9.9.17** Gold button and green offer dialog at the table and in the lobby. Choose a name and variant, then publish or cancel.
 - **0.9.9.18** Waiting players uses the offer dialog with live tables, game variants and a Join button.
 - **0.9.9.19** The lobby, waiting room, results, last trick and confirmation dialogs share the green and gold offer design.
+- **0.9.9.20** Withdrawing an offer returns directly to the Web Skat AI table with the same language and game mode.
 
 ## Original plan and intermediate milestones
 

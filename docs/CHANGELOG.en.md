@@ -394,3 +394,7 @@ Waiting players uses the offer dialog with live tables, game variants and a Join
 ## 0.9.9.19 (26 December 2026)
 
 The lobby, waiting room, results, last trick and confirmation dialogs share the green and gold offer design.
+
+## 0.9.9.20 (26 December 2026)
+
+Withdrawing an offer returns directly to the Web Skat AI table with the same language and game mode.

@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.19
+ * Version:             0.9.9.20
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -54,6 +54,10 @@ try {
     exit;
 }
 session_write_close();
+if (!empty($view['withdrawn'])) {
+    header('Location: index.php?lang=' . $lang, true, 303);
+    exit;
+}
 if (isset($_GET['waiting'])) {
     // Nur öffentliche Angebotsdaten ausgeben, niemals Sitzschlüssel oder Karten.
     $offers = [];
@@ -141,7 +145,7 @@ if (!$fragment): ?>
                         <?php endforeach; ?>
                     </div>
                 </div>
-                <button class="offer-publish" name="action" value="leave">
+                <button class="offer-publish" name="action" value="<?= $seat === 0 ? 'withdraw' : 'leave' ?>">
                     <?= $seat === 0 ? $t('Angebot zurückziehen', 'Withdraw offer') : $t('Tisch verlassen', 'Leave table') ?>
                 </button>
             </section>

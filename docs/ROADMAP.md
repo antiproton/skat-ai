@@ -21,6 +21,7 @@
 - **0.9.9.17** Goldene Schaltfläche und grünes Angebotsfenster am Spieltisch und in der Lobby. Name und Variante wählen, Angebot veröffentlichen oder abbrechen.
 - **0.9.9.18** „Wartende Spieler“ nutzt das Angebotsfenster mit aktualisierter Tischliste, Spielvariante und direktem Beitritt.
 - **0.9.9.19** Lobby, Wartefenster, Spielabrechnung, letzter Stich und Rückfragen verwenden das grün-goldene Format des Angebotsfensters.
+- **0.9.9.20** „Angebot zurückziehen“ führt direkt zum Web-Skat-AI-Spieltisch zurück. Sprache und Spielmodus bleiben erhalten.
 
 ## Ursprüngliche Planung und Zwischenstände
 

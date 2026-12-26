@@ -364,3 +364,7 @@ Linux mit PHP 8.4.28 und Chromium. 20 Testmodule bestanden. Leere Liste, neue un
 ## 0.9.9.19 (26.12.2026)
 
 Linux mit PHP 8.4.28 und Chromium. Alle 20 Testmodule bestanden. Beide Online-Varianten vom Warten bis zur nächsten Runde geprüft, ebenso Tisch verlassen und Abbrechen, letzter Stich sowie Trainingsneustart. Die Spalte Gesamtaugen wurde verbreitert und bei 375 Pixeln erneut geprüft. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.20 (26.12.2026)
+
+Linux mit PHP 8.4.28 und Chromium. Alle 20 Testmodule bestanden. Direkte Rückkehr nach Rücknahme in beiden Varianten bestätigt, auch mit einem Gast am Dreiertisch. Gäste können das Angebot nicht zurückziehen. Firefox, XAMPP und IONOS stehen aus.

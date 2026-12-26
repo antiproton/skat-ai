@@ -16,7 +16,7 @@ Das Projekt untersucht autonome Entwicklung unter menschlicher Aufsicht. Monte-C
 
 Am Spieltisch oder in der [Lobby](http://localhost/skat-ai/online.php) **Online-Spielangebot machen** wählen. Namen eingeben, **Mensch vs. Mensch vs. Bot** oder **Mensch vs. Mensch vs. Mensch** wählen und das Spielangebot veröffentlichen. Über **Wartende Spieler** öffnet sich die automatisch aktualisierte Tischliste. Namen eingeben, Tisch und Variante prüfen und **Beitreten** wählen. Mit **Online-Partie fortsetzen** gelangst du an deinen bestehenden Tisch. Namen und Angebote sind öffentlich. Für jeden Platz einen eigenen Browser oder ein eigenes Profil verwenden.
 
-Die Partie startet bei voller Besetzung. Alle Menschen bestätigen die nächste Runde. Nach einem Neuladen bleibt der Platz in derselben Sitzung erhalten. Wer einen laufenden Tisch verlässt, schließt ihn für alle. Nach 30 Minuten ohne Spielaktion verfällt der Tisch. Keine Anmeldung, kein Chat und keine Elo-Wertung im Online-Modus.
+„Angebot zurückziehen“ führt direkt zum Web-Skat-AI-Spieltisch zurück. Sprache und Spielmodus bleiben erhalten. Die Partie startet bei voller Besetzung. Alle Menschen bestätigen die nächste Runde. Nach einem Neuladen bleibt der Platz in derselben Sitzung erhalten. Wer einen laufenden Tisch verlässt, schließt ihn für alle. Nach 30 Minuten ohne Spielaktion verfällt der Tisch. Keine Anmeldung, kein Chat und keine Elo-Wertung im Online-Modus.
 
 ## Spielansage im Mensch-Modus
 
@@ -62,6 +62,8 @@ Zuerst die passwortgeschützte Testkopie `/netreal/skat-ai-test/` aktualisieren,
 **Erstinstallation** – Zusätzlich zur folgenden Update-Liste `assets/`, `engine/`, `game_view.php` und `language.php` übertragen. Öffentlich `engine/comparison.php` und `engine/training.php` auslassen. Nur für die Testkopie auch `training/training.css` hochladen.
 
 ### Update mit FileZilla
+
+**0.9.9.19 → 0.9.9.20** – Für beide Installationen `online/tables.php`, `online/table.js`, `online.php` und zuletzt `config.php` übertragen.
 
 **0.9.9.18 → 0.9.9.19** – Auf beiden Seiten `assets/js/dialog.js`, `assets/js/human.js`, `online/offer.css`, `online/table.css`, `online/table.js`, `online/view.php`, `online.php` und `human.php` übertragen. Nur im Test zusätzlich `training/index.php` und `training/training.js`. Jeweils `config.php` zuletzt übertragen. `data/` unverändert lassen.
 

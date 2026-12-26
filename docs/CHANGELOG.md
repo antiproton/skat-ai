@@ -394,3 +394,7 @@ Goldene Schaltfläche und grünes Angebotsfenster am Spieltisch und in der Lobby
 ## 0.9.9.19 (26.12.2026)
 
 Lobby, Wartefenster, Spielabrechnung, letzter Stich und Rückfragen verwenden das grün-goldene Format des Angebotsfensters.
+
+## 0.9.9.20 (26.12.2026)
+
+„Angebot zurückziehen“ führt direkt zum Web-Skat-AI-Spieltisch zurück. Sprache und Spielmodus bleiben erhalten.
