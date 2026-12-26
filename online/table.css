@@ -1,0 +1,94 @@
+/**
+ * Projekt:             Web Skat AI
+ * Erstellungsdatum:    26.12.2026
+ * Letzte Bearbeitung:  26.12.2026
+ * Version:             0.9.9.16
+ * Ersteller:           ChatGPT / Dr. R. Urban
+ * Lizenz:              MIT
+ */
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: #edf3ee;
+    color: #163d32;
+    font: 16px/1.45 system-ui, sans-serif;
+    overflow-wrap: anywhere;
+}
+header, main, footer, #network { width: min(94%, 980px); margin: 20px auto; }
+header, .line, .seats, .trick, .cards, .bids {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+header { padding-bottom: 16px; border-bottom: 1px solid #c1d6cb; font-weight: 650; }
+header span { letter-spacing: .12em; }
+footer { text-align: center; font-size: .85rem; }
+a { color: #15583f; }
+h1 { font-size: clamp(1.6rem, 5vw, 2.3rem); margin: 16px 0; }
+h2 { font-size: 1.24rem; margin: 12px 0; }
+small { display: block; }
+section {
+    background: white;
+    padding: clamp(14px, 3vw, 28px);
+    border-radius: 18px;
+    box-shadow: 0 6px 24px #1035290c;
+}
+.lobby { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(345px,100%),1fr)); gap: 20px; }
+.name { display: block; max-width: 440px; margin-bottom: 24px; font-weight: 600; }
+.name input { width: 100%; margin-top: 6px; }
+.option, article { display: block; border-top: 1px solid #dfece4; padding: 14px 0; }
+.option { cursor: pointer; }
+.option:last-of-type { margin-bottom: 12px; }
+input { accent-color: #166449; }
+button, select, .name input {
+    border: 1px solid #b5cabe;
+    border-radius: 9px;
+    padding: 11px 15px;
+    background: white;
+    font: inherit;
+    color: inherit;
+    max-width: 100%;
+}
+button { background: #15583f; color: white; font-weight: 600; cursor: pointer; border: 0; }
+button:hover { filter: brightness(1.13); }
+button:disabled { opacity: .58; cursor: default; }
+.quiet { color: #18533e; background: transparent; border: 1px solid #b5cabe; font-size: .9rem; }
+.seats { margin: 14px 0; align-items: stretch; }
+.seats div { flex: 1; min-width: 0; padding: 9px; border-radius: 10px; text-align: center; background: #fff; }
+.seats .active { background: #ffdf91; }
+.felt, .summary { text-align: center; background: radial-gradient(ellipse at center,#22634b,#0d402f); color: white; }
+.felt button, .summary button { background: #ffdc84; color: #243f2e; margin: 4px; }
+.felt select { color: #163d32; }
+.bids { flex-wrap: wrap; justify-content: center; font-size: .94rem; min-height: 52px; }
+.bids span { background: #0c362a88; padding: 4px 10px; border-radius: 8px; }
+.trick { justify-content: center; min-height: 150px; margin: 10px auto; }
+.trick div { width: min(30%, 118px); }
+.card { display: block; width: min(100%, 88px); margin: auto; filter: drop-shadow(0 3px 3px #0004); }
+.cards { justify-content: center; margin: 28px auto 10px; gap: 0; }
+.cards > *, .cards button { width: 9%; max-width: 85px; margin: 0; padding: 0; position: relative; background: transparent; }
+.cards > * + * { margin-left: -1%; }
+.cards .card { width: 112%; max-width: none; }
+.cards label, summary { cursor: pointer; }
+.cards input { position: absolute; opacity: 0; }
+.cards button:hover, .cards input:checked + svg { transform: translateY(-13px); z-index: 1; }
+.cards input:checked + svg, .cards input:focus-visible + svg { outline: 3px solid #ffdc84; }
+.dim { opacity: .66; }
+.open { max-width: 500px; }
+.summary { max-width: 740px; margin: 16px auto; }
+.result-data { display: grid; grid-template-columns: auto auto; text-align: left; }
+dd { text-align: right; margin: 0; }
+.result-score, .result-outcome { color: #ffdc84; font-size: 1.25rem; font-weight: 700; }
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: clamp(.74rem,2vw,.95rem); }
+td, th { padding: 6px 3px; border-bottom: 1px solid #ffffff36; }
+.result-skat { display: flex; justify-content: center; gap: 8px; margin-bottom: 16px; }
+.result-skat svg { margin: 0; width: 65px; }
+.summary button { margin-top: 20px; }
+[role=alert] { padding: 12px; background: #ffe1d2; color: #8d2911; }
+@media (max-width: 640px) {
+    .cards { display: grid; grid-template-columns: repeat(5,1fr); gap: 12px 3px; }
+    .cards > *, .cards button, .cards .card { width: 100%; margin: 0; }
+    .seats { gap: 4px; font-size: .88rem; }
+    header span { display: none; }
+    .trick { min-height: 110px; }
+}

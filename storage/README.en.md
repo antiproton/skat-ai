@@ -9,3 +9,4 @@ From 0.9.9.15 each installation has a protected `data/` folder. [Setup](../READM
 - Windows localhost records completed games by default. On IONOS create an empty `enable-writes` file to opt in. `disable-writes` takes precedence. Each new bot simulation can create a file. Monitor disk space.
 - `benchmark-results/` holds Python comparisons. `--output` selects a subdirectory of `data/`. Tests use temporary files there.
 - When idle, back up and restore `games/`, `ratings.json` and any `pending.json` together. A file lock serializes access. The next access completes any interrupted update. Previous records are not automatically imported.
+- `online/` holds temporary tables with private cards. HTTP access restrictions protect this folder against direct downloads. Expired tables are removed on the next lobby request.

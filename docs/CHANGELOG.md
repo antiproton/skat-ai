@@ -378,3 +378,7 @@ Die Spielabrechnung öffnet sich auch nach einer Partie mit drei Bots. Stichprot
 ## 0.9.9.15 (25.12.2026)
 
 MySQL-Anbindung entfernt. PHP speichert Sitzungen, Partien und Bot-Wertungen unter `data/`.
+
+## 0.9.9.16 (26.12.2026)
+
+Öffentliche Spielangebote für zwei Menschen mit Bot oder drei Menschen. Automatischer Start, Abrechnung und nächste Runde mit wechselndem Geber.

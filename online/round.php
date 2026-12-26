@@ -1,0 +1,154 @@
+<?php
+/**
+ * Projekt:             Web Skat AI
+ * Erstellungsdatum:    26.12.2026
+ * Letzte Bearbeitung:  26.12.2026
+ * Version:             0.9.9.16
+ * Ersteller:           ChatGPT / Dr. R. Urban
+ * Lizenz:              MIT
+ */
+declare(strict_types=1);
+require_once __DIR__ . '/../engine/bot.php';
+require_once __DIR__ . '/../engine/human_auction.php';
+require_once __DIR__ . '/../engine/contract.php';
+
+final class OnlineRound
+{
+    public static function start(int $dealer, int $humans): array
+    {
+        $round = [
+            'deal' => SkatCards::deal(), 'auction' => HumanAuction::start($dealer),
+            'phase' => 'auction', 'moves' => [], 'contract' => ['hand' => false],
+            'bot' => $humans === 2 ? 2 : null, 'ready' => [],
+        ];
+        self::bot($round);
+        return $round;
+    }
+
+    public static function game(array $r): SkatGame
+    {
+        $game = new SkatGame($r['contract']['mode'], $r['auction']['dealer'], $r['deal']);
+        foreach ($r['moves'] as $move) {
+            $game->play($move['player'], $move['id']);
+        }
+        return $game;
+    }
+
+    public static function turn(array $r): ?int
+    {
+        return match ($r['phase']) {
+            'auction' => HumanAuction::turn($r['auction']),
+            'play' => self::game($r)->turn(),
+            'end' => null,
+            default => $r['auction']['winner'],
+        };
+    }
+
+    private static function bid(array &$r, int $seat, string $action): void
+    {
+        HumanAuction::act($r['auction'], $seat, $action);
+        if ($r['auction']['done']) {
+            $r['phase'] = $r['auction']['winner'] === null ? 'end' : 'choice';
+        }
+    }
+
+    private static function play(array &$r, SkatGame $game, int $seat, string $id): void
+    {
+        if (!in_array($id, array_column($game->legalCards(), 'id'), true)) {
+            throw new InvalidArgumentException();
+        }
+        $game->play($seat, $id);
+        $r['moves'][] = ['player' => $seat, 'id' => $id];
+        if ($game->finished()) {
+            $r['phase'] = 'end';
+        }
+    }
+
+    // Auch nach einem gewonnenen Stich kann der Bot sofort wieder am Zug sein.
+    private static function bot(array &$r): void
+    {
+        while ($r['bot'] === 2 && self::turn($r) === 2) {
+            $a = $r['auction'];
+            if ($r['phase'] === 'play') {
+                $c = $r['contract'];
+                $game = self::game($r);
+                $id = SkatBot::playCard($game, $c['mode'], $a['winner'], $c['announcement']);
+                self::play($r, $game, 2, $id);
+                continue;
+            }
+            $rating = SkatBidding::evaluate($r['deal']['hands'][2]);
+            if ($r['phase'] === 'auction') {
+                $actions = HumanAuction::actions($a);
+                self::bid($r, 2, count($actions) > 1 && $rating['limit'] >= HumanAuction::value($a)
+                    ? $actions[0] : 'pass');
+                continue;
+            }
+            $mode = $rating['mode'] ?? 'grand';
+            $hand = !empty($rating['hand']);
+            if (!$hand) {
+                $r['deal'] = SkatDiscard::apply($r['deal'], 2, $mode);
+            }
+            $r['contract'] = [
+                'mode' => $mode, 'hand' => $hand,
+                'announcement' => SkatBidding::announcement($rating, $r['deal']['hands'][2]),
+            ];
+            $r['phase'] = 'play';
+        }
+    }
+
+    public static function act(array &$r, int $seat, string $action, array $post): void
+    {
+        $humans = $r['bot'] === 2 ? 2 : 3;
+        if ($seat < 0 || $seat >= $humans) {
+            throw new InvalidArgumentException();
+        }
+        if ($r['phase'] === 'end' && $action === 'ready') {
+            $r['ready'][$seat] = true;
+            if (count($r['ready']) === $humans) {
+                $r = self::start(($r['auction']['dealer'] + 1) % 3, $humans);
+            }
+            return;
+        }
+        if (self::turn($r) !== $seat) {
+            throw new InvalidArgumentException();
+        }
+        $phase = $r['phase'];
+        if ($phase === 'auction') {
+            self::bid($r, $seat, $action);
+        } elseif ($phase === 'choice' && in_array($action, ['hand', 'pickup'], true)) {
+            $r['contract']['hand'] = $action === 'hand';
+            $r['phase'] = $action === 'hand' ? 'declare' : 'discard';
+        } elseif ($phase === 'discard' && $action === 'discard') {
+            $ids = $post['cards'] ?? null;
+            $cards = array_merge($r['deal']['hands'][$seat], $r['deal']['skat']);
+            if (!is_array($ids) || count($ids) !== 2 || !is_string($ids[0] ?? null)
+                || !is_string($ids[1] ?? null) || $ids[0] === $ids[1]
+                || array_diff($ids, array_column($cards, 'id'))) {
+                throw new InvalidArgumentException();
+            }
+            $r['deal']['hands'][$seat] = [];
+            $r['deal']['skat'] = [];
+            foreach ($cards as $card) {
+                if (in_array($card['id'], $ids, true)) {
+                    $r['deal']['skat'][] = $card;
+                } else {
+                    $r['deal']['hands'][$seat][] = $card;
+                }
+            }
+            $r['phase'] = 'declare';
+        } elseif ($phase === 'declare' && $action === 'declare' && is_string($post['mode'] ?? null)) {
+            $choices = SkatContract::choices($r['contract']['hand'], $r['auction']['bid']);
+            $choice = $choices[$post['mode']] ?? null;
+            if (empty($choice['allowed'])) {
+                throw new InvalidArgumentException();
+            }
+            $r['contract'] = $choice;
+            $r['phase'] = 'play';
+        } elseif ($phase === 'play' && $action === 'play' && is_string($post['card'] ?? null)) {
+            self::play($r, self::game($r), $seat, $post['card']);
+        } else {
+            throw new InvalidArgumentException();
+        }
+        self::bot($r);
+    }
+}

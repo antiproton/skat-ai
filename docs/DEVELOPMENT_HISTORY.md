@@ -348,3 +348,7 @@ Die öffentliche Version 0.9.9.14 wurde anschließend auf netreal.de geprüft. D
 ## 0.9.9.15 (25.12.2026)
 
 Eigentest unter Linux mit PHP 8.4.28 ohne PDO. 19 Module, 29 Spielvarianten über HTTP, neun Bot-Szenarien in Chromium und ein Training über 100 Spiele bestanden. Nach dem Ordnerwechsel musste der externe Testaufbau den neuen Pfad verwenden. Apache sperrte Testdateien mit HTTP 403. Bei 120 parallelen Aufrufen für 40 verschiedene Partien entstanden 40 Wertungen. Wiederaufnahme nach simuliertem Abbruch bestanden. XAMPP und IONOS stehen aus.
+
+## 0.9.9.16 (26.12.2026)
+
+Linux, PHP 8.4.28 ohne PDO. Alle 20 Module bestanden. Drei gleichzeitige Anfragen für zwei freie Plätze ergaben zwei Beitritte. Neuladen, verdeckte Karten, ungültige Züge und veraltete Anfragen geprüft. Der erste Browserlauf benötigte eine Anpassung des Testskripts an die Sicherheitsrichtlinie. Bei drei Menschen blockierten sich zunächst zeitgleiche Zusagen zur nächsten Runde. Nach Korrektur bestanden beide Spielarten in getrennten Chromium-Sitzungen bis zur nächsten Runde. XAMPP, Firefox und IONOS stehen aus.

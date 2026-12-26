@@ -378,3 +378,7 @@ The results dialog now opens after a three-bot game. Review the tricks, download
 ## 0.9.9.15 (25 December 2026)
 
 Removed MySQL integration. PHP stores sessions, games and bot ratings under `data/`.
+
+## 0.9.9.16 (26 December 2026)
+
+Public offers for two humans with a bot or three humans. Automatic start, scoring and rematches with a rotating dealer.

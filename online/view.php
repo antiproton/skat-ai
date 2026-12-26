@@ -1,0 +1,124 @@
+<?php
+/**
+ * Projekt:             Web Skat AI
+ * Erstellungsdatum:    26.12.2026
+ * Letzte Bearbeitung:  26.12.2026
+ * Version:             0.9.9.16
+ * Ersteller:           ChatGPT / Dr. R. Urban
+ * Lizenz:              MIT
+ */
+declare(strict_types=1);
+if (!isset($r, $seat, $names)) {
+    http_response_code(404);
+    exit;
+}
+$a = $r['auction'];
+$c = $r['contract'];
+$solo = $a['winner'];
+$turn = OnlineRound::turn($r);
+$mine = $turn === $seat;
+$phase = $r['phase'];
+$game = isset($c['mode']) ? OnlineRound::game($r) : null;
+$state = $game ? $game->state() : null;
+$label = $game ? skatContractLabel($c, $lang) : '';
+$positions = $lang === 'en' ? ['Forehand', 'Middlehand', 'Rearhand'] : ['Vorhand', 'Mittelhand', 'Hinterhand'];
+$verbs = ['bid' => $t('Reizen', 'Bid'), 'hold' => $t('Halten', 'Hold'), 'pass' => $t('Passen', 'Pass')];
+if ($phase === 'end'):
+    $result = null;
+    if ($game) {
+        $tricks = array_count_values(array_column($state['history'], 'winner'));
+        $result = SkatSettlement::calculate(
+            array_merge($r['deal']['hands'][$solo], $state['skat']), $c['mode'], $a['bid'],
+            $state['points'][$solo] + SkatCards::countPoints($state['skat']), $tricks[$solo] ?? 0,
+            $c['hand'], $c['announcement']
+        );
+    }
+    ?>
+    <section class="summary">
+        <?php skatResultSummary($names, $state, $label, $solo, $a['bid'], $result); ?>
+        <button name="action" value="ready" <?= isset($r['ready'][$seat]) ? 'disabled' : '' ?>>
+            <?= $t('Nächste Runde', 'Next round') ?> · <?= count($r['ready']) ?>/<?= $table['humans'] ?>
+        </button>
+    </section>
+    <?php return;
+endif;
+$hand = $state['hands'][$seat] ?? $r['deal']['hands'][$seat];
+$discard = $mine && $phase === 'discard';
+if ($discard) {
+    $hand = array_merge($hand, $r['deal']['skat']);
+}
+$legal = $mine && $game ? array_column($game->legalCards(), 'id') : [];
+$rank = array_flip(($c['mode'] ?? '') === 'null' ? ['A','K','Q','J','10','9','8','7'] : ['A','10','K','Q','J','9','8','7']);
+$key = static fn($card) => [($c['mode'] ?? '') !== 'null' && $card['rank'] === 'J' ? 0
+    : ($card['suit'] === ($c['mode'] ?? '') ? 1 : 2), array_search($card['suit'], SkatCards::SUITS), $rank[$card['rank']]];
+usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
+?>
+<div class="seats">
+<?php foreach ([($seat + 1) % 3, ($seat + 2) % 3, $seat] as $p): ?>
+    <div class="<?= $p === $turn ? 'active' : '' ?>">
+        <strong><?= $names[$p] ?><?= $p === $seat ? $t(' (Du)', ' (you)') : '' ?><?= $p === $solo ? ' ★' : '' ?></strong>
+        <small><?= $positions[($p + 5 - $a['dealer']) % 3] ?></small>
+    </div>
+<?php endforeach; ?>
+</div>
+<section class="felt">
+    <?php if ($solo !== null): ?>
+        <strong><?= $names[$solo] ?> · <?= $a['bid'] ?> <?= $label ?></strong>
+    <?php endif; ?>
+    <?php if ($game):
+        $last = $state['history'] ? $state['history'][count($state['history']) - 1] : null;
+        if ($c['announcement'] === 'ouvert' && $seat !== $solo): ?>
+            <div class="cards open"><?php foreach ($state['hands'][$solo] as $card) skatCard($card); ?></div>
+        <?php endif; ?>
+        <div class="trick">
+            <?php foreach ($state['trick'] ?: ($last['plays'] ?? []) as $play): ?>
+                <div><?php skatCard($play['card']); ?><small><?= $names[$play['player']] ?></small></div>
+            <?php endforeach; ?>
+        </div>
+        <?php if ($last): ?>
+            <small><?= $t('Letzter Stich', 'Last trick') ?> · <?= $names[$last['winner']] ?> +<?= $last['points'] ?>
+                · <?= implode(' ', array_column(array_column($last['plays'], 'card'), 'id')) ?></small>
+        <?php endif; ?>
+    <?php else: ?>
+        <h2><?= $phase === 'auction' ? $t('Reizen', 'Bidding') : $t('Spielansage', 'Declaration') ?></h2>
+        <div class="bids">
+            <?php foreach (array_slice($a['log'], -6) as $entry): ?>
+                <span><?= $names[$entry['player']] ?> · <?= $verbs[$entry['action']] ?>
+                <?= $entry['action'] !== 'pass' ? $entry['value'] : '' ?></span>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
+    <h2 role="status"><?= $mine ? $t('Du bist am Zug', 'Your turn') : $names[$turn] . $t(' ist am Zug', ' to play') ?></h2>
+    <?php if ($mine && $phase === 'auction'): ?>
+        <?php foreach (HumanAuction::actions($a) as $action): ?>
+            <button name="action" value="<?= $action ?>"><?= $verbs[$action] ?> <?= $action === 'pass' ? '' : HumanAuction::value($a) ?></button>
+        <?php endforeach; ?>
+    <?php elseif ($mine && $phase === 'choice'): ?>
+        <button name="action" value="pickup"><?= $t('Skat aufnehmen', 'Pick up skat') ?></button>
+        <button name="action" value="hand"><?= $t('Hand spielen', 'Play hand') ?></button>
+    <?php elseif ($discard): ?>
+        <button name="action" value="discard" disabled><?= $t('Zwei Karten drücken', 'Discard two cards') ?></button>
+    <?php elseif ($mine && $phase === 'declare'): ?>
+        <select name="mode" aria-label="<?= $t('Spielart', 'Contract') ?>">
+            <?php foreach (SkatContract::choices($c['hand'], $a['bid']) as $id => $choice):
+                if (!$choice['allowed']) continue; ?>
+                <option value="<?= $id ?>"><?= skatContractLabel($choice, $lang) ?></option>
+            <?php endforeach; ?>
+        </select>
+        <button name="action" value="declare"><?= $t('Ansagen', 'Declare') ?></button>
+    <?php endif; ?>
+    <?php if ($discard): ?>
+        <p>Skat · <?= implode(' · ', array_column($r['deal']['skat'], 'id')) ?></p>
+    <?php endif; ?>
+    <div class="cards">
+        <?php foreach ($hand as $card): ?>
+            <?php if ($discard): ?>
+                <label><input type="checkbox" name="cards[]" value="<?= $card['id'] ?>"><?php skatCard($card); ?></label>
+            <?php elseif (in_array($card['id'], $legal, true)): ?>
+                <button name="card" value="<?= $card['id'] ?>"><?php skatCard($card); ?></button>
+            <?php else: ?>
+                <span class="<?= $mine && $game ? 'dim' : '' ?>"><?php skatCard($card); ?></span>
+            <?php endif; ?>
+        <?php endforeach; ?>
+    </div>
+</section>

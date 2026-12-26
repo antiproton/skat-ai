@@ -2,8 +2,8 @@
 /**
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
- * Letzte Bearbeitung: 25.12.2026
- * Version: 0.9.9.15
+ * Letzte Bearbeitung: 26.12.2026
+ * Version: 0.9.9.16
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -635,6 +635,7 @@ if ($async) {
                 <legend><?= tr('Spielmodus') ?></legend>
                 <label><input type="checkbox" id="botMode"> Bot vs. Bot</label>
                 <label><input type="checkbox" checked id="humanMode"> <?= tr('Mensch vs. Bot') ?></label>
+                <a class="protocol-download" href="online.php?lang=<?= $lang ?>"><?= $lang === 'en' ? 'Play online' : 'Online spielen' ?></a>
             </fieldset>
             <div class="game-settings">
                 <label><input type="checkbox" id="humanSound" checked> <?= humanText('Ton','Sound') ?></label>

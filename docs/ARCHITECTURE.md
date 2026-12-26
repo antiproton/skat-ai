@@ -103,3 +103,7 @@ Die Reizentscheidung nutzt nur die zehn Handkarten. Mit Kreuz-Bube können Spitz
 ## 0.9.9.14 (20.12.2026)
 
 `game_view.php` zeigt die vorhandene Abrechnung in beiden Spielmodi. `game.js` öffnet sie nach dem letzten Stich oder nach dem Einpassen. Der JSON-Download prüft die Partie-ID und verwendet `skatBotProtocol` ohne weiteren Datenbankzugriff.
+
+## 0.9.9.16 (26.12.2026)
+
+PHP prüft Sitzung, Tisch, Spielstand und Zugrecht unter einer Dateisperre. Die Browser fragen Änderungen ab und erhalten nur die eigene Ansicht. Ein Ouvert legt die Karten des Alleinspielers offen. Bis zu 80 Tische, keine Datenbank.

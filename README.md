@@ -12,6 +12,12 @@ Nach dem zehnten Stich zeigt die **Spielabrechnung** alle drei Spieler, den Skat
 
 Das Projekt untersucht autonome Entwicklung unter menschlicher Aufsicht. Monte-Carlo-Suche und evolutionäre Optimierung sind Forschungsziele.
 
+## Online spielen
+
+Im Spielmodus **Online spielen** wählen oder [lokal öffnen](http://localhost/skat-ai/online.php). Namen eingeben, **Mensch vs. Mensch vs. Bot** oder **Mensch vs. Mensch vs. Mensch** wählen und das Spielangebot veröffentlichen. Die anderen öffnen dieselbe Seite, geben einen eigenen Namen ein und wählen unter **Wartende Spieler** den Tisch. Namen und Angebote sind öffentlich. Für jeden Platz einen eigenen Browser oder ein eigenes Profil verwenden.
+
+Die Partie startet bei voller Besetzung. Alle Menschen bestätigen die nächste Runde. Nach einem Neuladen bleibt der Platz in derselben Sitzung erhalten. Wer einen laufenden Tisch verlässt, schließt ihn für alle. Nach 30 Minuten ohne Spielaktion verfällt der Tisch. Keine Anmeldung, kein Chat und keine Elo-Wertung im Online-Modus.
+
 ## Spielansage im Mensch-Modus
 
 Nach dem Reizen **Hand spielen** oder **Skat aufnehmen** wählen. Nach der Aufnahme erst zwei Karten drücken. Dann **Spielansage** öffnen, die Variante auswählen und mit **Ansagen** bestätigen.
@@ -47,7 +53,7 @@ Ab **0.9.9.15** genügt Apache mit PHP ab 8.0.28. MySQL entfällt. Alte Daten bl
 
 **Erstinstallation** – Mit GitHub Desktop nach `C:\xampp\htdocs\skat-ai` klonen. Apache starten. PHP braucht Schreibrechte in `data/`. Apache muss `data/.htaccess` anwenden. Eine harmlose Datei `data/probe.txt` anlegen und [aufrufen](http://localhost/skat-ai/data/probe.txt). Nur bei HTTP 403 fortfahren. Danach die Datei entfernen.
 
-**Update** – Auf `main` **Fetch origin** und **Pull origin** wählen. Zugriffsschutz wie oben prüfen. [Spiel](http://localhost/skat-ai/) und [19 Testmodule](http://localhost/skat-ai/tests/) öffnen. [Speicherung und Sicherung](storage/README.md).
+**Update** – Auf `main` **Fetch origin** und **Pull origin** wählen. Zugriffsschutz wie oben prüfen. [Spiel](http://localhost/skat-ai/) und [20 Testmodule](http://localhost/skat-ai/tests/) öffnen. [Speicherung und Sicherung](storage/README.md).
 
 ### IONOS mit FileZilla
 
@@ -56,6 +62,8 @@ Zuerst die passwortgeschützte Testkopie `/netreal/skat-ai-test/` aktualisieren,
 **Erstinstallation** – Zusätzlich zur folgenden Update-Liste `assets/`, `engine/`, `game_view.php` und `language.php` übertragen. Öffentlich `engine/comparison.php` und `engine/training.php` auslassen. Nur für die Testkopie auch `training/training.css` hochladen.
 
 ### Update mit FileZilla
+
+**0.9.9.15 → 0.9.9.16** – Für Test und öffentliche Seite den ganzen Ordner `online/`, die Datei `online.php`, `index.php`, `human.php` und zuletzt `config.php` übertragen. PHP legt `data/online/` selbst an. Bei Erstinstallation und älteren Versionen auch die folgenden Schritte beachten.
 
 Von 0.9.9.14 auf 0.9.9.15 während einer Spielpause übertragen.
 

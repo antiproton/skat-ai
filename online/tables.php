@@ -1,0 +1,174 @@
+<?php
+/**
+ * Projekt:             Web Skat AI
+ * Erstellungsdatum:    26.12.2026
+ * Letzte Bearbeitung:  26.12.2026
+ * Version:             0.9.9.16
+ * Ersteller:           ChatGPT / Dr. R. Urban
+ * Lizenz:              MIT
+ */
+declare(strict_types=1);
+require_once __DIR__ . '/round.php';
+require_once __DIR__ . '/../storage/files.php';
+
+final class OnlineTables
+{
+    private static function read(string $path): array
+    {
+        return json_decode(file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
+    }
+
+    private static function save(string $path, array $table): void
+    {
+        $json = json_encode($table, JSON_THROW_ON_ERROR);
+        $temp = $path . '.tmp';
+        try {
+            if (file_put_contents($temp, $json) !== strlen($json) || !rename($temp, $path)) {
+                throw new RuntimeException();
+            }
+        } finally {
+            if (is_file($temp)) {
+                unlink($temp);
+            }
+        }
+    }
+
+    // Platz und Tisch werden aus der Sitzung ermittelt, niemals aus einem Zug.
+    public static function request(array $post): array
+    {
+        $dir = skatDirectory(skatDataPath() . '/online');
+        $lock = fopen($dir . '/tables.lock', 'c');
+        if (!$lock || !flock($lock, LOCK_EX)) {
+            throw new RuntimeException();
+        }
+        try {
+            clearstatcache();
+            return self::update($dir, $post);
+        } finally {
+            fclose($lock);
+        }
+    }
+
+    private static function update(string $dir, array $post): array
+    {
+        $key = $_SESSION['online_key'] ??= bin2hex(random_bytes(24));
+        $id = $_SESSION['online_table'] ?? '';
+        $action = $post['action'] ?? '';
+        if (!is_string($action)) {
+            throw new InvalidArgumentException();
+        }
+        $table = null;
+        $seat = null;
+        $expired = false;
+        if ($id !== '') {
+            $path = "$dir/$id.json";
+            if (is_file($path) && time() - filemtime($path) < 1800) {
+                $table = self::read($path);
+                $seat = array_search($key, $table['keys'], true);
+            }
+            if ($table && !$table['round'] && time() - min($table['seen']) >= 120) {
+                unlink($path);
+                $table = null;
+            }
+            if (!$table || $seat === false) {
+                unset($_SESSION['online_table']);
+                $expired = true;
+                $table = null;
+            }
+        }
+        if ($table) {
+            if ($action !== '') {
+                // Mehrere Zusagen dürfen denselben Endstand betreffen, aber keine frühere Runde.
+                $revision = $post['revision'] ?? '';
+                $sameEnd = $action === 'ready' && ($table['round']['phase'] ?? '') === 'end'
+                    && is_string($revision) && preg_match('/^[0-9]+$/D', $revision)
+                    && (int) $revision >= $table['revision'] - count($table['round']['ready'])
+                    && (int) $revision <= $table['revision'] && !isset($table['round']['ready'][$seat]);
+                if (($post['id'] ?? '') !== $id || (!$sameEnd && $revision !== (string) $table['revision'])) {
+                    throw new InvalidArgumentException();
+                }
+                if ($action === 'leave') {
+                    if ($seat === 0 || $table['round']) {
+                        if (!unlink($path)) {
+                            throw new RuntimeException();
+                        }
+                    } else {
+                        array_splice($table['keys'], $seat, 1);
+                        array_splice($table['names'], $seat, 1);
+                        array_splice($table['seen'], $seat, 1);
+                        $table['revision']++;
+                        self::save($path, $table);
+                    }
+                    unset($_SESSION['online_table']);
+                    return self::update($dir, []);
+                }
+                if (!$table['round']) {
+                    throw new InvalidArgumentException();
+                }
+                OnlineRound::act($table['round'], $seat, $action, $post);
+                $table['revision']++;
+                self::save($path, $table);
+            } elseif (!$table['round'] && time() - $table['seen'][$seat] >= 10) {
+                $table['seen'][$seat] = time();
+                self::save($path, $table);
+            }
+            return compact('table', 'seat');
+        }
+
+        $offers = [];
+        $count = 0;
+        foreach (glob($dir . '/*.json') as $path) {
+            if (time() - filemtime($path) >= 1800) {
+                unlink($path);
+                continue;
+            }
+            $count++;
+            $candidate = self::read($path);
+            if (!$candidate['round'] && time() - min($candidate['seen']) < 60) {
+                $offers[$candidate['id']] = $candidate;
+            }
+        }
+        if ($action === '') {
+            return compact('offers', 'expired');
+        }
+        $name = $post['name'] ?? '';
+        if (!is_string($name) || !preg_match('/\A[\p{L}\p{N}][\p{L}\p{N} ._-]{0,19}\z/u', trim($name))
+            || strtolower(trim($name)) === 'bot') {
+            throw new InvalidArgumentException('name');
+        }
+        $name = trim($name);
+        if ($action === 'create' && in_array($post['humans'] ?? '', ['2', '3'], true)) {
+            if ($count >= 80) {
+                throw new InvalidArgumentException('full');
+            }
+            $id = bin2hex(random_bytes(12));
+            $table = [
+                'id' => $id, 'humans' => (int) $post['humans'], 'names' => [],
+                'keys' => [], 'seen' => [], 'revision' => 0, 'round' => null,
+            ];
+        } elseif ($action === 'join' && is_string($post['id'] ?? null) && isset($offers[$post['id']])) {
+            $id = $post['id'];
+            $table = $offers[$id];
+            if (in_array(strtolower($name), array_map('strtolower', $table['names']), true)) {
+                throw new InvalidArgumentException('duplicate');
+            }
+        } else {
+            throw new InvalidArgumentException();
+        }
+        $seat = count($table['keys']);
+        $table['keys'][] = $key;
+        $table['names'][] = $name;
+        $table['seen'][] = time();
+        $table['revision']++;
+        if (count($table['keys']) === $table['humans']) {
+            if ($table['humans'] === 2) {
+                $table['names'][] = 'Bot';
+            }
+            $table['round'] = OnlineRound::start(2, $table['humans']);
+        }
+        self::save("$dir/$id.json", $table);
+        $_SESSION['online_table'] = $id;
+        $_SESSION['online_name'] = $name;
+        return compact('table', 'seat');
+    }
+}

@@ -348,3 +348,7 @@ Public version 0.9.9.14 was subsequently checked on netreal.de. The result dialo
 ## 0.9.9.15 (25 December 2026)
 
 Local Linux checks with PHP 8.4.28 without PDO passed 19 modules, 29 game variants over HTTP, nine bot scenarios in Chromium and a 100-game training run. The external test fixture needed the updated directory path. Apache blocked test files with HTTP 403. A total of 120 concurrent requests for 40 distinct games produced 40 rating updates. Recovery from a simulated interruption passed. XAMPP and IONOS checks are pending.
+
+## 0.9.9.16 (26 December 2026)
+
+Linux, PHP 8.4.28 without PDO. All 20 modules passed. Three simultaneous requests for two open seats admitted two players. Checked reload, hidden cards, invalid moves and stale requests. The first browser run required adapting the test script to the content security policy. Initially, concurrent rematch votes blocked each other with three humans. After the fix, both modes passed through the next deal in separate Chromium sessions. XAMPP, Firefox and IONOS are pending.

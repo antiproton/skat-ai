@@ -103,3 +103,7 @@ Bidding uses only the ten cards in hand. With the jack of clubs, the skat can on
 ## 0.9.9.14 (20 December 2026)
 
 `game_view.php` renders the existing settlement in both modes. `game.js` opens the dialog after the final trick or when all players pass. The JSON download checks the game ID and uses `skatBotProtocol` without another database query.
+
+## 0.9.9.16 (26 December 2026)
+
+PHP checks session, table, revision and turn under a file lock. Browsers poll for updates and receive only their own view. Ouvert exposes the declarer’s cards. Up to 80 tables, no database.

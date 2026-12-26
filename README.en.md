@@ -12,6 +12,12 @@ After the tenth trick, **Game results** shows all three players, the skat and th
 
 The project studies autonomous development under human supervision. Monte Carlo search and evolutionary optimisation are research goals.
 
+## Play online
+
+Choose **Play online** under game mode or [open locally](http://localhost/skat-ai/online.php). Enter your name, select **Human vs. Human vs. Bot** or **Human vs. Human vs. Human** and publish the offer. Others open the same page, enter their names and join under **Waiting players**. Names and offers are public. Use a separate browser or profile for each seat.
+
+Play starts when the table fills. All humans confirm the next round. Reloading in the same session preserves your seat. Leaving an active table closes it for everyone. Tables expire after 30 minutes without a game action. No account, chat or Elo rating in online mode.
+
 ## Declaring a game in human mode
 
 After winning the bidding, choose **Play hand** or **Pick up skat**. If you pick up the skat, discard two cards first. Select **Announce game**, choose a contract and confirm with **Declare**.
@@ -47,7 +53,7 @@ From **0.9.9.15**, use Apache with PHP 8.0.28 or later. MySQL is no longer used.
 
 **First installation** – Clone to `C:\xampp\htdocs\skat-ai` in GitHub Desktop. Start Apache. PHP needs write access to `data/`. Apache must apply `data/.htaccess`. Create a harmless `data/probe.txt` and [open it](http://localhost/skat-ai/data/probe.txt). Proceed only on HTTP 403. Then remove the file.
 
-**Update** – Choose **Fetch origin** and **Pull origin** on `main`. Check access as above. Open the [game](http://localhost/skat-ai/) and [19 test modules](http://localhost/skat-ai/tests/). See [storage and backups](storage/README.en.md).
+**Update** – Choose **Fetch origin** and **Pull origin** on `main`. Check access as above. Open the [game](http://localhost/skat-ai/) and [20 test modules](http://localhost/skat-ai/tests/). See [storage and backups](storage/README.en.md).
 
 ### IONOS with FileZilla
 
@@ -56,6 +62,8 @@ Update the password-protected test copy `/netreal/skat-ai-test/` first, then `/n
 **First installation** – In addition to the update list below, upload `assets/`, `engine/`, `game_view.php` and `language.php`. Omit `engine/comparison.php` and `engine/training.php` on the public site. Include `training/training.css` only on the test site.
 
 ### Update with FileZilla
+
+**0.9.9.15 → 0.9.9.16** – For test and public sites upload the entire `online/` folder, `online.php`, `index.php`, `human.php` and finally `config.php`. PHP creates `data/online/`. For a first installation or older versions also follow the steps below.
 
 Transfer the update from 0.9.9.14 to 0.9.9.15 while games are paused.
 

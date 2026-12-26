@@ -2,7 +2,7 @@
 
 [Deutsch](ROADMAP.md) · **English**
 
-## Status on 25 December 2026
+## Status on 26 December 2026
 
 - **0.9.9.3** adds announcements, exposed hands and Null bid checks. [Acceptance results](DEVELOPMENT_HISTORY.en.md#acceptance-checks-for-0993-on-19-december-2026)
 - **0.9.9.4** adds [bot training](../README.en.md#bot-training) with per-series Elo.
@@ -17,6 +17,7 @@
 - **0.9.9.13** improves discards in suit games and compares both discard strategies.
 - **0.9.9.14** shows game results and a downloadable JSON log for three bots.
 - **0.9.9.15** Removed MySQL integration. PHP stores sessions, games and bot ratings under `data/`.
+- **0.9.9.16** Public offers for two humans with a bot or three humans. Automatic start, scoring and rematches with a rotating dealer.
 
 ## Original plan and intermediate milestones
 

@@ -5,4 +5,5 @@
 1. [FileZilla-Liste](../README.md#update-mit-filezilla) beachten. Unter `skat-ai-test` sind HTTPS, Verzeichnisschutz, `REMOTE_USER` oder `REDIRECT_REMOTE_USER` und die leere Datei `data/enable-tests` erforderlich.
 2. Nach Anmeldung die Sperre mit `data/probe.txt` prüfen. Bei HTTP 200 den Betrieb stoppen und die Apache-Regeln korrigieren.
 3. Im [Systemtest](https://netreal.de/skat-ai-test/ionos/) den Lesetest und dann den isolierten Elo-Test starten. Training und beide Spielmodi prüfen. `data/enable-tests` entfernen, um Systemtest und Training zu sperren.
-4. Auf der [öffentlichen Seite](https://netreal.de/skat-ai/) Version 0.9.9.15 und beide Spielmodi prüfen. Testseiten und Freigabedateien dort weglassen.
+4. Auf der [öffentlichen Seite](https://netreal.de/skat-ai/) Version 0.9.9.16 und beide Spielmodi prüfen. Testseiten und Freigabedateien dort weglassen.
+5. Zwei und drei getrennte Browserprofile verwenden. Angebot, Beitritt, eigene Karten, Neuladen und nächste Runde prüfen.
