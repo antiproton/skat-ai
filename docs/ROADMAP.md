@@ -33,6 +33,7 @@
 - **0.9.9.29** Spielerplätze und Zuganzeige sind deutlicher markiert. Im Tischchat stehen Video, Sprache und Text nebeneinander, der Ton ist separat schaltbar.
 - **0.9.9.30** Der Tonschalter aktiviert am Online-Tisch die Ansage von Reizaktionen und ausgespielten Karten mit Spielernamen.
 - **0.9.9.31** Der Tonschalter zeigt die nächste Aktion an. Bei aktivem Ton steht dort „Ton aus“, sonst „Ton an“.
+- **0.9.9.32** „Spielmodus“ steht in beiden Spielansichten direkt über „Spielsteuerung“.
 
 ## Ursprüngliche Planung und Zwischenstände
 

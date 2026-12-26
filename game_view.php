@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    20.12.2026
  * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.21
+ * Version:             0.9.9.32
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -165,13 +165,6 @@ function skatSidebar(string $lang, bool $human): void
             <a href="training/?lang=<?= $lang ?>"><?= skatMenuIcon('training') ?><?= $en ? 'Bot training' : 'Bot-Training' ?></a>
         <?php endif; ?>
     </nav>
-    <fieldset class="play-mode">
-        <legend><?= skatMenuIcon('mode') ?><?= tr('Spielmodus') ?></legend>
-        <div class="mode-options">
-            <label><input type="radio" name="localMode" id="botMode" <?= !$human ? 'checked' : '' ?>>Bot vs. Bot</label>
-            <label><input type="radio" name="localMode" id="humanMode" <?= $human ? 'checked' : '' ?>><?= tr('Mensch vs. Bot') ?></label>
-        </div>
-    </fieldset>
     <h2 class="menu-section"><?= skatMenuIcon('online') ?><?= $en ? 'Play online' : 'Online spielen' ?></h2>
     <?php skatOnlineMenu($lang); ?>
     <h2 class="menu-section"><?= skatMenuIcon('settings') ?><?= $en ? 'Settings' : 'Einstellungen' ?></h2>
@@ -187,6 +180,13 @@ function skatSidebar(string $lang, bool $human): void
             <input type="range" id="gameSpeed" min="100" max="5400" step="100" value="900">
         <?php endif; ?>
     </div>
+    <fieldset class="play-mode">
+        <legend><?= skatMenuIcon('mode') ?><?= tr('Spielmodus') ?></legend>
+        <div class="mode-options">
+            <label><input type="radio" name="localMode" id="botMode" <?= !$human ? 'checked' : '' ?>>Bot vs. Bot</label>
+            <label><input type="radio" name="localMode" id="humanMode" <?= $human ? 'checked' : '' ?>><?= tr('Mensch vs. Bot') ?></label>
+        </div>
+    </fieldset>
     <h2 class="menu-section"><?= skatMenuIcon('controls') ?><?= $en ? 'Game controls' : 'Spielsteuerung' ?></h2>
     <?php
 }

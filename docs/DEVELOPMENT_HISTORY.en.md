@@ -412,3 +412,7 @@ Linux with PHP 8.4.28 and Chromium. All 21 test modules passed. Checked bidding 
 ## 0.9.9.31 (26 December 2026)
 
 Linux with PHP 8.4.28 and Chromium. All 21 test modules passed. Checked initial label and toggle state and both transitions in German and English. Firefox, XAMPP and IONOS are pending.
+
+## 0.9.9.32 (26 December 2026)
+
+Linux with PHP 8.4.28 and Chromium. All 21 test modules passed. Checked section order and mode switching at 320, 375, 1024 and 1440 pixels in German and English. Firefox, XAMPP and IONOS are pending.

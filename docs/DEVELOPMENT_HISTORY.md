@@ -412,3 +412,7 @@ Linux mit PHP 8.4.28 und Chromium. Alle 21 Testmodule bestanden. Mit simulierter
 ## 0.9.9.31 (26.12.2026)
 
 Linux mit PHP 8.4.28 und Chromium. Alle 21 Testmodule bestanden. Beschriftung und Schaltzustand vor und nach beiden Klicks auf Deutsch und Englisch geprüft. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.32 (26.12.2026)
+
+Linux mit PHP 8.4.28 und Chromium. Alle 21 Testmodule bestanden. Reihenfolge und Moduswechsel bei 320, 375, 1024 und 1440 Pixeln auf Deutsch und Englisch geprüft. Firefox, XAMPP und IONOS stehen aus.

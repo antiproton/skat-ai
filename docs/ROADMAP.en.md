@@ -33,6 +33,7 @@
 - **0.9.9.29** Player seats and turn indicators are highlighted. Table chat groups video, voice and text side by side with a separate sound control.
 - **0.9.9.30** Sound enables spoken bids and card plays with player names at online tables.
 - **0.9.9.31** The sound button shows the next action. It reads “Sound off” when sound is enabled and “Sound on” otherwise.
+- **0.9.9.32** Game mode now appears directly above Game controls in both views.
 
 ## Original plan and intermediate milestones
 

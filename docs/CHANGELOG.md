@@ -442,3 +442,7 @@ Der Tonschalter aktiviert am Online-Tisch die Ansage von Reizaktionen und ausges
 ## 0.9.9.31 (26.12.2026)
 
 Der Tonschalter zeigt die nächste Aktion an. Bei aktivem Ton steht dort „Ton aus“, sonst „Ton an“.
+
+## 0.9.9.32 (26.12.2026)
+
+„Spielmodus“ steht in beiden Spielansichten direkt über „Spielsteuerung“.

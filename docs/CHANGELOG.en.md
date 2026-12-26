@@ -442,3 +442,7 @@ Sound enables spoken bids and card plays with player names at online tables.
 ## 0.9.9.31 (26 December 2026)
 
 The sound button shows the next action. It reads “Sound off” when sound is enabled and “Sound on” otherwise.
+
+## 0.9.9.32 (26 December 2026)
+
+Game mode now appears directly above Game controls in both views.
