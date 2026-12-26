@@ -69,6 +69,8 @@ Update the password-protected test copy `/netreal/skat-ai-test/` first, then `/n
 
 ### Update with FileZilla
 
+**0.9.9.33 → 0.9.9.34** – For both sites upload `assets/css/sidebar.css`, `assets/js/human.js`, `index.php`, `human.php` and finally `config.php`. Preserve `data/`.
+
 **0.9.9.32 → 0.9.9.33** – For both sites upload `online/presence.php`, `online/offer.js`, `assets/css/sidebar.css`, `game_view.php` and finally `config.php`. Preserve `data/`.
 
 **0.9.9.31 → 0.9.9.32** – For both sites upload `assets/css/sidebar.css`, `game_view.php` and finally `config.php`. Preserve `data/`.

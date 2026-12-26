@@ -3,7 +3,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 26.12.2026
- * Version: 0.9.9.21
+ * Version: 0.9.9.34
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -684,46 +684,48 @@ if ($async) {
                 <form method="dialog"><button><?= tr('Ergebnis schließen') ?></button></form>
             </dialog>
             <?php endif; ?>
-            <h2 class="menu-section"><?= skatMenuIcon('scores') ?><?= tr('Spielübersicht') ?></h2>
-            <?php if ($playing): ?>
-            <p class="contract-summary"><?= humanText('Spielart','Contract') ?>: <strong><?= $contractLabel ?></strong></p>
-            <?php endif; ?>
-            <?php if ($playing): ?>
-            <p><?= humanText('Stiche','Tricks') ?>: <?= count($state['history']) ?>/10</p>
-            <table>
-                <thead><tr><th><?= tr('Spieler') ?></th><th><?= tr('Stiche') ?></th><th><?= tr('Augen') ?></th></tr></thead>
-                <tbody>
-                    <?php foreach ($state['points'] as $p => $points): ?>
-                        <tr <?= $p === $state['turn'] ? 'class="active-bot"' : '' ?>>
-                            <td><?= $playerNames[$p] ?></td><td><?= $wonTricks[$p] ?></td><td><?= $points ?></td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-            <?php endif; ?>
-            <p><?= tr('Reizwert') ?>: <?= $auction['bid'] ?></p>
-            <?php if ($auction['done']): ?>
-                <p role="status"><?= $auction['winner']===null ? humanText('Alle passen','All pass') : tr('Alleinspieler:').' '.$playerNames[$auction['winner']] ?></p>
-                <?php if (($contract['phase'] ?? null)==='announce'): ?>
-                <p><?= humanText('Bereit zur Spielansage.','Ready to announce contract.') ?> <?= $contract['hand'] ? 'Hand' : '' ?></p>
+            <details class="game-overview" open>
+                <summary><h2 class="menu-section"><?= skatMenuIcon('scores') ?><?= tr('Spielübersicht') ?></h2></summary>
+                <?php if ($playing): ?>
+                <p class="contract-summary"><?= humanText('Spielart','Contract') ?>: <strong><?= $contractLabel ?></strong></p>
                 <?php endif; ?>
-            <?php else: ?>
-                <p role="status"><?= $turn===0 ? humanText('Du bist am Zug','Your turn') : $playerNames[$turn] ?></p>
+                <?php if ($playing): ?>
+                <p><?= humanText('Stiche','Tricks') ?>: <?= count($state['history']) ?>/10</p>
+                <table>
+                    <thead><tr><th><?= tr('Spieler') ?></th><th><?= tr('Stiche') ?></th><th><?= tr('Augen') ?></th></tr></thead>
+                    <tbody>
+                        <?php foreach ($state['points'] as $p => $points): ?>
+                            <tr <?= $p === $state['turn'] ? 'class="active-bot"' : '' ?>>
+                                <td><?= $playerNames[$p] ?></td><td><?= $wonTricks[$p] ?></td><td><?= $points ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+                <?php endif; ?>
+                <p><?= tr('Reizwert') ?>: <?= $auction['bid'] ?></p>
+                <?php if ($auction['done']): ?>
+                    <p role="status"><?= $auction['winner']===null ? humanText('Alle passen','All pass') : tr('Alleinspieler:').' '.$playerNames[$auction['winner']] ?></p>
+                    <?php if (($contract['phase'] ?? null)==='announce'): ?>
+                    <p><?= humanText('Bereit zur Spielansage.','Ready to announce contract.') ?> <?= $contract['hand'] ? 'Hand' : '' ?></p>
+                    <?php endif; ?>
+                <?php else: ?>
+                    <p role="status"><?= $turn===0 ? humanText('Du bist am Zug','Your turn') : $playerNames[$turn] ?></p>
 
-            <?php endif; ?>
-            <details id="gameProtocol"><summary><?= humanText('Spielprotokoll','Game log') ?></summary>
-            <h3><?= humanText('Reizen','Bidding') ?></h3>
-            <?php foreach ($auction['log'] as $entry): ?>
-                <p><?= $playerNames[$entry['player']] ?>: <?= tr(['bid'=>'reizt','hold'=>'hält','pass'=>'passt'][$entry['action']]) ?> <?= $entry['value'] ?: '' ?></p>
-            <?php endforeach; ?>
-            <?php if ($playing): ?>
-            <h3><?= humanText('Spielzüge','Moves') ?></h3>
-            <?php foreach ($moves as $i=>$move): ?>
-                <p><?= $i+1 ?>. <?= $playerNames[$move['player']] ?>: <?= htmlspecialchars($move['id']) ?></p>
-            <?php endforeach; ?>
-            <?php endif; ?>
+                <?php endif; ?>
+                <details id="gameProtocol"><summary><?= humanText('Spielprotokoll','Game log') ?></summary>
+                <h3><?= humanText('Reizen','Bidding') ?></h3>
+                <?php foreach ($auction['log'] as $entry): ?>
+                    <p><?= $playerNames[$entry['player']] ?>: <?= tr(['bid'=>'reizt','hold'=>'hält','pass'=>'passt'][$entry['action']]) ?> <?= $entry['value'] ?: '' ?></p>
+                <?php endforeach; ?>
+                <?php if ($playing): ?>
+                <h3><?= humanText('Spielzüge','Moves') ?></h3>
+                <?php foreach ($moves as $i=>$move): ?>
+                    <p><?= $i+1 ?>. <?= $playerNames[$move['player']] ?>: <?= htmlspecialchars($move['id']) ?></p>
+                <?php endforeach; ?>
+                <?php endif; ?>
+                </details>
+                <p><a class="protocol-download" href="index.php?play=human&amp;download=protocol" download><?= tr('Spielprotokoll herunterladen (JSON)') ?></a></p>
             </details>
-            <p><a class="protocol-download" href="index.php?play=human&amp;download=protocol" download><?= tr('Spielprotokoll herunterladen (JSON)') ?></a></p>
         </aside>
     </div>
     <footer class="game-footer"><strong>Web Skat AI</strong><span>Version <?= htmlspecialchars($config['version']) ?> – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>

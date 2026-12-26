@@ -35,6 +35,7 @@
 - **0.9.9.31** Der Tonschalter zeigt die nächste Aktion an. Bei aktivem Ton steht dort „Ton aus“, sonst „Ton an“.
 - **0.9.9.32** „Spielmodus“ steht in beiden Spielansichten direkt über „Spielsteuerung“.
 - **0.9.9.33** „Wer ist online?“ zeigt aktive Sitzungen, öffentliche Spielernamen am Tisch und die Zahl der übrigen Gäste.
+- **0.9.9.34** Ein Klick auf „Spielübersicht“ klappt den Abschnitt in beiden Spielmodi ein oder aus. Die Auswahl bleibt bei Spielzügen erhalten.
 
 ## Ursprüngliche Planung und Zwischenstände
 

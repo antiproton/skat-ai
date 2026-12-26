@@ -450,3 +450,7 @@ Der Tonschalter zeigt die nächste Aktion an. Bei aktivem Ton steht dort „Ton 
 ## 0.9.9.33 (26.12.2026)
 
 „Wer ist online?“ zeigt aktive Sitzungen, öffentliche Spielernamen am Tisch und die Zahl der übrigen Gäste.
+
+## 0.9.9.34 (26.12.2026)
+
+Ein Klick auf „Spielübersicht“ klappt den Abschnitt in beiden Spielmodi ein oder aus. Die Auswahl bleibt bei Spielzügen erhalten.

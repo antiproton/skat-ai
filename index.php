@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.21
+ * Version:             0.9.9.34
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -185,33 +185,35 @@ $passed = $mode === 'auto' && $winner === null;
                             <button type="submit"><?= tr('Ergebnis schließen') ?></button>
                         </form>
                     </dialog>
-                    <h2 class="menu-section"><?= skatMenuIcon('scores') ?><?= tr('Spielübersicht') ?></h2>
-                    
-                    <p class="contract-summary"><?= tr('Spielart:') ?> <strong id="actualMode"><?= $contractLabel ?></strong></p>
-                    <?php if ($winner !== null): ?><p id="auctionWinner"><?= tr('Alleinspieler:') ?> Bot <?= $winner + 1 ?> · <?= tr('Reizwert') ?> <?= $result['auction']['bid'] ?></p><?php endif; ?>
-                    <?php if ($mode === 'auto'): ?><details id="auctionDetails"><summary><?= tr('Reizprotokoll') ?></summary><?php foreach ($result['auction']['log'] as $entry): ?><p>Bot <?= $entry['player'] + 1 ?>: <?= tr(['pass'=>'passt','bid'=>'reizt','hold'=>'hält'][$entry['action']]) ?> <?= $entry['value'] ?></p><?php endforeach; ?></details><?php endif; ?>
-                    <p id="activeBot"></p>
-                    <p id="status" aria-live="polite"></p>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th><?= tr('Spieler') ?></th><th><?= tr('Stiche') ?></th><th><?= tr('Augen') ?></th>
-                            </tr>
-                        </thead>
-                        <tbody id="scores">
-                        </tbody>
-                    </table>
-                    <p id="remaining"></p>
-                    <p role="status"><?= htmlspecialchars(skatSaveLabel($saveStatus, $lang), ENT_QUOTES, 'UTF-8') ?></p>
-                    <?php if ($saveStatus === 'failed'): ?>
-                    <form method="post" id="retrySaveForm">
-                        <input type="hidden" name="action" value="retry_save">
-                        <input type="hidden" name="csrf" value="<?= htmlspecialchars($storageCsrf) ?>">
-                        <input type="hidden" name="game" value="<?= htmlspecialchars($saved['id']) ?>">
-                        <button type="submit"><?= $lang === 'en' ? 'Retry save' : 'Speicherung erneut versuchen' ?></button>
-                    </form>
-                    <?php endif; ?>
-                    <p><a id="protocolLink" href="protokoll.php" target="_blank" rel="noopener"><?= tr('Spielprotokoll öffnen') ?></a></p>
+                    <details class="game-overview" open>
+                        <summary><h2 class="menu-section"><?= skatMenuIcon('scores') ?><?= tr('Spielübersicht') ?></h2></summary>
+
+                        <p class="contract-summary"><?= tr('Spielart:') ?> <strong id="actualMode"><?= $contractLabel ?></strong></p>
+                        <?php if ($winner !== null): ?><p id="auctionWinner"><?= tr('Alleinspieler:') ?> Bot <?= $winner + 1 ?> · <?= tr('Reizwert') ?> <?= $result['auction']['bid'] ?></p><?php endif; ?>
+                        <?php if ($mode === 'auto'): ?><details id="auctionDetails"><summary><?= tr('Reizprotokoll') ?></summary><?php foreach ($result['auction']['log'] as $entry): ?><p>Bot <?= $entry['player'] + 1 ?>: <?= tr(['pass'=>'passt','bid'=>'reizt','hold'=>'hält'][$entry['action']]) ?> <?= $entry['value'] ?></p><?php endforeach; ?></details><?php endif; ?>
+                        <p id="activeBot"></p>
+                        <p id="status" aria-live="polite"></p>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th><?= tr('Spieler') ?></th><th><?= tr('Stiche') ?></th><th><?= tr('Augen') ?></th>
+                                </tr>
+                            </thead>
+                            <tbody id="scores">
+                            </tbody>
+                        </table>
+                        <p id="remaining"></p>
+                        <p role="status"><?= htmlspecialchars(skatSaveLabel($saveStatus, $lang), ENT_QUOTES, 'UTF-8') ?></p>
+                        <?php if ($saveStatus === 'failed'): ?>
+                        <form method="post" id="retrySaveForm">
+                            <input type="hidden" name="action" value="retry_save">
+                            <input type="hidden" name="csrf" value="<?= htmlspecialchars($storageCsrf) ?>">
+                            <input type="hidden" name="game" value="<?= htmlspecialchars($saved['id']) ?>">
+                            <button type="submit"><?= $lang === 'en' ? 'Retry save' : 'Speicherung erneut versuchen' ?></button>
+                        </form>
+                        <?php endif; ?>
+                        <p><a id="protocolLink" href="protokoll.php" target="_blank" rel="noopener"><?= tr('Spielprotokoll öffnen') ?></a></p>
+                    </details>
                 </aside>
             </div>
             <footer class="game-footer">

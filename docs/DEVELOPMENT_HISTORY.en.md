@@ -420,3 +420,7 @@ Linux with PHP 8.4.28 and Chromium. All 21 test modules passed. Checked section 
 ## 0.9.9.33 (26 December 2026)
 
 Linux with PHP 8.4.28 and Chromium. All 21 test modules passed. Checked three sessions, duplicate tabs, guests, player names, bot exclusion, table closure, simulated expiry and CSRF. Firefox, XAMPP and IONOS are pending.
+
+## 0.9.9.34 (26 December 2026)
+
+Linux with PHP 8.4.28 and Chromium. All 21 test modules passed. First keyboard test failed during a round change. After preserving focus and waiting for the refreshed view, checked both game modes at 320 and 1440 pixels using mouse and keyboard. Firefox, XAMPP and IONOS are pending.

@@ -35,6 +35,7 @@
 - **0.9.9.31** The sound button shows the next action. It reads “Sound off” when sound is enabled and “Sound on” otherwise.
 - **0.9.9.32** Game mode now appears directly above Game controls in both views.
 - **0.9.9.33** “Who is online?” shows active sessions, public player names at tables and the number of other guests.
+- **0.9.9.34** Select “Game overview” to collapse or expand the section in either mode. It keeps its state during play.
 
 ## Original plan and intermediate milestones
 
