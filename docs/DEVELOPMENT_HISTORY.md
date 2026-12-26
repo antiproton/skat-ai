@@ -384,3 +384,7 @@ Linux mit PHP 8.4.28 und Chromium. Alle 20 Testmodule bestanden. Nach einem Zug 
 ## 0.9.9.24 (26.12.2026)
 
 Linux mit PHP 8.4.28 und Chromium. Alle 20 Testmodule bestanden. Zentrierung bei 320 und 1440 Pixeln in beiden Varianten geprüft. Nach Spielstart oder Rückkehr zur Lobby erscheinen Kopf- und Fußzeile wieder. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.25 (26.12.2026)
+
+Linux mit PHP 8.4.28 und Chromium. Alle 20 Testmodule bestanden. Beide Online-Varianten bei 320 und 1440 Pixeln geprüft, einschließlich Tischvorschau, Spielstart und Rücknahme. Firefox, XAMPP und IONOS stehen aus.

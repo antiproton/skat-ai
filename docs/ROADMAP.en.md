@@ -26,6 +26,7 @@
 - **0.9.9.22** The waiting window now has a maximum width of 420 pixels instead of 550 and uses tighter spacing.
 - **0.9.9.23** Waiting players shows the number of open tables and pulses gold when offers are available. With reduced motion the highlight stays steady.
 - **0.9.9.24** Only the centered waiting panel is visible while waiting for players.
+- **0.9.9.25** The waiting panel overlays a dimmed Web Skat AI table with face-down cards. This preview starts no game.
 
 ## Original plan and intermediate milestones
 

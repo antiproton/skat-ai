@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.24
+ * Version:             0.9.9.25
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -120,3 +120,18 @@ td, th { padding: 6px 3px; border-bottom: 1px solid #ffffff36; }
     header span { display: none; }
     .trick { min-height: 110px; }
 }
+
+/* Die Vorschau liegt unter dem Wartefenster und verschwindet beim Spielstart. */
+.waiting-background {
+    display: none;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    pointer-events: none;
+    opacity: .43;
+    filter: blur(1.5px);
+}
+body:has(main .waiting-room) > .waiting-background { display: block; }
+body:has(main .waiting-room) > :is(main, #network) { position: relative; }

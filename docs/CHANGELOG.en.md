@@ -414,3 +414,7 @@ Waiting players shows the number of open tables and pulses gold when offers are 
 ## 0.9.9.24 (26 December 2026)
 
 Only the centered waiting panel is visible while waiting for players.
+
+## 0.9.9.25 (26 December 2026)
+
+The waiting panel overlays a dimmed Web Skat AI table with face-down cards. This preview starts no game.

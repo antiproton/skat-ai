@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.20
+ * Version:             0.9.9.25
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -100,6 +100,56 @@ if (!$fragment): ?>
     <script defer src="online/table.js?v=<?= $config['version'] ?>"></script>
 </head>
 <body>
+<?php if ($table && !$table['round']): ?>
+    <?php
+    // Der Hintergrund verwendet das lokale Tischlayout ohne Spielstart oder Wertung.
+    require_once __DIR__ . '/training/access.php';
+    $human = ($_SESSION['skat_play'] ?? 'bot') === 'human';
+    $seatView = static function (int $seat) use ($human, $t): void {
+        $name = $human && !$seat ? $t('Mensch', 'Human') : 'Bot ' . ($seat + (int) !$human);
+        ?>
+        <section class="bot-seat" id="seat<?= $seat ?>">
+            <h2 class="<?= $human && !$seat ? '' : 'bot-avatar' ?>"><?= $name ?></h2>
+            <div class="hand">
+                <?php for ($i = 0; $i < 10; $i++) skatCard(null, $i, 10); ?>
+            </div>
+        </section>
+        <?php
+    };
+    ob_start();
+    ?>
+    <!doctype html>
+    <html lang="<?= $lang ?>">
+    <head>
+        <link rel="stylesheet" href="assets/css/style.css?v=<?= $config['version'] ?>">
+        <link rel="stylesheet" href="online/offer.css?v=<?= $config['version'] ?>">
+        <link rel="stylesheet" href="assets/css/sidebar.css?v=<?= $config['version'] ?>">
+    </head>
+    <body inert style="overflow:hidden">
+        <main>
+            <div class="game-layout">
+                <div class="table-column">
+                    <div class="table">
+                        <div class="opponents"><?php $seatView(1); $seatView(2); ?></div>
+                        <section class="skat"><div class="center-cards"><h2>Web Skat AI</h2></div></section>
+                        <?php $seatView(0); ?>
+                    </div>
+                </div>
+                <aside class="scoreboard">
+                    <?php skatSidebar($lang, $human); ?>
+                    <div class="game-controls">
+                        <button><?= tr('Neue Partie') ?></button>
+                        <button>Start</button>
+                    </div>
+                </aside>
+            </div>
+        </main>
+    </body>
+    </html>
+    <?php $background = ob_get_clean(); ?>
+    <iframe class="waiting-background" inert aria-hidden="true" tabindex="-1"
+            sandbox="allow-same-origin" title="Web Skat AI" srcdoc="<?= $escape($background) ?>"></iframe>
+<?php endif; ?>
 <header>
     <a href="index.php?lang=<?= $lang ?>">← Web Skat AI</a>
     <span>♣ &nbsp; ONLINE</span>

@@ -384,3 +384,7 @@ Linux with PHP 8.4.28 and Chromium. All 20 test modules passed. The highlight in
 ## 0.9.9.24 (26 December 2026)
 
 Linux with PHP 8.4.28 and Chromium. All 20 test modules passed. Checked centering at 320 and 1440 pixels in both modes. The header and footer return when play starts or the lobby reopens. Firefox, XAMPP and IONOS are pending.
+
+## 0.9.9.25 (26 December 2026)
+
+Linux with PHP 8.4.28 and Chromium. All 20 test modules passed. Checked both online modes at 320 and 1440 pixels, including the table preview, game start and withdrawal. Firefox, XAMPP and IONOS are pending.
