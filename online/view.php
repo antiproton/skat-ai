@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.19
+ * Version:             0.9.9.29
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -59,14 +59,15 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
 <div class="seats">
 <?php foreach ([($seat + 1) % 3, ($seat + 2) % 3, $seat] as $p): ?>
     <div class="<?= $p === $turn ? 'active' : '' ?>">
-        <strong><?= $names[$p] ?><?= $p === $seat ? $t(' (Du)', ' (you)') : '' ?><?= $p === $solo ? ' ★' : '' ?></strong>
-        <small><?= $positions[($p + 5 - $a['dealer']) % 3] ?></small>
+        <span class="seat-mark" aria-hidden="true"><?= $p >= $table['humans'] ? '♣' : $escape(preg_replace('/^(.).*$/us', '$1', $table['names'][$p])) ?></span>
+        <span class="seat-info"><strong><?= $names[$p] ?><?= $p === $seat ? $t(' (Du)', ' (you)') : '' ?><?= $p === $solo ? ' ★' : '' ?></strong>
+        <small><?= $positions[($p + 5 - $a['dealer']) % 3] ?></small></span>
     </div>
 <?php endforeach; ?>
 </div>
 <section class="felt">
     <?php if ($solo !== null): ?>
-        <strong><?= $names[$solo] ?> · <?= $a['bid'] ?> <?= $label ?></strong>
+        <div class="contract"><strong>★ <?= $names[$solo] ?></strong><span><?= $a['bid'] ?> <?= $label ?></span></div>
     <?php endif; ?>
     <?php if ($game):
         $last = $state['history'] ? $state['history'][count($state['history']) - 1] : null;
@@ -79,7 +80,7 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
             <?php endforeach; ?>
         </div>
         <?php if ($last): ?>
-            <small><?= $t('Letzter Stich', 'Last trick') ?> · <?= $names[$last['winner']] ?> +<?= $last['points'] ?>
+            <small class="previous-trick"><?= $t('Letzter Stich', 'Last trick') ?> · <?= $names[$last['winner']] ?> +<?= $last['points'] ?>
                 · <?= implode(' ', array_column(array_column($last['plays'], 'card'), 'id')) ?></small>
         <?php endif; ?>
     <?php else: ?>
@@ -91,7 +92,7 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
             <?php endforeach; ?>
         </div>
     <?php endif; ?>
-    <h2 role="status"><?= $mine ? $t('Du bist am Zug', 'Your turn') : $names[$turn] . $t(' ist am Zug', ' to play') ?></h2>
+    <h2 class="turn<?= $mine ? ' mine' : '' ?>" role="status"><?= $mine ? $t('Du bist am Zug', 'Your turn') : $names[$turn] . $t(' ist am Zug', ' to play') ?></h2>
     <?php if ($mine && $phase === 'auction'): ?>
         <?php foreach (HumanAuction::actions($a) as $action): ?>
             <button name="action" value="<?= $action ?>"><?= $verbs[$action] ?> <?= $action === 'pass' ? '' : HumanAuction::value($a) ?></button>

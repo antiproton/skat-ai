@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.26
+ * Version:             0.9.9.29
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -19,32 +19,37 @@
     const icon = path => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
     // Nur feste Beschriftungen. Namen und Nachrichten werden als Text eingefügt.
     box.innerHTML = `
-        <div class="chat-tools">
+        <div class="chat-heading">
+            <strong>${t('Tischchat','Table chat')}</strong>
             <button id="tones" aria-pressed="false">${icon('M3 9h4l5-4v14l-5-4H3z M16 8q4 4 0 8 M19 5q7 7 0 14')}<span></span></button>
-            <button id="video">${icon('M2 5h13v14H2z M15 10l7-4v12l-7-4')}${video}</button>
-            <button id="voice">${icon('M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0z M5 11a7 7 0 0 0 14 0 M12 18v4 M9 22h6')}${voice}</button>
-            <button id="text" aria-expanded="false" aria-controls="writing">${icon('M3 4h18v13H9l-6 4z M7 9h10 M7 13h7')}${text}</button>
         </div>
-        <div id="chatError" role="status"></div>
-        <div id="calling" hidden>
-            <strong id="callNote" role="status"></strong>
-            <small>${t('Direktverbindung mit Google STUN · Mitspieler können deine IP-Adresse sehen.', 'Direct connection with Google STUN · Other players may see your IP address.')}</small>
-            <div id="screens"></div>
-            <div class="chat-tools">
-                <button id="accept">${t('Annehmen', 'Accept')}</button>
-                <button id="mute"></button>
-                <button id="playMedia" hidden>${t('Ton wiedergeben', 'Play audio')}</button>
-                <button id="stop"></button>
+        <div class="chat-panel">
+            <div class="chat-tools chat-modes">
+                <button id="video">${icon('M2 5h13v14H2z M15 10l7-4v12l-7-4')}${video}</button>
+                <button id="voice">${icon('M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0z M5 11a7 7 0 0 0 14 0 M12 18v4 M9 22h6')}${voice}</button>
+                <button id="text" aria-expanded="false" aria-controls="writing">${icon('M3 4h18v13H9l-6 4z M7 9h10 M7 13h7')}${text}</button>
             </div>
-        </div>
-        <div id="writing" hidden>
-            <div class="line"><strong>${text}</strong>
-                <label><input id="readChat" type="checkbox"> ${t('Vorlesen', 'Read aloud')}</label>
-                <button id="closeChat" aria-label="${t('Schließen','Close')}">×</button></div>
-            <div id="messages" role="log"></div>
-            <form id="sendChat"><input aria-label="${text}" autocomplete="off" maxlength="500" required
-                placeholder="${t('Nachricht an den Tisch …','Message the table …')}">
-                <button>${t('Senden','Send')}</button></form>
+            <div id="chatError" role="status"></div>
+            <div id="calling" hidden>
+                <strong id="callNote" role="status"></strong>
+                <small>${t('Direktverbindung mit Google STUN · Mitspieler können deine IP-Adresse sehen.', 'Direct connection with Google STUN · Other players may see your IP address.')}</small>
+                <div id="screens"></div>
+                <div class="chat-tools">
+                    <button id="accept">${t('Annehmen', 'Accept')}</button>
+                    <button id="mute"></button>
+                    <button id="playMedia" hidden>${t('Ton wiedergeben', 'Play audio')}</button>
+                    <button id="stop"></button>
+                </div>
+            </div>
+            <div id="writing" hidden>
+                <div class="line"><strong>${text}</strong>
+                    <label><input id="readChat" type="checkbox"> ${t('Vorlesen', 'Read aloud')}</label>
+                    <button id="closeChat" aria-label="${t('Schließen','Close')}">×</button></div>
+                <div id="messages" role="log"></div>
+                <form id="sendChat"><input aria-label="${text}" autocomplete="off" maxlength="500" required
+                    placeholder="${t('Nachricht an den Tisch …','Message the table …')}">
+                    <button>${t('Senden','Send')}</button></form>
+            </div>
         </div>`;
     const el = id => box.querySelector('#' + id);
     let room, audio, enabled = false;
@@ -85,6 +90,7 @@
         el('screens').replaceChildren();
         el('playMedia').hidden = true;
         el('calling').hidden = true;
+        for (const id of ['video','voice']) el(id).removeAttribute('aria-pressed');
         el('voice').disabled = el('video').disabled = false;
     }
 
@@ -199,7 +205,20 @@
         player.muted = r.seat === seat;
         player.hidden = r.call.mode === 'voice';
         player.srcObject = stream;
-        tile.append(player, r.names[seat]);
+        const caption = document.createElement('span');
+        caption.textContent = r.names[seat] + (player.muted ? t(' (Du)', ' (you)') : '');
+        if (!player.hidden) {
+            const frame = document.createElement('div');
+            frame.className = 'camera';
+            frame.dataset.initial = Array.from(r.names[seat])[0];
+            player.addEventListener('playing', () => frame.classList.add('receiving'));
+            player.addEventListener('waiting', () => frame.classList.remove('receiving'));
+            frame.append(player);
+            tile.append(frame);
+        } else {
+            tile.append(player);
+        }
+        tile.append(caption);
         el('screens').append(tile);
         player.play().catch(() => { if (player.isConnected) el('playMedia').hidden = false; });
     }
@@ -285,6 +304,7 @@
         el('stop').hidden = otherTab;
         el('stop').textContent = incoming ? t('Ablehnen','Decline') : t('Beenden','End call');
         if (changed) {
+            el(call.mode).setAttribute('aria-pressed', 'true');
             el('mute').hidden = true;
             el('mute').textContent = t('Stummschalten','Mute');
             if (incoming) tone(true);

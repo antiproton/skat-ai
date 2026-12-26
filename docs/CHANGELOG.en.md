@@ -430,3 +430,7 @@ After 2 minutes without a game action, a countdown appears. The table closes for
 ## 0.9.9.28 (26 December 2026)
 
 At widths of 900 pixels or more, chats appear to the right of the online table. On narrower screens they appear below it.
+
+## 0.9.9.29 (26 December 2026)
+
+Player seats and turn indicators are highlighted. Table chat groups video, voice and text side by side with a separate sound control.

@@ -2,13 +2,15 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.28
+ * Version:             0.9.9.29
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
 #communication {
     width: min(94%, 980px);
     margin: 14px auto;
+}
+.chat-panel {
     border-radius: 16px;
     background: #123d30;
     padding: 12px;
@@ -36,8 +38,9 @@
     flex: 1 1 135px;
     padding: 9px 5px;
 }
-.chat-tools svg {
+.chat-tools svg, #tones svg {
     width: 20px;
+    height: 20px;
     fill: none;
     stroke: #ffd681;
     stroke-width: 1.8;
@@ -69,7 +72,7 @@
 }
 @media (max-width: 640px) {
     .chat-tools button { flex-basis: 42%; font-size: 14px; }
-    #communication { padding: 8px; }
+    .chat-panel { padding: 8px; }
     #screens { flex-wrap: wrap; }
     #screens > div { flex-basis: 45%; }
     #screens video { max-height: 140px; }
@@ -103,16 +106,12 @@
         margin: 0;
         width: 100%;
         min-width: 0;
-        padding: 10px;
         max-height: calc(100dvh - 20px);
         overflow-y: auto;
         scrollbar-width: thin;
     }
     body:has(main .felt) .felt { padding: clamp(14px, 2vw, 28px); }
-    #communication > .chat-tools {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+    .chat-panel { padding: 10px; }
     .chat-tools, #screens, #sendChat { gap: 7px; }
     #communication .chat-tools button {
         font-size: 14px;
@@ -126,14 +125,68 @@
     #calling:not([hidden]) + #writing #messages { max-height: 120px; }
     #screens { flex-wrap: wrap; }
     #screens > div { flex-basis: 44%; font-size: 14px; }
-    #screens video { aspect-ratio: 4 / 3; object-fit: contain; max-height: 155px; }
+
     #screens:has(> div:nth-child(3)) > div:first-child {
         order: 1;
         flex-basis: 100%;
     }
-    #screens:has(> div:nth-child(3)) > div:first-child video {
+    #screens:has(> div:nth-child(3)) > div:first-child .camera {
         width: 40%;
         margin: auto;
-        max-height: 86px;
     }
 }
+
+/* Ton bleibt unabhängig von der Wahl des Chats erreichbar. */
+.chat-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    margin-bottom: 14px;
+}
+.chat-heading strong { font-size: 1.12rem; }
+#communication #tones {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border-radius: 22px;
+    min-height: 38px;
+    padding: 7px 14px;
+    font-size: 14px;
+}
+#communication .chat-modes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+}
+#communication .chat-modes button {
+    flex-direction: column;
+    padding: 10px 2px;
+    font-size: clamp(12px, 1.05vw, 14px);
+    gap: 5px;
+}
+#communication .chat-modes button[aria-pressed=true] { opacity: 1; }
+#communication button:focus-visible { outline: 3px solid #e8ad41; outline-offset: 2px; }
+#calling small { font-size: 12px; line-height: 1.4; margin: 6px 0 12px; }
+#screens > div > span { display: block; font-size: 13px; font-weight: 600; margin-top: 5px; }
+.camera {
+    display: grid;
+    position: relative;
+    place-items: center;
+    background: radial-gradient(ellipse at top, #285e4a, #103b2e);
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 1px #ffffff20;
+    overflow: hidden;
+}
+#screens .camera video { width: 100%; aspect-ratio: 4/3; object-fit: contain; }
+.camera:not(.receiving) video { opacity: 0; }
+.camera:not(.receiving)::after {
+    content: attr(data-initial);
+    position: absolute;
+    font: 600 25px Georgia, serif;
+    color: #ffe4a0;
+    text-transform: uppercase;
+}
+#messages div { border-bottom: 1px solid #ffffff15; font-size: 14px; padding: 8px 0; }
+#writing .line { font-size: 14px; }
+#communication #closeChat { min-height: 34px; padding: 4px 11px; font-size: 18px; }

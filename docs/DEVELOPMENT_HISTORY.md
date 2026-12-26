@@ -400,3 +400,7 @@ Linux mit PHP 8.4.28 und Chromium. Alle 21 Testmodule bestanden. Grenzwerte bei 
 ## 0.9.9.28 (26.12.2026)
 
 Linux mit PHP 8.4.28 und Chromium. Alle 21 Testmodule bestanden. Chat und Spieltisch für beide Besetzungen bei acht Breiten von 320 bis 1440 Pixeln geprüft, einschließlich 899 und 900 Pixeln. Videoflächen simuliert. Echte Medienübertragung, Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.29 (26.12.2026)
+
+Linux mit PHP 8.4.28 und Chromium. Alle 21 Testmodule bestanden. Neue Chatleiste und Spielerplätze für beide Besetzungen bei acht Breiten von 320 bis 1440 Pixeln geprüft, einschließlich 899 und 900 Pixeln. Ersten Stich mit drei Browserprofilen gespielt. Videoflächen simuliert. Echte Medienübertragung, Firefox, XAMPP und IONOS stehen aus.
