@@ -424,3 +424,7 @@ Linux mit PHP 8.4.28 und Chromium. Alle 21 Testmodule bestanden. Drei Sitzungen,
 ## 0.9.9.34 (26.12.2026)
 
 Linux mit PHP 8.4.28 und Chromium. Alle 21 Testmodule bestanden. Erster Tastaturtest beim Rundenwechsel fehlgeschlagen. Nach Fokuskorrektur und Warten auf die aktualisierte Ansicht beide Spielmodi bei 320 und 1440 Pixeln mit Maus und Tastatur geprüft. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.35 (26.12.2026)
+
+Linux mit PHP 8.4.28 und Chromium. Alle 21 Testmodule bestanden. Erstaufruf, Öffnen, Aktualisierung im Spiel und Neuladen in beiden Modi bei 320 und 1440 Pixeln geprüft. Firefox, XAMPP und IONOS stehen aus.

@@ -3,7 +3,7 @@
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
  * Letzte Bearbeitung: 26.12.2026
- * Version: 0.9.9.34
+ * Version: 0.9.9.35
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -684,7 +684,7 @@ if ($async) {
                 <form method="dialog"><button><?= tr('Ergebnis schließen') ?></button></form>
             </dialog>
             <?php endif; ?>
-            <details class="game-overview" open>
+            <details class="game-overview">
                 <summary><h2 class="menu-section"><?= skatMenuIcon('scores') ?><?= tr('Spielübersicht') ?></h2></summary>
                 <?php if ($playing): ?>
                 <p class="contract-summary"><?= humanText('Spielart','Contract') ?>: <strong><?= $contractLabel ?></strong></p>

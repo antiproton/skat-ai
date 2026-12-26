@@ -424,3 +424,7 @@ Linux with PHP 8.4.28 and Chromium. All 21 test modules passed. Checked three se
 ## 0.9.9.34 (26 December 2026)
 
 Linux with PHP 8.4.28 and Chromium. All 21 test modules passed. First keyboard test failed during a round change. After preserving focus and waiting for the refreshed view, checked both game modes at 320 and 1440 pixels using mouse and keyboard. Firefox, XAMPP and IONOS are pending.
+
+## 0.9.9.35 (26 December 2026)
+
+Linux with PHP 8.4.28 and Chromium. All 21 test modules passed. Checked first load, expanding, in-game updates and refresh in both modes at 320 and 1440 pixels. Firefox, XAMPP and IONOS are pending.

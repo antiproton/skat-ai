@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.34
+ * Version:             0.9.9.35
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -185,7 +185,7 @@ $passed = $mode === 'auto' && $winner === null;
                             <button type="submit"><?= tr('Ergebnis schließen') ?></button>
                         </form>
                     </dialog>
-                    <details class="game-overview" open>
+                    <details class="game-overview">
                         <summary><h2 class="menu-section"><?= skatMenuIcon('scores') ?><?= tr('Spielübersicht') ?></h2></summary>
 
                         <p class="contract-summary"><?= tr('Spielart:') ?> <strong id="actualMode"><?= $contractLabel ?></strong></p>

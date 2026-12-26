@@ -36,6 +36,7 @@
 - **0.9.9.32** „Spielmodus“ steht in beiden Spielansichten direkt über „Spielsteuerung“.
 - **0.9.9.33** „Wer ist online?“ zeigt aktive Sitzungen, öffentliche Spielernamen am Tisch und die Zahl der übrigen Gäste.
 - **0.9.9.34** Ein Klick auf „Spielübersicht“ klappt den Abschnitt in beiden Spielmodi ein oder aus. Die Auswahl bleibt bei Spielzügen erhalten.
+- **0.9.9.35** Die Spielübersicht ist beim ersten Aufruf und nach dem Neuladen in beiden Spielmodi eingeklappt.
 
 ## Ursprüngliche Planung und Zwischenstände
 
