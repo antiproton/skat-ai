@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.30
+ * Version:             0.9.9.31
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -132,7 +132,7 @@
         el('tones').title = canSpeak ? t('Reizen, Karten und Hinweistöne', 'Bids, cards and alerts')
             : t('Nur Hinweistöne · Sprachausgabe nicht verfügbar', 'Alerts only · Speech unavailable');
         el('tones').setAttribute('aria-pressed', enabled);
-        el('tones').querySelector('span').textContent = sound + (enabled ? t(' an',' on') : t(' aus',' off'));
+        el('tones').querySelector('span').textContent = sound + (enabled ? t(' aus',' off') : t(' an',' on'));
     }
     soundLabel();
     el('tones').onclick = () => {

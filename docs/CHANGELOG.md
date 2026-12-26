@@ -438,3 +438,7 @@ Spielerplätze und Zuganzeige sind deutlicher markiert. Im Tischchat stehen Vide
 ## 0.9.9.30 (26.12.2026)
 
 Der Tonschalter aktiviert am Online-Tisch die Ansage von Reizaktionen und ausgespielten Karten mit Spielernamen.
+
+## 0.9.9.31 (26.12.2026)
+
+Der Tonschalter zeigt die nächste Aktion an. Bei aktivem Ton steht dort „Ton aus“, sonst „Ton an“.

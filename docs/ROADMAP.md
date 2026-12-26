@@ -32,6 +32,7 @@
 - **0.9.9.28** Ab 900 Pixeln Breite stehen die Chats rechts neben dem Online-Spieltisch. Auf schmaleren Bildschirmen stehen sie darunter.
 - **0.9.9.29** Spielerplätze und Zuganzeige sind deutlicher markiert. Im Tischchat stehen Video, Sprache und Text nebeneinander, der Ton ist separat schaltbar.
 - **0.9.9.30** Der Tonschalter aktiviert am Online-Tisch die Ansage von Reizaktionen und ausgespielten Karten mit Spielernamen.
+- **0.9.9.31** Der Tonschalter zeigt die nächste Aktion an. Bei aktivem Ton steht dort „Ton aus“, sonst „Ton an“.
 
 ## Ursprüngliche Planung und Zwischenstände
 

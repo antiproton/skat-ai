@@ -438,3 +438,7 @@ Player seats and turn indicators are highlighted. Table chat groups video, voice
 ## 0.9.9.30 (26 December 2026)
 
 Sound enables spoken bids and card plays with player names at online tables.
+
+## 0.9.9.31 (26 December 2026)
+
+The sound button shows the next action. It reads “Sound off” when sound is enabled and “Sound on” otherwise.

@@ -408,3 +408,7 @@ Linux with PHP 8.4.28 and Chromium. All 21 test modules passed. Checked the revi
 ## 0.9.9.30 (26 December 2026)
 
 Linux with PHP 8.4.28 and Chromium. All 21 test modules passed. Checked bidding and the first trick in three browser profiles with simulated German and English speech. Two simulated bot moves, sound toggles and reloads produced no repeats. The test browser had no voices. Listening tests, Firefox, XAMPP and IONOS remain pending.
+
+## 0.9.9.31 (26 December 2026)
+
+Linux with PHP 8.4.28 and Chromium. All 21 test modules passed. Checked initial label and toggle state and both transitions in German and English. Firefox, XAMPP and IONOS are pending.

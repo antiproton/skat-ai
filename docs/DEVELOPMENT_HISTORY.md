@@ -408,3 +408,7 @@ Linux mit PHP 8.4.28 und Chromium. Alle 21 Testmodule bestanden. Neue Chatleiste
 ## 0.9.9.30 (26.12.2026)
 
 Linux mit PHP 8.4.28 und Chromium. Alle 21 Testmodule bestanden. Mit simulierter Sprachausgabe Reizen und ersten Stich in drei Browserprofilen auf Deutsch und Englisch geprüft. Zwei simulierte Botzüge, Tonwechsel und Neuladen ohne Wiederholung. Keine Stimme im Testbrowser. Hörprobe, Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.31 (26.12.2026)
+
+Linux mit PHP 8.4.28 und Chromium. Alle 21 Testmodule bestanden. Beschriftung und Schaltzustand vor und nach beiden Klicks auf Deutsch und Englisch geprüft. Firefox, XAMPP und IONOS stehen aus.

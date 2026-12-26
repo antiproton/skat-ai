@@ -32,6 +32,7 @@
 - **0.9.9.28** At widths of 900 pixels or more, chats appear to the right of the online table. On narrower screens they appear below it.
 - **0.9.9.29** Player seats and turn indicators are highlighted. Table chat groups video, voice and text side by side with a separate sound control.
 - **0.9.9.30** Sound enables spoken bids and card plays with player names at online tables.
+- **0.9.9.31** The sound button shows the next action. It reads “Sound off” when sound is enabled and “Sound on” otherwise.
 
 ## Original plan and intermediate milestones
 
