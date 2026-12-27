@@ -103,3 +103,4 @@ The local target was MariaDB 11.8.10 at `127.0.0.1:3307` with PHP 8.3.37. The SQ
 - **0.9.9.61** Online, the menu starts at “Choose game”. A declaration requires selection and confirmation.
 - **0.9.9.62** Clicking the arrow now opens the online contract menu.
 - **0.9.9.63** The online table slider saves game announcement and alert volume in the browser. Move it fully left to mute game sounds.
+- **0.9.9.64** During online play, “Scores” shows the game number and all three totals without pausing the game.

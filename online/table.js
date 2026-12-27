@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.61
+ * Version:             0.9.9.64
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -11,6 +11,23 @@
 const tablePoll = JSON.parse(document.body.dataset.settings).poll;
 const main = document.querySelector('main');
 const offline = document.querySelector('#network');
+// Der Dialog bleibt bei Spielzügen außerhalb des erneuerten Tischformulars geöffnet.
+const scoreDialog = document.getElementById('scoreDialog');
+function refreshScores() {
+    const scores = main.querySelector('#currentScores');
+    if (!scores) {
+        scoreDialog.close();
+        return;
+    }
+    document.getElementById('scoreContent').replaceChildren(scores.content.cloneNode(true));
+}
+main.addEventListener('click', event => {
+    if (!event.target.closest('#showScores')) return;
+    refreshScores();
+    scoreDialog.showModal();
+});
+scoreDialog.addEventListener('close', () => main.querySelector('#showScores')?.focus());
+
 let timer;
 let request;
 
@@ -85,6 +102,7 @@ async function sync(body = null) {
             if (request !== current) return;
             const details = form.querySelector('details')?.open;
             main.innerHTML = html;
+            if (scoreDialog.open) refreshScores();
             setupContractSelect();
             scheduleTrickClear();
             if (details && main.querySelector('details')) main.querySelector('details').open = true;

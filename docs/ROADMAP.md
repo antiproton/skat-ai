@@ -103,3 +103,4 @@ Lokale Zielumgebung MariaDB 11.8.10, 127.0.0.1:3307, PHP 8.3.37. SQL-Schema für
 - **0.9.9.61** Online steht zunächst „Spielwahl“ im Feld. Erst nach Auswahl und Bestätigung wird das Spiel angesagt.
 - **0.9.9.62** Auch ein Klick auf den Pfeil öffnet die Spielwahl am Online-Tisch.
 - **0.9.9.63** Der Regler am Online-Tisch speichert die Lautstärke für Spielansagen und Hinweistöne im Browser. Ganz links ist der Spielton aus.
+- **0.9.9.64** „Spielstand“ zeigt während der Online-Partie die Spielnummer und die Gesamtpunkte aller drei Spieler. Die Partie läuft weiter.

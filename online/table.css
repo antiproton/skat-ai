@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.62
+ * Version:             0.9.9.64
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -371,6 +371,11 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
 .contract-select:has(span) select { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .contract-select:focus-within { outline: 2px solid #ffdc84; outline-offset: 3px; border-radius: 14px; }
 
+#showScores { margin-left: auto; }
+dialog#scoreDialog.skat-window { width: min(390px, 94vw); }
+#scoreContent small { color: #ffda87; margin: 4px 0 14px; }
+#scoreContent .standings td { padding-block: 9px; }
+#scoreDialog.skat-window .offer-publish { margin: 18px 0 3px; }
 .resign-series {
     border: 1px solid #a34a3d;
     font-size: .92rem;
@@ -399,6 +404,7 @@ section.summary:has(#resultTitle) {
 .summary.skat-window button[name=action] { margin: 0; padding: 9px; font-size: 14px; }
 main form:has(.felt) > .line { flex-wrap: wrap; }
 @media (max-width: 640px) {
+    main .line:has(#showScores) strong { flex: 1 1 150px; }
     main .line .resign-series { width: 100%; }
 }
 

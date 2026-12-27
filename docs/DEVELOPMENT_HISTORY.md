@@ -544,3 +544,7 @@ Der gemeldete Pfeilklick traf in Chromium die Beschriftung. Nach der Korrektur �
 ## 0.9.9.63 (27.12.2026)
 
 Linux, PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit drei Spielern, Maus, Tastatur und Neuladen geprüft. Die simulierte Sprachausgabe erhielt 50 % für Reizen und Karten. Hörtest, Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.64 (27.12.2026)
+
+Linux, PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit beiden Online-Varianten geprüft. Am Tisch mit drei Menschen stimmten die Punkte in Spiel 2 mit der Abrechnung aus Spiel 1 überein. Firefox, XAMPP und IONOS stehen aus.

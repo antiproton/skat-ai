@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.52
+ * Version:             0.9.9.64
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -263,6 +263,11 @@ if (!$fragment): ?>
             <?php };
             if ($r['phase'] !== 'end' || $resultMs > 0): ?>
                 <div class="line"><strong><?= $mode($table['humans']) ?><?= $progress ? ' · ' . $progress : '' ?></strong>
+                    <?php if ($series): ?>
+                        <button type="button" id="showScores" aria-haspopup="dialog" aria-controls="scoreDialog">
+                            <?= $t('Spielstand', 'Scores') ?>
+                        </button>
+                    <?php endif; ?>
                     <?php $leaveButton($series && (!$resultMs || $series['number'] < $series['limit'])); ?>
                 </div>
             <?php endif; ?>
@@ -272,6 +277,13 @@ if (!$fragment): ?>
 </form>
 <?php if (!$fragment): ?>
 </main>
+<dialog id="scoreDialog" class="skat-window" aria-labelledby="scoreTitle">
+    <h2 id="scoreTitle"><?= $t('Spielstand', 'Scores') ?></h2>
+    <div id="scoreContent"></div>
+    <form method="dialog">
+        <button class="offer-publish" autofocus><?= $t('Schließen', 'Close') ?></button>
+    </form>
+</dialog>
 <aside id="communication" hidden aria-label="<?= $t('Kommunikation', 'Communication') ?>"></aside>
 <footer><?= implode(' · ', array_filter([
     $config['show_title'] ? skatBrand() : '',

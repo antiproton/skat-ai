@@ -570,3 +570,7 @@ Auch ein Klick auf den Pfeil öffnet die Spielwahl am Online-Tisch.
 ## 0.9.9.63 (27.12.2026)
 
 Der Regler am Online-Tisch speichert die Lautstärke für Spielansagen und Hinweistöne im Browser. Ganz links ist der Spielton aus.
+
+## 0.9.9.64 (27.12.2026)
+
+„Spielstand“ zeigt während der Online-Partie die Spielnummer und die Gesamtpunkte aller drei Spieler. Die Partie läuft weiter.

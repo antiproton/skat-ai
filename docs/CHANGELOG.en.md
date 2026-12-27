@@ -570,3 +570,7 @@ Clicking the arrow now opens the online contract menu.
 ## 0.9.9.63 (27.12.2026)
 
 The online table slider saves game announcement and alert volume in the browser. Move it fully left to mute game sounds.
+
+## 0.9.9.64 (27.12.2026)
+
+During online play, “Scores” shows the game number and all three totals without pausing the game.

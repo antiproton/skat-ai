@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.61
+ * Version:             0.9.9.64
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -23,6 +23,17 @@ $state = $game ? $game->state() : null;
 $label = $game ? skatContractLabel($c, $lang) : '';
 $positions = $lang === 'en' ? ['Forehand', 'Middlehand', 'Rearhand'] : ['Vorhand', 'Mittelhand', 'Hinterhand'];
 $verbs = ['bid' => $t('Reizen', 'Bid'), 'hold' => $t('Halten', 'Hold'), 'pass' => $t('Passen', 'Pass')];
+// Für den abrufbaren Spielstand und das Ergebnis dieselben Gesamtpunkte verwenden.
+$showStandings = static function (array $series) use ($names, $t): void { ?>
+    <table class="standings">
+        <thead><tr><th><?= $t('Spieler', 'Player') ?></th><th><?= $t('Gesamtpunkte', 'Total points') ?></th></tr></thead>
+        <tbody>
+            <?php foreach ($series['scores'] as $i => $score): ?>
+                <tr><td><?= $names[$i] ?></td><td><?= $score ?></td></tr>
+            <?php endforeach; ?>
+        </tbody>
+    </table>
+<?php };
 if ($phase === 'end' && !$resultMs):
     $seriesQuit = isset($r['seriesResignedBy']);
     $result = !$seriesQuit && !isset($r['gameResignedBy']) && $game ? OnlineRound::settlement($r, $state) : null;
@@ -54,14 +65,7 @@ if ($phase === 'end' && !$resultMs):
             <?php endif; ?>
         </div>
         <?php if ($series): ?>
-            <table class="standings">
-                <thead><tr><th><?= $t('Spieler', 'Player') ?></th><th><?= $t('Gesamtpunkte', 'Total points') ?></th></tr></thead>
-                <tbody>
-                    <?php foreach ($series['scores'] as $i => $score): ?>
-                        <tr><td><?= $names[$i] ?></td><td><?= $score ?></td></tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
+            <?php $showStandings($series); ?>
         <?php endif; ?>
         <?php if (!$finished && isset($r['nextAt'])):
             $nextMs = max(0, (int) ceil(($r['nextAt'] - microtime(true)) * 1000)); ?>
@@ -92,6 +96,12 @@ $key = static fn($card) => [($c['mode'] ?? '') !== 'null' && $card['rank'] === '
     : ($card['suit'] === ($c['mode'] ?? '') ? 1 : 2), array_search($card['suit'], SkatCards::SUITS), $rank[$card['rank']]];
 usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
 ?>
+<?php if (!empty($series)): ?>
+    <template id="currentScores">
+        <small><?= $progress ?></small>
+        <?php $showStandings($series); ?>
+    </template>
+<?php endif; ?>
 <section class="felt<?= $game ? ' playing' : ' bidding-hand' ?>">
     <?php // Vom eigenen Platz unten aus folgen die anderen Plätze im Uhrzeigersinn. ?>
     <div class="seats">

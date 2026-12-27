@@ -544,3 +544,7 @@ Reproduced the reported arrow click hitting the label in Chromium. After the fix
 ## 0.9.9.63 (27.12.2026)
 
 Linux, PHP 8.4.28. All 21 test modules passed. Chromium with three players covered mouse, keyboard and reload. Mock speech received 50% volume for bids and cards. Listening, Firefox, XAMPP and IONOS checks pending.
+
+## 0.9.9.64 (27.12.2026)
+
+Linux, PHP 8.4.28. All 21 test modules passed. Chromium covered both online modes. With three human seats, game 2 totals matched the game 1 result. Firefox, XAMPP and IONOS pending.
