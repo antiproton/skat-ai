@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.56
+ * Version:             0.9.9.57
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -47,6 +47,8 @@ function scheduleSync() {
     function tick() {
         const left = deadline - performance.now();
         if (left <= 0) {
+            // Die drei Karten sofort abräumen, auch wenn die Serverantwort noch aussteht.
+            main.querySelector('.trick:has(> div:nth-child(3))')?.replaceChildren();
             sync();
             return;
         }

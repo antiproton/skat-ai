@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.56
+ * Version:             0.9.9.57
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -74,7 +74,7 @@ if ($phase === 'end' && !$resultMs):
     </section>
     <?php return;
 endif;
-// Der letzte Stich bleibt sichtbar, bis die erste neue Karte liegt.
+// Nur während der Stichpause oder vor dem Ergebnis den abgeschlossenen Stich zeigen.
 $pause = isset($r['trickUntil']);
 $leading = !$pause && $phase === 'play' && !$state['trick'];
 $turnText = ($resultMs || $pause) ? '' : ($leading
@@ -162,11 +162,12 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
     <div class="table-center">
     <?php
         $last = $state['history'] ? $state['history'][count($state['history']) - 1] : null;
+        $visiblePlays = ($pause || $resultMs) ? ($last['plays'] ?? []) : $state['trick'];
         if (!$resultMs && $c['announcement'] === 'ouvert' && $seat !== $solo): ?>
             <div class="cards open"><?php foreach ($state['hands'][$solo] as $card) skatCard($card); ?></div>
         <?php endif; ?>
         <div class="trick">
-            <?php foreach ($state['trick'] ?: ($last['plays'] ?? []) as $play): ?>
+            <?php foreach ($visiblePlays as $play): ?>
                 <div><?php skatCard($play['card']); ?><small><?= $names[$play['player']] ?></small></div>
             <?php endforeach; ?>
         </div>

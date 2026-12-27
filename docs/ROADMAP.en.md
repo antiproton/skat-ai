@@ -58,6 +58,7 @@
 - **0.9.9.54** Bid, hold and pass appear to the right of your seat at the online table.
 - **0.9.9.55** Pick up skat and Play hand appear to the right of your seat at the online table.
 - **0.9.9.56** Contract selection and Declare appear to the right of your seat at the online table.
+- **0.9.9.57** Completed tricks clear automatically after the pause. The last trick summary stays visible.
 
 ## Original plan and intermediate milestones
 

@@ -58,6 +58,7 @@
 - **0.9.9.54** „Reizen“, „Halten“ und „Passen“ stehen am Online-Tisch rechts neben dem eigenen Platz.
 - **0.9.9.55** „Skat aufnehmen“ und „Hand spielen“ stehen am Online-Tisch rechts neben dem eigenen Platz.
 - **0.9.9.56** Spielart und „Ansagen“ stehen am Online-Tisch rechts neben dem eigenen Platz.
+- **0.9.9.57** Nach der Stichpause verschwinden die drei Karten automatisch. Die Zeile „Letzter Stich“ bleibt sichtbar.
 
 ## Ursprüngliche Planung und Zwischenstände
 

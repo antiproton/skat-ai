@@ -542,3 +542,7 @@ Am Online-Tisch steht „Zwei Karten drücken“ rechts neben dem eigenen Platz.
 ## 0.9.9.56 (27.12.2026)
 
 Spielart und „Ansagen“ stehen am Online-Tisch rechts neben dem eigenen Platz.
+
+## 0.9.9.57 (27.12.2026)
+
+Nach der Stichpause verschwinden die drei Karten automatisch. Die Zeile „Letzter Stich“ bleibt sichtbar.

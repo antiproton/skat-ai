@@ -514,3 +514,7 @@ Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit drei Spielern b
 ## 0.9.9.56 (27.12.2026)
 
 Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit drei Spielern bei 320, 360, 768 und 1440 Pixel Breite. Spielansage nach Drücken und bei Handspiel mit Schneider-Ansage geprüft. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.57 (27.12.2026)
+
+Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit vorbereiteten Stichen in beiden Online-Varianten. Abräumen, Neuladen und neues Bot-Ausspiel geprüft. Beim ersten parallelen Test endete die Pause während des Neuladens. Der separate Bot-Test bestand. Firefox, XAMPP und IONOS stehen aus.
