@@ -1,8 +1,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.29
+ * Letzte Bearbeitung:  27.12.2026
+ * Version:             0.9.9.38
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -88,7 +88,7 @@ button:disabled { opacity: .58; cursor: default; }
 .seats div { flex: 1; min-width: 0; padding: 9px; border-radius: 10px; text-align: center; background: #fff; }
 .seats .active { background: #ffdf91; }
 .felt { text-align: center; background: radial-gradient(ellipse at center,#22634b,#0d402f); color: white; }
-.felt button { background: #ffdc84; color: #243f2e; margin: 4px; }
+.felt button, .auction-panel button { background: #ffdc84; color: #243f2e; margin: 4px; }
 .felt select { color: #163d32; }
 .bids { flex-wrap: wrap; justify-content: center; font-size: .94rem; min-height: 52px; }
 .bids span { background: #0c362a88; padding: 4px 10px; border-radius: 8px; }
@@ -207,6 +207,18 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
 }
 .turn.mine { color: #ffe094; font-size: 1.24rem; }
 .felt .cards:not(.open) { margin: 24px auto 6px; }
+.felt.bidding-hand .cards { margin: 8px auto; }
+.auction-panel {
+    margin-top: 14px;
+    padding: 14px 16px;
+    text-align: center;
+    color: #fff;
+    background: #144936;
+    overflow-wrap: anywhere;
+}
+.auction-panel h2:first-child { margin: 0 0 8px; color: #ffe5a7; }
+.auction-panel .bids { min-height: 0; gap: 7px; }
+.auction-panel .turn { margin: 10px 0 4px; }
 @media (max-width: 640px) {
     .seat-mark { display: none; }
     .seats > div { text-align: center; padding: 8px 3px; }

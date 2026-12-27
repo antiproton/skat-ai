@@ -436,3 +436,7 @@ Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden, alle Serienlängen mit beide
 ## 0.9.9.37 (27.12.2026)
 
 Linux, PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit simulierten Geräten und simulierter WebRTC-Verbindung prüfte beide Tischvarianten, Sprach- und Videochat, Bildwechsel, drei Spiele mit durchgehender Videoverbindung und die Freigabe der Geräte beim Verlassen. Ohne Simulation fehlten ICE-Kandidaten. Echte Übertragung, Firefox, XAMPP und IONOS bleiben offen.
+
+## 0.9.9.38 (27.12.2026)
+
+Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit drei Spielern bei 360, 900 und 1280 px. Reizen bis 20 und Skataufnahme geprüft. Firefox, XAMPP und IONOS stehen aus.

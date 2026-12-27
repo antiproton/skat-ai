@@ -466,3 +466,7 @@ Online-Angebote umfassen 3, 6 oder 12 Spiele. Eingepasste Spiele zählen mit nul
 ## 0.9.9.37 (27.12.2026)
 
 Video- und Sprachchat teilen ein Fenster. Der Anruf bleibt über Spielwechsel hinweg aktiv und endet für alle, wenn jemand den Tisch verlässt.
+
+## 0.9.9.38 (27.12.2026)
+
+Beim Online-Reizen stehen Verlauf, Zuganzeige und Aktionen unter dem Spieltisch.

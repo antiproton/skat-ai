@@ -436,3 +436,7 @@ Linux with PHP 8.4.28. All 21 test modules passed, covering all series lengths i
 ## 0.9.9.37 (27 December 2026)
 
 Linux, PHP 8.4.28. All 21 test modules passed. Chromium with simulated devices and a mock WebRTC connection covered both table types, voice and video calls, camera selection, video across three games and device release on exit. Native WebRTC produced no ICE candidates. Real media transmission, Firefox, XAMPP and IONOS remain untested.
+
+## 0.9.9.38 (27 December 2026)
+
+Linux with PHP 8.4.28. All 21 test modules passed. Chromium with three players at 360, 900 and 1280 px. Verified bidding up to 20 and skat pickup. Firefox, XAMPP and IONOS remain untested.
