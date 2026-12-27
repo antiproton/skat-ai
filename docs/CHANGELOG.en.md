@@ -562,3 +562,7 @@ At the online table, your cards fan out slightly. During bidding the face-down s
 ## 0.9.9.61 (27.12.2026)
 
 Online, the menu starts at “Choose game”. A declaration requires selection and confirmation.
+
+## 0.9.9.62 (27.12.2026)
+
+Clicking the arrow now opens the online contract menu.

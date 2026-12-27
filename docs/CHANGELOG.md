@@ -562,3 +562,7 @@ Am Online-Tisch sind die eigenen Handkarten leicht gefächert. Beim Reizen liegt
 ## 0.9.9.61 (27.12.2026)
 
 Online steht zunächst „Spielwahl“ im Feld. Erst nach Auswahl und Bestätigung wird das Spiel angesagt.
+
+## 0.9.9.62 (27.12.2026)
+
+Auch ein Klick auf den Pfeil öffnet die Spielwahl am Online-Tisch.
