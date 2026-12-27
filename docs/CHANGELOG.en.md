@@ -538,3 +538,7 @@ Bid, hold and pass appear to the right of your seat at the online table.
 ## 0.9.9.55 (27 December 2026)
 
 Pick up skat and Play hand appear to the right of your seat at the online table.
+
+## 0.9.9.56 (27 December 2026)
+
+Contract selection and Declare appear to the right of your seat at the online table.

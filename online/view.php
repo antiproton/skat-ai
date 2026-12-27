@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.55
+ * Version:             0.9.9.56
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -139,6 +139,18 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
         <div class="seat-actions">
             <button name="action" value="discard" disabled><?= $t('Zwei Karten drücken', 'Discard two cards') ?></button>
         </div>
+    <?php elseif ($mine && $phase === 'declare'): ?>
+        <div class="seat-actions declaration">
+            <div class="contract-select">
+                <select name="mode" aria-label="<?= $t('Spielart', 'Contract') ?>">
+                    <?php foreach (SkatContract::choices($c['hand'], $a['bid']) as $id => $choice):
+                        if (!$choice['allowed']) continue; ?>
+                        <option value="<?= $id ?>"><?= skatContractLabel($choice, $lang) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <button name="action" value="declare"><?= $t('Ansagen', 'Declare') ?></button>
+        </div>
     <?php endif; ?>
 </section>
 <section class="auction-panel">
@@ -187,15 +199,6 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
         </h2>
     <?php else: ?>
     <h2 class="turn<?= $mine ? ' mine' : '' ?><?= $leading ? ' lead' : '' ?>" role="status"><?= $turnText ?></h2>
-    <?php endif; ?>
-    <?php if ($mine && $phase === 'declare'): ?>
-        <select name="mode" aria-label="<?= $t('Spielart', 'Contract') ?>">
-            <?php foreach (SkatContract::choices($c['hand'], $a['bid']) as $id => $choice):
-                if (!$choice['allowed']) continue; ?>
-                <option value="<?= $id ?>"><?= skatContractLabel($choice, $lang) ?></option>
-            <?php endforeach; ?>
-        </select>
-        <button name="action" value="declare"><?= $t('Ansagen', 'Declare') ?></button>
     <?php endif; ?>
     <?php if ($game): ?>
         <div class="cards">

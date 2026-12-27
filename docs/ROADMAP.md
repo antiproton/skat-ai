@@ -57,6 +57,7 @@
 - **0.9.9.53** Am Online-Tisch steht „Zwei Karten drücken“ rechts neben dem eigenen Platz.
 - **0.9.9.54** „Reizen“, „Halten“ und „Passen“ stehen am Online-Tisch rechts neben dem eigenen Platz.
 - **0.9.9.55** „Skat aufnehmen“ und „Hand spielen“ stehen am Online-Tisch rechts neben dem eigenen Platz.
+- **0.9.9.56** Spielart und „Ansagen“ stehen am Online-Tisch rechts neben dem eigenen Platz.
 
 ## Ursprüngliche Planung und Zwischenstände
 

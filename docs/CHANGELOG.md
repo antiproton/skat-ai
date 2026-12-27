@@ -538,3 +538,7 @@ Am Online-Tisch steht „Zwei Karten drücken“ rechts neben dem eigenen Platz.
 ## 0.9.9.55 (27.12.2026)
 
 „Skat aufnehmen“ und „Hand spielen“ stehen am Online-Tisch rechts neben dem eigenen Platz.
+
+## 0.9.9.56 (27.12.2026)
+
+Spielart und „Ansagen“ stehen am Online-Tisch rechts neben dem eigenen Platz.

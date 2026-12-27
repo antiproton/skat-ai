@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.54
+ * Version:             0.9.9.56
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -277,7 +277,7 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
     .seats > div:last-child { width: 62%; }
 }
 
-/* Beim Reizen und Drücken stehen die Aktionen rechts neben dem eigenen Platz. */
+/* Die Aktionen stehen rechts neben dem eigenen Platz. */
 .felt:has(> .seat-actions) .seats > div:last-child {
     grid-column: 1;
     justify-self: end;
@@ -305,6 +305,37 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
     background: #d3e2d8;
     opacity: .8;
 }
+
+.seat-actions.declaration {
+    width: min(100%, 350px);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 134px), 1fr));
+}
+.contract-select { position: relative; min-width: 0; }
+.contract-select select { width: 100%; height: 100%; }
+.contract-select span {
+    display: grid;
+    align-items: center;
+    min-height: 44px;
+    height: 100%;
+    padding: 8px 26px 8px 10px;
+    border-radius: 14px;
+    background: #fcfdf9;
+    color: #163d32;
+    text-align: left;
+}
+.contract-select span::after {
+    content: "";
+    position: absolute;
+    right: 12px;
+    top: 45%;
+    width: 7px;
+    height: 7px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+.contract-select:has(span) select { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.contract-select:focus-within { outline: 2px solid #ffdc84; outline-offset: 3px; border-radius: 14px; }
 
 .resign-series {
     border: 1px solid #a34a3d;

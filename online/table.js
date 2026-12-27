@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.52
+ * Version:             0.9.9.56
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -83,6 +83,7 @@ async function sync(body = null) {
             if (request !== current) return;
             const details = form.querySelector('details')?.open;
             main.innerHTML = html;
+            setupContractSelect();
             if (details && main.querySelector('details')) main.querySelector('details').open = true;
         }
         if (request !== current) return;
@@ -99,6 +100,19 @@ async function sync(body = null) {
         }
     }
 }
+
+// Lange Ansagen umbrechen, die native Auswahlliste bleibt bedienbar.
+function setupContractSelect() {
+    const select = main.querySelector('.contract-select select');
+    if (!select) return;
+    const label = document.createElement('span');
+    label.setAttribute('aria-hidden', 'true');
+    const update = () => { label.textContent = select.selectedOptions[0].text; };
+    update();
+    select.after(label);
+    select.addEventListener('change', update);
+}
+setupContractSelect();
 
 main.addEventListener('change', () => {
     const discard = main.querySelector('button[value=discard]');
