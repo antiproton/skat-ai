@@ -428,3 +428,7 @@ Linux with PHP 8.4.28 and Chromium. All 21 test modules passed. First keyboard t
 ## 0.9.9.35 (26 December 2026)
 
 Linux with PHP 8.4.28 and Chromium. All 21 test modules passed. Checked first load, expanding, in-game updates and refresh in both modes at 320 and 1440 pixels. Firefox, XAMPP and IONOS are pending.
+
+## 0.9.9.36 (27 December 2026)
+
+Linux with PHP 8.4.28. All 21 test modules passed, covering all series lengths in both modes. Chromium completed a three-game series with three browser profiles and retained the final scores on reload. Firefox, XAMPP and IONOS remain untested.

@@ -458,3 +458,7 @@ Ein Klick auf „Spielübersicht“ klappt den Abschnitt in beiden Spielmodi ein
 ## 0.9.9.35 (26.12.2026)
 
 Die Spielübersicht ist beim ersten Aufruf und nach dem Neuladen in beiden Spielmodi eingeklappt.
+
+## 0.9.9.36 (27.12.2026)
+
+Online-Angebote umfassen 3, 6 oder 12 Spiele. Eingepasste Spiele zählen mit null Punkten. Nach jedem Spiel erscheint der Gesamtstand.

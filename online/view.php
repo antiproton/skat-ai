@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.29
+ * Letzte Bearbeitung:  27.12.2026
+ * Version:             0.9.9.36
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -24,21 +24,28 @@ $label = $game ? skatContractLabel($c, $lang) : '';
 $positions = $lang === 'en' ? ['Forehand', 'Middlehand', 'Rearhand'] : ['Vorhand', 'Mittelhand', 'Hinterhand'];
 $verbs = ['bid' => $t('Reizen', 'Bid'), 'hold' => $t('Halten', 'Hold'), 'pass' => $t('Passen', 'Pass')];
 if ($phase === 'end'):
-    $result = null;
-    if ($game) {
-        $tricks = array_count_values(array_column($state['history'], 'winner'));
-        $result = SkatSettlement::calculate(
-            array_merge($r['deal']['hands'][$solo], $state['skat']), $c['mode'], $a['bid'],
-            $state['points'][$solo] + SkatCards::countPoints($state['skat']), $tricks[$solo] ?? 0,
-            $c['hand'], $c['announcement']
-        );
-    }
+    $result = $game ? OnlineRound::settlement($r, $state) : null;
+    $finished = $series && $series['number'] === $series['limit'];
     ?>
     <section class="summary skat-window">
+        <?php if ($series): ?>
+            <strong><?= $progress ?></strong>
+            <h2><?= $finished ? $t('Serie beendet', 'Series complete') : $t('Zwischenstand', 'Standings') ?></h2>
+            <table class="result-table">
+                <thead><tr><th><?= $t('Spieler', 'Player') ?></th><th><?= $t('Gesamtpunkte', 'Total points') ?></th></tr></thead>
+                <tbody>
+                    <?php foreach ($series['scores'] as $i => $score): ?>
+                        <tr><td><?= $names[$i] ?></td><td><?= $score ?></td></tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        <?php endif; ?>
         <?php skatResultSummary($names, $state, $label, $solo, $a['bid'], $result); ?>
-        <button class="offer-publish" name="action" value="ready" <?= isset($r['ready'][$seat]) ? 'disabled' : '' ?>>
-            <?= $t('Nächste Runde', 'Next round') ?> · <?= count($r['ready']) ?>/<?= $table['humans'] ?>
-        </button>
+        <?php if (!$finished): ?>
+            <button class="offer-publish" name="action" value="ready" <?= isset($r['ready'][$seat]) ? 'disabled' : '' ?>>
+                <?= $t('Nächste Runde', 'Next round') ?> · <?= count($r['ready']) ?>/<?= $table['humans'] ?>
+            </button>
+        <?php endif; ?>
         <button class="offer-cancel" name="action" value="leave" data-confirm>
             <?= $t('Tisch verlassen', 'Leave table') ?>
         </button>

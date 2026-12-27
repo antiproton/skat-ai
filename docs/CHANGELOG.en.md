@@ -458,3 +458,7 @@ Select “Game overview” to collapse or expand the section in either mode. It 
 ## 0.9.9.35 (26 December 2026)
 
 Game overview starts collapsed in both game modes on initial load and after a refresh.
+
+## 0.9.9.36 (27 December 2026)
+
+Online offers cover 3, 6 or 12 games. Passed-out deals count for zero points. The cumulative score appears after each game.

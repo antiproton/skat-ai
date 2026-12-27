@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.16
+ * Letzte Bearbeitung:  27.12.2026
+ * Version:             0.9.9.36
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -32,6 +32,18 @@ final class OnlineRound
             $game->play($move['player'], $move['id']);
         }
         return $game;
+    }
+
+    public static function settlement(array $r, array $state): array
+    {
+        $solo = $r['auction']['winner'];
+        $c = $r['contract'];
+        $tricks = array_count_values(array_column($state['history'], 'winner'));
+        return SkatSettlement::calculate(
+            array_merge($r['deal']['hands'][$solo], $state['skat']), $c['mode'], $r['auction']['bid'],
+            $state['points'][$solo] + SkatCards::countPoints($state['skat']), $tricks[$solo] ?? 0,
+            $c['hand'], $c['announcement']
+        );
     }
 
     public static function turn(array $r): ?int
@@ -103,9 +115,17 @@ final class OnlineRound
             throw new InvalidArgumentException();
         }
         if ($r['phase'] === 'end' && $action === 'ready') {
+            $series = $r['series'] ?? null;
+            if ($series && $series['number'] >= $series['limit']) {
+                throw new InvalidArgumentException();
+            }
             $r['ready'][$seat] = true;
             if (count($r['ready']) === $humans) {
                 $r = self::start(($r['auction']['dealer'] + 1) % 3, $humans);
+                if ($series) {
+                    $series['number']++;
+                    $r['series'] = $series;
+                }
             }
             return;
         }
@@ -150,5 +170,10 @@ final class OnlineRound
             throw new InvalidArgumentException();
         }
         self::bot($r);
+        // Nur beim letzten Zug buchen, nie beim Anzeigen oder Bestätigen.
+        if (isset($r['series']) && $r['phase'] === 'end' && $r['auction']['winner'] !== null) {
+            $result = self::settlement($r, self::game($r)->state());
+            $r['series']['scores'][$r['auction']['winner']] += $result['score'];
+        }
     }
 }

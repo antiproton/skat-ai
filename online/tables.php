@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.27
+ * Letzte Bearbeitung:  27.12.2026
+ * Version:             0.9.9.36
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -178,12 +178,16 @@ final class OnlineTables
         }
         $name = trim($name);
         if ($action === 'create' && in_array($post['humans'] ?? '', ['2', '3'], true)) {
+            $games = $post['games'] ?? '3';
+            if (!in_array($games, ['3', '6', '12'], true)) {
+                throw new InvalidArgumentException();
+            }
             if ($count >= 80) {
                 throw new InvalidArgumentException('full');
             }
             $id = bin2hex(random_bytes(12));
             $table = [
-                'id' => $id, 'humans' => (int) $post['humans'], 'names' => [],
+                'id' => $id, 'humans' => (int) $post['humans'], 'games' => (int) $games, 'names' => [],
                 'keys' => [], 'seen' => [], 'revision' => 0, 'round' => null,
             ];
         } elseif ($action === 'join' && is_string($post['id'] ?? null) && isset($offers[$post['id']])) {
@@ -205,6 +209,10 @@ final class OnlineTables
                 $table['names'][] = 'Bot';
             }
             $table['round'] = OnlineRound::start(2, $table['humans']);
+            // Ältere Tische ohne vereinbarte Länge laufen wie bisher weiter.
+            if (isset($table['games'])) {
+                $table['round']['series'] = ['limit' => $table['games'], 'number' => 1, 'scores' => [0, 0, 0]];
+            }
         }
         self::save("$dir/$id.json", $table);
         $_SESSION['online_table'] = $id;

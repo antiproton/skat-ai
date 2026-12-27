@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.30
+ * Letzte Bearbeitung:  27.12.2026
+ * Version:             0.9.9.36
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -23,6 +23,8 @@ $escape = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-
 $mode = static fn(int $n): string => $n === 2
     ? $t('Mensch vs. Mensch vs. Bot', 'Human vs. Human vs. Bot')
     : $t('Mensch vs. Mensch vs. Mensch', 'Human vs. Human vs. Human');
+$variant = static fn(array $entry): string => $mode($entry['humans'])
+    . (isset($entry['games']) ? ' · ' . $entry['games'] . $t(' Spiele', ' games') : '');
 $csrf = $_SESSION['online_csrf'] ??= bin2hex(random_bytes(24));
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && (!is_string($_POST['csrf'] ?? null)
     || !hash_equals($csrf, $_POST['csrf']))) {
@@ -79,7 +81,7 @@ if (isset($_GET['waiting'])) {
     foreach ($view['offers'] ?? [] as $offer) {
         $offers[] = [
             'id' => $offer['id'], 'names' => $offer['names'],
-            'variant' => $mode($offer['humans']), 'seats' => $offer['humans'],
+            'variant' => $variant($offer), 'seats' => $offer['humans'],
         ];
     }
     header('Content-Type: application/json; charset=utf-8');
@@ -212,6 +214,8 @@ if (!$fragment): ?>
         $seat = $view['seat'];
         $names = array_map($escape, $table['names']);
         $r = $table['round'];
+        $series = $r['series'] ?? null;
+        $progress = $series ? sprintf($t('Spiel %d von %d', 'Game %d of %d'), $series['number'], $series['limit']) : '';
         ?>
         <input type="hidden" name="id" value="<?= $table['id'] ?>">
         <input type="hidden" name="revision" value="<?= $table['revision'] ?>">
@@ -221,7 +225,7 @@ if (!$fragment): ?>
                 <p><?= $t('Lass diese Seite geöffnet. Die Partie beginnt automatisch, sobald alle Plätze besetzt sind.',
                     'Keep this page open. Play starts automatically when all seats are filled.') ?></p>
                 <div class="room-label"><?= $t('Variante', 'Variant') ?></div>
-                <div class="room-field"><?= $mode($table['humans']) ?></div>
+                <div class="room-field"><?= $variant($table) ?></div>
                 <div role="status">
                     <div class="room-label"><?= $t('Spieler am Tisch', 'Players at the table') ?>
                         · <?= count($names) ?>/<?= $table['humans'] ?></div>
@@ -237,7 +241,7 @@ if (!$fragment): ?>
             </section>
         <?php else: ?>
             <?php if ($r['phase'] !== 'end'): ?>
-                <div class="line"><strong><?= $mode($table['humans']) ?></strong>
+                <div class="line"><strong><?= $mode($table['humans']) ?><?= $progress ? ' · ' . $progress : '' ?></strong>
                     <button class="quiet" formnovalidate name="action" value="leave" data-confirm>
                         <?= $t('Tisch verlassen', 'Leave table') ?>
                     </button>

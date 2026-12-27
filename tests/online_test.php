@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.27
+ * Letzte Bearbeitung:  27.12.2026
+ * Version:             0.9.9.36
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -45,7 +45,18 @@ onlineCheck($r['auction']['dealer'] === 0 && $r['phase'] === 'auction');
 
 foreach ([2, 3] as $humans) {
     for ($i = 0; $i < 36; $i++) {
-        $r = OnlineRound::start($i % 3, $humans);
+        if (in_array($i, [0, 3, 9], true)) {
+            $length = [0 => 3, 3 => 6, 9 => 12][$i];
+            $scores = [0, 0, 0];
+            $r = OnlineRound::start(2, $humans);
+            $r['series'] = ['number' => 1, 'limit' => $length, 'scores' => $scores];
+        } elseif ($i >= 21) {
+            $r = OnlineRound::start($i % 3, $humans);
+        }
+        if (isset($r['series'])) {
+            onlineCheck($r['auction']['dealer'] === ($i + 2) % 3);
+            onlineCheck($r['series']['scores'] === $scores);
+        }
         for ($step = 0; $step < 180 && $r['phase'] !== 'end'; $step++) {
             $seat = OnlineRound::turn($r);
             onlineCheck($seat !== null && $seat < $humans);
@@ -86,6 +97,23 @@ foreach ([2, 3] as $humans) {
             $state = OnlineRound::game($r)->state();
             onlineCheck(count($r['moves']) === 30 && count($state['history']) === 10
                 && array_sum($state['points']) + SkatCards::countPoints($state['skat']) === 120);
+            if (isset($r['series'])) {
+                $scores[$r['auction']['winner']] += OnlineRound::settlement($r, $state)['score'];
+            }
+        }
+        if (isset($r['series'])) {
+            onlineCheck($r['series']['scores'] === $scores);
+            $number = $r['series']['number'];
+            if (in_array($i, [2, 8, 20], true)) {
+                onlineCheck($number === $length);
+                onlineReject($r, 0, 'ready');
+            } else {
+                for ($player = 0; $player < $humans; $player++) {
+                    onlineCheck($r['series']['number'] === $number);
+                    OnlineRound::act($r, $player, 'ready', []);
+                }
+                onlineCheck($r['series']['number'] === $number + 1);
+            }
         }
     }
 }

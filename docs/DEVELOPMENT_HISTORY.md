@@ -428,3 +428,7 @@ Linux mit PHP 8.4.28 und Chromium. Alle 21 Testmodule bestanden. Erster Tastatur
 ## 0.9.9.35 (26.12.2026)
 
 Linux mit PHP 8.4.28 und Chromium. Alle 21 Testmodule bestanden. Erstaufruf, Öffnen, Aktualisierung im Spiel und Neuladen in beiden Modi bei 320 und 1440 Pixeln geprüft. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.36 (27.12.2026)
+
+Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden, alle Serienlängen mit beiden Besetzungen geprüft. In Chromium eine Dreierserie mit drei Browserprofilen bis zum Endstand samt Neuladen geprüft. Firefox, XAMPP und IONOS stehen aus.

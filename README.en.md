@@ -16,9 +16,9 @@ The project studies autonomous development under human supervision. Monte Carlo 
 
 “Who is online?” shows active sessions, public player names at tables and the number of other guests. Your session counts once. Bots are excluded. The list refreshes every 15 seconds and drops entries after 60 seconds without a response.
 
-Select **Offer an online game** at the table or in the [lobby](http://localhost/skat-ai/online.php). Enter your name, select **Human vs. Human vs. Bot** or **Human vs. Human vs. Human** and publish the offer. Waiting players shows the number of open tables and pulses gold when offers are available. With reduced motion the highlight stays steady. Open **Waiting players** for a live list of tables. Enter your name, check the table and variant, then select **Join**. Use **Resume online game** to return to your existing table. Names and offers are public. Use a separate browser or profile for each seat.
+Select **Offer an online game** at the table or in the [lobby](http://localhost/skat-ai/online.php). Enter your name, select **Human vs. Human vs. Bot** or **Human vs. Human vs. Human**, choose 3, 6 or 12 games and publish the offer. Waiting players shows the number of open tables and pulses gold when offers are available. With reduced motion the highlight stays steady. Open **Waiting players** for a live list of tables. Enter your name, check the table and variant, then select **Join**. Use **Resume online game** to return to your existing table. Names and offers are public. Use a separate browser or profile for each seat.
 
-Withdrawing an offer returns directly to the Web Skat AI table with the same language and game mode. Play starts when the table fills. All humans confirm the next round. Reloading in the same session preserves your seat. Leaving an active table closes it for everyone. After 2 minutes without a game action, a countdown appears. The table closes for everyone after 5 minutes total. A move resets the timer. Chat and reloads do not extend it. No account or Elo rating in online mode.
+Withdrawing an offer returns directly to the Web Skat AI table with the same language and game mode. Play starts when the table fills. All humans confirm the next game. Passed-out deals count for zero points. The final game ends with the overall standings. Reloading in the same session preserves your seat. Leaving an active table closes it for everyone. After 2 minutes without a game action, a countdown appears. The table closes for everyone after 5 minutes total. A move resets the timer. Chat and reloads do not extend it. No account or Elo rating in online mode.
 
 At widths of 900 pixels or more, chats appear to the right of the online table. On narrower screens they appear below it. **Sound on** enables alerts and announces new bids and played cards with player names. Speech requires a matching browser voice. **Text chat** opens chat for the table. Read-aloud is optional. Reloading leaves chat closed. The last 50 messages of up to 500 characters each and connection data are kept under `data/online/` and removed with the table.
 
@@ -68,6 +68,8 @@ Update the password-protected test copy `/netreal/skat-ai-test/` first, then `/n
 **First installation** – In addition to the update list below, upload `assets/`, `engine/`, `game_view.php` and `language.php`. Omit `engine/comparison.php` and `engine/training.php` on the public site. Include `training/training.css` only on the test site.
 
 ### Update with FileZilla
+
+**0.9.9.35 → 0.9.9.36** – On both sites upload `online/round.php`, `online/tables.php`, `online/view.php`, `online/offer.php`, `online.php` and finally `config.php`. Preserve `data/`.
 
 **0.9.9.34 → 0.9.9.35** – For both sites upload `index.php`, `human.php` and finally `config.php`. Preserve `data/`.
 

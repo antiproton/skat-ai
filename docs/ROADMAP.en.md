@@ -37,6 +37,7 @@
 - **0.9.9.33** “Who is online?” shows active sessions, public player names at tables and the number of other guests.
 - **0.9.9.34** Select “Game overview” to collapse or expand the section in either mode. It keeps its state during play.
 - **0.9.9.35** Game overview starts collapsed in both game modes on initial load and after a refresh.
+- **0.9.9.36** Online offers cover 3, 6 or 12 games. Passed-out deals count for zero points. The cumulative score appears after each game.
 
 ## Original plan and intermediate milestones
 
