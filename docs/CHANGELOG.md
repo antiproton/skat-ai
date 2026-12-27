@@ -514,3 +514,7 @@ Bei einem neuen Angebot öffnet sich „Wartende Spieler“ automatisch mit dem 
 ## 0.9.9.49 (27.12.2026)
 
 Nach vier Sekunden Zwischenstand startet die nächste Runde automatisch.
+
+## 0.9.9.50 (27.12.2026)
+
+Jeder vollständige Online-Stich bleibt vor dem nächsten Ausspiel drei Sekunden sichtbar, auch wenn der Bot ausspielt.

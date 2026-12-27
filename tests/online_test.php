@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.49
+ * Version:             0.9.9.50
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -92,7 +92,22 @@ foreach ([2, 3] as $humans) {
                     $post['card'] = OnlineRound::game($r)->legalCards();
                     $post['card'] = array_values($post['card'])[0]['id'];
             }
+            $before = count($r['moves']);
+            $start = microtime(true);
             OnlineRound::act($r, $seat, $action, $post);
+            $moves = count($r['moves']);
+            if ($r['phase'] === 'play' && intdiv($moves, 3) > intdiv($before, 3)) {
+                onlineCheck($moves % 3 === 0 && OnlineRound::turn($r) === null);
+                $until = $r['trickUntil'];
+                onlineCheck($until >= $start + 3 && $until <= microtime(true) + 3);
+                onlineCheck(!OnlineRound::advance($r, $until - 0.001));
+                $game = OnlineRound::game($r);
+                $card = array_values($game->legalCards())[0]['id'];
+                onlineReject($r, $game->turn(), 'play', ['card' => $card]);
+                onlineCheck(OnlineRound::advance($r, $until));
+                onlineCheck(!OnlineRound::advance($r, $until));
+                onlineCheck(count($r['moves']) === $moves + (int) ($game->turn() === $r['bot']));
+            }
         }
         onlineCheck($r['phase'] === 'end');
         if ($r['auction']['winner'] !== null) {

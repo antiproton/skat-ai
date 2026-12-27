@@ -514,3 +514,7 @@ New offers automatically open Waiting players with the new table selected. After
 ## 0.9.9.49 (27 December 2026)
 
 The next round starts automatically after four seconds of interim scores.
+
+## 0.9.9.50 (27 December 2026)
+
+Each completed online trick stays visible for three seconds before the next lead, including bot leads.

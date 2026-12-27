@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.49
+ * Version:             0.9.9.50
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -50,7 +50,7 @@ final class OnlineRound
     {
         return match ($r['phase']) {
             'auction' => HumanAuction::turn($r['auction']),
-            'play' => self::game($r)->turn(),
+            'play' => isset($r['trickUntil']) ? null : self::game($r)->turn(),
             'end' => null,
             default => $r['auction']['winner'],
         };
@@ -73,10 +73,12 @@ final class OnlineRound
         $r['moves'][] = ['player' => $seat, 'id' => $id];
         if ($game->finished()) {
             $r['phase'] = 'end';
+        } elseif (count($r['moves']) % 3 === 0) {
+            // Der Stich bleibt auch dann liegen, wenn der Bot als Nächster ausspielt.
+            $r['trickUntil'] = microtime(true) + 3;
         }
     }
 
-    // Auch nach einem gewonnenen Stich kann der Bot sofort wieder am Zug sein.
     private static function bot(array &$r): void
     {
         while ($r['bot'] === 2 && self::turn($r) === 2) {
@@ -111,6 +113,14 @@ final class OnlineRound
     // Die vier Sekunden beginnen erst nach der Anzeige des letzten Stichs.
     public static function advance(array &$r, float $now): bool
     {
+        if (isset($r['trickUntil'])) {
+            if ($now < $r['trickUntil']) {
+                return false;
+            }
+            unset($r['trickUntil']);
+            self::bot($r);
+            return true;
+        }
         $series = $r['series'] ?? null;
         if ($r['phase'] !== 'end' || isset($r['seriesResignedBy'])
             || ($series && $series['number'] >= $series['limit'])) {

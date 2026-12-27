@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.49
+ * Version:             0.9.9.50
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -61,8 +61,9 @@ if ($phase === 'end' && !$resultMs):
     <?php return;
 endif;
 // Der letzte Stich bleibt sichtbar, bis die erste neue Karte liegt.
-$leading = $phase === 'play' && !$state['trick'];
-$turnText = $resultMs ? '' : ($leading
+$pause = isset($r['trickUntil']);
+$leading = !$pause && $phase === 'play' && !$state['trick'];
+$turnText = ($resultMs || $pause) ? '' : ($leading
     ? ($mine ? $t('Du spielst aus', 'You lead') : $names[$turn] . $t(' spielt aus', ' leads'))
     : ($mine ? $t('Du bist am Zug', 'Your turn') : $names[$turn] . $t(' ist am Zug', ' to play')));
 $hand = $state['hands'][$seat] ?? $r['deal']['hands'][$seat];
@@ -76,7 +77,7 @@ $key = static fn($card) => [($c['mode'] ?? '') !== 'null' && $card['rank'] === '
     : ($card['suit'] === ($c['mode'] ?? '') ? 1 : 2), array_search($card['suit'], SkatCards::SUITS), $rank[$card['rank']]];
 usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
 ?>
-<section class="felt<?= $game ? ' playing' : ' bidding-hand' ?><?= count($r['moves']) >= 26 ? ' last-trick' : '' ?>">
+<section class="felt<?= $game ? ' playing' : ' bidding-hand' ?>">
     <?php // Vom eigenen Platz unten aus folgen die anderen Plätze im Uhrzeigersinn. ?>
     <div class="seats">
     <?php foreach ([($seat + 1) % 3, ($seat + 2) % 3, $seat] as $p): ?>
@@ -146,7 +147,15 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
     </div>
 </section>
     <?php return; endif; ?>
+    <?php if ($pause):
+        $ms = max(1, (int) ceil(($r['trickUntil'] - microtime(true)) * 1000)); ?>
+        <h2 class="turn" role="status">
+            <?= $t('Weiter in', 'Continuing in') ?>
+            <strong data-start-ms="<?= $ms ?>"><?= ceil($ms / 1000) ?></strong>
+        </h2>
+    <?php else: ?>
     <h2 class="turn<?= $mine ? ' mine' : '' ?><?= $leading ? ' lead' : '' ?>" role="status"><?= $turnText ?></h2>
+    <?php endif; ?>
     <?php if ($mine && $phase === 'auction'): ?>
         <?php foreach (HumanAuction::actions($a) as $action): ?>
             <button name="action" value="<?= $action ?>"><?= $verbs[$action] ?> <?= $action === 'pass' ? '' : HumanAuction::value($a) ?></button>
