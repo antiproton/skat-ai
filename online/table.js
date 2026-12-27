@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.43
+ * Version:             0.9.9.46
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -31,7 +31,32 @@ function showWarning(seconds) {
 }
 showWarning(Number(warning.dataset.seconds));
 
+// Die Restzeit kommt vom Server. Eine lokale Uhrzeit ist nicht erforderlich.
+let startTick;
+function scheduleSync() {
+    clearTimeout(startTick);
+    const counter = main.querySelector('[data-start-ms]');
+    if (!counter || !offline.hidden) {
+        const waiting = main.querySelector('.waiting-room');
+        timer = setTimeout(sync, document.hidden ? 5000 : waiting && offline.hidden ? 650 : 1500);
+        return;
+    }
+    const deadline = performance.now() + Number(counter.dataset.startMs);
+    function tick() {
+        const left = deadline - performance.now();
+        if (left <= 0) {
+            sync();
+            return;
+        }
+        const seconds = Math.ceil(left / 1000);
+        if (counter.textContent !== String(seconds)) counter.textContent = String(seconds);
+        startTick = setTimeout(tick, left - (seconds - 1) * 1000 + 5);
+    }
+    tick();
+}
+
 async function sync(body = null) {
+    clearTimeout(startTick);
     clearTimeout(timer);
     if (request) request.abort();
     const current = new AbortController();
@@ -40,7 +65,7 @@ async function sync(body = null) {
     const form = main.querySelector('form');
     const url = new URL(location.href);
     url.searchParams.set('fragment', '1');
-    if (!body) url.searchParams.set('since', form.dataset.stamp);
+    if (!body && !form.querySelector('[data-start-ms]')) url.searchParams.set('since', form.dataset.stamp);
     if (body) main.inert = true;
     try {
         const response = await fetch(url, {
@@ -68,7 +93,7 @@ async function sync(body = null) {
         if (request === current) {
             main.inert = false;
             request = null;
-            timer = setTimeout(sync, document.hidden ? 5000 : 1500);
+            scheduleSync();
         }
     }
 }
@@ -83,6 +108,7 @@ main.addEventListener('submit', async event => {
     // Bei Rücknahme folgt der Browser direkt der Weiterleitung zum Spieltisch.
     if (!main.inert && button?.name === 'action' && button.value === 'withdraw') {
         clearTimeout(timer);
+        clearTimeout(startTick);
         request?.abort();
         return;
     }
@@ -114,4 +140,4 @@ main.addEventListener('submit', async event => {
 document.addEventListener('visibilitychange', () => {
     if (!document.hidden && !request) sync();
 });
-timer = setTimeout(sync, 1500);
+scheduleSync();

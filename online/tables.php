@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.44
+ * Version:             0.9.9.46
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -139,6 +139,7 @@ final class OnlineTables
                             throw new RuntimeException();
                         }
                     } else {
+                        unset($table['startAt']);
                         array_splice($table['keys'], $seat, 1);
                         array_splice($table['names'], $seat, 1);
                         array_splice($table['seen'], $seat, 1);
@@ -157,6 +158,19 @@ final class OnlineTables
                     throw new InvalidArgumentException();
                 }
                 OnlineRound::act($table['round'], $seat, $action, $post);
+                $table['revision']++;
+                self::save($path, $table);
+            } elseif (isset($table['startAt']) && microtime(true) >= $table['startAt']) {
+                // Unter der Tischsperre erst nach Ablauf und genau einmal austeilen.
+                unset($table['startAt']);
+                if ($table['humans'] === 2) {
+                    $table['names'][] = 'Bot';
+                }
+                $table['round'] = OnlineRound::start(2, $table['humans']);
+                // Ältere Tische ohne vereinbarte Länge laufen wie bisher weiter.
+                if (isset($table['games'])) {
+                    $table['round']['series'] = ['limit' => $table['games'], 'number' => 1, 'scores' => [0, 0, 0]];
+                }
                 $table['revision']++;
                 self::save($path, $table);
             } elseif (!$table['round'] && time() - $table['seen'][$seat] >= 10) {
@@ -179,7 +193,7 @@ final class OnlineTables
             }
             $count++;
             $candidate = self::read($path);
-            if (!$candidate['round'] && time() - min($candidate['seen']) < 60) {
+            if (!$candidate['round'] && !isset($candidate['startAt']) && time() - min($candidate['seen']) < 60) {
                 $offers[$candidate['id']] = $candidate;
             }
         }
@@ -220,14 +234,7 @@ final class OnlineTables
         $table['seen'][] = time();
         $table['revision']++;
         if (count($table['keys']) === $table['humans']) {
-            if ($table['humans'] === 2) {
-                $table['names'][] = 'Bot';
-            }
-            $table['round'] = OnlineRound::start(2, $table['humans']);
-            // Ältere Tische ohne vereinbarte Länge laufen wie bisher weiter.
-            if (isset($table['games'])) {
-                $table['round']['series'] = ['limit' => $table['games'], 'number' => 1, 'scores' => [0, 0, 0]];
-            }
+            $table['startAt'] = microtime(true) + 3;
         }
         self::save("$dir/$id.json", $table);
         $_SESSION['online_table'] = $id;

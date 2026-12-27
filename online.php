@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.45
+ * Version:             0.9.9.46
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -205,8 +205,8 @@ if (!$fragment): ?>
             <?php if ($view['expired']): ?>
                 <p role="status"><?= $t('Der Tisch wurde geschlossen.', 'The table was closed.') ?></p>
             <?php endif; ?>
-            <p><?= $t('Eröffne einen Tisch oder tritt einem Spiel bei. Sobald alle Plätze besetzt sind, beginnt die Partie.',
-                'Host a table or join a game. Play starts when all seats are filled.') ?></p>
+            <p><?= $t('Eröffne einen Tisch oder tritt einem Spiel bei. Sobald alle Plätze besetzt sind, startet der Countdown.',
+                'Host a table or join a game. The countdown starts when all seats are filled.') ?></p>
             <?php skatOfferButton($lang); ?>
             <?php skatWaitingButton($lang, count($view['offers'])); ?>
         </section>
@@ -221,9 +221,17 @@ if (!$fragment): ?>
         <input type="hidden" name="revision" value="<?= $table['revision'] ?>">
         <?php if (!$r): ?>
             <section class="skat-window waiting-room" aria-labelledby="roomTitle">
-                <h2 id="roomTitle"><?= $t('Warten auf Mitspieler', 'Waiting for players') ?></h2>
-                <p><?= $t('Lass diese Seite geöffnet. Die Partie beginnt automatisch, sobald alle Plätze besetzt sind.',
-                    'Keep this page open. Play starts automatically when all seats are filled.') ?></p>
+                <?php if (isset($table['startAt'])):
+                    $remaining = max(0, (int) ceil(($table['startAt'] - microtime(true)) * 1000)); ?>
+                    <div class="game-start" role="status" aria-atomic="true">
+                        <h2 id="roomTitle"><?= $t('Spiel beginnt in', 'Game starts in') ?></h2>
+                        <strong data-start-ms="<?= $remaining ?>"><?= max(1, ceil($remaining / 1000)) ?></strong>
+                    </div>
+                <?php else: ?>
+                    <h2 id="roomTitle"><?= $t('Warten auf Mitspieler', 'Waiting for players') ?></h2>
+                    <p><?= $t('Lass diese Seite geöffnet. Sobald alle Plätze besetzt sind, startet der Countdown.',
+                        'Keep this page open. The countdown starts when all seats are filled.') ?></p>
+                <?php endif; ?>
                 <div class="room-label"><?= $t('Variante', 'Variant') ?></div>
                 <div class="room-field"><?= $variant($table) ?></div>
                 <div role="status">

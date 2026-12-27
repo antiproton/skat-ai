@@ -498,3 +498,7 @@ Removed single-game resignation. Resigning the series closes the room and chats 
 ## 0.9.9.45 (27 December 2026)
 
 One button to resign the series and leave the table. After the final game it reads “Leave table”.
+
+## 0.9.9.46 (27 December 2026)
+
+Once all seats are filled, the table counts down for three seconds before the first game.

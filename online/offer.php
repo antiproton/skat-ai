@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.36
+ * Version:             0.9.9.46
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -53,8 +53,8 @@ function skatOfferDialog(string $lang): void
             <input type="hidden" name="csrf" value="<?= $_SESSION['online_csrf'] ?>">
             <h2 id="offerTitle"><?= $en ? 'Offer an online game' : 'Online-Spielangebot machen' ?></h2>
             <p id="offerHelp"><?= $en
-                ? 'You start in forehand. Play begins as soon as all seats are filled.'
-                : 'Du spielst zuerst in Vorhand. Sobald alle Plätze besetzt sind, beginnt die Partie.' ?></p>
+                ? 'You start in forehand. A three-second countdown starts when all seats are filled.'
+                : 'Du spielst zuerst in Vorhand. Sobald alle Plätze besetzt sind, startet ein Countdown von drei Sekunden.' ?></p>
             <label for="offerName"><?= $en ? 'Your player name' : 'Dein Spielername' ?></label>
             <input id="offerName" name="name" maxlength="20" required autocomplete="off"
                 value="<?= htmlspecialchars($_SESSION['online_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>"

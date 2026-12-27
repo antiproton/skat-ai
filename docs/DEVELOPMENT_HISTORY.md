@@ -468,3 +468,7 @@ Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit beiden Tischvar
 ## 0.9.9.45 (27.12.2026)
 
 Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit beiden Tischvarianten und simulierter Medienverbindung. Gemeinsame Schaltfläche, Abbrechen, Schließen, Lobby und reguläres Serienende geprüft. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.46 (27.12.2026)
+
+Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Beide Tischvarianten in Chromium, vorzeitige Züge serverseitig abgewiesen. Erste Zeitmessung zu spät, Anzeige per Browserprotokoll und Restzeit beim Neuladen per Serverantwort bestätigt. Ausstieg, Wiederbeitritt und Folgespiel geprüft. Firefox, XAMPP und IONOS stehen aus.

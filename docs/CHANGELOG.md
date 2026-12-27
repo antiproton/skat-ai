@@ -498,3 +498,7 @@ Einzelaufgabe entfernt. Wer die ganze Runde aufgibt, schließt den Spielraum sam
 ## 0.9.9.45 (27.12.2026)
 
 Eine gemeinsame Schaltfläche für Rundenaufgabe und Tischverlassen. Nach dem regulären Serienende bleibt „Tisch verlassen“.
+
+## 0.9.9.46 (27.12.2026)
+
+Sobald alle Plätze besetzt sind, zählt der Tisch vor dem ersten Spiel drei Sekunden herunter.
