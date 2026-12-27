@@ -558,3 +558,7 @@ Human players can lead immediately. The next card replaces the trick, otherwise 
 ## 0.9.9.60 (27 December 2026)
 
 At the online table, your cards fan out slightly. During bidding the face-down skat sits between the other players.
+
+## 0.9.9.61 (27.12.2026)
+
+Online, the menu starts at “Choose game”. A declaration requires selection and confirmation.

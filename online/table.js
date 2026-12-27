@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.59
+ * Version:             0.9.9.61
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -121,7 +121,11 @@ function setupContractSelect() {
     if (!select) return;
     const label = document.createElement('span');
     label.setAttribute('aria-hidden', 'true');
-    const update = () => { label.textContent = select.selectedOptions[0].text; };
+    const declare = main.querySelector('button[value=declare]');
+    const update = () => {
+        label.textContent = select.selectedOptions[0].text;
+        declare.disabled = !select.value;
+    };
     update();
     select.after(label);
     select.addEventListener('change', update);
@@ -144,16 +148,27 @@ main.addEventListener('submit', async event => {
     }
     event.preventDefault();
     if (!button || main.inert) return;
-    if (button.hasAttribute('data-confirm')) {
+    const declaration = button.name === 'action' && button.value === 'declare';
+    if (declaration || button.hasAttribute('data-confirm')) {
         const en = document.documentElement.lang === 'en';
         const label = button.textContent.trim();
+        let title = label + '?';
+        let message = button.dataset.confirm || (en ? 'This closes the table for everyone.' : 'Damit schließt du den Tisch für alle Spieler.');
+        let mode;
+        if (declaration) {
+            const select = event.target.elements.namedItem('mode');
+            mode = select.value;
+            if (!mode) return;
+            const game = select.selectedOptions[0].text;
+            title = en ? 'Confirm declaration' : 'Spielwahl bestätigen';
+            message = en ? `Declare “${game}”?` : `Möchtest du „${game}“ ansagen?`;
+        }
         const confirmed = await skatPrompt(
-            label + '?',
-            button.dataset.confirm || (en ? 'This closes the table for everyone.' : 'Damit schließt du den Tisch für alle Spieler.'),
+            title, message,
             label, en ? 'Cancel' : 'Abbrechen'
         );
         if (!confirmed) return;
-        if (!event.target.isConnected) {
+        if (!event.target.isConnected || (declaration && event.target.elements.namedItem('mode').value !== mode)) {
             await skatPrompt(
                 en ? 'Table updated' : 'Tisch aktualisiert',
                 en ? 'The action was not applied. Check the current game.' : 'Die Aktion wurde nicht ausgeführt. Bitte prüfe den aktuellen Spielstand.',

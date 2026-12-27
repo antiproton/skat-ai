@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.60
+ * Version:             0.9.9.61
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -148,14 +148,15 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
     <?php elseif ($mine && $phase === 'declare'): ?>
         <div class="seat-actions declaration">
             <div class="contract-select">
-                <select name="mode" aria-label="<?= $t('Spielart', 'Contract') ?>">
+                <select name="mode" aria-label="<?= $t('Spielwahl', 'Choose game') ?>">
+                    <option value="" selected disabled><?= $t('Spielwahl', 'Choose game') ?></option>
                     <?php foreach (SkatContract::choices($c['hand'], $a['bid']) as $id => $choice):
                         if (!$choice['allowed']) continue; ?>
                         <option value="<?= $id ?>"><?= skatContractLabel($choice, $lang) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
-            <button name="action" value="declare"><?= $t('Ansagen', 'Declare') ?></button>
+            <button name="action" value="declare" disabled><?= $t('Ansagen', 'Declare') ?></button>
         </div>
     <?php endif; ?>
 </section>

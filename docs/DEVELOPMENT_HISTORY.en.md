@@ -532,3 +532,7 @@ Linux with PHP 8.4.28. All 21 test modules passed. Chromium with prepared tricks
 ## 0.9.9.60 (27 December 2026)
 
 Linux with PHP 8.4.28. All 21 test modules passed. After fixing the upper seat positions, checked the skat, card fan, discarding, hand play and opening lead in Chromium. Firefox, XAMPP and IONOS remain untested.
+
+## 0.9.9.61 (27.12.2026)
+
+Linux, PHP 8.4.28. All 21 test modules passed. Chromium with three players covered pickup and hand play, including Cancel, Escape and confirmation. Firefox, XAMPP and IONOS pending.

@@ -100,3 +100,4 @@ After ten tricks or a passed-in deal, human mode opens a results dialog. It uses
 ## 0.9.8.0 – Database foundation (17 December 2026)
 
 The local target was MariaDB 11.8.10 at `127.0.0.1:3307` with PHP 8.3.37. The SQL schema covers strategies, players, bot ratings, game records with JSON logs and Elo history. Three random bots start at 1000 Elo. Reinstallation should preserve ratings. PDO reads private settings outside the web root. A separate read-only CLI test uses two logical queries out of 20 per connection object. There is no global rate limiter. IONOS limits were unknown. Game integration, live Elo, training storage and further tables were planned. SQL import and local acceptance were pending. Synchronisation uses GitHub Desktop.
+- **0.9.9.61** Online, the menu starts at “Choose game”. A declaration requires selection and confirmation.

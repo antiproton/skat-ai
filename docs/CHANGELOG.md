@@ -558,3 +558,7 @@ Menschen dürfen sofort ausspielen. Die erste neue Karte ersetzt den Stich, sons
 ## 0.9.9.60 (27.12.2026)
 
 Am Online-Tisch sind die eigenen Handkarten leicht gefächert. Beim Reizen liegt der verdeckte Skat mittig zwischen den Mitspielern.
+
+## 0.9.9.61 (27.12.2026)
+
+Online steht zunächst „Spielwahl“ im Feld. Erst nach Auswahl und Bestätigung wird das Spiel angesagt.
