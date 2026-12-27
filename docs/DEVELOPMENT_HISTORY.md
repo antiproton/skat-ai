@@ -480,3 +480,7 @@ Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit vorbereiteten E
 ## 0.9.9.48 (27.12.2026)
 
 Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Fünf Chromium-Profile prüften beide lokalen Modi, Lobby, Vorauswahl, Abbrechen, Neuladen, Beitritt, Rücknahme und laufende Online-Partie. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.49 (27.12.2026)
+
+Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit vorbereiteten Endspielen für beide Tischvarianten. Automatischen Wechsel, Einpassen, Neuladen und Serienende geprüft. Firefox, XAMPP und IONOS stehen aus.

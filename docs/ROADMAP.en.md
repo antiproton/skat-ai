@@ -50,6 +50,7 @@
 - **0.9.9.46** Once all seats are filled, the table counts down for three seconds before the first game.
 - **0.9.9.47** After the last trick, the cards, trick winner and card points remain visible during a three-second countdown before the results appear.
 - **0.9.9.48** New offers automatically open Waiting players with the new table selected. After dismissal the same offer remains available through the button in that tab.
+- **0.9.9.49** The next round starts automatically after four seconds of interim scores.
 
 ## Original plan and intermediate milestones
 

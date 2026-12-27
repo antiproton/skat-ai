@@ -510,3 +510,7 @@ Nach dem letzten Stich bleiben Karten, Stichgewinner und Augen während eines dr
 ## 0.9.9.48 (27.12.2026)
 
 Bei einem neuen Angebot öffnet sich „Wartende Spieler“ automatisch mit dem neuen Tisch. Nach dem Schließen bleibt dasselbe Angebot im Tab über die Schaltfläche erreichbar.
+
+## 0.9.9.49 (27.12.2026)
+
+Nach vier Sekunden Zwischenstand startet die nächste Runde automatisch.

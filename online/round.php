@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.44
+ * Version:             0.9.9.49
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -19,7 +19,7 @@ final class OnlineRound
         $round = [
             'deal' => SkatCards::deal(), 'auction' => HumanAuction::start($dealer),
             'phase' => 'auction', 'moves' => [], 'contract' => ['hand' => false],
-            'bot' => $humans === 2 ? 2 : null, 'ready' => [],
+            'bot' => $humans === 2 ? 2 : null,
         ];
         self::bot($round);
         return $round;
@@ -108,29 +108,34 @@ final class OnlineRound
         }
     }
 
+    // Die vier Sekunden beginnen erst nach der Anzeige des letzten Stichs.
+    public static function advance(array &$r, float $now): bool
+    {
+        $series = $r['series'] ?? null;
+        if ($r['phase'] !== 'end' || isset($r['seriesResignedBy'])
+            || ($series && $series['number'] >= $series['limit'])) {
+            return false;
+        }
+        if (!isset($r['nextAt'])) {
+            $r['nextAt'] = max($now, $r['resultAt'] ?? 0) + 4;
+            return true;
+        }
+        if ($now < $r['nextAt']) {
+            return false;
+        }
+        $r = self::start(($r['auction']['dealer'] + 1) % 3, $r['bot'] === 2 ? 2 : 3);
+        if ($series) {
+            $series['number']++;
+            $r['series'] = $series;
+        }
+        return true;
+    }
+
     public static function act(array &$r, int $seat, string $action, array $post): void
     {
         $humans = $r['bot'] === 2 ? 2 : 3;
         if ($seat < 0 || $seat >= $humans) {
             throw new InvalidArgumentException();
-        }
-        if (isset($r['seriesResignedBy'])) {
-            throw new InvalidArgumentException();
-        }
-        if ($r['phase'] === 'end' && $action === 'ready') {
-            $series = $r['series'] ?? null;
-            if ($series && $series['number'] >= $series['limit']) {
-                throw new InvalidArgumentException();
-            }
-            $r['ready'][$seat] = true;
-            if (count($r['ready']) === $humans) {
-                $r = self::start(($r['auction']['dealer'] + 1) % 3, $humans);
-                if ($series) {
-                    $series['number']++;
-                    $r['series'] = $series;
-                }
-            }
-            return;
         }
         if (self::turn($r) !== $seat) {
             throw new InvalidArgumentException();

@@ -480,3 +480,7 @@ Linux with PHP 8.4.28. All 21 test modules passed. Chromium with prepared endgam
 ## 0.9.9.48 (27 December 2026)
 
 Linux with PHP 8.4.28. All 21 test modules passed. Five Chromium profiles covered both local modes, lobby, preselection, dismissal, reload, joining, withdrawal and an active online game. Firefox, XAMPP and IONOS remain untested.
+
+## 0.9.9.49 (27 December 2026)
+
+Linux with PHP 8.4.28. All 21 test modules passed. Chromium with prepared endgames in both modes. Verified automatic transition, passed-out deal, reload and series end. Firefox, XAMPP and IONOS remain untested.

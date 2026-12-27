@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.47
+ * Version:             0.9.9.49
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -29,6 +29,13 @@ if ($phase === 'end' && !$resultMs):
     $finished = $seriesQuit || $series && $series['number'] === $series['limit'];
     ?>
     <section class="summary skat-window">
+        <?php if (!$finished && isset($r['nextAt'])):
+            $nextMs = max(0, (int) ceil(($r['nextAt'] - microtime(true)) * 1000)); ?>
+            <div class="next-round" role="status" aria-atomic="true">
+                <?= $t('Nächste Runde in', 'Next round in') ?>
+                <strong data-start-ms="<?= $nextMs ?>"><?= max(1, ceil($nextMs / 1000)) ?></strong>
+            </div>
+        <?php endif; ?>
         <?php if ($series): ?>
             <strong><?= $progress ?></strong>
             <h2><?= $finished ? $t('Serie beendet', 'Series complete') : $t('Zwischenstand', 'Standings') ?></h2>
@@ -48,11 +55,6 @@ if ($phase === 'end' && !$resultMs):
             <p class="result-score"><?= $t('0 Punkte für alle', '0 points for everyone') ?></p>
         <?php else: ?>
             <?php skatResultSummary($names, $state, $label, $solo, $a['bid'], $result); ?>
-        <?php endif; ?>
-        <?php if (!$finished): ?>
-            <button class="offer-publish" name="action" value="ready" <?= isset($r['ready'][$seat]) ? 'disabled' : '' ?>>
-                <?= $t('Nächste Runde', 'Next round') ?> · <?= count($r['ready']) ?>/<?= $table['humans'] ?>
-            </button>
         <?php endif; ?>
         <?php $leaveButton($series && !$finished); ?>
     </section>

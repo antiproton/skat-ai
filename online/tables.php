@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.47
+ * Version:             0.9.9.49
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -110,13 +110,7 @@ final class OnlineTables
         }
         if ($table) {
             if ($action !== '') {
-                // Mehrere Zusagen dürfen denselben Endstand betreffen, aber keine frühere Runde.
-                $revision = $post['revision'] ?? '';
-                $sameEnd = $action === 'ready' && ($table['round']['phase'] ?? '') === 'end'
-                    && is_string($revision) && preg_match('/^[0-9]+$/D', $revision)
-                    && (int) $revision >= $table['revision'] - count($table['round']['ready'])
-                    && (int) $revision <= $table['revision'] && !isset($table['round']['ready'][$seat]);
-                if (($post['id'] ?? '') !== $id || (!$sameEnd && $revision !== (string) $table['revision'])) {
+                if (($post['id'] ?? '') !== $id || ($post['revision'] ?? '') !== (string) $table['revision']) {
                     throw new InvalidArgumentException();
                 }
                 if ($action === 'withdraw' && ($seat !== 0 || $table['round'])) {
@@ -162,6 +156,11 @@ final class OnlineTables
                 if ($action === 'play' && $table['round']['phase'] === 'end') {
                     $table['round']['resultAt'] = microtime(true) + 3;
                 }
+                OnlineRound::advance($table['round'], microtime(true));
+                $table['revision']++;
+                self::save($path, $table);
+            } elseif ($table['round'] && OnlineRound::advance($table['round'], microtime(true))) {
+                // Die Tischsperre verhindert doppeltes Austeilen bei gleichzeitigen Abfragen.
                 $table['revision']++;
                 self::save($path, $table);
             } elseif (isset($table['startAt']) && microtime(true) >= $table['startAt']) {
@@ -181,7 +180,7 @@ final class OnlineTables
                 $table['seen'][$seat] = time();
                 self::save($path, $table);
             }
-            // Nur eine gültige Spielaktion schreibt die laufende Partie neu.
+            // Reine Statusabfragen verlängern die Spielfrist nicht.
             clearstatcache(true, $path);
             $warning = $table['round'] ? self::warningSeconds(time() - filemtime($path)) : 0;
             return compact('table', 'seat', 'warning');
