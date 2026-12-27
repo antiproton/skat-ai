@@ -472,3 +472,7 @@ Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit beiden Tischvar
 ## 0.9.9.46 (27.12.2026)
 
 Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Beide Tischvarianten in Chromium, vorzeitige Züge serverseitig abgewiesen. Erste Zeitmessung zu spät, Anzeige per Browserprotokoll und Restzeit beim Neuladen per Serverantwort bestätigt. Ausstieg, Wiederbeitritt und Folgespiel geprüft. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.47 (27.12.2026)
+
+Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit vorbereiteten Endspielen für beide Tischvarianten. Letzte Karte von Mensch und Bot, Countdown, vorzeitige Bestätigung, Zwischenstand, Endstand und Neuladen geprüft. Firefox, XAMPP und IONOS stehen aus.

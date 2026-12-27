@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.46
+ * Version:             0.9.9.47
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -37,8 +37,9 @@ function scheduleSync() {
     clearTimeout(startTick);
     const counter = main.querySelector('[data-start-ms]');
     if (!counter || !offline.hidden) {
-        const waiting = main.querySelector('.waiting-room');
-        timer = setTimeout(sync, document.hidden ? 5000 : waiting && offline.hidden ? 650 : 1500);
+        // Kurz vor dem Ende soll auch der letzte Stich bei den Mitspielern sichtbar sein.
+        const fast = offline.hidden && main.querySelector('.waiting-room, .last-trick');
+        timer = setTimeout(sync, document.hidden ? 5000 : fast ? 500 : 1500);
         return;
     }
     const deadline = performance.now() + Number(counter.dataset.startMs);

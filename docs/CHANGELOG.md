@@ -502,3 +502,7 @@ Eine gemeinsame Schaltfläche für Rundenaufgabe und Tischverlassen. Nach dem re
 ## 0.9.9.46 (27.12.2026)
 
 Sobald alle Plätze besetzt sind, zählt der Tisch vor dem ersten Spiel drei Sekunden herunter.
+
+## 0.9.9.47 (27.12.2026)
+
+Nach dem letzten Stich bleiben Karten, Stichgewinner und Augen während eines dreisekündigen Countdowns sichtbar. Danach erscheint das Ergebnis.

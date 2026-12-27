@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.45
+ * Version:             0.9.9.47
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -23,7 +23,7 @@ $state = $game ? $game->state() : null;
 $label = $game ? skatContractLabel($c, $lang) : '';
 $positions = $lang === 'en' ? ['Forehand', 'Middlehand', 'Rearhand'] : ['Vorhand', 'Mittelhand', 'Hinterhand'];
 $verbs = ['bid' => $t('Reizen', 'Bid'), 'hold' => $t('Halten', 'Hold'), 'pass' => $t('Passen', 'Pass')];
-if ($phase === 'end'):
+if ($phase === 'end' && !$resultMs):
     $seriesQuit = isset($r['seriesResignedBy']);
     $result = !$seriesQuit && !isset($r['gameResignedBy']) && $game ? OnlineRound::settlement($r, $state) : null;
     $finished = $seriesQuit || $series && $series['number'] === $series['limit'];
@@ -60,9 +60,9 @@ if ($phase === 'end'):
 endif;
 // Der letzte Stich bleibt sichtbar, bis die erste neue Karte liegt.
 $leading = $phase === 'play' && !$state['trick'];
-$turnText = $leading
+$turnText = $resultMs ? '' : ($leading
     ? ($mine ? $t('Du spielst aus', 'You lead') : $names[$turn] . $t(' spielt aus', ' leads'))
-    : ($mine ? $t('Du bist am Zug', 'Your turn') : $names[$turn] . $t(' ist am Zug', ' to play'));
+    : ($mine ? $t('Du bist am Zug', 'Your turn') : $names[$turn] . $t(' ist am Zug', ' to play')));
 $hand = $state['hands'][$seat] ?? $r['deal']['hands'][$seat];
 $discard = $mine && $phase === 'discard';
 if ($discard) {
@@ -74,7 +74,7 @@ $key = static fn($card) => [($c['mode'] ?? '') !== 'null' && $card['rank'] === '
     : ($card['suit'] === ($c['mode'] ?? '') ? 1 : 2), array_search($card['suit'], SkatCards::SUITS), $rank[$card['rank']]];
 usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
 ?>
-<section class="felt<?= $game ? ' playing' : ' bidding-hand' ?>">
+<section class="felt<?= $game ? ' playing' : ' bidding-hand' ?><?= count($r['moves']) >= 26 ? ' last-trick' : '' ?>">
     <?php // Vom eigenen Platz unten aus folgen die anderen Plätze im Uhrzeigersinn. ?>
     <div class="seats">
     <?php foreach ([($seat + 1) % 3, ($seat + 2) % 3, $seat] as $p): ?>
@@ -115,7 +115,7 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
     <div class="table-center">
     <?php
         $last = $state['history'] ? $state['history'][count($state['history']) - 1] : null;
-        if ($c['announcement'] === 'ouvert' && $seat !== $solo): ?>
+        if (!$resultMs && $c['announcement'] === 'ouvert' && $seat !== $solo): ?>
             <div class="cards open"><?php foreach ($state['hands'][$solo] as $card) skatCard($card); ?></div>
         <?php endif; ?>
         <div class="trick">
@@ -136,6 +136,14 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
             <?php endforeach; ?>
         </div>
     <?php endif; ?>
+    <?php if ($resultMs > 0): ?>
+        <div class="game-start result-countdown" role="status" aria-atomic="true">
+            <h2><?= $t('Ergebnis in', 'Result in') ?></h2>
+            <strong data-start-ms="<?= $resultMs ?>"><?= ceil($resultMs / 1000) ?></strong>
+        </div>
+    </div>
+</section>
+    <?php return; endif; ?>
     <h2 class="turn<?= $mine ? ' mine' : '' ?><?= $leading ? ' lead' : '' ?>" role="status"><?= $turnText ?></h2>
     <?php if ($mine && $phase === 'auction'): ?>
         <?php foreach (HumanAuction::actions($a) as $action): ?>

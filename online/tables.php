@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.46
+ * Version:             0.9.9.47
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -154,10 +154,14 @@ final class OnlineTables
                     $lobby['expired'] = $action === 'resignSeries';
                     return $lobby;
                 }
-                if (!$table['round']) {
+                if (!$table['round'] || ($table['round']['resultAt'] ?? 0) > microtime(true)) {
                     throw new InvalidArgumentException();
                 }
                 OnlineRound::act($table['round'], $seat, $action, $post);
+                // Auch wenn der Bot die letzte Karte legt, gilt dieselbe Frist für alle Plätze.
+                if ($action === 'play' && $table['round']['phase'] === 'end') {
+                    $table['round']['resultAt'] = microtime(true) + 3;
+                }
                 $table['revision']++;
                 self::save($path, $table);
             } elseif (isset($table['startAt']) && microtime(true) >= $table['startAt']) {

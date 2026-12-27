@@ -472,3 +472,7 @@ Linux with PHP 8.4.28. All 21 test modules passed. Chromium with both table type
 ## 0.9.9.46 (27 December 2026)
 
 Linux with PHP 8.4.28. All 21 test modules passed. Tested both table types in Chromium and server rejection of early moves. Initial sampling was late. Browser traces confirmed the countdown and the reload response confirmed remaining time. Checked exit, rejoin and next game. Firefox, XAMPP and IONOS remain untested.
+
+## 0.9.9.47 (27 December 2026)
+
+Linux with PHP 8.4.28. All 21 test modules passed. Chromium with prepared endgames in both modes. Verified human and bot final cards, countdown, early confirmation rejection, interim and final scores and reload. Firefox, XAMPP and IONOS remain untested.

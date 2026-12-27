@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.46
+ * Version:             0.9.9.47
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -100,6 +100,10 @@ header('X-Skat-Warning: ' . $warning);
 $stamp = $table ? $table['id'] . '-' . $table['revision'] : 'lobby-' . hash('sha256', $csrf . json_encode(
     array_map(static fn($offer) => $offer['revision'], $view['offers'])
 ));
+$resultMs = max(0, (int) ceil((($table['round']['resultAt'] ?? 0) - microtime(true)) * 1000));
+if ($resultMs > 0) {
+    $stamp .= '-last';
+}
 if ($error === '' && ($_GET['since'] ?? null) === $stamp) {
     http_response_code(204);
     exit;
@@ -257,9 +261,9 @@ if (!$fragment): ?>
                     <?= $resign ? $t('Runde aufgeben und Tisch verlassen', 'Resign series and leave table') : $t('Tisch verlassen', 'Leave table') ?>
                 </button>
             <?php };
-            if ($r['phase'] !== 'end'): ?>
+            if ($r['phase'] !== 'end' || $resultMs > 0): ?>
                 <div class="line"><strong><?= $mode($table['humans']) ?><?= $progress ? ' · ' . $progress : '' ?></strong>
-                    <?php $leaveButton((bool) $series); ?>
+                    <?php $leaveButton($series && (!$resultMs || $series['number'] < $series['limit'])); ?>
                 </div>
             <?php endif; ?>
             <?php require __DIR__ . '/online/view.php'; ?>

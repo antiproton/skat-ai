@@ -48,6 +48,7 @@
 - **0.9.9.44** Removed single-game resignation. Resigning the series closes the room and chats for everyone.
 - **0.9.9.45** One button to resign the series and leave the table. After the final game it reads “Leave table”.
 - **0.9.9.46** Once all seats are filled, the table counts down for three seconds before the first game.
+- **0.9.9.47** After the last trick, the cards, trick winner and card points remain visible during a three-second countdown before the results appear.
 
 ## Original plan and intermediate milestones
 

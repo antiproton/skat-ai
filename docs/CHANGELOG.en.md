@@ -502,3 +502,7 @@ One button to resign the series and leave the table. After the final game it rea
 ## 0.9.9.46 (27 December 2026)
 
 Once all seats are filled, the table counts down for three seconds before the first game.
+
+## 0.9.9.47 (27 December 2026)
+
+After the last trick, the cards, trick winner and card points remain visible during a three-second countdown before the results appear.

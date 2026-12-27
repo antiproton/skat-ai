@@ -48,6 +48,7 @@
 - **0.9.9.44** Einzelaufgabe entfernt. Wer die ganze Runde aufgibt, schließt den Spielraum samt Chats für alle.
 - **0.9.9.45** Eine gemeinsame Schaltfläche für Rundenaufgabe und Tischverlassen. Nach dem regulären Serienende bleibt „Tisch verlassen“.
 - **0.9.9.46** Sobald alle Plätze besetzt sind, zählt der Tisch vor dem ersten Spiel drei Sekunden herunter.
+- **0.9.9.47** Nach dem letzten Stich bleiben Karten, Stichgewinner und Augen während eines dreisekündigen Countdowns sichtbar. Danach erscheint das Ergebnis.
 
 ## Ursprüngliche Planung und Zwischenstände
 
