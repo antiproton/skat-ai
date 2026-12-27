@@ -432,3 +432,7 @@ Linux mit PHP 8.4.28 und Chromium. Alle 21 Testmodule bestanden. Erstaufruf, Öf
 ## 0.9.9.36 (27.12.2026)
 
 Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden, alle Serienlängen mit beiden Besetzungen geprüft. In Chromium eine Dreierserie mit drei Browserprofilen bis zum Endstand samt Neuladen geprüft. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.37 (27.12.2026)
+
+Linux, PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit simulierten Geräten und simulierter WebRTC-Verbindung prüfte beide Tischvarianten, Sprach- und Videochat, Bildwechsel, drei Spiele mit durchgehender Videoverbindung und die Freigabe der Geräte beim Verlassen. Ohne Simulation fehlten ICE-Kandidaten. Echte Übertragung, Firefox, XAMPP und IONOS bleiben offen.

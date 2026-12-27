@@ -38,6 +38,7 @@
 - **0.9.9.34** Ein Klick auf „Spielübersicht“ klappt den Abschnitt in beiden Spielmodi ein oder aus. Die Auswahl bleibt bei Spielzügen erhalten.
 - **0.9.9.35** Die Spielübersicht ist beim ersten Aufruf und nach dem Neuladen in beiden Spielmodi eingeklappt.
 - **0.9.9.36** Online-Angebote umfassen 3, 6 oder 12 Spiele. Eingepasste Spiele zählen mit null Punkten. Nach jedem Spiel erscheint der Gesamtstand.
+- **0.9.9.37** Video- und Sprachchat teilen ein Fenster. Der Anruf bleibt über Spielwechsel hinweg aktiv und endet für alle, wenn jemand den Tisch verlässt.
 
 ## Ursprüngliche Planung und Zwischenstände
 

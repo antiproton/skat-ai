@@ -1,8 +1,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.29
+ * Letzte Bearbeitung:  27.12.2026
+ * Version:             0.9.9.37
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -18,7 +18,7 @@
     box-shadow: 0 5px 16px #0e382513;
 }
 #communication [hidden] { display: none; }
-.chat-tools, #sendChat, #screens {
+.chat-tools, #sendChat {
     display: flex;
     gap: 9px;
 }
@@ -57,8 +57,6 @@
 #chatError:not(:empty) { margin-top: 10px; color: #ffd692; }
 #writing, #calling { margin-top: 12px; padding: 12px; background: #092d23; border-radius: 12px; }
 #calling small { color: #c1dacc; margin: 4px 0 10px; }
-#screens > div { flex: 1; min-width: 0; text-align: center; padding-bottom: 10px; }
-#screens video { display: block; width: 100%; max-height: 230px; background: #031913; border-radius: 9px; }
 #messages { max-height: 170px; overflow-y: auto; margin: 10px 0; }
 #messages div { padding: 5px 0; }
 #messages strong { color: #ffda8b; }
@@ -73,9 +71,6 @@
 @media (max-width: 640px) {
     .chat-tools button { flex-basis: 42%; font-size: 14px; }
     .chat-panel { padding: 8px; }
-    #screens { flex-wrap: wrap; }
-    #screens > div { flex-basis: 45%; }
-    #screens video { max-height: 140px; }
 }
 
 /* Nur die laufende Partie teilt sich die Breite mit dem Chat. */
@@ -112,7 +107,7 @@
     }
     body:has(main .felt) .felt { padding: clamp(14px, 2vw, 28px); }
     .chat-panel { padding: 10px; }
-    .chat-tools, #screens, #sendChat { gap: 7px; }
+    .chat-tools, #sendChat { gap: 7px; }
     #communication .chat-tools button {
         font-size: 14px;
         gap: 6px;
@@ -123,17 +118,7 @@
     #sendChat input { padding-inline: 8px; }
     #messages { max-height: clamp(130px, 28vh, 300px); }
     #calling:not([hidden]) + #writing #messages { max-height: 120px; }
-    #screens { flex-wrap: wrap; }
-    #screens > div { flex-basis: 44%; font-size: 14px; }
 
-    #screens:has(> div:nth-child(3)) > div:first-child {
-        order: 1;
-        flex-basis: 100%;
-    }
-    #screens:has(> div:nth-child(3)) > div:first-child .camera {
-        width: 40%;
-        margin: auto;
-    }
 }
 
 /* Ton bleibt unabhängig von der Wahl des Chats erreichbar. */
@@ -168,25 +153,35 @@
 #communication .chat-modes button[aria-pressed=true] { opacity: 1; }
 #communication button:focus-visible { outline: 3px solid #e8ad41; outline-offset: 2px; }
 #calling small { font-size: 12px; line-height: 1.4; margin: 6px 0 12px; }
-#screens > div > span { display: block; font-size: 13px; font-weight: 600; margin-top: 5px; }
-.camera {
-    display: grid;
-    position: relative;
-    place-items: center;
-    background: radial-gradient(ellipse at top, #285e4a, #103b2e);
+/* Eine gemeinsame Bildfläche mit gespiegelter Eigenansicht. */
+#screens { position: relative; max-width: 420px; margin: auto; }
+#screens video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+    background: #031913;
     border-radius: 10px;
-    box-shadow: inset 0 0 0 1px #ffffff20;
-    overflow: hidden;
 }
-#screens .camera video { width: 100%; aspect-ratio: 4/3; object-fit: contain; }
-.camera:not(.receiving) video { opacity: 0; }
-.camera:not(.receiving)::after {
-    content: attr(data-initial);
+#screens .preview { transform: scaleX(-1); }
+#screens:has(.remote:not([hidden])) .preview {
     position: absolute;
-    font: 600 25px Georgia, serif;
-    color: #ffe4a0;
-    text-transform: uppercase;
+    z-index: 1;
+    width: 29%;
+    bottom: 6px;
+    right: 6px;
+    border: 1px solid #ffdc91;
+    border-radius: 6px;
 }
+#participants:not(:empty) {
+    justify-content: center;
+    align-items: center;
+    margin: 8px 0 12px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+#participants span { padding: 4px 9px; background: #154734; border-radius: 12px; }
+#participants button { flex: 1 1 40%; min-width: 0; overflow-wrap: anywhere; }
 #messages div { border-bottom: 1px solid #ffffff15; font-size: 14px; padding: 8px 0; }
 #writing .line { font-size: 14px; }
 #communication #closeChat { min-height: 34px; padding: 4px 11px; font-size: 18px; }

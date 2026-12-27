@@ -1,8 +1,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.31
+ * Letzte Bearbeitung:  27.12.2026
+ * Version:             0.9.9.37
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -34,9 +34,11 @@
                 <strong id="callNote" role="status"></strong>
                 <small>${t('Direktverbindung mit Google STUN · Mitspieler können deine IP-Adresse sehen.', 'Direct connection with Google STUN · Other players may see your IP address.')}</small>
                 <div id="screens"></div>
+                <div id="participants" class="chat-tools"></div>
                 <div class="chat-tools">
                     <button id="accept">${t('Annehmen', 'Accept')}</button>
                     <button id="mute"></button>
+                    <button id="camera" hidden></button>
                     <button id="playMedia" hidden>${t('Ton wiedergeben', 'Play audio')}</button>
                     <button id="stop"></button>
                 </div>
@@ -156,7 +158,12 @@
             c.peers.forEach(pc => pc.close());
             closeTracks(c.stream);
         }
+        for (const player of el('screens').querySelectorAll('video')) {
+            player.srcObject = null;
+        }
         el('screens').replaceChildren();
+        el('participants').replaceChildren();
+        el('camera').hidden = true;
         el('playMedia').hidden = true;
         el('calling').hidden = true;
         for (const id of ['video','voice']) el(id).removeAttribute('aria-pressed');
@@ -176,6 +183,11 @@
                 const response = await fetch('online.php?chat=1', {
                     method: 'POST', body: new URLSearchParams({...r.base, known, op, ...extra}), signal: controller.signal
                 });
+                // Ein geschlossener Tisch hat keine gültige Chat-Sitzung mehr.
+                if (response.status === 409 && op === 'poll' && room === r) {
+                    leave();
+                    return;
+                }
                 if (!response.ok) throw Error();
                 const data = await response.json();
                 if (room !== r) return;
@@ -266,27 +278,35 @@
     }
     const failed = t('Verbindung fehlgeschlagen. Geräte und Netzwerk prüfen.', 'Connection failed. Check devices and network.');
     function screen(r, seat, stream) {
-        const tile = document.createElement('div');
+        const local = seat === r.seat;
+        const withVideo = r.call.mode === 'video';
+        const stage = el('screens');
+        const names = el('participants');
         const player = document.createElement('video');
         player.autoplay = player.playsInline = true;
-        player.muted = r.seat === seat;
-        player.hidden = r.call.mode === 'voice';
+        player.muted = local;
         player.srcObject = stream;
-        const caption = document.createElement('span');
-        caption.textContent = r.names[seat] + (player.muted ? t(' (Du)', ' (you)') : '');
-        if (!player.hidden) {
-            const frame = document.createElement('div');
-            frame.className = 'camera';
-            frame.dataset.initial = Array.from(r.names[seat])[0];
-            player.addEventListener('playing', () => frame.classList.add('receiving'));
-            player.addEventListener('waiting', () => frame.classList.remove('receiving'));
-            frame.append(player);
-            tile.append(frame);
-        } else {
-            tile.append(player);
+        player.setAttribute('aria-label', r.names[seat]);
+        player.className = local ? 'preview' : 'remote';
+        player.hidden = !withVideo;
+        stage.append(player);
+
+        // Beim Bildwechsel laufen beide Tonspuren der Mitspieler weiter.
+        if (withVideo && !local && r.names.length > 2) {
+            const button = document.createElement('button');
+            button.textContent = r.names[seat];
+            button.onclick = () => {
+                for (const other of stage.querySelectorAll('.remote')) other.hidden = other !== player;
+                for (const choice of names.children) choice.setAttribute('aria-pressed', choice === button);
+            };
+            player.hidden = !!names.childElementCount;
+            button.setAttribute('aria-pressed', !player.hidden);
+            names.append(button);
+        } else if (!withVideo || !local) {
+            const label = document.createElement('span');
+            label.textContent = r.names[seat] + (local ? t(' (Du)', ' (you)') : '');
+            names.append(label);
         }
-        tile.append(caption);
-        el('screens').append(tile);
         player.play().catch(() => { if (player.isConnected) el('playMedia').hidden = false; });
     }
     el('playMedia').onclick = () => {
@@ -319,6 +339,8 @@
                 c.stream = stream;
                 screen(r, r.seat, stream);
                 el('mute').hidden = false;
+                el('camera').hidden = !stream.getVideoTracks().length;
+                el('camera').textContent = t('Kamera aus', 'Camera off');
                 for (const track of stream.getTracks()) track.onended = () => {
                     if (r.media === c) hangup(r, failed);
                 };
@@ -373,7 +395,7 @@
         if (changed) {
             el(call.mode).setAttribute('aria-pressed', 'true');
             el('mute').hidden = true;
-            el('mute').textContent = t('Stummschalten','Mute');
+            el('mute').textContent = t('Mikro aus','Mute');
             if (incoming) tone(true);
             box.scrollIntoView({block:'nearest'});
         }
@@ -404,10 +426,16 @@
     el('voice').onclick = () => invite('voice');
     el('accept').onclick = () => invite();
     el('stop').onclick = () => hangup(room);
+    el('camera').onclick = () => {
+        for (const track of room.media.stream.getVideoTracks()) {
+            track.enabled = !track.enabled;
+            el('camera').textContent = track.enabled ? t('Kamera aus','Camera off') : t('Kamera an','Camera on');
+        }
+    };
     el('mute').onclick = () => {
         for (const track of room.media.stream.getAudioTracks()) {
             track.enabled = !track.enabled;
-            el('mute').textContent = track.enabled ? t('Stummschalten','Mute') : t('Mikrofon an','Unmute');
+            el('mute').textContent = track.enabled ? t('Mikro aus','Mute') : t('Mikrofon an','Unmute');
         }
     };
     function leave() {

@@ -22,7 +22,7 @@ Withdrawing an offer returns directly to the Web Skat AI table with the same lan
 
 At widths of 900 pixels or more, chats appear to the right of the online table. On narrower screens they appear below it. **Sound on** enables alerts and announces new bids and played cards with player names. Speech requires a matching browser voice. **Text chat** opens chat for the table. Read-aloud is optional. Reloading leaves chat closed. The last 50 messages of up to 500 characters each and connection data are kept under `data/online/` and removed with the table.
 
-**Voice chat** and **Video chat** require HTTPS or localhost. Only after all human players agree does the browser request microphone access and, for video, camera access. Mute affects your microphone. End call disconnects the group. WebRTC uses Google STUN and direct connections. Players may see each other's IP address. Some networks may block calls without TURN. The server stores no audio or video.
+**Voice chat** and **Video chat** require HTTPS or localhost. Only after all human players agree does the browser request microphone access and, for video, camera access. Video and voice calls share one panel. Calls stay active between games and end for everyone when a player leaves the table. With three people, select a name to show that player while hearing both. You can toggle your microphone and camera separately. End call disconnects the group. WebRTC uses Google STUN and direct connections. Players may see each other's IP address. Some networks may block calls without TURN. The server stores no audio or video.
 
 ## Declaring a game in human mode
 
@@ -68,6 +68,8 @@ Update the password-protected test copy `/netreal/skat-ai-test/` first, then `/n
 **First installation** – In addition to the update list below, upload `assets/`, `engine/`, `game_view.php` and `language.php`. Omit `engine/comparison.php` and `engine/training.php` on the public site. Include `training/training.css` only on the test site.
 
 ### Update with FileZilla
+
+**0.9.9.36 → 0.9.9.37** – On both sites upload `online/chat.css`, `online/chat.js` and finally `config.php`. Preserve `data/`.
 
 **0.9.9.35 → 0.9.9.36** – On both sites upload `online/round.php`, `online/tables.php`, `online/view.php`, `online/offer.php`, `online.php` and finally `config.php`. Preserve `data/`.
 

@@ -38,6 +38,7 @@
 - **0.9.9.34** Select “Game overview” to collapse or expand the section in either mode. It keeps its state during play.
 - **0.9.9.35** Game overview starts collapsed in both game modes on initial load and after a refresh.
 - **0.9.9.36** Online offers cover 3, 6 or 12 games. Passed-out deals count for zero points. The cumulative score appears after each game.
+- **0.9.9.37** Video and voice calls share one panel. Calls stay active between games and end for everyone when a player leaves the table.
 
 ## Original plan and intermediate milestones
 
