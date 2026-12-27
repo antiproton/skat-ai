@@ -506,3 +506,7 @@ Linux with PHP 8.4.28. All 21 test modules passed. Chromium with three players a
 ## 0.9.9.54 (27 December 2026)
 
 Linux with PHP 8.4.28. All 21 test modules passed. Chromium with three players at 320, 360, 768 and 1440 px. Verified bidding, holding, passing and discarding. Firefox, XAMPP and IONOS remain untested.
+
+## 0.9.9.55 (27 December 2026)
+
+Linux with PHP 8.4.28. All 21 test modules passed. Chromium with three players at 320, 360, 768 and 1440 px. Verified skat pickup, discarding and hand play. Firefox, XAMPP and IONOS remain untested.

@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.54
+ * Version:             0.9.9.55
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -130,6 +130,11 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
                 </button>
             <?php endforeach; ?>
         </div>
+    <?php elseif ($mine && $phase === 'choice'): ?>
+        <div class="seat-actions">
+            <button name="action" value="pickup"><?= $t('Skat aufnehmen', 'Pick up skat') ?></button>
+            <button name="action" value="hand"><?= $t('Hand spielen', 'Play hand') ?></button>
+        </div>
     <?php elseif ($discard): ?>
         <div class="seat-actions">
             <button name="action" value="discard" disabled><?= $t('Zwei Karten drücken', 'Discard two cards') ?></button>
@@ -183,10 +188,7 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
     <?php else: ?>
     <h2 class="turn<?= $mine ? ' mine' : '' ?><?= $leading ? ' lead' : '' ?>" role="status"><?= $turnText ?></h2>
     <?php endif; ?>
-    <?php if ($mine && $phase === 'choice'): ?>
-        <button name="action" value="pickup"><?= $t('Skat aufnehmen', 'Pick up skat') ?></button>
-        <button name="action" value="hand"><?= $t('Hand spielen', 'Play hand') ?></button>
-    <?php elseif ($mine && $phase === 'declare'): ?>
+    <?php if ($mine && $phase === 'declare'): ?>
         <select name="mode" aria-label="<?= $t('Spielart', 'Contract') ?>">
             <?php foreach (SkatContract::choices($c['hand'], $a['bid']) as $id => $choice):
                 if (!$choice['allowed']) continue; ?>

@@ -56,6 +56,7 @@
 - **0.9.9.52** `config.php` centralizes game timing, table limits, local defaults, chat, polling and training.
 - **0.9.9.53** At the online table, “Discard two cards” appears to the right of your seat.
 - **0.9.9.54** Bid, hold and pass appear to the right of your seat at the online table.
+- **0.9.9.55** Pick up skat and Play hand appear to the right of your seat at the online table.
 
 ## Original plan and intermediate milestones
 

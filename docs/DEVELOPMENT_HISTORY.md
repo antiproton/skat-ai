@@ -506,3 +506,7 @@ Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit drei Spielern b
 ## 0.9.9.54 (27.12.2026)
 
 Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit drei Spielern bei 320, 360, 768 und 1440 Pixel Breite. Reizen, Halten, Passen und Drücken geprüft. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.55 (27.12.2026)
+
+Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit drei Spielern bei 320, 360, 768 und 1440 Pixel Breite. Skataufnahme, Drücken und Handspiel geprüft. Firefox, XAMPP und IONOS stehen aus.

@@ -534,3 +534,7 @@ At the online table, “Discard two cards” appears to the right of your seat.
 ## 0.9.9.54 (27 December 2026)
 
 Bid, hold and pass appear to the right of your seat at the online table.
+
+## 0.9.9.55 (27 December 2026)
+
+Pick up skat and Play hand appear to the right of your seat at the online table.
