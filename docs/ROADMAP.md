@@ -43,6 +43,7 @@
 - **0.9.9.39** Größerer Online-Tisch mit eigenem Platz unten und beiden Mitspielern oben in Spielreihenfolge.
 - **0.9.9.40** Die Spielansage steht mit Reizverlauf, Zuganzeige und Aktionen unter dem Online-Tisch.
 - **0.9.9.41** Nach der Ansage stehen Alleinspieler, Spielart und Reizwert oben am Online-Tisch.
+- **0.9.9.42** Beim Ausspiel sind Platz und Hinweis rot mit Goldrand. Beim Bedienen ist der aktive Platz goldgelb.
 
 ## Ursprüngliche Planung und Zwischenstände
 

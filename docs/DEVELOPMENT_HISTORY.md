@@ -452,3 +452,7 @@ Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium bei 360, 900 und 16
 ## 0.9.9.41 (27.12.2026)
 
 Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit drei Spielern bei 360 bis 1680 px. Deutsche und englische Anzeige für Kreuz, Reizwert und Position bis zum ersten Ausspiel geprüft. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.42 (27.12.2026)
+
+Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit drei Spielern bei 360 bis 1680 px. Erstes Ausspiel, beide Folgezüge und Wechsel zum Stichgewinner in beiden Sprachen geprüft. Firefox, XAMPP und IONOS stehen aus.

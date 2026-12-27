@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.41
+ * Version:             0.9.9.42
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -238,6 +238,28 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
     background: #ffeda454;
 }
 .turn.mine { color: #ffe094; font-size: 1.24rem; }
+.playing .seats .active {
+    background: #ffca47;
+    border-color: #fff5cd;
+    box-shadow: 0 0 0 3px #ffbd38;
+    color: #242311;
+}
+.playing .seats .lead, .playing .turn.lead {
+    background: #a92c20;
+    color: #fff;
+    border-color: #fff;
+    box-shadow: 0 0 0 3px #ffcf65, 0 4px 14px #0004;
+}
+.lead .seat-info small { opacity: 1; }
+.lead .seat-mark { background: #ffdf86; color: #6b1b10; }
+.turn.lead {
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+    border-radius: 24px;
+    padding: 5px 18px;
+}
+.turn.lead::before, .turn.lead::after { content: none; }
 .felt .cards:not(.open) { margin: 24px auto 6px; }
 .felt.bidding-hand .cards { margin: 8px auto; }
 .auction-panel {

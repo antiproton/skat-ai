@@ -482,3 +482,7 @@ The declaration, bidding history, turn indicator and actions appear below the on
 ## 0.9.9.41 (27 December 2026)
 
 After declaration, the declarer, contract and bid appear at the top of the online table.
+
+## 0.9.9.42 (27 December 2026)
+
+A gold-bordered red seat and prompt mark the lead. The next seat turns gold when following suit.

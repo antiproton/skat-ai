@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.41
+ * Version:             0.9.9.42
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -52,6 +52,11 @@ if ($phase === 'end'):
     </section>
     <?php return;
 endif;
+// Der letzte Stich bleibt sichtbar, bis die erste neue Karte liegt.
+$leading = $phase === 'play' && !$state['trick'];
+$turnText = $leading
+    ? ($mine ? $t('Du spielst aus', 'You lead') : $names[$turn] . $t(' spielt aus', ' leads'))
+    : ($mine ? $t('Du bist am Zug', 'Your turn') : $names[$turn] . $t(' ist am Zug', ' to play'));
 $hand = $state['hands'][$seat] ?? $r['deal']['hands'][$seat];
 $discard = $mine && $phase === 'discard';
 if ($discard) {
@@ -67,7 +72,7 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
     <?php // Vom eigenen Platz unten aus folgen die anderen Plätze im Uhrzeigersinn. ?>
     <div class="seats">
     <?php foreach ([($seat + 1) % 3, ($seat + 2) % 3, $seat] as $p): ?>
-        <div class="<?= $p === $turn ? 'active' : '' ?>">
+        <div class="<?= $p === $turn ? ($leading ? 'active lead' : 'active') : '' ?>">
             <span class="seat-mark" aria-hidden="true"><?= $p >= $table['humans'] ? '♣' : $escape(preg_replace('/^(.).*$/us', '$1', $table['names'][$p])) ?></span>
             <span class="seat-info"><strong><?= $names[$p] ?><?= $p === $seat ? $t(' (Du)', ' (you)') : '' ?><?= $p === $solo ? ' ★' : '' ?></strong>
             <small><?= $positions[($p + 5 - $a['dealer']) % 3] ?></small></span>
@@ -125,7 +130,7 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
             <?php endforeach; ?>
         </div>
     <?php endif; ?>
-    <h2 class="turn<?= $mine ? ' mine' : '' ?>" role="status"><?= $mine ? $t('Du bist am Zug', 'Your turn') : $names[$turn] . $t(' ist am Zug', ' to play') ?></h2>
+    <h2 class="turn<?= $mine ? ' mine' : '' ?><?= $leading ? ' lead' : '' ?>" role="status"><?= $turnText ?></h2>
     <?php if ($mine && $phase === 'auction'): ?>
         <?php foreach (HumanAuction::actions($a) as $action): ?>
             <button name="action" value="<?= $action ?>"><?= $verbs[$action] ?> <?= $action === 'pass' ? '' : HumanAuction::value($a) ?></button>

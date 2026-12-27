@@ -482,3 +482,7 @@ Die Spielansage steht mit Reizverlauf, Zuganzeige und Aktionen unter dem Online-
 ## 0.9.9.41 (27.12.2026)
 
 Nach der Ansage stehen Alleinspieler, Spielart und Reizwert oben am Online-Tisch.
+
+## 0.9.9.42 (27.12.2026)
+
+Beim Ausspiel sind Platz und Hinweis rot mit Goldrand. Beim Bedienen ist der aktive Platz goldgelb.
