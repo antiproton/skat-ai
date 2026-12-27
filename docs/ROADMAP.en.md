@@ -46,6 +46,7 @@
 - **0.9.9.42** A gold-bordered red seat and prompt mark the lead. The next seat turns gold when following suit.
 - **0.9.9.43** Any player can resign a game for zero points from bidding onward or end the entire series.
 - **0.9.9.44** Removed single-game resignation. Resigning the series closes the room and chats for everyone.
+- **0.9.9.45** One button to resign the series and leave the table. After the final game it reads “Leave table”.
 
 ## Original plan and intermediate milestones
 

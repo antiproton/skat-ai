@@ -494,3 +494,7 @@ Jeder kann eine Online-Partie ab dem Reizen ohne Punkte aufgeben oder die gesamt
 ## 0.9.9.44 (27.12.2026)
 
 Einzelaufgabe entfernt. Wer die ganze Runde aufgibt, schließt den Spielraum samt Chats für alle.
+
+## 0.9.9.45 (27.12.2026)
+
+Eine gemeinsame Schaltfläche für Rundenaufgabe und Tischverlassen. Nach dem regulären Serienende bleibt „Tisch verlassen“.

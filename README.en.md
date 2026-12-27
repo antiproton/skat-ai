@@ -20,7 +20,7 @@ Select **Offer an online game** at the table or in the [lobby](http://localhost/
 
 Withdrawing an offer returns directly to the Web Skat AI table with the same language and game mode. Play starts when the table fills. All humans confirm the next game. Passed-out deals count for zero points. The final game ends with the overall standings. Reloading in the same session preserves your seat. Leaving an active table closes it for everyone. After 2 minutes without a game action, a countdown appears. The table closes for everyone after 5 minutes total. A move resets the timer. Chat and reloads do not extend it. No account or Elo rating in online mode.
 
-**Resign series** closes the room and all chats for everyone after confirmation. All players return to the lobby. The server deletes the table and its chat data.
+**Resign series and leave table** closes the room and all chats for everyone after confirmation. All players return to the lobby. The server deletes the table and its chat data.
 
 At widths of 900 pixels or more, chats appear to the right of the online table. On narrower screens they appear below it. **Sound on** enables alerts and announces new bids and played cards with player names. Speech requires a matching browser voice. **Text chat** opens chat for the table. Read-aloud is optional. Reloading leaves chat closed. The last 50 messages of up to 500 characters each and connection data are kept under `data/online/` and removed with the table.
 
@@ -70,6 +70,8 @@ Update the password-protected test copy `/netreal/skat-ai-test/` first, then `/n
 **First installation** – In addition to the update list below, upload `assets/`, `engine/`, `game_view.php` and `language.php`. Omit `engine/comparison.php` and `engine/training.php` on the public site. Include `training/training.css` only on the test site.
 
 ### Update with FileZilla
+
+**0.9.9.44 → 0.9.9.45** – On both sites upload `online/table.css`, `online/view.php`, `online.php` and finally `config.php`. Preserve `data/`.
 
 **0.9.9.43 → 0.9.9.44** – On both sites upload `online/table.css`, `online/tables.php`, `online/round.php`, `online/view.php` and finally `config.php`. Preserve `data/`.
 

@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.36
+ * Version:             0.9.9.45
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -240,11 +240,18 @@ if (!$fragment): ?>
                 </button>
             </section>
         <?php else: ?>
-            <?php if ($r['phase'] !== 'end'): ?>
+            <?php
+            $leaveButton = static function (bool $resign) use ($t): void { ?>
+                <button class="<?= $resign ? 'resign-series' : 'offer-cancel' ?>" formnovalidate
+                    name="action" value="<?= $resign ? 'resignSeries' : 'leave' ?>"
+                    data-confirm="<?= $resign ? $t('Die ganze Runde endet. Der Spielraum und alle Chats werden für alle geschlossen.',
+                        'The entire series ends. The room and all chats close for everyone.') : '' ?>">
+                    <?= $resign ? $t('Runde aufgeben und Tisch verlassen', 'Resign series and leave table') : $t('Tisch verlassen', 'Leave table') ?>
+                </button>
+            <?php };
+            if ($r['phase'] !== 'end'): ?>
                 <div class="line"><strong><?= $mode($table['humans']) ?><?= $progress ? ' · ' . $progress : '' ?></strong>
-                    <button class="quiet" formnovalidate name="action" value="leave" data-confirm>
-                        <?= $t('Tisch verlassen', 'Leave table') ?>
-                    </button>
+                    <?php $leaveButton((bool) $series); ?>
                 </div>
             <?php endif; ?>
             <?php require __DIR__ . '/online/view.php'; ?>

@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.44
+ * Version:             0.9.9.45
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -23,12 +23,6 @@ $state = $game ? $game->state() : null;
 $label = $game ? skatContractLabel($c, $lang) : '';
 $positions = $lang === 'en' ? ['Forehand', 'Middlehand', 'Rearhand'] : ['Vorhand', 'Mittelhand', 'Hinterhand'];
 $verbs = ['bid' => $t('Reizen', 'Bid'), 'hold' => $t('Halten', 'Hold'), 'pass' => $t('Passen', 'Pass')];
-$seriesButton = static function () use ($t): void { ?>
-    <button class="resign-series" name="action" value="resignSeries" formnovalidate
-        data-confirm="<?= $t('Der Spielraum wird für alle geschlossen. Die Serie und alle Chats enden sofort.', 'The room closes for everyone. The series and all chats end immediately.') ?>">
-        <?= $t('Ganze Runde aufgeben', 'Resign series') ?>
-    </button>
-<?php };
 if ($phase === 'end'):
     $seriesQuit = isset($r['seriesResignedBy']);
     $result = !$seriesQuit && !isset($r['gameResignedBy']) && $game ? OnlineRound::settlement($r, $state) : null;
@@ -59,11 +53,8 @@ if ($phase === 'end'):
             <button class="offer-publish" name="action" value="ready" <?= isset($r['ready'][$seat]) ? 'disabled' : '' ?>>
                 <?= $t('Nächste Runde', 'Next round') ?> · <?= count($r['ready']) ?>/<?= $table['humans'] ?>
             </button>
-            <?php if ($series) $seriesButton(); ?>
         <?php endif; ?>
-        <button class="offer-cancel" name="action" value="leave" data-confirm>
-            <?= $t('Tisch verlassen', 'Leave table') ?>
-        </button>
+        <?php $leaveButton($series && !$finished); ?>
     </section>
     <?php return;
 endif;
@@ -177,6 +168,3 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
     </div>
     <?php endif; ?>
 </section>
-<?php if ($series): ?>
-    <div class="resign-actions"><?php $seriesButton(); ?></div>
-<?php endif; ?>

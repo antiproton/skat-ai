@@ -46,6 +46,7 @@
 - **0.9.9.42** Beim Ausspiel sind Platz und Hinweis rot mit Goldrand. Beim Bedienen ist der aktive Platz goldgelb.
 - **0.9.9.43** Jeder kann eine Online-Partie ab dem Reizen ohne Punkte aufgeben oder die gesamte Serie beenden.
 - **0.9.9.44** Einzelaufgabe entfernt. Wer die ganze Runde aufgibt, schließt den Spielraum samt Chats für alle.
+- **0.9.9.45** Eine gemeinsame Schaltfläche für Rundenaufgabe und Tischverlassen. Nach dem regulären Serienende bleibt „Tisch verlassen“.
 
 ## Ursprüngliche Planung und Zwischenstände
 

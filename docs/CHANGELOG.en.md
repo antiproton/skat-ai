@@ -494,3 +494,7 @@ Any player can resign a game for zero points from bidding onward or end the enti
 ## 0.9.9.44 (27 December 2026)
 
 Removed single-game resignation. Resigning the series closes the room and chats for everyone.
+
+## 0.9.9.45 (27 December 2026)
+
+One button to resign the series and leave the table. After the final game it reads “Leave table”.
