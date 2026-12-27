@@ -582,3 +582,7 @@ Active online tables close after 20 minutes without a game action. The warning s
 ## 0.9.9.66 (27.12.2026)
 
 Between games, only the game number, total scores and a four-second countdown appear. The next game starts automatically.
+
+## 0.9.9.67 (27.12.2026)
+
+After restarting the browser, choose “Resume online game” on the home page to return to an active table. Keep the seat cookie in the same browser profile.

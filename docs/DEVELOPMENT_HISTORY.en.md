@@ -556,3 +556,7 @@ Linux, PHP 8.4.28. All 21 test modules passed. Checked countdown at simulated id
 ## 0.9.9.66 (27.12.2026)
 
 Linux, PHP 8.4.28. All 21 test modules passed, including interim and final scores for both online modes. Chromium with three players covered the countdown, automatic transition and score carryover. Firefox, XAMPP and IONOS pending.
+
+## 0.9.9.67 (27.12.2026)
+
+Linux, PHP 8.4.28. All 21 test modules passed. Chromium covered both modes with new sessions, identical cards and further play. Full browser restart passed at the bot table. Invalid cookie, expired and closed tables rejected. Firefox, XAMPP and IONOS pending.

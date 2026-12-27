@@ -582,3 +582,7 @@ Laufende Online-Tische schließen nach insgesamt 20 Minuten ohne Spielaktion. Di
 ## 0.9.9.66 (27.12.2026)
 
 Zwischen den Spielen erscheinen nur die Spielnummer, die Gesamtpunkte und ein Countdown von vier Sekunden. Danach startet das nächste Spiel automatisch.
+
+## 0.9.9.67 (27.12.2026)
+
+Nach einem Browserneustart führt „Online-Partie fortsetzen“ auf der Hauptseite zurück zum aktiven Tisch. Dafür muss das Sitzplatz-Cookie im selben Browserprofil erhalten bleiben.

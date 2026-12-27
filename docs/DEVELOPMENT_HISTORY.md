@@ -556,3 +556,7 @@ Linux, PHP 8.4.28. Alle 21 Testmodule bestanden. Countdown mit simulierten Inakt
 ## 0.9.9.66 (27.12.2026)
 
 Linux, PHP 8.4.28. Alle 21 Testmodule bestanden, einschließlich Spielpause und Endstand für beide Online-Varianten. In Chromium mit drei Spielern Countdown, automatischen Wechsel und Punkteübernahme geprüft. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.67 (27.12.2026)
+
+Linux, PHP 8.4.28. Alle 21 Testmodule bestanden. In Chromium beide Varianten mit neuer Sitzung, identischen Karten und weiteren Zügen geprüft. Vollständiger Browserneustart am Bot-Tisch bestanden. Falsches Cookie, abgelaufener und verlassener Tisch abgewiesen. Firefox, XAMPP und IONOS stehen aus.

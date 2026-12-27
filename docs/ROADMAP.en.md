@@ -106,3 +106,4 @@ The local target was MariaDB 11.8.10 at `127.0.0.1:3307` with PHP 8.3.37. The SQ
 - **0.9.9.64** During online play, “Scores” shows the game number and all three totals without pausing the game.
 - **0.9.9.65** Active online tables close after 20 minutes without a game action. The warning still starts after 2 minutes.
 - **0.9.9.66** Between games, only the game number, total scores and a four-second countdown appear. The next game starts automatically.
+- **0.9.9.67** After restarting the browser, choose “Resume online game” on the home page to return to an active table. Keep the seat cookie in the same browser profile.

@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.52
+ * Version:             0.9.9.67
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -12,7 +12,9 @@ $config=require __DIR__.'/config.php';
 require_once __DIR__.'/engine/bot.php';
 require_once __DIR__ . '/training/access.php';
 require_once __DIR__ . '/storage/files.php';
+require_once __DIR__ . '/online/tables.php';
 skatStartSession();
+OnlineTables::resume();
 $_SESSION['online_csrf'] ??= bin2hex(random_bytes(24));
 if (isset($_GET['lang']) && in_array($_GET['lang'], ['de', 'en'], true)) {
     $_SESSION['skat_lang'] = $_GET['lang'];

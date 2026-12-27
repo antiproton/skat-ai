@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.52
+ * Version:             0.9.9.67
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -42,6 +42,55 @@ final class OnlineTables
         }
     }
 
+    // Nur den Sitzplatz merken. Die PHP-Sitzung selbst bleibt kurzlebig.
+    private const SEAT_COOKIE = 'skat_seat';
+
+    private static function rememberSeat(string $value): void
+    {
+        $path = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/\\') . '/';
+        setcookie(self::SEAT_COOKIE, $value, [
+            'expires' => $value === '' ? 1 : time() + self::IDLE_LIMIT,
+            'path' => $path,
+            'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
+    }
+
+    // Die Hauptseite darf weder den Tisch verändern noch seine Frist verlängern.
+    public static function resume(): void
+    {
+        $cookie = $_COOKIE[self::SEAT_COOKIE] ?? '';
+        $id = $_SESSION['online_table'] ?? '';
+        if (!$id && !$cookie) return;
+        $valid = is_string($cookie) && preg_match('/\A([a-f0-9]{24})\.([a-f0-9]{64})\z/', $cookie, $parts);
+        if (!$id && $valid) $id = $parts[1];
+        if ($id) {
+            $path = skatDataPath() . "/online/$id.json";
+            $modified = @filemtime($path);
+            if ($modified && time() - $modified < self::IDLE_LIMIT) {
+                $json = @file_get_contents($path);
+                if ($json === false) return;
+                $table = json_decode($json, true);
+                if (!isset($table['keys'])) return;
+                if ($table['round'] || time() - min($table['seen']) < self::ONLINE['expire_offer_s']) {
+                    foreach ($table['keys'] as $seat => $key) {
+                        $proof = hash_hmac('sha256', $id, $key);
+                        if ($key === ($_SESSION['online_key'] ?? null)
+                            || ($valid && $parts[1] === $id && hash_equals($proof, $parts[2]))) {
+                            $_SESSION['online_table'] = $id;
+                            $_SESSION['online_key'] = $key;
+                            $_SESSION['online_name'] = $table['names'][$seat];
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+        unset($_SESSION['online_table'], $_SESSION['online_key'], $_SESSION['online_saved']);
+        if ($cookie) self::rememberSeat('');
+    }
+
     // Platz und Tisch werden aus der Sitzung ermittelt, niemals aus einem Zug.
     public static function request(array $post, bool $chat = false): array
     {
@@ -76,7 +125,24 @@ final class OnlineTables
                 }
                 return $result;
             }
-            return self::update($dir, $post);
+            if (!isset($_SESSION['online_table']) && isset($_COOKIE[self::SEAT_COOKIE])) {
+                self::resume();
+            }
+            $view = self::update($dir, $post);
+            if (isset($view['table'])) {
+                $id = $view['table']['id'];
+                $value = $id . '.' . hash_hmac('sha256', $id, $_SESSION['online_key']);
+                // Bei Spielzügen und regelmäßig während langer Partien erneuern.
+                $stamp = [$view['table']['revision'], intdiv(time(), 60)];
+                if (($_SESSION['online_saved'] ?? null) !== $stamp || ($_COOKIE[self::SEAT_COOKIE] ?? '') !== $value) {
+                    self::rememberSeat($value);
+                    $_SESSION['online_saved'] = $stamp;
+                }
+            } elseif (isset($_COOKIE[self::SEAT_COOKIE])) {
+                self::rememberSeat('');
+                unset($_SESSION['online_saved']);
+            }
+            return $view;
         } finally {
             fclose($lock);
         }
@@ -233,7 +299,7 @@ final class OnlineTables
             throw new InvalidArgumentException();
         }
         $seat = count($table['keys']);
-        $table['keys'][] = $key;
+        $table['keys'][] = $_SESSION['online_key'] = bin2hex(random_bytes(24));
         $table['names'][] = $name;
         $table['seen'][] = time();
         $table['revision']++;
