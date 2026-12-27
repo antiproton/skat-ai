@@ -1,8 +1,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.27
+ * Letzte Bearbeitung:  27.12.2026
+ * Version:             0.9.9.43
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -90,12 +90,21 @@ main.addEventListener('submit', async event => {
     if (!button || main.inert) return;
     if (button.hasAttribute('data-confirm')) {
         const en = document.documentElement.lang === 'en';
+        const label = button.textContent.trim();
         const confirmed = await skatPrompt(
-            en ? 'Leave table?' : 'Tisch verlassen?',
-            en ? 'This closes the table for everyone.' : 'Damit schließt du den Tisch für alle Spieler.',
-            en ? 'Leave table' : 'Tisch verlassen', en ? 'Cancel' : 'Abbrechen'
+            label + '?',
+            button.dataset.confirm || (en ? 'This closes the table for everyone.' : 'Damit schließt du den Tisch für alle Spieler.'),
+            label, en ? 'Cancel' : 'Abbrechen'
         );
-        if (!confirmed || !event.target.isConnected) return;
+        if (!confirmed) return;
+        if (!event.target.isConnected) {
+            await skatPrompt(
+                en ? 'Table updated' : 'Tisch aktualisiert',
+                en ? 'The action was not applied. Check the current game.' : 'Die Aktion wurde nicht ausgeführt. Bitte prüfe den aktuellen Spielstand.',
+                'OK'
+            );
+            return;
+        }
     }
     const body = new FormData(event.target);
     body.set(button.name, button.value);

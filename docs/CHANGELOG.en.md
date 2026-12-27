@@ -486,3 +486,7 @@ After declaration, the declarer, contract and bid appear at the top of the onlin
 ## 0.9.9.42 (27 December 2026)
 
 A gold-bordered red seat and prompt mark the lead. The next seat turns gold when following suit.
+
+## 0.9.9.43 (27 December 2026)
+
+Any player can resign a game for zero points from bidding onward or end the entire series.

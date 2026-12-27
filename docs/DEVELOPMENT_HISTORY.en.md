@@ -456,3 +456,7 @@ Linux with PHP 8.4.28. All 21 test modules passed. Chromium with three players a
 ## 0.9.9.42 (27 December 2026)
 
 Linux with PHP 8.4.28. All 21 test modules passed. Chromium with three players at 360–1680 px. Verified the first lead, both following turns and the next lead by the trick winner in both languages. Firefox, XAMPP and IONOS remain untested.
+
+## 0.9.9.43 (27 December 2026)
+
+Linux with PHP 8.4.28. All 21 test modules passed. Chromium with three players covered cancellation, resigning during bidding and play, zero points, next game, early series end and reload. First run rejected a stale request, rerun after sync passed. Firefox, XAMPP and IONOS remain untested.

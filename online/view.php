@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.42
+ * Version:             0.9.9.43
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -23,9 +23,16 @@ $state = $game ? $game->state() : null;
 $label = $game ? skatContractLabel($c, $lang) : '';
 $positions = $lang === 'en' ? ['Forehand', 'Middlehand', 'Rearhand'] : ['Vorhand', 'Mittelhand', 'Hinterhand'];
 $verbs = ['bid' => $t('Reizen', 'Bid'), 'hold' => $t('Halten', 'Hold'), 'pass' => $t('Passen', 'Pass')];
+$seriesButton = static function () use ($t): void { ?>
+    <button class="resign-series" name="action" value="resignSeries" formnovalidate
+        data-confirm="<?= $t('Die Serie endet sofort für alle. Nur abgeschlossene Spiele zählen. Der Tisch bleibt offen.', 'The series ends now for everyone. Only completed games count. The table stays open.') ?>">
+        <?= $t('Ganze Runde aufgeben', 'Resign series') ?>
+    </button>
+<?php };
 if ($phase === 'end'):
-    $result = $game ? OnlineRound::settlement($r, $state) : null;
-    $finished = $series && $series['number'] === $series['limit'];
+    $seriesQuit = isset($r['seriesResignedBy']);
+    $result = !$seriesQuit && !isset($r['gameResignedBy']) && $game ? OnlineRound::settlement($r, $state) : null;
+    $finished = $seriesQuit || $series && $series['number'] === $series['limit'];
     ?>
     <section class="summary skat-window">
         <?php if ($series): ?>
@@ -40,11 +47,19 @@ if ($phase === 'end'):
                 </tbody>
             </table>
         <?php endif; ?>
-        <?php skatResultSummary($names, $state, $label, $solo, $a['bid'], $result); ?>
+        <?php if ($seriesQuit): ?>
+            <p><?= $names[$r['seriesResignedBy']] . $t(' hat die ganze Runde aufgegeben.', ' resigned the series.') ?></p>
+        <?php elseif (isset($r['gameResignedBy'])): ?>
+            <p><?= $names[$r['gameResignedBy']] . $t(' hat die Partie aufgegeben.', ' resigned the game.') ?></p>
+            <p class="result-score"><?= $t('0 Punkte für alle', '0 points for everyone') ?></p>
+        <?php else: ?>
+            <?php skatResultSummary($names, $state, $label, $solo, $a['bid'], $result); ?>
+        <?php endif; ?>
         <?php if (!$finished): ?>
             <button class="offer-publish" name="action" value="ready" <?= isset($r['ready'][$seat]) ? 'disabled' : '' ?>>
                 <?= $t('Nächste Runde', 'Next round') ?> · <?= count($r['ready']) ?>/<?= $table['humans'] ?>
             </button>
+            <?php if ($series) $seriesButton(); ?>
         <?php endif; ?>
         <button class="offer-cancel" name="action" value="leave" data-confirm>
             <?= $t('Tisch verlassen', 'Leave table') ?>
@@ -162,3 +177,11 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
     </div>
     <?php endif; ?>
 </section>
+<div class="resign-actions">
+    <button name="action" value="resignGame" formnovalidate
+        data-confirm="<?= $t('Diese Partie zählt als gespielt. Alle erhalten dafür 0 Punkte. Der bisherige Punktestand bleibt erhalten.',
+            'This game counts as played. Everyone gets 0 points for it. Previous scores are kept.') ?>">
+        <?= $t('Partie aufgeben', 'Resign game') ?>
+    </button>
+    <?php if ($series) $seriesButton(); ?>
+</div>

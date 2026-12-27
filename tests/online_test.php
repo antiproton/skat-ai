@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.36
+ * Version:             0.9.9.43
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -32,6 +32,7 @@ function onlineReject(array $r, int $seat, string $action, array $post = []): vo
 }
 
 $r = OnlineRound::start(2, 3);
+onlineReject($r, 0, 'resignSeries');
 onlineReject($r, 0, 'bid');
 onlineReject($r, 1, 'play');
 foreach ([1, 2, 0] as $seat) {
@@ -107,6 +108,7 @@ foreach ([2, 3] as $humans) {
             if (in_array($i, [2, 8, 20], true)) {
                 onlineCheck($number === $length);
                 onlineReject($r, 0, 'ready');
+                onlineReject($r, 0, 'resignSeries');
             } else {
                 for ($player = 0; $player < $humans; $player++) {
                     onlineCheck($r['series']['number'] === $number);
@@ -117,6 +119,46 @@ foreach ([2, 3] as $humans) {
         }
     }
 }
+foreach ([2, 3] as $humans) {
+    $r = OnlineRound::start(2, $humans);
+    $r['series'] = ['number' => 2, 'limit' => 3, 'scores' => [24, -36, 0]];
+    onlineReject($r, $humans, 'resignSeries');
+    OnlineRound::act($r, 0, 'resignSeries', []);
+    onlineCheck($r['phase'] === 'end' && $r['seriesResignedBy'] === 0 && $r['series']['scores'] === [24, -36, 0]);
+    onlineReject($r, 1, 'ready');
+    onlineReject($r, 1, 'resignSeries');
+    onlineReject($r, 1, 'resignGame');
+}
+// Auch außerhalb des eigenen Zuges und vor der Spielansage ohne Punkte beenden.
+foreach ([2, 3] as $humans) {
+    $r = OnlineRound::start(2, $humans);
+    $r['series'] = ['number' => 2, 'limit' => 3, 'scores' => [24, -36, 0]];
+    onlineReject($r, $humans, 'resignGame');
+    OnlineRound::act($r, 0, 'resignGame', []);
+    onlineCheck($r['phase'] === 'end' && $r['gameResignedBy'] === 0);
+    onlineReject($r, 1, 'resignGame');
+    for ($i = 0; $i < $humans; $i++) {
+        OnlineRound::act($r, $i, 'ready', []);
+    }
+    onlineCheck(!isset($r['gameResignedBy']) && $r['series']['number'] === 3);
+    OnlineRound::act($r, 1, 'resignGame', []);
+    onlineCheck($r['series']['scores'] === [24, -36, 0]);
+    onlineReject($r, 0, 'ready');
+    onlineReject($r, 0, 'resignSeries');
+}
+$r = OnlineRound::start(2, 3);
+$r['series'] = ['number' => 1, 'limit' => 3, 'scores' => [0, 0, 0]];
+foreach ([[1, 'bid'], [0, 'hold'], [1, 'pass'], [2, 'pass'], [0, 'hand'], [0, 'declare']] as [$seat, $action]) {
+    OnlineRound::act($r, $seat, $action, ['mode' => 'null']);
+    $copy = $r;
+    OnlineRound::act($copy, 2, 'resignGame', []);
+    onlineCheck($copy['phase'] === 'end' && $copy['series']['scores'] === [0, 0, 0]);
+}
+OnlineRound::act($r, 0, 'play', ['card' => array_values(OnlineRound::game($r)->legalCards())[0]['id']]);
+OnlineRound::act($r, 2, 'resignGame', []);
+onlineCheck($r['phase'] === 'end' && $r['series']['scores'] === [0, 0, 0]);
+OnlineRound::act($r, 1, 'resignSeries', []);
+onlineReject($r, 0, 'ready');
 onlineCheck(OnlineTables::warningSeconds(119) === 0);
 onlineCheck(OnlineTables::warningSeconds(120) === 180);
 onlineCheck(OnlineTables::warningSeconds(299) === 1);

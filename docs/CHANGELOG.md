@@ -486,3 +486,7 @@ Nach der Ansage stehen Alleinspieler, Spielart und Reizwert oben am Online-Tisch
 ## 0.9.9.42 (27.12.2026)
 
 Beim Ausspiel sind Platz und Hinweis rot mit Goldrand. Beim Bedienen ist der aktive Platz goldgelb.
+
+## 0.9.9.43 (27.12.2026)
+
+Jeder kann eine Online-Partie ab dem Reizen ohne Punkte aufgeben oder die gesamte Serie beenden.
