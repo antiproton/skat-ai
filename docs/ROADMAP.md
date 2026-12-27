@@ -55,6 +55,7 @@
 - **0.9.9.51** Kompaktes Online-Ergebnis mit Spielausgang, Spielpunkten und Gesamtstand.
 - **0.9.9.52** `config.php` bündelt Spielzeiten, Tischlimits, lokale Vorgaben, Chat, Abfrageintervalle und Training.
 - **0.9.9.53** Am Online-Tisch steht „Zwei Karten drücken“ rechts neben dem eigenen Platz.
+- **0.9.9.54** „Reizen“, „Halten“ und „Passen“ stehen am Online-Tisch rechts neben dem eigenen Platz.
 
 ## Ursprüngliche Planung und Zwischenstände
 

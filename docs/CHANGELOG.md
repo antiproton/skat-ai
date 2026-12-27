@@ -530,3 +530,7 @@ Kompaktes Online-Ergebnis mit Spielausgang, Spielpunkten und Gesamtstand.
 ## 0.9.9.53 (27.12.2026)
 
 Am Online-Tisch steht „Zwei Karten drücken“ rechts neben dem eigenen Platz.
+
+## 0.9.9.54 (27.12.2026)
+
+„Reizen“, „Halten“ und „Passen“ stehen am Online-Tisch rechts neben dem eigenen Platz.

@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.53
+ * Version:             0.9.9.54
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -122,8 +122,18 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
             <?php endforeach; ?>
         </div>
     </div>
-    <?php if ($discard): ?>
-        <button name="action" value="discard" disabled><?= $t('Zwei Karten drücken', 'Discard two cards') ?></button>
+    <?php if ($mine && $phase === 'auction'): ?>
+        <div class="seat-actions">
+            <?php foreach (HumanAuction::actions($a) as $action): ?>
+                <button name="action" value="<?= $action ?>">
+                    <?= $verbs[$action] ?> <?= $action === 'pass' ? '' : HumanAuction::value($a) ?>
+                </button>
+            <?php endforeach; ?>
+        </div>
+    <?php elseif ($discard): ?>
+        <div class="seat-actions">
+            <button name="action" value="discard" disabled><?= $t('Zwei Karten drücken', 'Discard two cards') ?></button>
+        </div>
     <?php endif; ?>
 </section>
 <section class="auction-panel">
@@ -173,11 +183,7 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
     <?php else: ?>
     <h2 class="turn<?= $mine ? ' mine' : '' ?><?= $leading ? ' lead' : '' ?>" role="status"><?= $turnText ?></h2>
     <?php endif; ?>
-    <?php if ($mine && $phase === 'auction'): ?>
-        <?php foreach (HumanAuction::actions($a) as $action): ?>
-            <button name="action" value="<?= $action ?>"><?= $verbs[$action] ?> <?= $action === 'pass' ? '' : HumanAuction::value($a) ?></button>
-        <?php endforeach; ?>
-    <?php elseif ($mine && $phase === 'choice'): ?>
+    <?php if ($mine && $phase === 'choice'): ?>
         <button name="action" value="pickup"><?= $t('Skat aufnehmen', 'Pick up skat') ?></button>
         <button name="action" value="hand"><?= $t('Hand spielen', 'Play hand') ?></button>
     <?php elseif ($mine && $phase === 'declare'): ?>

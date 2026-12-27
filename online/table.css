@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.53
+ * Version:             0.9.9.54
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -277,25 +277,31 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
     .seats > div:last-child { width: 62%; }
 }
 
-/* Beim Drücken teilen sich der eigene Platz und die Aktion die untere Reihe. */
-.felt:has(> button[value="discard"]) .seats > div:last-child {
+/* Beim Reizen und Drücken stehen die Aktionen rechts neben dem eigenen Platz. */
+.felt:has(> .seat-actions) .seats > div:last-child {
     grid-column: 1;
     justify-self: end;
     align-self: stretch;
     width: min(100%, 290px);
 }
-.felt > button[value="discard"] {
+.seat-actions {
     grid-area: 3 / 2;
     justify-self: start;
     align-self: stretch;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 110px), 1fr));
+    gap: 8px;
+    width: min(100%, 260px);
+}
+.seat-actions button {
     margin: 0;
-    width: min(100%, 230px);
+    min-height: 44px;
     padding: 8px;
     border-radius: 14px;
     background: linear-gradient(110deg, #ffe09a, #efb452);
     font-weight: 700;
 }
-.felt > button[value="discard"]:disabled {
+.seat-actions button:disabled {
     background: #d3e2d8;
     opacity: .8;
 }
