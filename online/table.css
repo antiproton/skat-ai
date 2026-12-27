@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.40
+ * Version:             0.9.9.41
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -208,6 +208,25 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
 .contract, .turn { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .contract { color: #ffe1a0; }
 .contract span { color: #fff; padding-left: 10px; border-left: 1px solid #ffffff61; }
+.felt.playing { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr); }
+.playing > .contract {
+    grid-area: 1 / 2;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    font-size: 1.08rem;
+}
+.playing > .contract span { padding: 0; border: 0; font-size: .9rem; }
+@media (max-width: 700px), (min-width: 900px) and (max-width: 1060px) {
+    .felt.playing {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: auto auto 1fr auto;
+    }
+    .playing > .contract { grid-area: 1 / 1 / 2 / -1; }
+    .playing .seats > div { grid-row: 2; }
+    .playing > .table-center { grid-row: 3; }
+    .playing .seats > div:last-child { grid-row: 4; }
+}
 .trick { gap: clamp(8px, 2vw, 24px); margin: 16px auto 10px; }
 .trick small { margin-top: 6px; font-weight: 600; }
 .previous-trick { color: #deeee3; }

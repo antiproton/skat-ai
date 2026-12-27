@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.40
+ * Version:             0.9.9.41
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -63,7 +63,7 @@ $key = static fn($card) => [($c['mode'] ?? '') !== 'null' && $card['rank'] === '
     : ($card['suit'] === ($c['mode'] ?? '') ? 1 : 2), array_search($card['suit'], SkatCards::SUITS), $rank[$card['rank']]];
 usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
 ?>
-<section class="felt<?= !$game ? ' bidding-hand' : '' ?>">
+<section class="felt<?= $game ? ' playing' : ' bidding-hand' ?>">
     <?php // Vom eigenen Platz unten aus folgen die anderen Plätze im Uhrzeigersinn. ?>
     <div class="seats">
     <?php foreach ([($seat + 1) % 3, ($seat + 2) % 3, $seat] as $p): ?>
@@ -74,7 +74,12 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
         </div>
     <?php endforeach; ?>
     </div>
-    <?php if (!$game): ?>
+    <?php if ($game): ?>
+        <div class="contract">
+            <strong>★ <?= $names[$solo] ?> <?= $t('spielt', 'plays') ?> <?= $label ?></strong>
+            <span><?= $t('Reizwert', 'Bid') ?> <?= $a['bid'] ?></span>
+        </div>
+    <?php else: ?>
     <div class="table-center">
         <?php if ($discard): ?>
             <p>Skat · <?= implode(' · ', array_column($r['deal']['skat'], 'id')) ?></p>
@@ -91,13 +96,13 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
     </div>
 </section>
 <section class="auction-panel">
-    <?php else: ?>
+        <?php if ($solo !== null): ?>
+            <div class="contract"><strong>★ <?= $names[$solo] ?></strong><span><?= $a['bid'] ?></span></div>
+        <?php endif; ?>
+    <?php endif; ?>
+    <?php if ($game): ?>
     <div class="table-center">
-    <?php endif; ?>
-    <?php if ($solo !== null): ?>
-        <div class="contract"><strong>★ <?= $names[$solo] ?></strong><span><?= $a['bid'] ?> <?= $label ?></span></div>
-    <?php endif; ?>
-    <?php if ($game):
+    <?php
         $last = $state['history'] ? $state['history'][count($state['history']) - 1] : null;
         if ($c['announcement'] === 'ouvert' && $seat !== $solo): ?>
             <div class="cards open"><?php foreach ($state['hands'][$solo] as $card) skatCard($card); ?></div>

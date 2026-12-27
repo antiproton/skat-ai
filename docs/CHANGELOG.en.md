@@ -478,3 +478,7 @@ Larger online table with your seat at the bottom and the other two players at th
 ## 0.9.9.40 (27 December 2026)
 
 The declaration, bidding history, turn indicator and actions appear below the online table.
+
+## 0.9.9.41 (27 December 2026)
+
+After declaration, the declarer, contract and bid appear at the top of the online table.

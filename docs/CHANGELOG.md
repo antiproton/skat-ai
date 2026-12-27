@@ -478,3 +478,7 @@ Größerer Online-Tisch mit eigenem Platz unten und beiden Mitspielern oben in S
 ## 0.9.9.40 (27.12.2026)
 
 Die Spielansage steht mit Reizverlauf, Zuganzeige und Aktionen unter dem Online-Tisch.
+
+## 0.9.9.41 (27.12.2026)
+
+Nach der Ansage stehen Alleinspieler, Spielart und Reizwert oben am Online-Tisch.
