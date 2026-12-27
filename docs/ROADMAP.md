@@ -49,6 +49,7 @@
 - **0.9.9.45** Eine gemeinsame Schaltfläche für Rundenaufgabe und Tischverlassen. Nach dem regulären Serienende bleibt „Tisch verlassen“.
 - **0.9.9.46** Sobald alle Plätze besetzt sind, zählt der Tisch vor dem ersten Spiel drei Sekunden herunter.
 - **0.9.9.47** Nach dem letzten Stich bleiben Karten, Stichgewinner und Augen während eines dreisekündigen Countdowns sichtbar. Danach erscheint das Ergebnis.
+- **0.9.9.48** Bei einem neuen Angebot öffnet sich „Wartende Spieler“ automatisch mit dem neuen Tisch. Nach dem Schließen bleibt dasselbe Angebot im Tab über die Schaltfläche erreichbar.
 
 ## Ursprüngliche Planung und Zwischenstände
 

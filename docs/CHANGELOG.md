@@ -506,3 +506,7 @@ Sobald alle Plätze besetzt sind, zählt der Tisch vor dem ersten Spiel drei Sek
 ## 0.9.9.47 (27.12.2026)
 
 Nach dem letzten Stich bleiben Karten, Stichgewinner und Augen während eines dreisekündigen Countdowns sichtbar. Danach erscheint das Ergebnis.
+
+## 0.9.9.48 (27.12.2026)
+
+Bei einem neuen Angebot öffnet sich „Wartende Spieler“ automatisch mit dem neuen Tisch. Nach dem Schließen bleibt dasselbe Angebot im Tab über die Schaltfläche erreichbar.

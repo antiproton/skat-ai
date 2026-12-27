@@ -1,8 +1,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.33
+ * Letzte Bearbeitung:  27.12.2026
+ * Version:             0.9.9.48
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -25,6 +25,20 @@
     let timer;
     let request;
     let snapshot;
+    let automatic = false;
+    // Nur Tisch-IDs merken. Abbrechen gilt auch nach dem Neuladen dieses Tabs.
+    const seenKey = 'skat-seen-offers:' + new URL(waiting.action).pathname;
+    let seen = new Set();
+    try {
+        seen = new Set(JSON.parse(sessionStorage.getItem(seenKey) || '[]'));
+    } catch { /* Ohne Sitzungsspeicher gilt die Liste bis zum Seitenwechsel. */ }
+
+    function remember(offers) {
+        seen = new Set(offers.map(table => table.id));
+        try { sessionStorage.setItem(seenKey, JSON.stringify([...seen])); } catch {}
+    }
+
+    const inLobby = () => document.querySelector('main .lobby .waiting-open');
 
     function stop() {
         clearTimeout(timer);
@@ -76,9 +90,9 @@
         indicator.toggleAttribute('data-available', count > 0);
     }
 
-    // Die Online-Lobby aktualisiert sich bereits über table.js.
+    // Nur freie Spieler benachrichtigen, nie am eigenen Online-Tisch.
     function monitor() {
-        if (!indicator || dialog.open) return;
+        if (dialog.open || (!indicator && !inLobby())) return;
         if (document.hidden) stop();
         else refresh(null, true);
     }
@@ -102,12 +116,28 @@
             const data = await response.json();
             if (request !== current) return;
             indicate(data.offers.length);
-            if (background) return;
+            let incoming;
+            if (background) {
+                if (data.seated || document.hidden || (!indicator && !inLobby())) return;
+                incoming = data.offers.find(table => !seen.has(table.id));
+                if (!incoming || document.querySelector('dialog[open]')) return;
+                showDialog(true, incoming);
+                background = false;
+            }
             if (data.seated) {
                 location.assign(waiting.action);
                 return;
             }
             update(data.offers);
+            if (incoming) {
+                tables.value = incoming.id;
+                describe();
+            }
+            remember(data.offers);
+            if (automatic && !body && !data.offers.length) {
+                dialog.close();
+                return;
+            }
             if (body) {
                 error.textContent = data.error;
                 error.hidden = !data.error;
@@ -137,10 +167,8 @@
         if (!join.disabled) refresh(new FormData(waiting));
     });
     // Das gemeinsame Fenster bleibt auch beim Austausch des Spielfeldes erhalten.
-    document.addEventListener('click', event => {
-        const button = event.target.closest('.offer-open, .waiting-open');
-        if (!button) return;
-        const list = button.classList.contains('waiting-open');
+    function showDialog(list, incoming = null) {
+        automatic = !!incoming;
         waiting.hidden = !list;
         offer.hidden = list;
         dialog.setAttribute('aria-labelledby', list ? 'waitingTitle' : 'offerTitle');
@@ -152,9 +180,15 @@
             tables.disabled = join.disabled = true;
             error.hidden = true;
             help.textContent = text('Suche offene Tische …', 'Looking for open tables …');
-            refresh();
+            if (!incoming) refresh();
+        } else {
+            stop();
         }
         dialog.showModal();
+    }
+    document.addEventListener('click', event => {
+        const button = event.target.closest('.offer-open, .waiting-open');
+        if (button && !dialog.open) showDialog(button.classList.contains('waiting-open'));
     });
     dialog.addEventListener('close', () => {
         stop();
@@ -173,6 +207,10 @@
                 if (appeared) monitor();
             }).observe(parent, { childList: true });
         }
+    }
+    // table.js ersetzt die Lobby auch nach dem Verlassen einer Partie.
+    if (!indicator && document.querySelector('main form[data-stamp]')) {
+        new MutationObserver(monitor).observe(document.querySelector('main'), {childList:true});
     }
     document.addEventListener('visibilitychange', monitor);
     monitor();

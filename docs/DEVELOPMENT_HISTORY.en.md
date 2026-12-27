@@ -476,3 +476,7 @@ Linux with PHP 8.4.28. All 21 test modules passed. Tested both table types in Ch
 ## 0.9.9.47 (27 December 2026)
 
 Linux with PHP 8.4.28. All 21 test modules passed. Chromium with prepared endgames in both modes. Verified human and bot final cards, countdown, early confirmation rejection, interim and final scores and reload. Firefox, XAMPP and IONOS remain untested.
+
+## 0.9.9.48 (27 December 2026)
+
+Linux with PHP 8.4.28. All 21 test modules passed. Five Chromium profiles covered both local modes, lobby, preselection, dismissal, reload, joining, withdrawal and an active online game. Firefox, XAMPP and IONOS remain untested.
