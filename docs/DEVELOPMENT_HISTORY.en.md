@@ -518,3 +518,5 @@ Linux with PHP 8.4.28. All 21 test modules passed. Chromium with three players a
 ## 0.9.9.57 (27 December 2026)
 
 Linux with PHP 8.4.28. All 21 test modules passed. Chromium with prepared tricks in both online modes. Verified clearing, reload and the next bot lead. The pause expired during reload in the parallel run. The separate bot test passed. Firefox, XAMPP and IONOS remain untested.
+
+Additional check with three separate Chromium sessions. Played ten tricks, verified clearing after the pause and on reload, then passed out two deals. All 21 test modules passed. The online test checks the displayed trick cards before and after the pause at each human seat in both modes.
