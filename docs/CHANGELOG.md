@@ -518,3 +518,7 @@ Nach vier Sekunden Zwischenstand startet die nächste Runde automatisch.
 ## 0.9.9.50 (27.12.2026)
 
 Jeder vollständige Online-Stich bleibt vor dem nächsten Ausspiel drei Sekunden sichtbar, auch wenn der Bot ausspielt.
+
+## 0.9.9.51 (27.12.2026)
+
+Kompaktes Online-Ergebnis mit Spielausgang, Spielpunkten und Gesamtstand.

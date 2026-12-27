@@ -52,6 +52,7 @@
 - **0.9.9.48** Bei einem neuen Angebot öffnet sich „Wartende Spieler“ automatisch mit dem neuen Tisch. Nach dem Schließen bleibt dasselbe Angebot im Tab über die Schaltfläche erreichbar.
 - **0.9.9.49** Nach vier Sekunden Zwischenstand startet die nächste Runde automatisch.
 - **0.9.9.50** Jeder vollständige Online-Stich bleibt vor dem nächsten Ausspiel drei Sekunden sichtbar, auch wenn der Bot ausspielt.
+- **0.9.9.51** Kompaktes Online-Ergebnis mit Spielausgang, Spielpunkten und Gesamtstand.
 
 ## Ursprüngliche Planung und Zwischenstände
 

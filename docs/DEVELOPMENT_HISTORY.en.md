@@ -488,3 +488,7 @@ Linux with PHP 8.4.28. All 21 test modules passed. Chromium with prepared endgam
 ## 0.9.9.50 (27 December 2026)
 
 Linux with PHP 8.4.28. All 21 test modules passed. Chromium with prepared tricks in both online modes. Corrected card selection in the browser test and verified blocked cards, reload and delayed bot lead. Firefox, XAMPP and IONOS remain untested.
+
+## 0.9.9.51 (27 December 2026)
+
+Linux with PHP 8.4.28. All 21 test modules passed. Chromium with prepared endgames in both online modes. Checked standings, passed-out deal, round change and final scores in German and English, including a 360 px viewport. Firefox, XAMPP and IONOS remain untested.

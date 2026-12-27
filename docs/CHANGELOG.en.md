@@ -518,3 +518,7 @@ The next round starts automatically after four seconds of interim scores.
 ## 0.9.9.50 (27 December 2026)
 
 Each completed online trick stays visible for three seconds before the next lead, including bot leads.
+
+## 0.9.9.51 (27 December 2026)
+
+Compact online results show the outcome, game points and standings.

@@ -488,3 +488,7 @@ Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit vorbereiteten E
 ## 0.9.9.50 (27.12.2026)
 
 Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit vorbereiteten Stichen an beiden Online-Tischen. Nach Korrektur der Kartenauswahl im Browsertest Kartensperre, Neuladen und verzögertes Ausspiel des Bots geprüft. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.51 (27.12.2026)
+
+Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit vorbereiteten Endspielen für beide Online-Varianten. Zwischenstand, Einpassen, Rundenwechsel und Endstand auf Deutsch und Englisch geprüft, auch bei 360 Pixel Breite. Firefox, XAMPP und IONOS stehen aus.

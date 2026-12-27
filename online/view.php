@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.50
+ * Version:             0.9.9.51
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -28,18 +28,33 @@ if ($phase === 'end' && !$resultMs):
     $result = !$seriesQuit && !isset($r['gameResignedBy']) && $game ? OnlineRound::settlement($r, $state) : null;
     $finished = $seriesQuit || $series && $series['number'] === $series['limit'];
     ?>
-    <section class="summary skat-window">
-        <?php if (!$finished && isset($r['nextAt'])):
-            $nextMs = max(0, (int) ceil(($r['nextAt'] - microtime(true)) * 1000)); ?>
-            <div class="next-round" role="status" aria-atomic="true">
-                <?= $t('Nächste Runde in', 'Next round in') ?>
-                <strong data-start-ms="<?= $nextMs ?>"><?= max(1, ceil($nextMs / 1000)) ?></strong>
-            </div>
-        <?php endif; ?>
+    <section class="summary skat-window" aria-labelledby="resultTitle">
+        <div class="line">
+            <h2 id="resultTitle" tabindex="-1" autofocus><?= !$series ? $t('Ergebnis', 'Result')
+                : ($finished ? $t('Endstand', 'Final scores') : $t('Zwischenstand', 'Standings')) ?></h2>
+            <?php if ($series): ?><small><?= $progress ?></small><?php endif; ?>
+        </div>
+        <div class="round-outcome">
+            <?php if ($seriesQuit): ?>
+                <?= $names[$r['seriesResignedBy']] . $t(' hat die Runde aufgegeben.', ' resigned the series.') ?>
+            <?php elseif (isset($r['gameResignedBy'])): ?>
+                <?= $names[$r['gameResignedBy']] . $t(' hat aufgegeben · 0 Punkte', ' resigned · 0 points') ?>
+            <?php elseif (!$result): ?>
+                <?= $t('Eingepasst · 0 Punkte', 'All passed · 0 points') ?>
+            <?php else: ?>
+                <strong><?= $names[$solo] ?> · <?= $label ?> · <?= $result['won'] ? $t('gewonnen', 'won') : $t('verloren', 'lost') ?></strong>
+                <div class="line">
+                    <?php if ($c['mode'] === 'null'): ?>
+                        <span><?= $t('Stiche', 'Tricks') ?> · <?= array_count_values(array_column($state['history'], 'winner'))[$solo] ?? 0 ?></span>
+                    <?php else: ?>
+                        <span><?= $result['eyes'] ?> : <?= $result['opponentEyes'] ?> <?= $t('Augen', 'card points') ?></span>
+                    <?php endif; ?>
+                    <b><?= sprintf('%+d', $result['score']) ?> <?= $t('Punkte', 'points') ?></b>
+                </div>
+            <?php endif; ?>
+        </div>
         <?php if ($series): ?>
-            <strong><?= $progress ?></strong>
-            <h2><?= $finished ? $t('Serie beendet', 'Series complete') : $t('Zwischenstand', 'Standings') ?></h2>
-            <table class="result-table">
+            <table class="standings">
                 <thead><tr><th><?= $t('Spieler', 'Player') ?></th><th><?= $t('Gesamtpunkte', 'Total points') ?></th></tr></thead>
                 <tbody>
                     <?php foreach ($series['scores'] as $i => $score): ?>
@@ -48,13 +63,12 @@ if ($phase === 'end' && !$resultMs):
                 </tbody>
             </table>
         <?php endif; ?>
-        <?php if ($seriesQuit): ?>
-            <p><?= $names[$r['seriesResignedBy']] . $t(' hat die ganze Runde aufgegeben.', ' resigned the series.') ?></p>
-        <?php elseif (isset($r['gameResignedBy'])): ?>
-            <p><?= $names[$r['gameResignedBy']] . $t(' hat die Partie aufgegeben.', ' resigned the game.') ?></p>
-            <p class="result-score"><?= $t('0 Punkte für alle', '0 points for everyone') ?></p>
-        <?php else: ?>
-            <?php skatResultSummary($names, $state, $label, $solo, $a['bid'], $result); ?>
+        <?php if (!$finished && isset($r['nextAt'])):
+            $nextMs = max(0, (int) ceil(($r['nextAt'] - microtime(true)) * 1000)); ?>
+            <div class="next-round" role="status" aria-atomic="true">
+                <?= $t('Nächste Runde in', 'Next round in') ?>
+                <strong data-start-ms="<?= $nextMs ?>"><?= max(1, ceil($nextMs / 1000)) ?></strong>
+            </div>
         <?php endif; ?>
         <?php $leaveButton($series && !$finished); ?>
     </section>
