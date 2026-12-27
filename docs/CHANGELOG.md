@@ -586,3 +586,7 @@ Zwischen den Spielen erscheinen nur die Spielnummer, die Gesamtpunkte und ein Co
 ## 0.9.9.67 (27.12.2026)
 
 Nach einem Browserneustart führt „Online-Partie fortsetzen“ auf der Hauptseite zurück zum aktiven Tisch. Dafür muss das Sitzplatz-Cookie im selben Browserprofil erhalten bleiben.
+
+## 0.9.9.68 (27.12.2026)
+
+Beide Online-Tische zeigen die Gesamtpunkte am Platz, gefächerte Restkarten der Mitspieler und den Stich in der Mitte. Bei Ouvert bleibt das offene Blatt sichtbar.

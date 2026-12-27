@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.66
+ * Version:             0.9.9.68
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -117,8 +117,23 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
             <span class="seat-mark" aria-hidden="true"><?= $p >= $table['humans'] ? '♣' : $escape(preg_replace('/^(.).*$/us', '$1', $table['names'][$p])) ?></span>
             <span class="seat-info"><strong><?= $names[$p] ?><?= $p === $seat ? $t(' (Du)', ' (you)') : '' ?><?= $p === $solo ? ' ★' : '' ?></strong>
             <small><?= $positions[($p + 5 - $a['dealer']) % 3] ?></small></span>
+            <?php if (!empty($series)): ?>
+                <span class="seat-score"><?= $series['scores'][$p] ?> <?= $t('Pkt.', 'pts') ?></span>
+            <?php endif; ?>
         </div>
     <?php endforeach; ?>
+    </div>
+    <div class="rivals">
+        <?php foreach ([($seat + 1) % 3, ($seat + 2) % 3] as $p):
+            // Nur die Anzahl übermitteln. Bei Ouvert steht das offene Blatt separat am Tisch.
+            $count = count($state['hands'][$p] ?? $r['deal']['hands'][$p]);
+            if ($phase === 'discard' && $p === $solo) $count += 2;
+            if ($game && $c['announcement'] === 'ouvert' && $p === $solo) $count = 0;
+            ?>
+            <div class="rival-hand" <?php if ($count): ?>role="img" aria-label="<?= $names[$p] ?> · <?= $count ?> <?= $t('Karten', 'cards') ?>"<?php endif; ?>>
+                <?php for ($i = 0; $i < $count; $i++) skatCard(null, $i, $count); ?>
+            </div>
+        <?php endforeach; ?>
     </div>
     <?php if ($game): ?>
         <div class="contract">
@@ -135,7 +150,7 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
         <?php if ($discard): ?>
             <p>Skat · <?= implode(' · ', array_column($r['deal']['skat'], 'id')) ?></p>
         <?php endif; ?>
-        <div class="cards fan">
+        <div class="cards fan" style="--count:<?= count($hand) ?>">
             <?php foreach ($hand as $i => $card): ?>
                 <?php if ($discard): ?>
                     <label><input type="checkbox" name="cards[]" value="<?= $card['id'] ?>"><?php skatCard($card, $i, count($hand)); ?></label>
@@ -187,9 +202,7 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
     <?php
         $last = $state['history'] ? $state['history'][count($state['history']) - 1] : null;
         $visiblePlays = ($displayMs || $pause || $resultMs) ? ($last['plays'] ?? []) : $state['trick'];
-        if (!$resultMs && $c['announcement'] === 'ouvert' && $seat !== $solo): ?>
-            <div class="cards open"><?php foreach ($state['hands'][$solo] as $card) skatCard($card); ?></div>
-        <?php endif; ?>
+        ?>
         <div class="trick"<?= $displayMs ? ' data-clear-ms="' . $displayMs . '"' : '' ?>>
             <?php foreach ($visiblePlays as $play): ?>
                 <div><?php skatCard($play['card']); ?><small><?= $names[$play['player']] ?></small></div>
@@ -198,6 +211,9 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
         <?php if ($last): ?>
             <small class="previous-trick"><?= $t('Letzter Stich', 'Last trick') ?> · <?= $names[$last['winner']] ?> +<?= $last['points'] ?>
                 · <?= implode(' ', array_column(array_column($last['plays'], 'card'), 'id')) ?></small>
+        <?php endif; ?>
+        <?php if (!$resultMs && $c['announcement'] === 'ouvert' && $seat !== $solo): ?>
+            <div class="cards open"><?php foreach ($state['hands'][$solo] as $card) skatCard($card); ?></div>
         <?php endif; ?>
     <?php else: ?>
         <h2><?= $phase === 'auction' ? $t('Reizen', 'Bidding') : $t('Spielansage', 'Declaration') ?></h2>
@@ -226,7 +242,7 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
     <h2 class="turn<?= $mine ? ' mine' : '' ?><?= $leading ? ' lead' : '' ?>" role="status"><?= $turnText ?></h2>
     <?php endif; ?>
     <?php if ($game): ?>
-        <div class="cards fan">
+        <div class="cards fan" style="--count:<?= count($hand) ?>">
             <?php foreach ($hand as $i => $card): ?>
                 <?php if (in_array($card['id'], $legal, true)): ?>
                     <button name="card" value="<?= $card['id'] ?>"><?php skatCard($card, $i, count($hand)); ?></button>

@@ -560,3 +560,7 @@ Linux, PHP 8.4.28. Alle 21 Testmodule bestanden, einschließlich Spielpause und 
 ## 0.9.9.67 (27.12.2026)
 
 Linux, PHP 8.4.28. Alle 21 Testmodule bestanden. In Chromium beide Varianten mit neuer Sitzung, identischen Karten und weiteren Zügen geprüft. Vollständiger Browserneustart am Bot-Tisch bestanden. Falsches Cookie, abgelaufener und verlassener Tisch abgewiesen. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.68 (27.12.2026)
+
+Linux, PHP 8.4.28. Alle 21 Testmodule bestanden, einschließlich Restkarten beider Online-Varianten. Nach Korrektur der Klickflächen in Chromium zu dritt Drücken, zehn Stiche, Punkteübernahme und Ouvert geprüft. Firefox, XAMPP und IONOS stehen aus.

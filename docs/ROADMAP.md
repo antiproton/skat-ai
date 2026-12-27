@@ -107,3 +107,4 @@ Lokale Zielumgebung MariaDB 11.8.10, 127.0.0.1:3307, PHP 8.3.37. SQL-Schema für
 - **0.9.9.65** Laufende Online-Tische schließen nach insgesamt 20 Minuten ohne Spielaktion. Die Warnung beginnt weiterhin nach 2 Minuten.
 - **0.9.9.66** Zwischen den Spielen erscheinen nur die Spielnummer, die Gesamtpunkte und ein Countdown von vier Sekunden. Danach startet das nächste Spiel automatisch.
 - **0.9.9.67** Nach einem Browserneustart führt „Online-Partie fortsetzen“ auf der Hauptseite zurück zum aktiven Tisch. Dafür muss das Sitzplatz-Cookie im selben Browserprofil erhalten bleiben.
+- **0.9.9.68** Beide Online-Tische zeigen die Gesamtpunkte am Platz, gefächerte Restkarten der Mitspieler und den Stich in der Mitte. Bei Ouvert bleibt das offene Blatt sichtbar.

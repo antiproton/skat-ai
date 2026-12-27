@@ -560,3 +560,7 @@ Linux, PHP 8.4.28. All 21 test modules passed, including interim and final score
 ## 0.9.9.67 (27.12.2026)
 
 Linux, PHP 8.4.28. All 21 test modules passed. Chromium covered both modes with new sessions, identical cards and further play. Full browser restart passed at the bot table. Invalid cookie, expired and closed tables rejected. Firefox, XAMPP and IONOS pending.
+
+## 0.9.9.68 (27.12.2026)
+
+Linux, PHP 8.4.28. All 21 test modules passed, including remaining cards in both online modes. After fixing card hit areas, three Chromium players tested discarding, ten tricks, score carryover and Ouvert. Firefox, XAMPP and IONOS pending.

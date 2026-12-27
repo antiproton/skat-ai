@@ -586,3 +586,7 @@ Between games, only the game number, total scores and a four-second countdown ap
 ## 0.9.9.67 (27.12.2026)
 
 After restarting the browser, choose “Resume online game” on the home page to return to an active table. Keep the seat cookie in the same browser profile.
+
+## 0.9.9.68 (27.12.2026)
+
+Both online modes show totals by each seat, fanned opponent cards and the trick in the center. Ouvert hands remain visible.
