@@ -59,6 +59,7 @@
 - **0.9.9.55** „Skat aufnehmen“ und „Hand spielen“ stehen am Online-Tisch rechts neben dem eigenen Platz.
 - **0.9.9.56** Spielart und „Ansagen“ stehen am Online-Tisch rechts neben dem eigenen Platz.
 - **0.9.9.57** Nach der Stichpause verschwinden die drei Karten automatisch. Die Zeile „Letzter Stich“ bleibt sichtbar.
+- **0.9.9.58** In beiden Online-Varianten bleibt jeder Stich einschließlich des letzten fünf Sekunden liegen.
 
 ## Ursprüngliche Planung und Zwischenstände
 

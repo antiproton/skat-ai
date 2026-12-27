@@ -520,3 +520,7 @@ Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit drei Spielern b
 Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit vorbereiteten Stichen in beiden Online-Varianten. Abräumen, Neuladen und neues Bot-Ausspiel geprüft. Beim ersten parallelen Test endete die Pause während des Neuladens. Der separate Bot-Test bestand. Firefox, XAMPP und IONOS stehen aus.
 
 Zusatzprüfung mit drei getrennten Chromium-Sitzungen. Zehn Stiche gespielt, leeren Tisch nach der Pause und nach Neuladen geprüft, danach zwei Spiele eingepasst. Alle 21 Testmodule bestanden. Der Online-Test prüft die sichtbaren Stichkarten vor und nach der Pause an jedem menschlichen Platz in beiden Varianten.
+
+## 0.9.9.58 (27.12.2026)
+
+Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit vorbereiteten Stichen. Fünf Sekunden am Dreiertisch und beim letzten Stich mit Bot geprüft. Firefox, XAMPP und IONOS stehen aus.

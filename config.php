@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.57
+ * Version:             0.9.9.58
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -18,7 +18,7 @@ if (defined('SKAT_CONFIG')) {
 
 define('SKAT_CONFIG', [
     'app_name' => 'Web Skat AI',
-    'version' => '0.9.9.57',
+    'version' => '0.9.9.58',
     'language' => 'de',              // de oder en
     'show_title' => true,           // Name in der Fußzeile
     'show_version' => true,
@@ -29,8 +29,8 @@ define('SKAT_CONFIG', [
         'default_games' => 3,
         'default_humans' => 2,      // 2 mit Bot oder 3 ohne Bot
         'start_s' => 3,              // Alle Plätze besetzt
-        'trick_s' => 3,              // Drei Karten auf dem Tisch
-        'last_trick_s' => 3,         // Vor der Abrechnung
+        'trick_s' => 5,              // Drei Karten auf dem Tisch
+        'last_trick_s' => 5,         // Vor der Abrechnung
         'standings_s' => 4,          // Zwischenstand vor dem nächsten Spiel
         'warn_s' => 120,             // Inaktivität ab der letzten Spielaktion
         'close_s' => 300,            // Gesamtzeit einschließlich Warnung
