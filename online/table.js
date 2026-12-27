@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.57
+ * Version:             0.9.9.59
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -86,6 +86,7 @@ async function sync(body = null) {
             const details = form.querySelector('details')?.open;
             main.innerHTML = html;
             setupContractSelect();
+            scheduleTrickClear();
             if (details && main.querySelector('details')) main.querySelector('details').open = true;
         }
         if (request !== current) return;
@@ -102,6 +103,17 @@ async function sync(body = null) {
         }
     }
 }
+
+// Unabhängig von der Tischabfrage. Ein neuer Zug ersetzt das alte Element sofort.
+let clearTrickTimer;
+function scheduleTrickClear() {
+    clearTimeout(clearTrickTimer);
+    const trick = main.querySelector('.trick[data-clear-ms]');
+    if (trick) {
+        clearTrickTimer = setTimeout(() => trick.replaceChildren(), Number(trick.dataset.clearMs));
+    }
+}
+scheduleTrickClear();
 
 // Lange Ansagen umbrechen, die native Auswahlliste bleibt bedienbar.
 function setupContractSelect() {

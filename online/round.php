@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.52
+ * Version:             0.9.9.59
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -71,12 +71,14 @@ final class OnlineRound
             throw new InvalidArgumentException();
         }
         $game->play($seat, $id);
+        unset($r['displayUntil']);
         $r['moves'][] = ['player' => $seat, 'id' => $id];
         if ($game->finished()) {
             $r['phase'] = 'end';
         } elseif (count($r['moves']) % 3 === 0) {
-            // Der Stich bleibt auch dann liegen, wenn der Bot als Nächster ausspielt.
-            $r['trickUntil'] = microtime(true) + SKAT_CONFIG['online']['trick_s'];
+            // Nur der Bot wartet mit dem Ausspiel. Menschen können sofort weiterspielen.
+            $deadline = $game->turn() === $r['bot'] ? 'trickUntil' : 'displayUntil';
+            $r[$deadline] = microtime(true) + SKAT_CONFIG['online']['trick_s'];
         }
     }
 

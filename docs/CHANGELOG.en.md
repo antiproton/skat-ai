@@ -550,3 +550,7 @@ Completed tricks clear automatically after the pause. The last trick summary sta
 ## 0.9.9.58 (27 December 2026)
 
 Both online modes display each trick for five seconds, including the final trick.
+
+## 0.9.9.59 (27 December 2026)
+
+Human players can lead immediately. The next card replaces the trick, otherwise it clears after five seconds.

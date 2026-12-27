@@ -524,3 +524,7 @@ Additional check with three separate Chromium sessions. Played ten tricks, verif
 ## 0.9.9.58 (27 December 2026)
 
 Linux with PHP 8.4.28. All 21 test modules passed. Chromium with prepared tricks. Verified five seconds with three humans and on the final trick with a bot. Firefox, XAMPP and IONOS remain untested.
+
+## 0.9.9.59 (27 December 2026)
+
+Linux with PHP 8.4.28. All 21 test modules passed. Chromium with prepared tricks. Verified early lead, clearing after five seconds, reload and bot lead. Firefox, XAMPP and IONOS remain untested.

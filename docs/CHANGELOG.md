@@ -550,3 +550,7 @@ Nach der Stichpause verschwinden die drei Karten automatisch. Die Zeile „Letzt
 ## 0.9.9.58 (27.12.2026)
 
 In beiden Online-Varianten bleibt jeder Stich einschließlich des letzten fünf Sekunden liegen.
+
+## 0.9.9.59 (27.12.2026)
+
+Menschen dürfen sofort ausspielen. Die erste neue Karte ersetzt den Stich, sonst verschwindet er nach fünf Sekunden.

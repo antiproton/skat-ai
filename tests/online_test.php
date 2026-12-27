@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.57
+ * Version:             0.9.9.59
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -34,7 +34,7 @@ function checkOnlineTrick(array $r, int $humans, int $expectedCards, int $result
         ob_start();
         require __DIR__ . '/../online/view.php';
         $html = ob_get_clean();
-        $start = strpos($html, '<div class="trick">');
+        $start = strpos($html, '<div class="trick"');
         $end = strpos($html, '<small class="previous-trick">');
         onlineCheck($start !== false && $end !== false && $start < $end);
         onlineCheck(substr_count($html, '<svg', $start, $end - $start) === $expectedCards);
@@ -154,19 +154,30 @@ foreach ([2, 3] as $humans) {
             OnlineRound::act($r, $seat, $action, $post);
             $moves = count($r['moves']);
             if ($r['phase'] === 'play' && intdiv($moves, 3) > intdiv($before, 3)) {
-                onlineCheck($moves % 3 === 0 && OnlineRound::turn($r) === null);
+                $game = OnlineRound::game($r);
+                $botLeads = $game->turn() === $r['bot'];
+                onlineCheck($moves % 3 === 0 && OnlineRound::turn($r) === ($botLeads ? null : $game->turn()));
                 checkOnlineTrick($r, $humans, 3);
-                $until = $r['trickUntil'];
+                $until = $r[$botLeads ? 'trickUntil' : 'displayUntil'];
                 onlineCheck($until >= $start + $online['trick_s'] && $until <= microtime(true) + $online['trick_s']);
                 onlineCheck(!OnlineRound::advance($r, $until - 0.001));
-                $game = OnlineRound::game($r);
                 $card = array_values($game->legalCards())[0]['id'];
-                onlineReject($r, $game->turn(), 'play', ['card' => $card]);
-                onlineCheck(OnlineRound::advance($r, $until));
-                onlineCheck(!OnlineRound::advance($r, $until));
-                $newCards = (int) ($game->turn() === $r['bot']);
-                onlineCheck(count($r['moves']) === $moves + $newCards);
-                checkOnlineTrick($r, $humans, $newCards);
+                if ($botLeads) {
+                    onlineReject($r, $game->turn(), 'play', ['card' => $card]);
+                    onlineCheck(OnlineRound::advance($r, $until));
+                    onlineCheck(!OnlineRound::advance($r, $until));
+                    onlineCheck(count($r['moves']) === $moves + 1);
+                    checkOnlineTrick($r, $humans, 1);
+                } else {
+                    $expired = $r;
+                    $expired['displayUntil'] = microtime(true) - 1;
+                    onlineCheck(!OnlineRound::advance($expired, $until));
+                    checkOnlineTrick($expired, $humans, 0);
+                    $early = $r;
+                    OnlineRound::act($early, $game->turn(), 'play', ['card' => $card]);
+                    onlineCheck(!isset($early['displayUntil']));
+                    checkOnlineTrick($early, $humans, count($early['moves']) - $moves);
+                }
             }
         }
         onlineCheck($r['phase'] === 'end');

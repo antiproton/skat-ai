@@ -524,3 +524,7 @@ Zusatzprüfung mit drei getrennten Chromium-Sitzungen. Zehn Stiche gespielt, lee
 ## 0.9.9.58 (27.12.2026)
 
 Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit vorbereiteten Stichen. Fünf Sekunden am Dreiertisch und beim letzten Stich mit Bot geprüft. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.59 (27.12.2026)
+
+Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit vorbereiteten Stichen. Frühes Ausspiel, Abräumen nach fünf Sekunden, Neuladen und Bot-Ausspiel geprüft. Firefox, XAMPP und IONOS stehen aus.
