@@ -498,3 +498,7 @@ Additional three-player check. The 21 PHP test modules now include compact resul
 ## 0.9.9.52 (27 December 2026)
 
 Linux with PHP 8.4.28. All 21 test modules passed. Additional checks passed with custom timing, series sizes and chat limits. Four invalid configurations rejected. Chromium with local modes, three online sessions and simulated media. Firefox, real media transmission, XAMPP and IONOS remain untested.
+
+## 0.9.9.53 (27 December 2026)
+
+Linux with PHP 8.4.28. All 21 test modules passed. Chromium with three players at 320, 360, 768 and 1440 px. Verified position, selection of exactly two cards and transition to declaration. Firefox, XAMPP and IONOS remain untested.

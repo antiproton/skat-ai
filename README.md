@@ -77,6 +77,8 @@ Zuerst die passwortgeschützte Testkopie `/netreal/skat-ai-test/` aktualisieren,
 
 ### Update mit FileZilla
 
+**0.9.9.52 → 0.9.9.53** – Auf beiden Seiten `online/table.css`, `online/view.php` und zuletzt `config.php` übertragen. Eigene Einstellungen und `data/` erhalten.
+
 **0.9.9.51 → 0.9.9.52** – Auf beiden Seiten zuerst `config.php` übertragen, dann `game_view.php`, `index.php`, `human.php`, `online.php`, `assets/js/game.js`, `assets/js/human.js`, `online/chat.js`, `online/chat.php`, `online/offer.js`, `online/offer.php`, `online/presence.php`, `online/round.php`, `online/table.js`, `online/tables.php`. Nur auf der Testseite zusätzlich `engine/training.php`, `training/index.php` und `ionos/index.php`. `data/` unverändert lassen.
 
 **0.9.9.50 → 0.9.9.51** – Für beide Installationen `online/table.css`, `online/view.php` und zuletzt `config.php` übertragen. `data/` unverändert lassen.

@@ -54,6 +54,7 @@
 - **0.9.9.50** Jeder vollständige Online-Stich bleibt vor dem nächsten Ausspiel drei Sekunden sichtbar, auch wenn der Bot ausspielt.
 - **0.9.9.51** Kompaktes Online-Ergebnis mit Spielausgang, Spielpunkten und Gesamtstand.
 - **0.9.9.52** `config.php` bündelt Spielzeiten, Tischlimits, lokale Vorgaben, Chat, Abfrageintervalle und Training.
+- **0.9.9.53** Am Online-Tisch steht „Zwei Karten drücken“ rechts neben dem eigenen Platz.
 
 ## Ursprüngliche Planung und Zwischenstände
 

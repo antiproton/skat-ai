@@ -526,3 +526,7 @@ Kompaktes Online-Ergebnis mit Spielausgang, Spielpunkten und Gesamtstand.
 ## 0.9.9.52 (27.12.2026)
 
 `config.php` bündelt Spielzeiten, Tischlimits, lokale Vorgaben, Chat, Abfrageintervalle und Training.
+
+## 0.9.9.53 (27.12.2026)
+
+Am Online-Tisch steht „Zwei Karten drücken“ rechts neben dem eigenen Platz.

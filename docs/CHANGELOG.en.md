@@ -526,3 +526,7 @@ Compact online results show the outcome, game points and standings.
 ## 0.9.9.52 (27 December 2026)
 
 `config.php` centralizes game timing, table limits, local defaults, chat, polling and training.
+
+## 0.9.9.53 (27 December 2026)
+
+At the online table, “Discard two cards” appears to the right of your seat.

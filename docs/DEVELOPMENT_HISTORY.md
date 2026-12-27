@@ -498,3 +498,7 @@ Zusatzprüfung mit drei Menschen. Die 21 PHP-Testmodule prüfen nun auch das kom
 ## 0.9.9.52 (27.12.2026)
 
 Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Zusätzliche Tests mit geänderten Zeiten, Spielzahlen und Chatgrenzen bestanden. Vier ungültige Konfigurationen abgewiesen. Chromium mit lokalen Modi, drei Online-Sitzungen und simulierten Medien. Firefox, echte Medienübertragung, XAMPP und IONOS stehen aus.
+
+## 0.9.9.53 (27.12.2026)
+
+Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit drei Spielern bei 320, 360, 768 und 1440 Pixel Breite. Position, Auswahl von genau zwei Karten und Wechsel zur Ansage geprüft. Firefox, XAMPP und IONOS stehen aus.

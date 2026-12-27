@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.51
+ * Version:             0.9.9.53
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -122,6 +122,9 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
             <?php endforeach; ?>
         </div>
     </div>
+    <?php if ($discard): ?>
+        <button name="action" value="discard" disabled><?= $t('Zwei Karten drücken', 'Discard two cards') ?></button>
+    <?php endif; ?>
 </section>
 <section class="auction-panel">
         <?php if ($solo !== null): ?>
@@ -177,8 +180,6 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
     <?php elseif ($mine && $phase === 'choice'): ?>
         <button name="action" value="pickup"><?= $t('Skat aufnehmen', 'Pick up skat') ?></button>
         <button name="action" value="hand"><?= $t('Hand spielen', 'Play hand') ?></button>
-    <?php elseif ($discard): ?>
-        <button name="action" value="discard" disabled><?= $t('Zwei Karten drücken', 'Discard two cards') ?></button>
     <?php elseif ($mine && $phase === 'declare'): ?>
         <select name="mode" aria-label="<?= $t('Spielart', 'Contract') ?>">
             <?php foreach (SkatContract::choices($c['hand'], $a['bid']) as $id => $choice):
