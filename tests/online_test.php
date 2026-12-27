@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.68
+ * Version:             0.9.9.71
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -34,6 +34,12 @@ function checkOnlineTrick(array $r, int $humans, int $expectedCards, int $result
         ob_start();
         require __DIR__ . '/../online/view.php';
         $html = ob_get_clean();
+        // Nur der Platz des Alleinspielers trägt Spielart und Reizwert.
+        onlineCheck(substr_count($html, 'class="contract"') === 1);
+        $profile = substr($html, 0, strpos($html, 'class="contract"'));
+        $profile = substr($profile, strrpos($profile, 'class="seat-info"'));
+        onlineCheck(str_contains($profile, $names[$r['auction']['winner']]) && str_contains($profile, '★'));
+        onlineCheck(str_contains($html, 'Reizwert ' . $r['auction']['bid']));
         // Sitzreihenfolge und verdeckte Restkarten nach jedem Stich prüfen.
         preg_match_all('/<div class="rival-hand"[^>]*>(.*?)<\/div>/s', $html, $fans);
         onlineCheck(count($fans[1]) === 2);

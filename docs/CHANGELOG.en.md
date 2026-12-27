@@ -598,3 +598,7 @@ With game audio on, the confirmed contract and declarer are announced before the
 ## 0.9.9.70 (27.12.2026)
 
 The two face-down hands mirror each other. The arc of your own hand adjusts to the card spacing.
+
+## 0.9.9.71 (27.12.2026)
+
+The contract and bid now appear in the declarer’s player panel.

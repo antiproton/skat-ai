@@ -110,3 +110,4 @@ The local target was MariaDB 11.8.10 at `127.0.0.1:3307` with PHP 8.3.37. The SQ
 - **0.9.9.68** Both online modes show totals by each seat, fanned opponent cards and the trick in the center. Ouvert hands remain visible.
 - **0.9.9.69** With game audio on, the confirmed contract and declarer are announced before the first card.
 - **0.9.9.70** The two face-down hands mirror each other. The arc of your own hand adjusts to the card spacing.
+- **0.9.9.71** The contract and bid now appear in the declarer’s player panel.

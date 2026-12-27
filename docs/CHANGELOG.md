@@ -598,3 +598,7 @@ Bei eingeschaltetem Spielton wird die bestätigte Spielwahl mit dem Namen des Al
 ## 0.9.9.70 (27.12.2026)
 
 Die verdeckten Fächer liegen spiegelbildlich links und rechts. Der Bogen der eigenen Hand passt sich dem Kartenabstand an.
+
+## 0.9.9.71 (27.12.2026)
+
+Spielart und Reizwert stehen direkt im Spielerfeld des Alleinspielers.

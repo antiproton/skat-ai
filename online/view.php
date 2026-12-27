@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.68
+ * Version:             0.9.9.71
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -120,6 +120,12 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
             <?php if (!empty($series)): ?>
                 <span class="seat-score"><?= $series['scores'][$p] ?> <?= $t('Pkt.', 'pts') ?></span>
             <?php endif; ?>
+            <?php if ($game && $p === $solo): ?>
+                <span class="contract">
+                    <strong><?= $label ?></strong>
+                    <span><?= $t('Reizwert', 'Bid') ?> <?= $a['bid'] ?></span>
+                </span>
+            <?php endif; ?>
         </div>
     <?php endforeach; ?>
     </div>
@@ -135,12 +141,7 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
             </div>
         <?php endforeach; ?>
     </div>
-    <?php if ($game): ?>
-        <div class="contract">
-            <strong>★ <?= $names[$solo] ?> <?= $t('spielt', 'plays') ?> <?= $label ?></strong>
-            <span><?= $t('Reizwert', 'Bid') ?> <?= $a['bid'] ?></span>
-        </div>
-    <?php else: ?>
+    <?php if (!$game): ?>
     <?php if ($phase === 'auction' || $phase === 'choice' || ($phase === 'declare' && $c['hand'])): ?>
         <div class="table-skat" role="group" aria-label="Skat">
             <?php skatCard(null); skatCard(null); ?>

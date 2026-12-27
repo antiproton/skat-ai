@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.70
+ * Version:             0.9.9.71
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -237,20 +237,24 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
     filter: sepia(.7) drop-shadow(0 1px 1px #0007);
 }
 .contract, .turn { display: flex; align-items: center; justify-content: center; gap: 10px; }
-.contract { color: #ffe1a0; }
-.contract span { color: #fff; padding-left: 10px; border-left: 1px solid #ffffff61; }
-.playing > .contract {
-    grid-area: 1 / 1 / 2 / -1;
-    justify-self: center;
-    width: 36%;
-    flex-direction: column;
-    gap: 1px;
-    border-radius: 12px;
-    background: #052d22b8;
-    border: 1px solid #ffe2a34a;
-    padding: 6px;
+.auction-panel .contract { color: #ffe1a0; }
+.auction-panel .contract span { color: #fff; padding-left: 10px; border-left: 1px solid #ffffff61; }
+/* Die Spielansage gehört zum Platz des Alleinspielers. */
+.seats > div:has(.contract) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    row-gap: 5px;
 }
-.playing > .contract span { padding: 0; border: 0; font-size: .86rem; }
+.seats .contract {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 8px;
+    padding-top: 5px;
+    border-top: 1px solid currentColor;
+    font-size: .88rem;
+}
+.seats .contract span { white-space: nowrap; }
 .trick {
     justify-content: center;
     gap: 0;
@@ -335,15 +339,13 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
 @container (max-width: 735px) {
     .seats > div { width: 100%; gap: 6px; }
     .bidding-hand .rival-hand { width: calc(50% - 8px); }
-    .playing > .contract { grid-row: 1; width: 100%; flex-direction: row; flex-wrap: wrap; gap: 6px; }
-    .playing .seats > div { grid-row: 2; }
-    .playing > .table-center, .playing .rivals { grid-row: 3; }
-    .playing .seats > div:last-child { grid-row: 4; }
     .trick div { width: 15cqi; }
     .trick small { font-size: .76rem; }
 }
 @container (max-width: 480px) {
     .seats > div { display: grid; grid-template-columns: auto 1fr; text-align: left; gap: 1px 5px; }
+    .seats > div:has(.contract) { grid-template-columns: auto minmax(0, 1fr); }
+    .seats .contract { justify-content: center; text-align: center; font-size: .8rem; }
     .seats .seat-mark { grid-row: span 2; }
     .seat-score { margin-left: 0; font-size: .75rem; }
     .trick div { width: 18cqi; }

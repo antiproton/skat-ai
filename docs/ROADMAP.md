@@ -110,3 +110,4 @@ Lokale Zielumgebung MariaDB 11.8.10, 127.0.0.1:3307, PHP 8.3.37. SQL-Schema für
 - **0.9.9.68** Beide Online-Tische zeigen die Gesamtpunkte am Platz, gefächerte Restkarten der Mitspieler und den Stich in der Mitte. Bei Ouvert bleibt das offene Blatt sichtbar.
 - **0.9.9.69** Bei eingeschaltetem Spielton wird die bestätigte Spielwahl mit dem Namen des Alleinspielers vor der ersten Karte angesagt.
 - **0.9.9.70** Die verdeckten Fächer liegen spiegelbildlich links und rechts. Der Bogen der eigenen Hand passt sich dem Kartenabstand an.
+- **0.9.9.71** Spielart und Reizwert stehen direkt im Spielerfeld des Alleinspielers.
