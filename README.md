@@ -69,6 +69,8 @@ Zuerst die passwortgeschützte Testkopie `/netreal/skat-ai-test/` aktualisieren,
 
 ### Update mit FileZilla
 
+**0.9.9.39 → 0.9.9.40** – Für beide Installationen `online/table.css`, `online/view.php` und zuletzt `config.php` übertragen. `data/` unverändert lassen.
+
 **0.9.9.38 → 0.9.9.39** – Für beide Installationen `online/table.css`, `online/chat.css`, `online/view.php` und zuletzt `config.php` übertragen. `data/` unverändert lassen.
 
 **0.9.9.37 → 0.9.9.38** – Für beide Installationen `online/table.css`, `online/view.php` und zuletzt `config.php` übertragen. `data/` unverändert lassen.

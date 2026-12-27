@@ -474,3 +474,7 @@ Beim Online-Reizen stehen Verlauf, Zuganzeige und Aktionen unter dem Spieltisch.
 ## 0.9.9.39 (27.12.2026)
 
 Größerer Online-Tisch mit eigenem Platz unten und beiden Mitspielern oben in Spielreihenfolge.
+
+## 0.9.9.40 (27.12.2026)
+
+Die Spielansage steht mit Reizverlauf, Zuganzeige und Aktionen unter dem Online-Tisch.

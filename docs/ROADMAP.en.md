@@ -41,6 +41,7 @@
 - **0.9.9.37** Video and voice calls share one panel. Calls stay active between games and end for everyone when a player leaves the table.
 - **0.9.9.38** Online bidding history, turn indicator and actions appear below the table.
 - **0.9.9.39** Larger online table with your seat at the bottom and the other two players at the top in clockwise order.
+- **0.9.9.40** The declaration, bidding history, turn indicator and actions appear below the online table.
 
 ## Original plan and intermediate milestones
 

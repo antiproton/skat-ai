@@ -444,3 +444,7 @@ Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit drei Spielern b
 ## 0.9.9.39 (27.12.2026)
 
 Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium bei 360, 900 und 1680 px. Drei Sitzperspektiven und Zugmarkierung geprüft, vom Reizen bis zum ersten Ausspiel getestet. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.40 (27.12.2026)
+
+Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium bei 360, 900 und 1680 px. Position der Spielansage für alle drei Plätze und Ablauf bis zum ersten Ausspiel geprüft. Firefox, XAMPP und IONOS stehen aus.

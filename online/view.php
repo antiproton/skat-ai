@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.39
+ * Version:             0.9.9.40
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -63,7 +63,7 @@ $key = static fn($card) => [($c['mode'] ?? '') !== 'null' && $card['rank'] === '
     : ($card['suit'] === ($c['mode'] ?? '') ? 1 : 2), array_search($card['suit'], SkatCards::SUITS), $rank[$card['rank']]];
 usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
 ?>
-<section class="felt<?= $phase === 'auction' ? ' bidding-hand' : '' ?>">
+<section class="felt<?= !$game ? ' bidding-hand' : '' ?>">
     <?php // Vom eigenen Platz unten aus folgen die anderen Plätze im Uhrzeigersinn. ?>
     <div class="seats">
     <?php foreach ([($seat + 1) % 3, ($seat + 2) % 3, $seat] as $p): ?>
@@ -74,11 +74,20 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
         </div>
     <?php endforeach; ?>
     </div>
-    <?php if ($phase === 'auction'): ?>
-    <div class="cards">
-        <?php foreach ($hand as $card): ?>
-            <span><?php skatCard($card); ?></span>
-        <?php endforeach; ?>
+    <?php if (!$game): ?>
+    <div class="table-center">
+        <?php if ($discard): ?>
+            <p>Skat · <?= implode(' · ', array_column($r['deal']['skat'], 'id')) ?></p>
+        <?php endif; ?>
+        <div class="cards">
+            <?php foreach ($hand as $card): ?>
+                <?php if ($discard): ?>
+                    <label><input type="checkbox" name="cards[]" value="<?= $card['id'] ?>"><?php skatCard($card); ?></label>
+                <?php else: ?>
+                    <span><?php skatCard($card); ?></span>
+                <?php endif; ?>
+            <?php endforeach; ?>
+        </div>
     </div>
 </section>
 <section class="auction-panel">
@@ -130,18 +139,13 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
         </select>
         <button name="action" value="declare"><?= $t('Ansagen', 'Declare') ?></button>
     <?php endif; ?>
-    <?php if ($phase !== 'auction'): ?>
-        <?php if ($discard): ?>
-            <p>Skat · <?= implode(' · ', array_column($r['deal']['skat'], 'id')) ?></p>
-        <?php endif; ?>
+    <?php if ($game): ?>
         <div class="cards">
             <?php foreach ($hand as $card): ?>
-                <?php if ($discard): ?>
-                    <label><input type="checkbox" name="cards[]" value="<?= $card['id'] ?>"><?php skatCard($card); ?></label>
-                <?php elseif (in_array($card['id'], $legal, true)): ?>
+                <?php if (in_array($card['id'], $legal, true)): ?>
                     <button name="card" value="<?= $card['id'] ?>"><?php skatCard($card); ?></button>
                 <?php else: ?>
-                    <span class="<?= $mine && $game ? 'dim' : '' ?>"><?php skatCard($card); ?></span>
+                    <span class="<?= $mine ? 'dim' : '' ?>"><?php skatCard($card); ?></span>
                 <?php endif; ?>
             <?php endforeach; ?>
         </div>

@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.39
+ * Version:             0.9.9.40
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -86,7 +86,7 @@ button:disabled { opacity: .58; cursor: default; }
 .quiet { color: #18533e; background: transparent; border: 1px solid #b5cabe; font-size: .9rem; }
 .felt { text-align: center; background: radial-gradient(ellipse at center,#22634b,#0d402f); color: white; }
 .felt button, .auction-panel button { background: #ffdc84; color: #243f2e; margin: 4px; }
-.felt select { color: #163d32; }
+.felt select, .auction-panel select { color: #163d32; }
 .bids { flex-wrap: wrap; justify-content: center; font-size: .94rem; min-height: 52px; }
 .bids span { background: #0c362a88; padding: 4px 10px; border-radius: 8px; }
 .trick { justify-content: center; min-height: 150px; margin: 10px auto; }
@@ -229,7 +229,7 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
     background: #144936;
     overflow-wrap: anywhere;
 }
-.auction-panel h2:first-child { margin: 0 0 8px; color: #ffe5a7; }
+.auction-panel h2:first-of-type { margin: 0 0 8px; color: #ffe5a7; }
 .auction-panel .bids { min-height: 0; gap: 7px; }
 .auction-panel .turn { margin: 10px 0 4px; }
 @media (max-width: 640px) {

@@ -444,3 +444,7 @@ Linux with PHP 8.4.28. All 21 test modules passed. Chromium with three players a
 ## 0.9.9.39 (27 December 2026)
 
 Linux with PHP 8.4.28. All 21 test modules passed. Chromium at 360, 900 and 1680 px. Checked all three seat perspectives and turn highlighting, tested bidding through the first card played. Firefox, XAMPP and IONOS remain untested.
+
+## 0.9.9.40 (27 December 2026)
+
+Linux with PHP 8.4.28. All 21 test modules passed. Chromium at 360, 900 and 1680 px. Verified declaration placement for all three seats and play through the first card. Firefox, XAMPP and IONOS remain untested.

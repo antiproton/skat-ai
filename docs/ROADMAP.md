@@ -41,6 +41,7 @@
 - **0.9.9.37** Video- und Sprachchat teilen ein Fenster. Der Anruf bleibt über Spielwechsel hinweg aktiv und endet für alle, wenn jemand den Tisch verlässt.
 - **0.9.9.38** Beim Online-Reizen stehen Verlauf, Zuganzeige und Aktionen unter dem Spieltisch.
 - **0.9.9.39** Größerer Online-Tisch mit eigenem Platz unten und beiden Mitspielern oben in Spielreihenfolge.
+- **0.9.9.40** Die Spielansage steht mit Reizverlauf, Zuganzeige und Aktionen unter dem Online-Tisch.
 
 ## Ursprüngliche Planung und Zwischenstände
 
