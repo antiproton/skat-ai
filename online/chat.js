@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.63
+ * Version:             0.9.9.69
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -110,7 +110,7 @@
         K: t('König', 'king'), A: t('Ass', 'ace')
     };
     function announce(r, form, initial = false) {
-        const {dealer, bids, moves} = JSON.parse(form.dataset.plays);
+        const {dealer, bids, declaration, moves} = JSON.parse(form.dataset.plays);
         const sameRound = r.dealer === dealer;
         if (!sameRound) silence('game');
         if (volume && !initial) {
@@ -119,6 +119,11 @@
             for (const [seat, action, value] of bids.slice(sameRound ? r.bids : 0)) {
                 const amount = action === 'pass' ? '' : ' ' + value;
                 speak('game', name(seat) + ' ' + verbs[action] + amount + '.');
+            }
+            // Die bestätigte Spielwahl kommt vor der ersten Karte, auch beim Bot.
+            if (declaration && (!sameRound || !r.declared)) {
+                const [seat, label] = declaration;
+                speak('game', name(seat) + t(' spielt ', ' plays ') + label.replace(' · ', ', ') + '.');
             }
             // Ein Bot kann den Stich beenden und direkt wieder ausspielen.
             for (const [seat, id] of moves.slice(sameRound ? r.moves : 0)) {
@@ -129,6 +134,7 @@
         }
         r.dealer = dealer;
         r.bids = bids.length;
+        r.declared = Boolean(declaration);
         r.moves = moves.length;
     }
 
@@ -143,7 +149,7 @@
         osc.start();
         osc.stop(audio.currentTime + 0.24);
     }
-    slider.title = canSpeak ? t('Reizen, Karten und Hinweistöne', 'Bids, cards and alerts')
+    slider.title = canSpeak ? t('Reizen, Spielwahl, Karten und Hinweistöne', 'Bids, declarations, cards and alerts')
         : t('Nur Hinweistöne · Sprachausgabe nicht verfügbar', 'Alerts only · Speech unavailable');
     function soundLabel() {
         const label = volume ? slider.value + '%' : t('Aus', 'Off');

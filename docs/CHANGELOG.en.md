@@ -590,3 +590,7 @@ After restarting the browser, choose “Resume online game” on the home page t
 ## 0.9.9.68 (27.12.2026)
 
 Both online modes show totals by each seat, fanned opponent cards and the trick in the center. Ouvert hands remain visible.
+
+## 0.9.9.69 (27.12.2026)
+
+With game audio on, the confirmed contract and declarer are announced before the first card.

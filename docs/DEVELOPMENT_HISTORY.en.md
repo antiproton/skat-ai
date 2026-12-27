@@ -564,3 +564,7 @@ Linux, PHP 8.4.28. All 21 test modules passed. Chromium covered both modes with 
 ## 0.9.9.68 (27.12.2026)
 
 Linux, PHP 8.4.28. All 21 test modules passed, including remaining cards in both online modes. After fixing card hit areas, three Chromium players tested discarding, ten tricks, score carryover and Ouvert. Firefox, XAMPP and IONOS pending.
+
+## 0.9.9.69 (27.12.2026)
+
+Linux, PHP 8.4.28. All 21 test modules passed. Mock speech in Chromium received Grand and Hearts Hand once each before the first card. Cancellation and reload stayed silent. Listening, Firefox, XAMPP and IONOS checks pending.

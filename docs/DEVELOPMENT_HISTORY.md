@@ -564,3 +564,7 @@ Linux, PHP 8.4.28. Alle 21 Testmodule bestanden. In Chromium beide Varianten mit
 ## 0.9.9.68 (27.12.2026)
 
 Linux, PHP 8.4.28. Alle 21 Testmodule bestanden, einschließlich Restkarten beider Online-Varianten. Nach Korrektur der Klickflächen in Chromium zu dritt Drücken, zehn Stiche, Punkteübernahme und Ouvert geprüft. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.69 (27.12.2026)
+
+Linux, PHP 8.4.28. Alle 21 Testmodule bestanden. Die simulierte Sprachausgabe in Chromium erhielt Grand und Herz Hand jeweils einmal vor der ersten Karte. Abbruch und Neuladen blieben stumm. Hörtest, Firefox, XAMPP und IONOS stehen aus.
