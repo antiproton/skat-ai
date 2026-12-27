@@ -594,3 +594,7 @@ Both online modes show totals by each seat, fanned opponent cards and the trick 
 ## 0.9.9.69 (27.12.2026)
 
 With game audio on, the confirmed contract and declarer are announced before the first card.
+
+## 0.9.9.70 (27.12.2026)
+
+The two face-down hands mirror each other. The arc of your own hand adjusts to the card spacing.

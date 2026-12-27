@@ -568,3 +568,7 @@ Linux, PHP 8.4.28. Alle 21 Testmodule bestanden, einschließlich Restkarten beid
 ## 0.9.9.69 (27.12.2026)
 
 Linux, PHP 8.4.28. Alle 21 Testmodule bestanden. Die simulierte Sprachausgabe in Chromium erhielt Grand und Herz Hand jeweils einmal vor der ersten Karte. Abbruch und Neuladen blieben stumm. Hörtest, Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.70 (27.12.2026)
+
+Linux, PHP 8.4.28. Alle 21 Testmodule bestanden. In Chromium die Ausrichtung bei 320 und 1440 Pixeln sowie Drücken und Kartenspiel geprüft. Firefox, XAMPP und IONOS stehen aus.

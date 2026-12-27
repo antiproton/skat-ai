@@ -594,3 +594,7 @@ Beide Online-Tische zeigen die Gesamtpunkte am Platz, gefächerte Restkarten der
 ## 0.9.9.69 (27.12.2026)
 
 Bei eingeschaltetem Spielton wird die bestätigte Spielwahl mit dem Namen des Alleinspielers vor der ersten Karte angesagt.
+
+## 0.9.9.70 (27.12.2026)
+
+Die verdeckten Fächer liegen spiegelbildlich links und rechts. Der Bogen der eigenen Hand passt sich dem Kartenabstand an.

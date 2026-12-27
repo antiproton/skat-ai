@@ -568,3 +568,7 @@ Linux, PHP 8.4.28. All 21 test modules passed, including remaining cards in both
 ## 0.9.9.69 (27.12.2026)
 
 Linux, PHP 8.4.28. All 21 test modules passed. Mock speech in Chromium received Grand and Hearts Hand once each before the first card. Cancellation and reload stayed silent. Listening, Firefox, XAMPP and IONOS checks pending.
+
+## 0.9.9.70 (27.12.2026)
+
+Linux, PHP 8.4.28. All 21 test modules passed. Checked alignment at 320 and 1440 pixels, discarding and card play in Chromium. Firefox, XAMPP and IONOS pending.
