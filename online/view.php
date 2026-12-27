@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.43
+ * Version:             0.9.9.44
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -25,7 +25,7 @@ $positions = $lang === 'en' ? ['Forehand', 'Middlehand', 'Rearhand'] : ['Vorhand
 $verbs = ['bid' => $t('Reizen', 'Bid'), 'hold' => $t('Halten', 'Hold'), 'pass' => $t('Passen', 'Pass')];
 $seriesButton = static function () use ($t): void { ?>
     <button class="resign-series" name="action" value="resignSeries" formnovalidate
-        data-confirm="<?= $t('Die Serie endet sofort für alle. Nur abgeschlossene Spiele zählen. Der Tisch bleibt offen.', 'The series ends now for everyone. Only completed games count. The table stays open.') ?>">
+        data-confirm="<?= $t('Der Spielraum wird für alle geschlossen. Die Serie und alle Chats enden sofort.', 'The room closes for everyone. The series and all chats end immediately.') ?>">
         <?= $t('Ganze Runde aufgeben', 'Resign series') ?>
     </button>
 <?php };
@@ -177,11 +177,6 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
     </div>
     <?php endif; ?>
 </section>
-<div class="resign-actions">
-    <button name="action" value="resignGame" formnovalidate
-        data-confirm="<?= $t('Diese Partie zählt als gespielt. Alle erhalten dafür 0 Punkte. Der bisherige Punktestand bleibt erhalten.',
-            'This game counts as played. Everyone gets 0 points for it. Previous scores are kept.') ?>">
-        <?= $t('Partie aufgeben', 'Resign game') ?>
-    </button>
-    <?php if ($series) $seriesButton(); ?>
-</div>
+<?php if ($series): ?>
+    <div class="resign-actions"><?php $seriesButton(); ?></div>
+<?php endif; ?>

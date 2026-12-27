@@ -460,3 +460,7 @@ Linux with PHP 8.4.28. All 21 test modules passed. Chromium with three players a
 ## 0.9.9.43 (27 December 2026)
 
 Linux with PHP 8.4.28. All 21 test modules passed. Chromium with three players covered cancellation, resigning during bidding and play, zero points, next game, early series end and reload. First run rejected a stale request, rerun after sync passed. Firefox, XAMPP and IONOS remain untested.
+
+## 0.9.9.44 (27 December 2026)
+
+Linux with PHP 8.4.28. All 21 test modules passed. Chromium with both table types and simulated media connections. Verified cancellation, closure, table and chat file removal, lobby and reload. Real media, Firefox, XAMPP and IONOS remain untested.

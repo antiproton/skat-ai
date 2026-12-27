@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.36
+ * Version:             0.9.9.44
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -122,9 +122,19 @@ final class OnlineTables
                 if ($action === 'withdraw' && ($seat !== 0 || $table['round'])) {
                     throw new InvalidArgumentException();
                 }
-                if ($action === 'leave' || $action === 'withdraw') {
+                // Die Serienaufgabe schließt denselben Raum wie das Verlassen im laufenden Spiel.
+                if ($action === 'resignSeries') {
+                    $round = $table['round'];
+                    $series = $round['series'] ?? null;
+                    if (!$series || ($round['phase'] === 'end' && $series['number'] >= $series['limit'])) {
+                        throw new InvalidArgumentException();
+                    }
+                }
+                if (in_array($action, ['leave', 'withdraw', 'resignSeries'], true)) {
                     if ($seat === 0 || $table['round']) {
-                        if (is_file($path . '.chat')) unlink($path . '.chat');
+                        if (is_file($path . '.chat') && !unlink($path . '.chat')) {
+                            throw new RuntimeException();
+                        }
                         if (!unlink($path)) {
                             throw new RuntimeException();
                         }
@@ -136,7 +146,12 @@ final class OnlineTables
                         self::save($path, $table);
                     }
                     unset($_SESSION['online_table']);
-                    return $action === 'withdraw' ? ['withdrawn' => true] : self::update($dir, []);
+                    if ($action === 'withdraw') {
+                        return ['withdrawn' => true];
+                    }
+                    $lobby = self::update($dir, []);
+                    $lobby['expired'] = $action === 'resignSeries';
+                    return $lobby;
                 }
                 if (!$table['round']) {
                     throw new InvalidArgumentException();

@@ -490,3 +490,7 @@ Beim Ausspiel sind Platz und Hinweis rot mit Goldrand. Beim Bedienen ist der akt
 ## 0.9.9.43 (27.12.2026)
 
 Jeder kann eine Online-Partie ab dem Reizen ohne Punkte aufgeben oder die gesamte Serie beenden.
+
+## 0.9.9.44 (27.12.2026)
+
+Einzelaufgabe entfernt. Wer die ganze Runde aufgibt, schließt den Spielraum samt Chats für alle.

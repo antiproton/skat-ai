@@ -460,3 +460,7 @@ Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit drei Spielern b
 ## 0.9.9.43 (27.12.2026)
 
 Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit drei Spielern. Abbrechen, Aufgabe beim Reizen und Kartenspiel, 0 Punkte, Spielwechsel, Serienende und Neuladen geprüft. Erstlauf mit veraltetem Stand abgewiesen, Wiederholung nach Synchronisierung bestanden. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.44 (27.12.2026)
+
+Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit beiden Tischvarianten und simulierter Medienverbindung. Abbrechen, Schließen, Löschen der Tisch- und Chatdateien, Lobby und Neuladen geprüft. Echte Medienübertragung, Firefox, XAMPP und IONOS stehen aus.

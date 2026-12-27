@@ -490,3 +490,7 @@ A gold-bordered red seat and prompt mark the lead. The next seat turns gold when
 ## 0.9.9.43 (27 December 2026)
 
 Any player can resign a game for zero points from bidding onward or end the entire series.
+
+## 0.9.9.44 (27 December 2026)
+
+Removed single-game resignation. Resigning the series closes the room and chats for everyone.

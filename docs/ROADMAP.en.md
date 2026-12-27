@@ -45,6 +45,7 @@
 - **0.9.9.41** After declaration, the declarer, contract and bid appear at the top of the online table.
 - **0.9.9.42** A gold-bordered red seat and prompt mark the lead. The next seat turns gold when following suit.
 - **0.9.9.43** Any player can resign a game for zero points from bidding onward or end the entire series.
+- **0.9.9.44** Removed single-game resignation. Resigning the series closes the room and chats for everyone.
 
 ## Original plan and intermediate milestones
 

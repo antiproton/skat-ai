@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.43
+ * Version:             0.9.9.44
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -116,21 +116,6 @@ final class OnlineRound
         }
         if (isset($r['seriesResignedBy'])) {
             throw new InvalidArgumentException();
-        }
-        // Eine aufgegebene Partie zählt zur Serie und ändert keinen Punktestand.
-        if ($action === 'resignGame' && $r['phase'] !== 'end') {
-            $r['gameResignedBy'] = $seat;
-            $r['phase'] = 'end';
-            return;
-        }
-        if ($action === 'resignSeries') {
-            $series = $r['series'] ?? null;
-            if (!$series || ($r['phase'] === 'end' && $series['number'] >= $series['limit'])) {
-                throw new InvalidArgumentException();
-            }
-            $r['seriesResignedBy'] = $seat;
-            $r['phase'] = 'end';
-            return;
         }
         if ($r['phase'] === 'end' && $action === 'ready') {
             $series = $r['series'] ?? null;
