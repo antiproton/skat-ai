@@ -61,6 +61,7 @@
 - **0.9.9.57** Completed tricks clear automatically after the pause. The last trick summary stays visible.
 - **0.9.9.58** Both online modes display each trick for five seconds, including the final trick.
 - **0.9.9.59** Human players can lead immediately. The next card replaces the trick, otherwise it clears after five seconds.
+- **0.9.9.60** At the online table, your cards fan out slightly. During bidding the face-down skat sits between the other players.
 
 ## Original plan and intermediate milestones
 

@@ -61,6 +61,7 @@
 - **0.9.9.57** Nach der Stichpause verschwinden die drei Karten automatisch. Die Zeile „Letzter Stich“ bleibt sichtbar.
 - **0.9.9.58** In beiden Online-Varianten bleibt jeder Stich einschließlich des letzten fünf Sekunden liegen.
 - **0.9.9.59** Menschen dürfen sofort ausspielen. Die erste neue Karte ersetzt den Stich, sonst verschwindet er nach fünf Sekunden.
+- **0.9.9.60** Am Online-Tisch sind die eigenen Handkarten leicht gefächert. Beim Reizen liegt der verdeckte Skat mittig zwischen den Mitspielern.
 
 ## Ursprüngliche Planung und Zwischenstände
 

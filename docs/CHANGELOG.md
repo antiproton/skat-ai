@@ -554,3 +554,7 @@ In beiden Online-Varianten bleibt jeder Stich einschließlich des letzten fünf 
 ## 0.9.9.59 (27.12.2026)
 
 Menschen dürfen sofort ausspielen. Die erste neue Karte ersetzt den Stich, sonst verschwindet er nach fünf Sekunden.
+
+## 0.9.9.60 (27.12.2026)
+
+Am Online-Tisch sind die eigenen Handkarten leicht gefächert. Beim Reizen liegt der verdeckte Skat mittig zwischen den Mitspielern.

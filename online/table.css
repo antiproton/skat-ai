@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.56
+ * Version:             0.9.9.60
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -257,6 +257,38 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
 .turn.lead::before, .turn.lead::after { content: none; }
 .felt .cards:not(.open) { margin: 24px auto 6px; }
 .felt.bidding-hand .cards { margin: 8px auto; }
+/* Der verdeckte Skat nutzt die Lücke zwischen den beiden oberen Plätzen. */
+.bidding-hand:has(.table-skat) {
+    --back-width: clamp(32px, 6vw, 58px);
+}
+.bidding-hand .seats > div:first-child { grid-column: 1; }
+.bidding-hand .seats > div:nth-child(2) { grid-column: 2; }
+.bidding-hand:has(.table-skat) .seats > div:nth-child(-n+2) {
+    width: min(290px, calc(100% - var(--back-width) - 6px));
+}
+.table-skat {
+    grid-area: 1 / 1 / 2 / -1;
+    justify-self: center;
+    display: flex;
+    padding-block: 4px;
+}
+.table-skat .card { width: var(--back-width); rotate: -7deg; }
+.table-skat .card + .card { margin-left: calc(var(--back-width) * -.23); rotate: 7deg; }
+
+/* Eigene Karten leicht biegen. Die Auswahl hebt sie zusätzlich an. */
+.felt .fan:not(.open) { padding-block: 8px 18px; }
+.fan .card {
+    rotate: calc(var(--angle) * .52);
+    translate: 0 calc(var(--lift) * .55);
+}
+@media (max-width: 640px) {
+    .felt .fan:not(.open) { padding-block: 6px; row-gap: 18px; }
+    .fan .card { rotate: 0deg; translate: 0; }
+    .fan > :nth-child(5n+1) .card { rotate: -5deg; translate: 0 5px; }
+    .fan > :nth-child(5n+2) .card { rotate: -2.5deg; translate: 0 1px; }
+    .fan > :nth-child(5n+4) .card { rotate: 2.5deg; translate: 0 1px; }
+    .fan > :nth-child(5n+5) .card { rotate: 5deg; translate: 0 5px; }
+}
 .auction-panel {
     margin-top: 14px;
     padding: 14px 16px;

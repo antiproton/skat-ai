@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.59
+ * Version:             0.9.9.60
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -109,16 +109,21 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
             <span><?= $t('Reizwert', 'Bid') ?> <?= $a['bid'] ?></span>
         </div>
     <?php else: ?>
+    <?php if ($phase === 'auction' || $phase === 'choice' || ($phase === 'declare' && $c['hand'])): ?>
+        <div class="table-skat" role="group" aria-label="Skat">
+            <?php skatCard(null); skatCard(null); ?>
+        </div>
+    <?php endif; ?>
     <div class="table-center">
         <?php if ($discard): ?>
             <p>Skat · <?= implode(' · ', array_column($r['deal']['skat'], 'id')) ?></p>
         <?php endif; ?>
-        <div class="cards">
-            <?php foreach ($hand as $card): ?>
+        <div class="cards fan">
+            <?php foreach ($hand as $i => $card): ?>
                 <?php if ($discard): ?>
-                    <label><input type="checkbox" name="cards[]" value="<?= $card['id'] ?>"><?php skatCard($card); ?></label>
+                    <label><input type="checkbox" name="cards[]" value="<?= $card['id'] ?>"><?php skatCard($card, $i, count($hand)); ?></label>
                 <?php else: ?>
-                    <span><?php skatCard($card); ?></span>
+                    <span><?php skatCard($card, $i, count($hand)); ?></span>
                 <?php endif; ?>
             <?php endforeach; ?>
         </div>
@@ -203,12 +208,12 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
     <h2 class="turn<?= $mine ? ' mine' : '' ?><?= $leading ? ' lead' : '' ?>" role="status"><?= $turnText ?></h2>
     <?php endif; ?>
     <?php if ($game): ?>
-        <div class="cards">
-            <?php foreach ($hand as $card): ?>
+        <div class="cards fan">
+            <?php foreach ($hand as $i => $card): ?>
                 <?php if (in_array($card['id'], $legal, true)): ?>
-                    <button name="card" value="<?= $card['id'] ?>"><?php skatCard($card); ?></button>
+                    <button name="card" value="<?= $card['id'] ?>"><?php skatCard($card, $i, count($hand)); ?></button>
                 <?php else: ?>
-                    <span class="<?= $mine ? 'dim' : '' ?>"><?php skatCard($card); ?></span>
+                    <span class="<?= $mine ? 'dim' : '' ?>"><?php skatCard($card, $i, count($hand)); ?></span>
                 <?php endif; ?>
             <?php endforeach; ?>
         </div>

@@ -528,3 +528,7 @@ Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit vorbereiteten S
 ## 0.9.9.59 (27.12.2026)
 
 Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit vorbereiteten Stichen. Frühes Ausspiel, Abräumen nach fünf Sekunden, Neuladen und Bot-Ausspiel geprüft. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.60 (27.12.2026)
+
+Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Nach Korrektur der oberen Sitzpositionen in Chromium Skat, Kartenfächer, Drücken, Handspiel und Ausspiel geprüft. Firefox, XAMPP und IONOS stehen aus.

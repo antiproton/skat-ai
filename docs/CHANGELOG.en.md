@@ -554,3 +554,7 @@ Both online modes display each trick for five seconds, including the final trick
 ## 0.9.9.59 (27 December 2026)
 
 Human players can lead immediately. The next card replaces the trick, otherwise it clears after five seconds.
+
+## 0.9.9.60 (27 December 2026)
+
+At the online table, your cards fan out slightly. During bidding the face-down skat sits between the other players.
