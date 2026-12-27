@@ -2,21 +2,22 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
- * Letzte Bearbeitung:  20.12.2026
- * Version:             0.9.9.13
+ * Letzte Bearbeitung:  27.12.2026
+ * Version:             0.9.9.52
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
 declare(strict_types=1);
+require_once __DIR__ . '/../config.php';
 
 require_once __DIR__ . '/comparison.php';
 require_once __DIR__ . '/elo.php';
 
 final class SkatTraining
 {
-    public const DEFAULT_GAMES = 20000;
-    public const SIZES = [100, 1000, 10000, self::DEFAULT_GAMES, 50000];
-    public const BATCH = 50;
+    public const DEFAULT_GAMES = SKAT_CONFIG['training']['default_games'];
+    public const SIZES = SKAT_CONFIG['training']['games'];
+    public const BATCH = SKAT_CONFIG['training']['batch'];
     public const MODES = ['series', 'compare', 'bidding', 'defence', 'discard'];
 
     public static function start(int $target, string $version, bool $compare = false): array
@@ -83,7 +84,7 @@ final class SkatTraining
                 }
             }
             // Kurze Anfragen halten die Sitzung auch auf langsameren Hosts bedienbar.
-            if (hrtime(true) - $start >= 500000000) {
+            if (hrtime(true) - $start >= SKAT_CONFIG['training']['budget_ms'] * 1000000) {
                 break;
             }
         }

@@ -1,13 +1,14 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
- * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.17
+ * Letzte Bearbeitung:  27.12.2026
+ * Version:             0.9.9.52
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
 
 'use strict';
+const localGame = JSON.parse(document.body.dataset.settings).local;
 const english = document.documentElement.lang === 'en';
 const translations = {
     "Verdeckte Karte": "Face-down card",
@@ -101,7 +102,8 @@ function moveAuction(player) {
 }
 function interval() {
     const speed = Number(document.getElementById('gameSpeed').value);
-    return skatPhase ? Math.max(2500, speed) : announcing ? Math.max(2500, speed) : auctionDone ? speed : Math.max(soundEnabled ? 1800 : 1000, speed);
+    return skatPhase || announcing ? Math.max(localGame.announcement_ms, speed)
+        : auctionDone ? speed : Math.max(soundEnabled ? localGame.bid_sound_ms : localGame.bot_delay_ms, speed);
 }
 const protocolId = auction.id;
 
@@ -252,9 +254,11 @@ function render(keepFinalTrick = false) {
 // Optionale deutsche Sprachausgabe während des Reizens.
 const speech = window.speechSynthesis;
 const soundButton = document.getElementById('auctionSound');
-let soundEnabled = Boolean(speech && window.SpeechSynthesisUtterance);
+const canSpeak = Boolean(speech && window.SpeechSynthesisUtterance);
+let soundEnabled = canSpeak && localGame.sound;
 try {
-    soundEnabled = soundEnabled && localStorage.getItem('skat-auction-sound') !== 'off';
+    const storedSound = localStorage.getItem('skat-auction-sound');
+    if (storedSound !== null) soundEnabled = canSpeak && storedSound === 'on';
 } catch (error) {}
 function updateSoundButton() {
     soundButton.disabled = !speech || !window.SpeechSynthesisUtterance;
@@ -331,7 +335,7 @@ function showPlayArrow(player) {
     svg.append(line, head);
     table.append(svg);
     // Pfeil ohne Blinken oder Überblendung anzeigen.
-    arrowTimer = setTimeout(() => svg.remove(), 750);
+    arrowTimer = setTimeout(() => svg.remove(), localGame.arrow_ms);
 }
 function cancelAutoStart() {
     clearTimeout(autoStartTimer);
@@ -416,7 +420,7 @@ function step() {
         if (finished) {
             pause();
             // Wie im Mensch-Modus den vollständigen zehnten Stich kurz sichtbar lassen.
-            finalTrickTimer = setTimeout(showGameResult, 3000);
+            finalTrickTimer = setTimeout(showGameResult, localGame.last_trick_s * 1000);
         }
     }
 }
@@ -501,8 +505,8 @@ function applySettings() {
 }
 
 try {
-    sizeControl.value = localStorage.getItem('skat-card-size') || '100';
-    speedControl.value = localStorage.getItem('skat-game-speed') || '900';
+    sizeControl.value = localStorage.getItem('skat-card-size') || sizeControl.defaultValue;
+    speedControl.value = localStorage.getItem('skat-game-speed') || speedControl.defaultValue;
 } catch (error) {
     // Standardwerte verwenden.
 }
@@ -517,11 +521,11 @@ speedControl.addEventListener('input', () => {
 applySettings();
 
 // Neue, noch nicht begonnene Reizphase automatisch starten.
-if (auction.automatic && !auctionDone && auctionPos === 0 && pos === 0) {
+if (localGame.autostart && auction.automatic && !auctionDone && auctionPos === 0 && pos === 0) {
     autoStartTimer = setTimeout(() => {
         autoStartTimer = null;
         if (!document.getElementById('humanMode').checked) {
             document.getElementById('start').click();
         }
-    }, 1000);
+    }, localGame.bot_delay_ms);
 }

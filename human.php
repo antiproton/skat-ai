@@ -2,8 +2,8 @@
 /**
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
- * Letzte Bearbeitung: 26.12.2026
- * Version: 0.9.9.35
+ * Letzte Bearbeitung: 27.12.2026
+ * Version: 0.9.9.52
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -414,7 +414,7 @@ if ($async) {
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Web Skat AI</title>
+    <title><?= skatBrand() ?></title>
     <link rel="stylesheet" href="assets/css/style.css?v=<?= htmlspecialchars($config['version']) ?>">
     <link rel="stylesheet" href="online/offer.css?v=<?= $config['version'] ?>">
     <link rel="stylesheet" href="assets/css/sidebar.css?v=<?= $config['version'] ?>">
@@ -484,7 +484,7 @@ if ($async) {
 #gameProtocol p { margin:4px 0; font-size:13px; }
 </style>
 </head>
-<body>
+<body data-settings="<?= skatBrowserSettings(false) ?>">
 <main>
     <div class="game-layout">
         <div class="table-column">
@@ -728,7 +728,8 @@ if ($async) {
             </details>
         </aside>
     </div>
-    <footer class="game-footer"><strong>Web Skat AI</strong><span>Version <?= htmlspecialchars($config['version']) ?> – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
+    <footer class="game-footer"><?php if ($config['show_title']): ?><strong><?= skatBrand() ?></strong><?php endif; ?>
+        <span><?php if ($config['show_version']): ?>Version <?= htmlspecialchars($config['version']) ?> – <?php endif; ?><?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a></footer>
 </main>
 <script type="application/json" id="humanState"><?= json_encode(['speech'=>json_decode(json_encode([
     'game'=>$_SESSION['human_speech_id'],

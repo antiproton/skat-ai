@@ -2,18 +2,20 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.26
+ * Letzte Bearbeitung:  27.12.2026
+ * Version:             0.9.9.52
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
 declare(strict_types=1);
+require_once __DIR__ . '/../config.php';
 
 // Unter derselben Sperre wie der Spieltisch. Keine Änderung der Spielrevision.
 final class TableChat
 {
     public static function apply(array &$room, int $seat, int $size, array $post, int $now): array
     {
+        $chat = SKAT_CONFIG['chat'];
         $room += ['seq' => 0, 'messages' => [], 'open' => null, 'call' => null];
         $op = $post['op'] ?? '';
         $client = $post['client'] ?? '';
@@ -21,18 +23,19 @@ final class TableChat
             throw new InvalidArgumentException();
         }
         $call = &$room['call'];
-        if ($call && ($now - min($call['seen']) > 35 || (!$call['live'] && $now - $call['start'] > 45))) {
+        if ($call && ($now - min($call['seen']) > $chat['unreachable_s']
+            || (!$call['live'] && $now - $call['start'] > $chat['invitation_s']))) {
             $call = null;
         }
         if ($op === 'open' || $op === 'text') {
             $text = $post['text'] ?? '';
-            if ($op === 'text' && (!is_string($text) || !preg_match('/^.{1,500}$/usD', trim($text)))) {
+            if ($op === 'text' && (!is_string($text) || !preg_match('/^.{1,' . $chat['message_length'] . '}$/usD', trim($text)))) {
                 throw new InvalidArgumentException();
             }
             $room['open'] = ['id' => ++$room['seq'], 'from' => $seat];
             if ($op === 'text') {
                 $room['messages'][] = $room['open'] + ['text' => trim($text)];
-                $room['messages'] = array_slice($room['messages'], -50);
+                $room['messages'] = array_slice($room['messages'], -$chat['history']);
             }
         } elseif ($op === 'invite' && !$call && in_array($post['mode'] ?? '', ['video', 'voice'], true)) {
             $call = [

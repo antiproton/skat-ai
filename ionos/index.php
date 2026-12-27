@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    18.12.2026
- * Letzte Bearbeitung:  25.12.2026
- * Version:             0.9.9.15
+ * Letzte Bearbeitung:  27.12.2026
+ * Version:             0.9.9.52
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -29,7 +29,7 @@ skatStartSession([
     'use_only_cookies' => true, 'use_strict_mode' => true,
 ]);
 $config = require __DIR__ . '/../config.php';
-$en = ($_GET['lang'] ?? 'de') === 'en';
+$en = ($_GET['lang'] ?? $config['language']) === 'en';
 $t = static fn(string $de, string $eng): string => $en ? $eng : $de;
 $escape = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

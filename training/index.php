@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
- * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.19
+ * Letzte Bearbeitung:  27.12.2026
+ * Version:             0.9.9.52
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -57,7 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     echo json_encode(compact('series', 'revision'), JSON_THROW_ON_ERROR);
     exit;
 }
-$en = ($_GET['lang'] ?? $_SESSION['skat_lang'] ?? 'de') === 'en';
+$en = ($_GET['lang'] ?? $_SESSION['skat_lang'] ?? $config['language']) === 'en';
 session_write_close();
 $t = static fn(string $de, string $eng): string => $en ? $eng : $de;
 // Nur eine fortsetzbare Serie übernimmt ihre bisherige Spielzahl.

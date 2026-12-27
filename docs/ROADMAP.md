@@ -53,6 +53,7 @@
 - **0.9.9.49** Nach vier Sekunden Zwischenstand startet die nächste Runde automatisch.
 - **0.9.9.50** Jeder vollständige Online-Stich bleibt vor dem nächsten Ausspiel drei Sekunden sichtbar, auch wenn der Bot ausspielt.
 - **0.9.9.51** Kompaktes Online-Ergebnis mit Spielausgang, Spielpunkten und Gesamtstand.
+- **0.9.9.52** `config.php` bündelt Spielzeiten, Tischlimits, lokale Vorgaben, Chat, Abfrageintervalle und Training.
 
 ## Ursprüngliche Planung und Zwischenstände
 

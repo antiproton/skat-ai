@@ -494,3 +494,7 @@ Linux with PHP 8.4.28. All 21 test modules passed. Chromium with prepared tricks
 Linux with PHP 8.4.28. All 21 test modules passed. Chromium with prepared endgames in both online modes. Checked standings, passed-out deal, round change and final scores in German and English, including a 360 px viewport. Firefox, XAMPP and IONOS remain untested.
 
 Additional three-player check. The 21 PHP test modules now include compact results at every seat in both modes. Three separate Chromium sessions played ten tricks and two passed-out games with matching scores. After correcting move selection and confirmation in the browser test, we also checked text chat, simulated voice and video connections and room closure by seat three. No real media transmission tested.
+
+## 0.9.9.52 (27 December 2026)
+
+Linux with PHP 8.4.28. All 21 test modules passed. Additional checks passed with custom timing, series sizes and chat limits. Four invalid configurations rejected. Chromium with local modes, three online sessions and simulated media. Firefox, real media transmission, XAMPP and IONOS remain untested.

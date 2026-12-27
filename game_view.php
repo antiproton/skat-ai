@@ -2,15 +2,35 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    20.12.2026
- * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.33
+ * Letzte Bearbeitung:  27.12.2026
+ * Version:             0.9.9.52
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
 declare(strict_types=1);
+require_once __DIR__ . '/config.php';
 
 require_once __DIR__ . '/language.php';
 require_once __DIR__ . '/engine/cards.php';
+
+// Nur die für die Oberfläche bestimmten Werte als HTML-Attribut ausgeben.
+function skatBrowserSettings(bool $online): string
+{
+    $settings = ['poll' => SKAT_CONFIG['poll']];
+    if ($online) {
+        $settings['chat'] = array_intersect_key(SKAT_CONFIG['chat'], array_flip([
+            'message_length', 'connect_s', 'video_width', 'video_height', 'stun',
+        ]));
+    } else {
+        $settings['local'] = SKAT_CONFIG['local'];
+    }
+    return htmlspecialchars(json_encode($settings, JSON_THROW_ON_ERROR), ENT_QUOTES, 'UTF-8');
+}
+
+function skatBrand(): string
+{
+    return htmlspecialchars(SKAT_CONFIG['app_name'], ENT_QUOTES, 'UTF-8');
+}
 
 // Dieselben SVG-Karten für die Hand, den Spieltisch und beide Abrechnungen.
 function skatCard(?array $card, int $i = 0, int $count = 1, bool $playable = false): void
@@ -179,13 +199,13 @@ function skatSidebar(string $lang, bool $human): void
     <div class="game-settings">
         <label class="sound-setting"><?= tr('Ton') ?>
             <?php if (!$human): ?><span id="soundState"><?= tr('an') ?></span><?php endif; ?>
-            <input type="checkbox" role="switch" id="<?= $human ? 'humanSound' : 'auctionSound' ?>" checked>
+            <input type="checkbox" role="switch" id="<?= $human ? 'humanSound' : 'auctionSound' ?>"<?= SKAT_CONFIG['local']['sound'] ? ' checked' : '' ?>>
         </label>
-        <label for="cardSize"><?= $en ? 'Card size' : 'Kartengröße' ?><output id="cardSizeValue" for="cardSize">100 %</output></label>
-        <input type="range" id="cardSize" min="70" max="130" step="5" value="100">
+        <label for="cardSize"><?= $en ? 'Card size' : 'Kartengröße' ?><output id="cardSizeValue" for="cardSize"><?= SKAT_CONFIG['local']['card_percent'] ?> %</output></label>
+        <input type="range" id="cardSize" min="70" max="130" step="5" value="<?= SKAT_CONFIG['local']['card_percent'] ?>">
         <?php if (!$human): ?>
-            <label for="gameSpeed"><?= $en ? 'Game speed' : 'Spieltempo' ?><output id="gameSpeedValue" for="gameSpeed"><?= tr('0,9 s/Zug') ?></output></label>
-            <input type="range" id="gameSpeed" min="100" max="5400" step="100" value="900">
+            <label for="gameSpeed"><?= $en ? 'Game speed' : 'Spieltempo' ?><output id="gameSpeedValue" for="gameSpeed"><?= number_format(SKAT_CONFIG['local']['speed_ms'] / 1000, 1, $en ? '.' : ',', '') . ($en ? ' s/move' : ' s/Zug') ?></output></label>
+            <input type="range" id="gameSpeed" min="100" max="5400" step="100" value="<?= SKAT_CONFIG['local']['speed_ms'] ?>">
         <?php endif; ?>
     </div>
     <fieldset class="play-mode">

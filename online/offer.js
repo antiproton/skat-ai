@@ -2,11 +2,12 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.48
+ * Version:             0.9.9.52
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
 'use strict';
+const offerPoll = JSON.parse(document.body.dataset.settings).poll;
 
 (() => {
     const dialog = document.getElementById('offerDialog');
@@ -152,7 +153,7 @@
             clearTimeout(timeout);
             if (request === current) {
                 request = null;
-                timer = background ? setTimeout(monitor, 5000) : setTimeout(refresh, 2000);
+                timer = background ? setTimeout(monitor, offerPoll.offers_ms) : setTimeout(refresh, offerPoll.dialog_ms);
             }
         }
     }
@@ -270,7 +271,7 @@
         } finally {
             busy = false;
             clearTimeout(timeout);
-            timer = setTimeout(refresh, 15000);
+            timer = setTimeout(refresh, offerPoll.presence_ms);
             display();
         }
     }

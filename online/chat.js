@@ -2,13 +2,14 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.37
+ * Version:             0.9.9.52
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
 'use strict';
 
 (() => {
+    const {chat, poll} = JSON.parse(document.body.dataset.settings);
     const box = document.getElementById('communication');
     const main = document.querySelector('main');
     const t = (de, en) => document.documentElement.lang === 'en' ? en : de;
@@ -32,7 +33,7 @@
             <div id="chatError" role="status"></div>
             <div id="calling" hidden>
                 <strong id="callNote" role="status"></strong>
-                <small>${t('Direktverbindung mit Google STUN · Mitspieler können deine IP-Adresse sehen.', 'Direct connection with Google STUN · Other players may see your IP address.')}</small>
+                <small>${t('Direktverbindung über STUN', 'Direct connection via STUN')} (${chat.stun.slice(5)}) · ${t('Mitspieler können deine IP-Adresse sehen.', 'Other players may see your IP address.')}</small>
                 <div id="screens"></div>
                 <div id="participants" class="chat-tools"></div>
                 <div class="chat-tools">
@@ -48,7 +49,7 @@
                     <label><input id="readChat" type="checkbox"> ${t('Vorlesen', 'Read aloud')}</label>
                     <button id="closeChat" aria-label="${t('Schließen','Close')}">×</button></div>
                 <div id="messages" role="log"></div>
-                <form id="sendChat"><input aria-label="${text}" autocomplete="off" maxlength="500" required
+                <form id="sendChat"><input aria-label="${text}" autocomplete="off" maxlength="${chat.message_length}" required
                     placeholder="${t('Nachricht an den Tisch …','Message the table …')}">
                     <button>${t('Senden','Send')}</button></form>
             </div>
@@ -209,7 +210,7 @@
                 clearTimeout(timeout);
                 if (room === r) {
                     clearTimeout(r.timer);
-                    r.timer = setTimeout(() => send('poll', {}, r), r.call ? 950 : 1800);
+                    r.timer = setTimeout(() => send('poll', {}, r), r.call ? poll.call_ms : poll.chat_ms);
                 }
             }
         });
@@ -333,7 +334,7 @@
         try {
             if (!c.stream) {
                 const stream = await navigator.mediaDevices.getUserMedia({
-                    audio: true, video: r.call.mode === 'video' ? {width:{ideal:640}, height:{ideal:480}} : false
+                    audio: true, video: r.call.mode === 'video' ? {width:{ideal:chat.video_width}, height:{ideal:chat.video_height}} : false
                 });
                 if (r.media !== c) { closeTracks(stream); return; }
                 c.stream = stream;
@@ -346,7 +347,7 @@
                 };
                 for (let i = 0; i < r.names.length; i++) {
                     if (i === r.seat) continue;
-                    const pc = new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+                    const pc = new RTCPeerConnection({iceServers:[{urls:chat.stun}]});
                     c.peers.set(i, pc);
                     pc.ontrack = event => {
                         if (r.media !== c || c.received.has(i)) return;
@@ -408,7 +409,7 @@
         } else if (call.mine) {
             if (!r.media) {
                 el('callNote').textContent = mode + ' · ' + t('Verbinde …','Connecting …');
-                r.media = {id:call.id, peers:new Map(), received:new Set(), timer:setTimeout(() => hangup(r, failed), 45000)};
+                r.media = {id:call.id, peers:new Map(), received:new Set(), timer:setTimeout(() => hangup(r, failed), chat.connect_s * 1000)};
             }
             advance(r, r.media);
         }

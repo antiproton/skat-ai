@@ -53,6 +53,7 @@
 - **0.9.9.49** The next round starts automatically after four seconds of interim scores.
 - **0.9.9.50** Each completed online trick stays visible for three seconds before the next lead, including bot leads.
 - **0.9.9.51** Compact online results show the outcome, game points and standings.
+- **0.9.9.52** `config.php` centralizes game timing, table limits, local defaults, chat, polling and training.
 
 ## Original plan and intermediate milestones
 

@@ -24,7 +24,7 @@ Withdrawing an offer returns directly to the Web Skat AI table with the same lan
 
 At widths of 900 pixels or more, chats appear to the right of the online table. On narrower screens they appear below it. **Sound on** enables alerts and announces new bids and played cards with player names. Speech requires a matching browser voice. **Text chat** opens chat for the table. Read-aloud is optional. Reloading leaves chat closed. The last 50 messages of up to 500 characters each and connection data are kept under `data/online/` and removed with the table.
 
-**Voice chat** and **Video chat** require HTTPS or localhost. Only after all human players agree does the browser request microphone access and, for video, camera access. Video and voice calls share one panel. Calls stay active between games and end for everyone when a player leaves the table. With three people, select a name to show that player while hearing both. You can toggle your microphone and camera separately. End call disconnects the group. WebRTC uses Google STUN and direct connections. Players may see each other's IP address. Some networks may block calls without TURN. The server stores no audio or video.
+**Voice chat** and **Video chat** require HTTPS or localhost. Only after all human players agree does the browser request microphone access and, for video, camera access. Video and voice calls share one panel. Calls stay active between games and end for everyone when a player leaves the table. With three people, select a name to show that player while hearing both. You can toggle your microphone and camera separately. End call disconnects the group. WebRTC uses Google STUN by default and direct connections. Players may see each other's IP address. Some networks may block calls without TURN. The server stores no audio or video.
 
 ## Declaring a game in human mode
 
@@ -57,6 +57,12 @@ In suit games with skat pickup, the bot evaluates all 66 possible discards. It p
 
 From **0.9.9.15**, use Apache with PHP 8.0.28 or later. MySQL is no longer used. Old records remain separate. Each bot starts at 1000 Elo in file storage. Finish games and export training runs before switching. Previous sessions do not carry over.
 
+### Settings
+
+[config.php](config.php) contains defaults for both online modes, local play, chat and training. `_s` means seconds and `_ms` milliseconds. Under `online`, `start_s`, `trick_s`, `last_trick_s` and `standings_s` control the four pauses. `warn_s` and `close_s` both count from the last move. Each `default_games` must appear in its `games` list.
+
+Back up custom values before updating and merge them into the new configuration. Reload after changes. Saved language, mode, sound, card size and speed take precedence. Keep credentials out of this file. The times in this guide assume the defaults.
+
 ### XAMPP on Windows
 
 **First installation** – Clone to `C:\xampp\htdocs\skat-ai` in GitHub Desktop. Start Apache. PHP needs write access to `data/`. Apache must apply `data/.htaccess`. Create a harmless `data/probe.txt` and [open it](http://localhost/skat-ai/data/probe.txt). Proceed only on HTTP 403. Then remove the file.
@@ -70,6 +76,8 @@ Update the password-protected test copy `/netreal/skat-ai-test/` first, then `/n
 **First installation** – In addition to the update list below, upload `assets/`, `engine/`, `game_view.php` and `language.php`. Omit `engine/comparison.php` and `engine/training.php` on the public site. Include `training/training.css` only on the test site.
 
 ### Update with FileZilla
+
+**0.9.9.51 → 0.9.9.52** – On both sites upload `config.php` first, then `game_view.php`, `index.php`, `human.php`, `online.php`, `assets/js/game.js`, `assets/js/human.js`, `online/chat.js`, `online/chat.php`, `online/offer.js`, `online/offer.php`, `online/presence.php`, `online/round.php`, `online/table.js`, `online/tables.php`. On the test site only, also upload `engine/training.php`, `training/index.php` and `ionos/index.php`. Preserve `data/`.
 
 **0.9.9.50 → 0.9.9.51** – On both sites upload `online/table.css`, `online/view.php` and finally `config.php`. Preserve `data/`.
 

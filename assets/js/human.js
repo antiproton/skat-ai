@@ -1,12 +1,13 @@
 /**
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
- * Letzte Bearbeitung: 26.12.2026
- * Version: 0.9.9.34
+ * Letzte Bearbeitung: 27.12.2026
+ * Version: 0.9.9.52
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
 'use strict';
+const localGame = JSON.parse(document.body.dataset.settings).local;
 let busy = false;
 let generation = 0;
 const timers = new Set();
@@ -86,7 +87,10 @@ function initialize() {
     document.getElementById('botMode').addEventListener('change', () => location.href='?play=bot');
     document.getElementById('humanMode').addEventListener('change', () => location.href='?play=bot');
     const sound = document.getElementById('humanSound');
-    try { sound.checked = localStorage.getItem('skat-human-sound') !== 'off'; } catch(e) {}
+    try {
+        const saved = localStorage.getItem('skat-human-sound');
+        if (saved !== null) sound.checked = saved === 'on';
+    } catch (e) {}
     sound.addEventListener('change',()=>{
         try { localStorage.setItem('skat-human-sound',sound.checked?'on':'off'); } catch(e) {}
         if (!sound.checked && window.speechSynthesis) speechSynthesis.cancel();
@@ -119,7 +123,7 @@ function initialize() {
         try { localStorage.setItem('skat-card-size',size.value); } catch (e) {}
         drawOriginArrows();
     }
-    try { size.value=localStorage.getItem('skat-card-size') || '100'; } catch (e) {}
+    try { size.value=localStorage.getItem('skat-card-size') || size.defaultValue; } catch (e) {}
     size.addEventListener('input',resize);
     resize();
     const contractMode = document.getElementById('contractMode');
@@ -170,7 +174,7 @@ function initialize() {
                         return;
                     }
                     showResult();
-                }, 3000);
+                }, localGame.last_trick_s * 1000);
             } else {
                 showResult();
             }
@@ -193,7 +197,7 @@ function initialize() {
                     document.getElementById('gameStatus')?.classList.remove('trick-winner');
                     drawOriginArrows();
                 }
-            },3000);
+            }, localGame.trick_s * 1000);
         }
         document.getElementById('undoForm')?.addEventListener('submit',()=>{ submitted=true; });
         function submitCard(card) {
@@ -209,7 +213,7 @@ function initialize() {
             });
         });
         if (playForm.elements.namedItem('action').value==='botplay' && !state.paused) {
-            later(function nextBotCard(){ if (lastTrickDialog?.open) { later(nextBotCard,200); return; } submitCard(''); },state.completedTrick ? 3000 : 1800);
+            later(function nextBotCard(){ if (lastTrickDialog?.open) { later(nextBotCard,200); return; } submitCard(''); },state.completedTrick ? localGame.trick_s * 1000 : localGame.bot_card_ms);
         }
     }
     const discardForm = document.getElementById('discardForm');
@@ -238,7 +242,7 @@ function initialize() {
         } else {
             document.getElementById('bidForm').requestSubmit();
         }
-    }, 1000);
+    }, localGame.bot_delay_ms);
     }
     
 }

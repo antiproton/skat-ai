@@ -2,12 +2,13 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.33
+ * Letzte Bearbeitung:  27.12.2026
+ * Version:             0.9.9.52
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
 declare(strict_types=1);
+require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../storage/files.php';
 
 header('Content-Type: application/json; charset=utf-8');
@@ -38,13 +39,13 @@ try {
         $players = [];
         $guests = 0;
         foreach ($list as $key => $entry) {
-            if ($now - $entry['seen'] >= 60) {
+            if ($now - $entry['seen'] >= SKAT_CONFIG['online']['presence_s']) {
                 unset($list[$key]);
                 continue;
             }
             // Nach Tischende wird der frühere Spielername nicht mehr angezeigt.
             $file = $root . '/online/' . $entry['table'] . '.json';
-            if (!$entry['table'] || !is_file($file) || $now - (int) @filemtime($file) >= 300) {
+            if (!$entry['table'] || !is_file($file) || $now - (int) @filemtime($file) >= SKAT_CONFIG['online']['close_s']) {
                 $list[$key]['table'] = $list[$key]['name'] = null;
                 if ($key !== $id) $guests++;
             } elseif ($key !== $id) {

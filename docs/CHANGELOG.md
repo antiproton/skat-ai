@@ -522,3 +522,7 @@ Jeder vollständige Online-Stich bleibt vor dem nächsten Ausspiel drei Sekunden
 ## 0.9.9.51 (27.12.2026)
 
 Kompaktes Online-Ergebnis mit Spielausgang, Spielpunkten und Gesamtstand.
+
+## 0.9.9.52 (27.12.2026)
+
+`config.php` bündelt Spielzeiten, Tischlimits, lokale Vorgaben, Chat, Abfrageintervalle und Training.

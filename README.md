@@ -24,7 +24,7 @@ Am Spieltisch oder in der [Lobby](http://localhost/skat-ai/online.php) **Online-
 
 Ab 900 Pixeln Breite stehen die Chats rechts neben dem Online-Spieltisch. Auf schmaleren Bildschirmen stehen sie darunter. **Ton an** aktiviert Hinweistöne und liest neue Reizaktionen und ausgespielte Karten mit Spielernamen vor. Die Sprachausgabe benötigt eine passende Browserstimme. **Textchat** öffnet den Chat am Tisch. Vorlesen ist optional. Nach dem Neuladen bleibt der Chat geschlossen. Die letzten 50 Nachrichten mit je bis zu 500 Zeichen und die Verbindungsdaten liegen unter `data/online/` und werden mit dem Tisch gelöscht.
 
-**Sprachchat** und **Videochat** erfordern HTTPS oder localhost. Erst wenn alle Menschen zustimmen, fragt der Browser nach dem Mikrofon und bei Video nach der Kamera. Video- und Sprachchat teilen ein Fenster. Der Anruf bleibt über Spielwechsel hinweg aktiv und endet für alle, wenn jemand den Tisch verlässt. Bei drei Menschen wählst du per Namen das große Bild. Beide Mitspieler bleiben hörbar. Mikrofon und Kamera lassen sich getrennt schalten. Beenden trennt den Gruppenanruf. WebRTC nutzt Google STUN und direkte Verbindungen. Dabei können Mitspieler die IP-Adresse sehen. Ohne TURN können manche Netze Anrufe verhindern. Der Server speichert keine Bild- oder Tondaten.
+**Sprachchat** und **Videochat** erfordern HTTPS oder localhost. Erst wenn alle Menschen zustimmen, fragt der Browser nach dem Mikrofon und bei Video nach der Kamera. Video- und Sprachchat teilen ein Fenster. Der Anruf bleibt über Spielwechsel hinweg aktiv und endet für alle, wenn jemand den Tisch verlässt. Bei drei Menschen wählst du per Namen das große Bild. Beide Mitspieler bleiben hörbar. Mikrofon und Kamera lassen sich getrennt schalten. Beenden trennt den Gruppenanruf. WebRTC nutzt standardmäßig Google STUN und direkte Verbindungen. Dabei können Mitspieler die IP-Adresse sehen. Ohne TURN können manche Netze Anrufe verhindern. Der Server speichert keine Bild- oder Tondaten.
 
 ## Spielansage im Mensch-Modus
 
@@ -57,6 +57,12 @@ Bei Farbspielen mit Skataufnahme bewertet der Bot alle 66 Kartenpaare. Er erhäl
 
 Ab **0.9.9.15** genügt Apache mit PHP ab 8.0.28. MySQL entfällt. Alte Daten bleiben separat erhalten. Die drei Bots starten im Dateispeicher mit je 1000 Elo. Vor dem Wechsel Partien beenden und Trainingsstände exportieren. Alte Sitzungen werden nicht übernommen.
 
+### Einstellungen
+
+[config.php](config.php) enthält die Vorgaben für beide Online-Varianten, lokales Spiel, Chat und Training. `_s` steht für Sekunden, `_ms` für Millisekunden. Unter `online` steuern `start_s`, `trick_s`, `last_trick_s` und `standings_s` die vier Pausen. `warn_s` und `close_s` zählen beide ab dem letzten Spielzug. Die Vorgabe `default_games` muss in der jeweiligen Liste `games` stehen.
+
+Eigene Werte vor einem Update sichern und in die neue Konfiguration übernehmen. Nach Änderungen die Seite neu laden. Gespeicherte Sprache, Spielmodus, Ton, Kartengröße und Tempo haben Vorrang. Keine Zugangsdaten eintragen. Die Zeitangaben in dieser Anleitung gelten für die Standardwerte.
+
 ### XAMPP unter Windows
 
 **Erstinstallation** – Mit GitHub Desktop nach `C:\xampp\htdocs\skat-ai` klonen. Apache starten. PHP braucht Schreibrechte in `data/`. Apache muss `data/.htaccess` anwenden. Eine harmlose Datei `data/probe.txt` anlegen und [aufrufen](http://localhost/skat-ai/data/probe.txt). Nur bei HTTP 403 fortfahren. Danach die Datei entfernen.
@@ -70,6 +76,8 @@ Zuerst die passwortgeschützte Testkopie `/netreal/skat-ai-test/` aktualisieren,
 **Erstinstallation** – Zusätzlich zur folgenden Update-Liste `assets/`, `engine/`, `game_view.php` und `language.php` übertragen. Öffentlich `engine/comparison.php` und `engine/training.php` auslassen. Nur für die Testkopie auch `training/training.css` hochladen.
 
 ### Update mit FileZilla
+
+**0.9.9.51 → 0.9.9.52** – Auf beiden Seiten zuerst `config.php` übertragen, dann `game_view.php`, `index.php`, `human.php`, `online.php`, `assets/js/game.js`, `assets/js/human.js`, `online/chat.js`, `online/chat.php`, `online/offer.js`, `online/offer.php`, `online/presence.php`, `online/round.php`, `online/table.js`, `online/tables.php`. Nur auf der Testseite zusätzlich `engine/training.php`, `training/index.php` und `ionos/index.php`. `data/` unverändert lassen.
 
 **0.9.9.50 → 0.9.9.51** – Für beide Installationen `online/table.css`, `online/view.php` und zuletzt `config.php` übertragen. `data/` unverändert lassen.
 

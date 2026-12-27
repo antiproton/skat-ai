@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.47
+ * Version:             0.9.9.52
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -17,7 +17,7 @@ require_once __DIR__ . '/game_view.php';
 require_once __DIR__ . '/online/offer.php';
 $config = require __DIR__ . '/config.php';
 skatStartSession();
-$lang = ($_GET['lang'] ?? $_SESSION['skat_lang'] ?? 'de') === 'en' ? 'en' : 'de';
+$lang = ($_GET['lang'] ?? $_SESSION['skat_lang'] ?? $config['language']) === 'en' ? 'en' : 'de';
 $t = static fn(string $de, string $en): string => $lang === 'en' ? $en : $de;
 $escape = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
 $mode = static fn(int $n): string => $n === 2
@@ -59,7 +59,7 @@ try {
         $view = OnlineTables::request($_POST);
     } catch (InvalidArgumentException $exception) {
         $error = match ($exception->getMessage()) {
-            'name' => $t('Bitte einen Spielernamen mit 1–20 Zeichen wählen.', 'Choose a player name with 1–20 characters.'),
+            'name' => sprintf($t('Bitte einen Spielernamen mit 1–%d Zeichen wählen.', 'Choose a player name with 1–%d characters.'), $config['online']['name_length']),
             'duplicate' => $t('Dieser Name ist am Tisch vergeben.', 'That name is taken at this table.'),
             'full' => $t('Alle Tische sind belegt.', 'All tables are occupied.'),
             default => $t('Der Tisch hat sich geändert oder der Zug ist ungültig.', 'The table changed or the move is invalid.'),
@@ -115,7 +115,7 @@ if (!$fragment): ?>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Web Skat AI · Online</title>
+    <title><?= skatBrand() ?> · Online</title>
     <link rel="stylesheet" href="online/table.css?v=<?= $config['version'] ?>">
     <link rel="stylesheet" href="online/offer.css?v=<?= $config['version'] ?>">
     <script defer src="assets/js/dialog.js?v=<?= $config['version'] ?>"></script>
@@ -124,12 +124,12 @@ if (!$fragment): ?>
     <script defer src="online/chat.js?v=<?= $config['version'] ?>"></script>
     <script defer src="online/table.js?v=<?= $config['version'] ?>"></script>
 </head>
-<body>
+<body data-settings="<?= skatBrowserSettings(true) ?>">
 <?php if ($table && !$table['round']): ?>
     <?php
     // Der Hintergrund verwendet das lokale Tischlayout ohne Spielstart oder Wertung.
     require_once __DIR__ . '/training/access.php';
-    $human = ($_SESSION['skat_play'] ?? 'bot') === 'human';
+    $human = ($_SESSION['skat_play'] ?? $config['local']['mode']) === 'human';
     $seatView = static function (int $seat) use ($human, $t): void {
         $name = $human && !$seat ? $t('Mensch', 'Human') : 'Bot ' . ($seat + (int) !$human);
         ?>
@@ -156,7 +156,7 @@ if (!$fragment): ?>
                 <div class="table-column">
                     <div class="table">
                         <div class="opponents"><?php $seatView(1); $seatView(2); ?></div>
-                        <section class="skat"><div class="center-cards"><h2>Web Skat AI</h2></div></section>
+                        <section class="skat"><div class="center-cards"><h2><?= skatBrand() ?></h2></div></section>
                         <?php $seatView(0); ?>
                     </div>
                 </div>
@@ -173,10 +173,10 @@ if (!$fragment): ?>
     </html>
     <?php $background = ob_get_clean(); ?>
     <iframe class="waiting-background" inert aria-hidden="true" tabindex="-1"
-            sandbox="allow-same-origin" title="Web Skat AI" srcdoc="<?= $escape($background) ?>"></iframe>
+            sandbox="allow-same-origin" title="<?= skatBrand() ?>" srcdoc="<?= $escape($background) ?>"></iframe>
 <?php endif; ?>
 <header>
-    <a href="index.php?lang=<?= $lang ?>">← Web Skat AI</a>
+    <a href="index.php?lang=<?= $lang ?>">← <?= skatBrand() ?></a>
     <span>♣ &nbsp; ONLINE</span>
     <a href="?lang=<?= $t('en', 'de') ?>"><?= $t('English', 'Deutsch') ?></a>
 </header>
@@ -273,7 +273,10 @@ if (!$fragment): ?>
 <?php if (!$fragment): ?>
 </main>
 <aside id="communication" hidden aria-label="<?= $t('Kommunikation', 'Communication') ?>"></aside>
-<footer>Web Skat AI · <?= $config['version'] ?></footer>
+<footer><?= implode(' · ', array_filter([
+    $config['show_title'] ? skatBrand() : '',
+    $config['show_version'] ? $escape($config['version']) : '',
+])) ?></footer>
 <?php skatOfferDialog($lang); ?>
 </body>
 </html>

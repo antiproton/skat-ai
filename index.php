@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
- * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.35
+ * Letzte Bearbeitung:  27.12.2026
+ * Version:             0.9.9.52
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -17,7 +17,7 @@ $_SESSION['online_csrf'] ??= bin2hex(random_bytes(24));
 if (isset($_GET['lang']) && in_array($_GET['lang'], ['de', 'en'], true)) {
     $_SESSION['skat_lang'] = $_GET['lang'];
 }
-$lang = $_SESSION['skat_lang'] ?? 'de';
+$lang = $_SESSION['skat_lang'] ?? $config['language'];
 require_once __DIR__ . '/game_view.php';
 require_once __DIR__ . '/online/offer.php';
 require_once __DIR__ . '/storage/games.php';
@@ -41,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && ($_GET['download'] ?? '') === 'bot-p
 if (isset($_GET['play']) && in_array($_GET['play'], ['human', 'bot'], true)) {
     $_SESSION['skat_play'] = $_GET['play'];
 }
-if (($_SESSION['skat_play'] ?? 'bot') === 'human') {
+if (($_SESSION['skat_play'] ?? $config['local']['mode']) === 'human') {
     require __DIR__ . '/human.php';
     exit;
 }
@@ -106,13 +106,13 @@ $passed = $mode === 'auto' && $winner === null;
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Web Skat AI</title>
+        <title><?= skatBrand() ?></title>
         <link rel="stylesheet" href="assets/css/style.css?v=<?= htmlspecialchars($config['version']) ?>">
         <link rel="stylesheet" href="online/offer.css?v=<?= $config['version'] ?>">
         <link rel="stylesheet" href="assets/css/sidebar.css?v=<?= $config['version'] ?>">
         <script defer src="online/offer.js?v=<?= $config['version'] ?>"></script>
     </head>
-    <body>
+    <body data-settings="<?= skatBrowserSettings(false) ?>">
         <main>
             <div class="game-layout">
                 <div class="table-column">
@@ -217,7 +217,8 @@ $passed = $mode === 'auto' && $winner === null;
                 </aside>
             </div>
             <footer class="game-footer">
-                <strong>Web Skat AI</strong><span>Version <?=htmlspecialchars($config['version'])?> – <?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a>
+                <?php if ($config['show_title']): ?><strong><?= skatBrand() ?></strong><?php endif; ?>
+        <span><?php if ($config['show_version']): ?>Version <?=htmlspecialchars($config['version'])?> – <?php endif; ?><?= tr('Entwicklung:') ?> ChatGPT / Dr. R. Urban</span><a href="assets/cards/README.md"><?= tr('Kartengrafiken:') ?> SVG-cards (LGPL-2.1)</a>
             </footer>
         </main>
         <script type="application/json" id="auction"><?= json_encode(['originalDeal' => $result['auction']['originalDeal'] ?? null, 'hand' => $result['auction']['hand'] ?? false, 'winner' => $winner, 'passed' => $passed, 'log' => $result['auction']['log'] ?? [], 'automatic' => $mode === 'auto', 'mode' => $result['mode'], 'settlement' => $result['auction']['settlement'] ?? null, 'id' => $saved['id'], 'elo' => $elo], JSON_THROW_ON_ERROR) ?></script>

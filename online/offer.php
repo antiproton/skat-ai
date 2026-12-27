@@ -3,11 +3,12 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.46
+ * Version:             0.9.9.52
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
 declare(strict_types=1);
+require_once __DIR__ . '/../config.php';
 
 // Die gleiche Einladung am lokalen Spieltisch und in der Online-Lobby.
 function skatOfferButton(string $lang): void
@@ -46,28 +47,29 @@ function skatOnlineMenu(string $lang): void
 
 function skatOfferDialog(string $lang): void
 {
+    $online = SKAT_CONFIG['online'];
     $en = $lang === 'en';
     ?>
     <dialog id="offerDialog" aria-labelledby="offerTitle" aria-describedby="offerHelp">
         <form id="offerForm" method="post" action="online.php?lang=<?= $lang ?>">
             <input type="hidden" name="csrf" value="<?= $_SESSION['online_csrf'] ?>">
             <h2 id="offerTitle"><?= $en ? 'Offer an online game' : 'Online-Spielangebot machen' ?></h2>
-            <p id="offerHelp"><?= $en
-                ? 'You start in forehand. A three-second countdown starts when all seats are filled.'
-                : 'Du spielst zuerst in Vorhand. Sobald alle Plätze besetzt sind, startet ein Countdown von drei Sekunden.' ?></p>
+            <p id="offerHelp"><?= sprintf($en
+                ? 'You start in forehand. Once all seats are filled, play starts in %d s.'
+                : 'Du spielst zuerst in Vorhand. Sobald alle Plätze besetzt sind, beginnt das Spiel in %d s.', $online['start_s']) ?></p>
             <label for="offerName"><?= $en ? 'Your player name' : 'Dein Spielername' ?></label>
-            <input id="offerName" name="name" maxlength="20" required autocomplete="off"
+            <input id="offerName" name="name" maxlength="<?= $online['name_length'] ?>" required autocomplete="off"
                 value="<?= htmlspecialchars($_SESSION['online_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                 placeholder="<?= $en ? 'Enter name' : 'Name eingeben' ?>">
             <label for="offerMode"><?= $en ? 'Variant' : 'Variante' ?></label>
             <select id="offerMode" name="humans">
                 <option value="2"><?= $en ? 'Human vs. Human vs. Bot' : 'Mensch vs. Mensch vs. Bot' ?></option>
-                <option value="3"><?= $en ? 'Human vs. Human vs. Human' : 'Mensch vs. Mensch vs. Mensch' ?></option>
+                <option value="3"<?= $online['default_humans'] === 3 ? ' selected' : '' ?>><?= $en ? 'Human vs. Human vs. Human' : 'Mensch vs. Mensch vs. Mensch' ?></option>
             </select>
             <label for="offerGames"><?= $en ? 'Number of games' : 'Anzahl der Spiele' ?></label>
             <select id="offerGames" name="games" required>
-                <?php foreach ([3, 6, 12] as $games): ?>
-                    <option value="<?= $games ?>"><?= $games ?> <?= $en ? 'games' : 'Spiele' ?></option>
+                <?php foreach ($online['games'] as $games): ?>
+                    <option value="<?= $games ?>"<?= $games === $online['default_games'] ? ' selected' : '' ?>><?= $games ?> <?= $en ? 'games' : 'Spiele' ?></option>
                 <?php endforeach; ?>
             </select>
             <button class="offer-publish" name="action" value="create"><?= $en ? 'Publish offer' : 'Angebot veröffentlichen' ?></button>
@@ -78,7 +80,7 @@ function skatOfferDialog(string $lang): void
             <h2 id="waitingTitle"><?= $en ? 'Waiting players' : 'Wartende Spieler' ?></h2>
             <p id="waitingHelp" role="status"></p>
             <label for="waitingName"><?= $en ? 'Your player name' : 'Dein Spielername' ?></label>
-            <input id="waitingName" name="name" maxlength="20" required autocomplete="off"
+            <input id="waitingName" name="name" maxlength="<?= $online['name_length'] ?>" required autocomplete="off"
                 value="<?= htmlspecialchars($_SESSION['online_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                 placeholder="<?= $en ? 'Enter name' : 'Name eingeben' ?>">
             <label for="waitingTable"><?= $en ? 'Open tables' : 'Offene Tische' ?></label>

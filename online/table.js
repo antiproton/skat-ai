@@ -2,12 +2,13 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.50
+ * Version:             0.9.9.52
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
 'use strict';
 
+const tablePoll = JSON.parse(document.body.dataset.settings).poll;
 const main = document.querySelector('main');
 const offline = document.querySelector('#network');
 let timer;
@@ -39,7 +40,7 @@ function scheduleSync() {
     if (!counter || !offline.hidden) {
         // Während des Kartenspiels auch kurze Stichpausen zeitnah anzeigen.
         const fast = offline.hidden && main.querySelector('.waiting-room, .felt.playing');
-        timer = setTimeout(sync, document.hidden ? 5000 : fast ? 500 : 1500);
+        timer = setTimeout(sync, document.hidden ? tablePoll.background_ms : fast ? tablePoll.active_ms : tablePoll.table_ms);
         return;
     }
     const deadline = performance.now() + Number(counter.dataset.startMs);

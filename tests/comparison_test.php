@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
- * Letzte Bearbeitung:  20.12.2026
- * Version:             0.9.9.13
+ * Letzte Bearbeitung:  27.12.2026
+ * Version:             0.9.9.52
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -22,14 +22,14 @@ function checkPair(bool $condition, string $message): void
     }
 }
 
-checkPair(SkatTraining::DEFAULT_GAMES === 20000, 'Voreinstellung in Partien');
-checkPair(SkatTraining::SIZES === [100, 1000, 10000, 20000, 50000], 'Seriengrößen');
+checkPair(SkatTraining::DEFAULT_GAMES === SKAT_CONFIG['training']['default_games'], 'Voreinstellung in Partien');
+checkPair(SkatTraining::SIZES === SKAT_CONFIG['training']['games'], 'Seriengrößen');
 foreach ([false, true] as $compare) {
     $default = SkatTraining::start(SkatTraining::DEFAULT_GAMES, 'test', $compare);
-    checkPair($default['target'] === 20000 && ($default['comparison'] !== null) === $compare,
+    checkPair($default['target'] === SKAT_CONFIG['training']['default_games'] && ($default['comparison'] !== null) === $compare,
         'Voreinstellung in beiden Trainingsmodi');
-    $maximum = SkatTraining::start(50000, 'test', $compare);
-    checkPair($maximum['target'] === 50000, 'Maximale Serienlänge');
+    $maximum = SkatTraining::start(max(SkatTraining::SIZES), 'test', $compare);
+    checkPair($maximum['target'] === max(SkatTraining::SIZES), 'Maximale Serienlänge');
     foreach ([50001, 100000, 100001, 1000000] as $tooMany) {
         try {
             SkatTraining::start($tooMany, 'test', $compare);
@@ -88,7 +88,8 @@ for ($i = 0; $i < 18; $i++) {
 }
 checkPair($checked > 0, 'Keine Vergleichspaare');
 
-$s = SkatTraining::start(1000, 'test', true);
+$s = SkatTraining::start(SkatTraining::DEFAULT_GAMES, 'test', true);
+$s['target'] = 1000;
 do {
     $s = SkatTraining::advance($s);
     $c = $s['comparison'];
@@ -136,7 +137,8 @@ for ($i = 0; $i < 36; $i++) {
         }
     }
 }
-$series = SkatTraining::startMode(1000, 'test', 'bidding');
+$series = SkatTraining::startMode(SkatTraining::DEFAULT_GAMES, 'test', 'bidding');
+$series['target'] = 1000;
 do {
     $series = SkatTraining::advance($series);
     $stats = $series['bidding'];
@@ -194,7 +196,8 @@ SkatDefenceComparison::record($stats, [$result(61), $result(62)]);
 checkPair($stats['wins'] === [1, 2] && $stats['eyes'] === [120, 122] && $stats['onlyB'] === 1
     && $stats['both'] === 1 && $stats['differencePP'] == 50, 'Teamsiege und Augen einmal pro Partie');
 
-$series = SkatTraining::startMode(1000, 'test', 'defence');
+$series = SkatTraining::startMode(SkatTraining::DEFAULT_GAMES, 'test', 'defence');
+$series['target'] = 1000;
 do {
     $series = SkatTraining::advance($series);
     $stats = $series['defence'];
@@ -265,7 +268,8 @@ foreach (array_keys($expected[0]) as $field) {
 checkPair($stats['changed'] === $changed && $changed > 0 && $changed < $stats['pairs'],
     'Gleiche und unterschiedliche Entscheidungen zählen');
 
-$series = SkatTraining::startMode(1000, 'test', 'discard');
+$series = SkatTraining::startMode(SkatTraining::DEFAULT_GAMES, 'test', 'discard');
+$series['target'] = 1000;
 do {
     $series = SkatTraining::advance($series);
     $stats = $series['discard'];

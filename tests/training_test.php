@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
- * Letzte Bearbeitung:  19.12.2026
- * Version:             0.9.9.4
+ * Letzte Bearbeitung:  27.12.2026
+ * Version:             0.9.9.52
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -42,7 +42,8 @@ checkTraining($passed['passed'] === $deals && $deals <= SkatTraining::BATCH
     && !$passed['played'] && $passed['elo'] === $s['elo'], 'Einpassen');
 
 foreach ([true, false] as $won) {
-    $s = SkatTraining::start(100, 'test');
+    $s = SkatTraining::start(SkatTraining::DEFAULT_GAMES, 'test');
+    $s['target'] = 100;
     $s['played'] = 99;
     $s = SkatTraining::advance($s, static fn(int $dealer): array => [
         'mode' => 'grand',
@@ -55,7 +56,8 @@ foreach ([true, false] as $won) {
         && $s['bots'][1]['score'] === ($won ? 48 : -96), 'Rollen und Punkte');
 }
 
-$s = SkatTraining::start(100, 'test');
+$s = SkatTraining::start(SkatTraining::DEFAULT_GAMES, 'test');
+$s['target'] = 100;
 do {
     $s = SkatTraining::advance($s);
 } while ($s['played'] < $s['target']);

@@ -522,3 +522,7 @@ Each completed online trick stays visible for three seconds before the next lead
 ## 0.9.9.51 (27 December 2026)
 
 Compact online results show the outcome, game points and standings.
+
+## 0.9.9.52 (27 December 2026)
+
+`config.php` centralizes game timing, table limits, local defaults, chat, polling and training.

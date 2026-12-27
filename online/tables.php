@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.49
+ * Version:             0.9.9.52
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -13,8 +13,9 @@ require_once __DIR__ . '/../storage/files.php';
 
 final class OnlineTables
 {
-    private const IDLE_LIMIT = 300;
-    private const WARN_AFTER = 120;
+    private const ONLINE = SKAT_CONFIG['online'];
+    private const IDLE_LIMIT = self::ONLINE['close_s'];
+    private const WARN_AFTER = self::ONLINE['warn_s'];
 
     public static function warningSeconds(int $idle): int
     {
@@ -98,7 +99,7 @@ final class OnlineTables
                 $table = self::read($path);
                 $seat = array_search($key, $table['keys'], true);
             }
-            if ($table && !$table['round'] && time() - min($table['seen']) >= 120) {
+            if ($table && !$table['round'] && time() - min($table['seen']) >= self::ONLINE['expire_offer_s']) {
                 unlink($path);
                 $table = null;
             }
@@ -154,7 +155,7 @@ final class OnlineTables
                 OnlineRound::act($table['round'], $seat, $action, $post);
                 // Auch wenn der Bot die letzte Karte legt, gilt dieselbe Frist für alle Plätze.
                 if ($action === 'play' && $table['round']['phase'] === 'end') {
-                    $table['round']['resultAt'] = microtime(true) + 3;
+                    $table['round']['resultAt'] = microtime(true) + self::ONLINE['last_trick_s'];
                 }
                 OnlineRound::advance($table['round'], microtime(true));
                 $table['revision']++;
@@ -176,7 +177,7 @@ final class OnlineTables
                 }
                 $table['revision']++;
                 self::save($path, $table);
-            } elseif (!$table['round'] && time() - $table['seen'][$seat] >= 10) {
+            } elseif (!$table['round'] && time() - $table['seen'][$seat] >= self::ONLINE['heartbeat_s']) {
                 $table['seen'][$seat] = time();
                 self::save($path, $table);
             }
@@ -196,7 +197,7 @@ final class OnlineTables
             }
             $count++;
             $candidate = self::read($path);
-            if (!$candidate['round'] && !isset($candidate['startAt']) && time() - min($candidate['seen']) < 60) {
+            if (!$candidate['round'] && !isset($candidate['startAt']) && time() - min($candidate['seen']) < self::ONLINE['hide_offer_s']) {
                 $offers[$candidate['id']] = $candidate;
             }
         }
@@ -204,17 +205,17 @@ final class OnlineTables
             return compact('offers', 'expired');
         }
         $name = $post['name'] ?? '';
-        if (!is_string($name) || !preg_match('/\A[\p{L}\p{N}][\p{L}\p{N} ._-]{0,19}\z/u', trim($name))
+        if (!is_string($name) || !preg_match('/\A[\p{L}\p{N}][\p{L}\p{N} ._-]{0,' . (self::ONLINE['name_length'] - 1) . '}\z/u', trim($name))
             || strtolower(trim($name)) === 'bot') {
             throw new InvalidArgumentException('name');
         }
         $name = trim($name);
         if ($action === 'create' && in_array($post['humans'] ?? '', ['2', '3'], true)) {
-            $games = $post['games'] ?? '3';
-            if (!in_array($games, ['3', '6', '12'], true)) {
+            $games = $post['games'] ?? (string) self::ONLINE['default_games'];
+            if (!in_array($games, array_map('strval', self::ONLINE['games']), true)) {
                 throw new InvalidArgumentException();
             }
-            if ($count >= 80) {
+            if ($count >= self::ONLINE['max_tables']) {
                 throw new InvalidArgumentException('full');
             }
             $id = bin2hex(random_bytes(12));
@@ -237,7 +238,7 @@ final class OnlineTables
         $table['seen'][] = time();
         $table['revision']++;
         if (count($table['keys']) === $table['humans']) {
-            $table['startAt'] = microtime(true) + 3;
+            $table['startAt'] = microtime(true) + self::ONLINE['start_s'];
         }
         self::save("$dir/$id.json", $table);
         $_SESSION['online_table'] = $id;

@@ -3,11 +3,12 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.50
+ * Version:             0.9.9.52
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
 declare(strict_types=1);
+require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../engine/bot.php';
 require_once __DIR__ . '/../engine/human_auction.php';
 require_once __DIR__ . '/../engine/contract.php';
@@ -75,7 +76,7 @@ final class OnlineRound
             $r['phase'] = 'end';
         } elseif (count($r['moves']) % 3 === 0) {
             // Der Stich bleibt auch dann liegen, wenn der Bot als Nächster ausspielt.
-            $r['trickUntil'] = microtime(true) + 3;
+            $r['trickUntil'] = microtime(true) + SKAT_CONFIG['online']['trick_s'];
         }
     }
 
@@ -110,7 +111,7 @@ final class OnlineRound
         }
     }
 
-    // Die vier Sekunden beginnen erst nach der Anzeige des letzten Stichs.
+    // Die Pause für den Zwischenstand beginnt erst nach der Anzeige des letzten Stichs.
     public static function advance(array &$r, float $now): bool
     {
         if (isset($r['trickUntil'])) {
@@ -127,7 +128,7 @@ final class OnlineRound
             return false;
         }
         if (!isset($r['nextAt'])) {
-            $r['nextAt'] = max($now, $r['resultAt'] ?? 0) + 4;
+            $r['nextAt'] = max($now, $r['resultAt'] ?? 0) + SKAT_CONFIG['online']['standings_s'];
             return true;
         }
         if ($now < $r['nextAt']) {

@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.51
+ * Version:             0.9.9.52
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -67,6 +67,7 @@ function onlineReject(array $r, int $seat, string $action, array $post = []): vo
     throw new RuntimeException('Ungültige Aktion angenommen.');
 }
 
+$online = SKAT_CONFIG['online'];
 $r = OnlineRound::start(2, 3);
 onlineReject($r, 0, 'resignSeries');
 onlineReject($r, 0, 'bid');
@@ -76,9 +77,10 @@ foreach ([1, 2, 0] as $seat) {
 }
 onlineCheck($r['phase'] === 'end' && $r['auction']['winner'] === null);
 onlineReject($r, 0, 'ready');
-onlineCheck(OnlineRound::advance($r, 100.0) && $r['nextAt'] === 104.0);
-onlineCheck(!OnlineRound::advance($r, 103.99));
-onlineCheck(OnlineRound::advance($r, 104.0));
+$next = 100.0 + $online['standings_s'];
+onlineCheck(OnlineRound::advance($r, 100.0) && $r['nextAt'] === $next);
+onlineCheck(!OnlineRound::advance($r, $next - 0.01));
+onlineCheck(OnlineRound::advance($r, $next));
 onlineCheck($r['auction']['dealer'] === 0 && $r['phase'] === 'auction');
 
 foreach ([2, 3] as $humans) {
@@ -135,7 +137,7 @@ foreach ([2, 3] as $humans) {
             if ($r['phase'] === 'play' && intdiv($moves, 3) > intdiv($before, 3)) {
                 onlineCheck($moves % 3 === 0 && OnlineRound::turn($r) === null);
                 $until = $r['trickUntil'];
-                onlineCheck($until >= $start + 3 && $until <= microtime(true) + 3);
+                onlineCheck($until >= $start + $online['trick_s'] && $until <= microtime(true) + $online['trick_s']);
                 onlineCheck(!OnlineRound::advance($r, $until - 0.001));
                 $game = OnlineRound::game($r);
                 $card = array_values($game->legalCards())[0]['id'];
@@ -163,12 +165,13 @@ foreach ([2, 3] as $humans) {
                 onlineReject($r, 0, 'ready');
                 onlineReject($r, 0, 'resignSeries');
             } else {
-                $r['resultAt'] = 103.0;
-                onlineCheck(OnlineRound::advance($r, 100.0) && $r['nextAt'] === 107.0);
+                $r['resultAt'] = 100.0 + $online['last_trick_s'];
+                $next = $r['resultAt'] + $online['standings_s'];
+                onlineCheck(OnlineRound::advance($r, 100.0) && $r['nextAt'] === $next);
                 checkOnlineStandings($r, $humans);
-                onlineCheck(!OnlineRound::advance($r, 106.999));
-                onlineCheck(OnlineRound::advance($r, 107.0));
-                onlineCheck(!OnlineRound::advance($r, 107.0) && !isset($r['nextAt']));
+                onlineCheck(!OnlineRound::advance($r, $next - 0.001));
+                onlineCheck(OnlineRound::advance($r, $next));
+                onlineCheck(!OnlineRound::advance($r, $next) && !isset($r['nextAt']));
                 onlineCheck($r['series']['number'] === $number + 1);
             }
         }
@@ -186,8 +189,8 @@ foreach ([[1, 'bid'], [0, 'hold'], [1, 'pass'], [2, 'pass'], [0, 'hand'], [0, 'd
     OnlineRound::act($r, $seat, $action, ['mode' => 'null']);
     onlineReject($r, OnlineRound::turn($r), 'resignGame');
 }
-onlineCheck(OnlineTables::warningSeconds(119) === 0);
-onlineCheck(OnlineTables::warningSeconds(120) === 180);
-onlineCheck(OnlineTables::warningSeconds(299) === 1);
-onlineCheck(OnlineTables::warningSeconds(300) === 0);
+onlineCheck(OnlineTables::warningSeconds($online['warn_s'] - 1) === 0);
+onlineCheck(OnlineTables::warningSeconds($online['warn_s']) === $online['close_s'] - $online['warn_s']);
+onlineCheck(OnlineTables::warningSeconds($online['close_s'] - 1) === 1);
+onlineCheck(OnlineTables::warningSeconds($online['close_s']) === 0);
 echo "OK: Online-Spiel mit zwei und drei Menschen, Zugrechte, Einpassen, Rundenwechsel und Ergebnis an jedem Platz.\n";
