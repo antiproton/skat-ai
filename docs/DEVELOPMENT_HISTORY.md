@@ -492,3 +492,5 @@ Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit vorbereiteten S
 ## 0.9.9.51 (27.12.2026)
 
 Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit vorbereiteten Endspielen für beide Online-Varianten. Zwischenstand, Einpassen, Rundenwechsel und Endstand auf Deutsch und Englisch geprüft, auch bei 360 Pixel Breite. Firefox, XAMPP und IONOS stehen aus.
+
+Zusatzprüfung mit drei Menschen. Die 21 PHP-Testmodule prüfen nun auch das kompakte Ergebnis an jedem Platz in beiden Varianten. Drei getrennte Chromium-Sitzungen spielten zehn Stiche und zwei eingepasste Spiele mit identischen Punkteständen. Nach Korrektur der Zugauswahl und der Bestätigung im Browsertest wurden auch Textchat, simulierte Sprach- und Videoverbindungen und das Schließen durch Platz drei geprüft. Keine echte Medienübertragung getestet.

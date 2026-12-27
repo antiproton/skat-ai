@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.50
+ * Version:             0.9.9.51
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -13,11 +13,47 @@ if (PHP_SAPI !== 'cli') {
     exit;
 }
 require_once __DIR__ . '/../online/tables.php';
+require_once __DIR__ . '/../game_view.php';
 
 function onlineCheck(bool $ok): void
 {
     if (!$ok) {
         throw new RuntimeException('Online-Test fehlgeschlagen.');
+    }
+}
+
+// Alle menschlichen Plätze sehen denselben kompakten Stand, auch am reinen Menschentisch.
+function checkOnlineStandings(array $r, int $humans): void
+{
+    $names = ['Anna', 'Ben', $humans === 3 ? 'Clara' : 'Bot'];
+    $series = $r['series'];
+    $progress = $series['number'] . ' / ' . $series['limit'];
+    $isFinal = $series['number'] === $series['limit'];
+    $resultMs = 0;
+    $leaveButton = static function (bool $resign) use ($isFinal): void {
+        onlineCheck($resign === !$isFinal);
+    };
+    foreach (['de', 'en'] as $lang) {
+        $t = static fn(string $de, string $en): string => $lang === 'de' ? $de : $en;
+        for ($seat = 0; $seat < $humans; $seat++) {
+            ob_start();
+            require __DIR__ . '/../online/view.php';
+            $html = ob_get_clean();
+            onlineCheck(str_contains($html, $isFinal ? $t('Endstand', 'Final scores') : $t('Zwischenstand', 'Standings')));
+            onlineCheck(str_contains($html, 'class="next-round"') === !$isFinal);
+            onlineCheck(!str_contains($html, '<details') && !str_contains($html, 'result-data'));
+            foreach ($series['scores'] as $index => $points) {
+                onlineCheck(str_contains($html, "<td>{$names[$index]}</td><td>{$points}</td>"));
+            }
+            $declarer = $r['auction']['winner'];
+            if ($declarer === null) {
+                onlineCheck(str_contains($html, $t('Eingepasst', 'All passed')));
+            } else {
+                $points = OnlineRound::settlement($r, OnlineRound::game($r)->state())['score'];
+                onlineCheck(str_contains($html, '<strong>' . $names[$declarer] . ' · '));
+                onlineCheck(str_contains($html, sprintf('%+d', $points) . $t(' Punkte', ' points')));
+            }
+        }
     }
 }
 
@@ -123,11 +159,13 @@ foreach ([2, 3] as $humans) {
             $number = $r['series']['number'];
             if (in_array($i, [2, 8, 20], true)) {
                 onlineCheck($number === $length && !OnlineRound::advance($r, 200.0) && !isset($r['nextAt']));
+                checkOnlineStandings($r, $humans);
                 onlineReject($r, 0, 'ready');
                 onlineReject($r, 0, 'resignSeries');
             } else {
                 $r['resultAt'] = 103.0;
                 onlineCheck(OnlineRound::advance($r, 100.0) && $r['nextAt'] === 107.0);
+                checkOnlineStandings($r, $humans);
                 onlineCheck(!OnlineRound::advance($r, 106.999));
                 onlineCheck(OnlineRound::advance($r, 107.0));
                 onlineCheck(!OnlineRound::advance($r, 107.0) && !isset($r['nextAt']));
@@ -152,4 +190,4 @@ onlineCheck(OnlineTables::warningSeconds(119) === 0);
 onlineCheck(OnlineTables::warningSeconds(120) === 180);
 onlineCheck(OnlineTables::warningSeconds(299) === 1);
 onlineCheck(OnlineTables::warningSeconds(300) === 0);
-echo "OK: Online-Spiel mit zwei und drei Menschen, Zugrechte, Einpassen und nächste Runde.\n";
+echo "OK: Online-Spiel mit zwei und drei Menschen, Zugrechte, Einpassen, Rundenwechsel und Ergebnis an jedem Platz.\n";
