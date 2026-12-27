@@ -578,3 +578,7 @@ Der Regler am Online-Tisch speichert die Lautstärke für Spielansagen und Hinwe
 ## 0.9.9.65 (27.12.2026)
 
 Laufende Online-Tische schließen nach insgesamt 20 Minuten ohne Spielaktion. Die Warnung beginnt weiterhin nach 2 Minuten.
+
+## 0.9.9.66 (27.12.2026)
+
+Zwischen den Spielen erscheinen nur die Spielnummer, die Gesamtpunkte und ein Countdown von vier Sekunden. Danach startet das nächste Spiel automatisch.

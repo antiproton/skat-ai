@@ -552,3 +552,7 @@ Linux, PHP 8.4.28. All 21 test modules passed. Chromium covered both online mode
 ## 0.9.9.65 (27.12.2026)
 
 Linux, PHP 8.4.28. All 21 test modules passed. Checked countdown at simulated idle times of 119, 120, 300, 1199 and 1200 seconds.
+
+## 0.9.9.66 (27.12.2026)
+
+Linux, PHP 8.4.28. All 21 test modules passed, including interim and final scores for both online modes. Chromium with three players covered the countdown, automatic transition and score carryover. Firefox, XAMPP and IONOS pending.

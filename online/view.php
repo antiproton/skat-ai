@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.64
+ * Version:             0.9.9.66
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -36,45 +36,52 @@ $showStandings = static function (array $series) use ($names, $t): void { ?>
 <?php };
 if ($phase === 'end' && !$resultMs):
     $seriesQuit = isset($r['seriesResignedBy']);
-    $result = !$seriesQuit && !isset($r['gameResignedBy']) && $game ? OnlineRound::settlement($r, $state) : null;
     $finished = $seriesQuit || $series && $series['number'] === $series['limit'];
+    $intermission = $series && !$finished;
     ?>
-    <section class="summary skat-window" aria-labelledby="resultTitle">
-        <div class="line">
-            <h2 id="resultTitle" tabindex="-1" autofocus><?= !$series ? $t('Ergebnis', 'Result')
-                : ($finished ? $t('Endstand', 'Final scores') : $t('Zwischenstand', 'Standings')) ?></h2>
-            <?php if ($series): ?><small><?= $progress ?></small><?php endif; ?>
-        </div>
-        <div class="round-outcome">
-            <?php if ($seriesQuit): ?>
-                <?= $names[$r['seriesResignedBy']] . $t(' hat die Runde aufgegeben.', ' resigned the series.') ?>
-            <?php elseif (isset($r['gameResignedBy'])): ?>
-                <?= $names[$r['gameResignedBy']] . $t(' hat aufgegeben · 0 Punkte', ' resigned · 0 points') ?>
-            <?php elseif (!$result): ?>
-                <?= $t('Eingepasst · 0 Punkte', 'All passed · 0 points') ?>
-            <?php else: ?>
-                <strong><?= $names[$solo] ?> · <?= $label ?> · <?= $result['won'] ? $t('gewonnen', 'won') : $t('verloren', 'lost') ?></strong>
-                <div class="line">
-                    <?php if ($c['mode'] === 'null'): ?>
-                        <span><?= $t('Stiche', 'Tricks') ?> · <?= array_count_values(array_column($state['history'], 'winner'))[$solo] ?? 0 ?></span>
-                    <?php else: ?>
-                        <span><?= $result['eyes'] ?> : <?= $result['opponentEyes'] ?> <?= $t('Augen', 'card points') ?></span>
-                    <?php endif; ?>
-                    <b><?= sprintf('%+d', $result['score']) ?> <?= $t('Punkte', 'points') ?></b>
-                </div>
-            <?php endif; ?>
-        </div>
-        <?php if ($series): ?>
+    <section class="summary skat-window" aria-labelledby="<?= $intermission ? 'pauseTitle' : 'resultTitle' ?>">
+        <?php if ($intermission): ?>
+            <h2 id="pauseTitle" tabindex="-1" autofocus><?= $t('Spielstand', 'Scores') ?></h2>
+            <small><?= $progress ?></small>
             <?php $showStandings($series); ?>
+        <?php else:
+            $result = !$seriesQuit && !isset($r['gameResignedBy']) && $game ? OnlineRound::settlement($r, $state) : null; ?>
+            <div class="line">
+                <h2 id="resultTitle" tabindex="-1" autofocus><?= !$series ? $t('Ergebnis', 'Result')
+                    : $t('Endstand', 'Final scores') ?></h2>
+                <?php if ($series): ?><small><?= $progress ?></small><?php endif; ?>
+            </div>
+            <div class="round-outcome">
+                <?php if ($seriesQuit): ?>
+                    <?= $names[$r['seriesResignedBy']] . $t(' hat die Runde aufgegeben.', ' resigned the series.') ?>
+                <?php elseif (isset($r['gameResignedBy'])): ?>
+                    <?= $names[$r['gameResignedBy']] . $t(' hat aufgegeben · 0 Punkte', ' resigned · 0 points') ?>
+                <?php elseif (!$result): ?>
+                    <?= $t('Eingepasst · 0 Punkte', 'All passed · 0 points') ?>
+                <?php else: ?>
+                    <strong><?= $names[$solo] ?> · <?= $label ?> · <?= $result['won'] ? $t('gewonnen', 'won') : $t('verloren', 'lost') ?></strong>
+                    <div class="line">
+                        <?php if ($c['mode'] === 'null'): ?>
+                            <span><?= $t('Stiche', 'Tricks') ?> · <?= array_count_values(array_column($state['history'], 'winner'))[$solo] ?? 0 ?></span>
+                        <?php else: ?>
+                            <span><?= $result['eyes'] ?> : <?= $result['opponentEyes'] ?> <?= $t('Augen', 'card points') ?></span>
+                        <?php endif; ?>
+                        <b><?= sprintf('%+d', $result['score']) ?> <?= $t('Punkte', 'points') ?></b>
+                    </div>
+                <?php endif; ?>
+            </div>
+            <?php if ($series): ?>
+                <?php $showStandings($series); ?>
+            <?php endif; ?>
         <?php endif; ?>
         <?php if (!$finished && isset($r['nextAt'])):
             $nextMs = max(0, (int) ceil(($r['nextAt'] - microtime(true)) * 1000)); ?>
             <div class="next-round" role="status" aria-atomic="true">
-                <?= $t('Nächste Runde in', 'Next round in') ?>
+                <?= $t('Nächstes Spiel in', 'Next game in') ?>
                 <strong data-start-ms="<?= $nextMs ?>"><?= max(1, ceil($nextMs / 1000)) ?></strong>
             </div>
         <?php endif; ?>
-        <?php $leaveButton($series && !$finished); ?>
+        <?php if (!$intermission) $leaveButton(false); ?>
     </section>
     <?php return;
 endif;

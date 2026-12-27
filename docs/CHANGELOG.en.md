@@ -578,3 +578,7 @@ During online play, “Scores” shows the game number and all three totals with
 ## 0.9.9.65 (27.12.2026)
 
 Active online tables close after 20 minutes without a game action. The warning still starts after 2 minutes.
+
+## 0.9.9.66 (27.12.2026)
+
+Between games, only the game number, total scores and a four-second countdown appear. The next game starts automatically.

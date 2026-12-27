@@ -552,3 +552,7 @@ Linux, PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit beiden Online-Vari
 ## 0.9.9.65 (27.12.2026)
 
 Linux, PHP 8.4.28. Alle 21 Testmodule bestanden. Countdown mit simulierten Inaktivitätszeiten von 119, 120, 300, 1199 und 1200 Sekunden geprüft.
+
+## 0.9.9.66 (27.12.2026)
+
+Linux, PHP 8.4.28. Alle 21 Testmodule bestanden, einschließlich Spielpause und Endstand für beide Online-Varianten. In Chromium mit drei Spielern Countdown, automatischen Wechsel und Punkteübernahme geprüft. Firefox, XAMPP und IONOS stehen aus.

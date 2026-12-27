@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.64
+ * Version:             0.9.9.66
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -372,9 +372,18 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
 .contract-select:focus-within { outline: 2px solid #ffdc84; outline-offset: 3px; border-radius: 14px; }
 
 #showScores { margin-left: auto; }
-dialog#scoreDialog.skat-window { width: min(390px, 94vw); }
-#scoreContent small { color: #ffda87; margin: 4px 0 14px; }
-#scoreContent .standings td { padding-block: 9px; }
+/* Die Verbindung bleibt in der Spielpause bestehen, sichtbar ist nur der Stand. */
+body:has(#pauseTitle) > :is(header, footer, #communication) { display: none; }
+section.summary:has(#pauseTitle) .next-round {
+    margin-top: 18px;
+    padding: 10px;
+    background: linear-gradient(110deg, #ffdf9a, #efb659);
+    color: #173c30;
+}
+.summary:has(#pauseTitle) .next-round strong { color: #ffdf9a; background: #184834; }
+section.summary:has(#pauseTitle), dialog#scoreDialog.skat-window { width: min(390px, 94vw); }
+.summary:has(#pauseTitle) small, #scoreContent small { color: #ffda87; margin: 4px 0 14px; }
+.summary:has(#pauseTitle) .standings td, #scoreContent .standings td { padding-block: 9px; }
 #scoreDialog.skat-window .offer-publish { margin: 18px 0 3px; }
 .resign-series {
     border: 1px solid #a34a3d;
