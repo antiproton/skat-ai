@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.38
+ * Version:             0.9.9.39
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -15,7 +15,7 @@ body {
     overflow-wrap: anywhere;
 }
 header, main, footer, #network { width: min(94%, 980px); margin: 20px auto; }
-header, .line, .seats, .trick, .cards, .bids {
+header, .line, .trick, .cards, .bids {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -84,9 +84,6 @@ button { background: #15583f; color: white; font-weight: 600; cursor: pointer; b
 button:hover { filter: brightness(1.13); }
 button:disabled { opacity: .58; cursor: default; }
 .quiet { color: #18533e; background: transparent; border: 1px solid #b5cabe; font-size: .9rem; }
-.seats { margin: 14px 0; align-items: stretch; }
-.seats div { flex: 1; min-width: 0; padding: 9px; border-radius: 10px; text-align: center; background: #fff; }
-.seats .active { background: #ffdf91; }
 .felt { text-align: center; background: radial-gradient(ellipse at center,#22634b,#0d402f); color: white; }
 .felt button, .auction-panel button { background: #ffdc84; color: #243f2e; margin: 4px; }
 .felt select { color: #163d32; }
@@ -96,7 +93,7 @@ button:disabled { opacity: .58; cursor: default; }
 .trick div { width: min(30%, 118px); }
 .card { display: block; width: min(100%, 88px); margin: auto; filter: drop-shadow(0 3px 3px #0004); }
 .cards { justify-content: center; margin: 28px auto 10px; gap: 0; }
-.cards > *, .cards button { width: 9%; max-width: 85px; margin: 0; padding: 0; position: relative; background: transparent; }
+.cards > *, .cards button { width: 9%; max-width: 98px; margin: 0; padding: 0; position: relative; background: transparent; }
 .cards > * + * { margin-left: -1%; }
 .cards .card { width: 112%; max-width: none; }
 .cards label, summary { cursor: pointer; }
@@ -116,7 +113,7 @@ td, th { padding: 6px 3px; border-bottom: 1px solid #ffffff36; }
 @media (max-width: 640px) {
     .cards { display: grid; grid-template-columns: repeat(5,1fr); gap: 12px 3px; }
     .cards > *, .cards button, .cards .card { width: 100%; margin: 0; }
-    .seats { gap: 4px; font-size: .88rem; }
+    .seats { font-size: .88rem; }
     header span { display: none; }
     .trick { min-height: 110px; }
 }
@@ -160,7 +157,13 @@ body:has(main .felt) header span { font-size: 14px; letter-spacing: .16em; }
 main form:has(.felt) > .line { min-height: 44px; }
 main form:has(.felt) > .line strong { font-size: 1.08rem; }
 main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
+.seats { display: contents; }
 .seats > div {
+    grid-row: 1;
+    width: min(100%, 290px);
+    min-width: 0;
+    color: #163d32;
+    background: #fcfdf9;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -171,6 +174,8 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
     padding: 11px;
     box-shadow: 0 3px 8px #153d2a06;
 }
+.seats > div:nth-child(2) { justify-self: end; }
+.seats > div:last-child { grid-area: 3 / 1 / 4 / -1; justify-self: center; }
 .seats .active { background: linear-gradient(110deg, #ffe9ae, #ffcf74); border-color: #e8b350; }
 .seat-mark {
     display: grid;
@@ -187,7 +192,15 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
 .active .seat-mark { background: #174e38; color: #ffe5a7; }
 .seat-info { min-width: 0; }
 .seat-info small { opacity: .8; }
+.felt > .table-center, .felt > .cards { grid-area: 2 / 1 / 3 / -1; min-width: 0; width: 100%; }
 .felt {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr auto;
+    align-items: center;
+    gap: clamp(12px, 1.5vw, 22px);
+    margin-top: 12px;
+    min-height: clamp(360px, 47vh, 500px);
     border-radius: 22px;
     background: radial-gradient(ellipse at 50% 42%, #25674e, #0b402f 88%);
     box-shadow: inset 0 0 0 1px #073d2d, inset 0 0 0 6px #0f4433, inset 0 0 0 7px #c9ab6659, 0 7px 18px #103d2814;
@@ -224,5 +237,6 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
     .seats > div { text-align: center; padding: 8px 3px; }
     main form:has(.felt) > .line strong { font-size: .94rem; }
     main form:has(.felt) .quiet { padding-inline: 9px; }
-    .felt { padding: 18px 14px; }
+    .felt { padding: 18px 14px; min-height: 0; }
+    .seats > div:last-child { width: 62%; }
 }

@@ -470,3 +470,7 @@ Video- und Sprachchat teilen ein Fenster. Der Anruf bleibt über Spielwechsel hi
 ## 0.9.9.38 (27.12.2026)
 
 Beim Online-Reizen stehen Verlauf, Zuganzeige und Aktionen unter dem Spieltisch.
+
+## 0.9.9.39 (27.12.2026)
+
+Größerer Online-Tisch mit eigenem Platz unten und beiden Mitspielern oben in Spielreihenfolge.

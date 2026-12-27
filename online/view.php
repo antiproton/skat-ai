@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.38
+ * Version:             0.9.9.39
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -63,17 +63,18 @@ $key = static fn($card) => [($c['mode'] ?? '') !== 'null' && $card['rank'] === '
     : ($card['suit'] === ($c['mode'] ?? '') ? 1 : 2), array_search($card['suit'], SkatCards::SUITS), $rank[$card['rank']]];
 usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
 ?>
-<div class="seats">
-<?php foreach ([($seat + 1) % 3, ($seat + 2) % 3, $seat] as $p): ?>
-    <div class="<?= $p === $turn ? 'active' : '' ?>">
-        <span class="seat-mark" aria-hidden="true"><?= $p >= $table['humans'] ? '♣' : $escape(preg_replace('/^(.).*$/us', '$1', $table['names'][$p])) ?></span>
-        <span class="seat-info"><strong><?= $names[$p] ?><?= $p === $seat ? $t(' (Du)', ' (you)') : '' ?><?= $p === $solo ? ' ★' : '' ?></strong>
-        <small><?= $positions[($p + 5 - $a['dealer']) % 3] ?></small></span>
+<section class="felt<?= $phase === 'auction' ? ' bidding-hand' : '' ?>">
+    <?php // Vom eigenen Platz unten aus folgen die anderen Plätze im Uhrzeigersinn. ?>
+    <div class="seats">
+    <?php foreach ([($seat + 1) % 3, ($seat + 2) % 3, $seat] as $p): ?>
+        <div class="<?= $p === $turn ? 'active' : '' ?>">
+            <span class="seat-mark" aria-hidden="true"><?= $p >= $table['humans'] ? '♣' : $escape(preg_replace('/^(.).*$/us', '$1', $table['names'][$p])) ?></span>
+            <span class="seat-info"><strong><?= $names[$p] ?><?= $p === $seat ? $t(' (Du)', ' (you)') : '' ?><?= $p === $solo ? ' ★' : '' ?></strong>
+            <small><?= $positions[($p + 5 - $a['dealer']) % 3] ?></small></span>
+        </div>
+    <?php endforeach; ?>
     </div>
-<?php endforeach; ?>
-</div>
-<?php if ($phase === 'auction'): ?>
-<section class="felt bidding-hand">
+    <?php if ($phase === 'auction'): ?>
     <div class="cards">
         <?php foreach ($hand as $card): ?>
             <span><?php skatCard($card); ?></span>
@@ -81,9 +82,9 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
     </div>
 </section>
 <section class="auction-panel">
-<?php else: ?>
-<section class="felt">
-<?php endif; ?>
+    <?php else: ?>
+    <div class="table-center">
+    <?php endif; ?>
     <?php if ($solo !== null): ?>
         <div class="contract"><strong>★ <?= $names[$solo] ?></strong><span><?= $a['bid'] ?> <?= $label ?></span></div>
     <?php endif; ?>
@@ -144,5 +145,6 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
                 <?php endif; ?>
             <?php endforeach; ?>
         </div>
+    </div>
     <?php endif; ?>
 </section>

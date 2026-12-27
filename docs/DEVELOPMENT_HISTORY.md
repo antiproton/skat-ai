@@ -440,3 +440,7 @@ Linux, PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit simulierten Gerät
 ## 0.9.9.38 (27.12.2026)
 
 Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit drei Spielern bei 360, 900 und 1280 px. Reizen bis 20 und Skataufnahme geprüft. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.39 (27.12.2026)
+
+Linux mit PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium bei 360, 900 und 1680 px. Drei Sitzperspektiven und Zugmarkierung geprüft, vom Reizen bis zum ersten Ausspiel getestet. Firefox, XAMPP und IONOS stehen aus.

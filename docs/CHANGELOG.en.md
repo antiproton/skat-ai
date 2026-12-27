@@ -470,3 +470,7 @@ Video and voice calls share one panel. Calls stay active between games and end f
 ## 0.9.9.38 (27 December 2026)
 
 Online bidding history, turn indicator and actions appear below the table.
+
+## 0.9.9.39 (27 December 2026)
+
+Larger online table with your seat at the bottom and the other two players at the top in clockwise order.
