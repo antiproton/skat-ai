@@ -574,3 +574,7 @@ Der Regler am Online-Tisch speichert die Lautstärke für Spielansagen und Hinwe
 ## 0.9.9.64 (27.12.2026)
 
 „Spielstand“ zeigt während der Online-Partie die Spielnummer und die Gesamtpunkte aller drei Spieler. Die Partie läuft weiter.
+
+## 0.9.9.65 (27.12.2026)
+
+Laufende Online-Tische schließen nach insgesamt 20 Minuten ohne Spielaktion. Die Warnung beginnt weiterhin nach 2 Minuten.

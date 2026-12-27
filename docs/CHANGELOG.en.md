@@ -574,3 +574,7 @@ The online table slider saves game announcement and alert volume in the browser.
 ## 0.9.9.64 (27.12.2026)
 
 During online play, “Scores” shows the game number and all three totals without pausing the game.
+
+## 0.9.9.65 (27.12.2026)
+
+Active online tables close after 20 minutes without a game action. The warning still starts after 2 minutes.
