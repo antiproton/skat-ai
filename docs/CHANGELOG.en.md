@@ -566,3 +566,7 @@ Online, the menu starts at “Choose game”. A declaration requires selection a
 ## 0.9.9.62 (27.12.2026)
 
 Clicking the arrow now opens the online contract menu.
+
+## 0.9.9.63 (27.12.2026)
+
+The online table slider saves game announcement and alert volume in the browser. Move it fully left to mute game sounds.

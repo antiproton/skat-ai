@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.52
+ * Version:             0.9.9.63
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -16,13 +16,17 @@
     const voice = t('Sprachchat', 'Voice chat');
     const video = t('Videochat', 'Video chat');
     const text = t('Textchat', 'Text chat');
-    const sound = t('Ton', 'Sound');
+    const sound = t('Spiellautstärke', 'Game volume');
     const icon = path => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
     // Nur feste Beschriftungen. Namen und Nachrichten werden als Text eingefügt.
     box.innerHTML = `
         <div class="chat-heading">
             <strong>${t('Tischchat','Table chat')}</strong>
-            <button id="tones" aria-pressed="false">${icon('M3 9h4l5-4v14l-5-4H3z M16 8q4 4 0 8 M19 5q7 7 0 14')}<span></span></button>
+            <div class="game-volume">
+                ${icon('M3 9h4l5-4v14l-5-4H3z M16 8q4 4 0 8 M19 5q7 7 0 14')}
+                <input id="tones" type="range" min="0" max="100" value="0" aria-label="${sound}">
+                <span id="level" aria-hidden="true"></span>
+            </div>
         </div>
         <div class="chat-panel">
             <div class="chat-tools chat-modes">
@@ -55,7 +59,14 @@
             </div>
         </div>`;
     const el = id => box.querySelector('#' + id);
-    let room, audio, enabled = false;
+    let room, audio;
+    const slider = el('tones');
+    const storageKey = 'skat.online.gameVolume';
+    try {
+        const saved = Number(localStorage.getItem(storageKey));
+        if (Number.isInteger(saved) && saved >= 0 && saved <= 100) slider.value = saved;
+    } catch { /* Ohne Browserspeicher gilt der Wert nur am aktuellen Tisch. */ }
+    let volume = slider.valueAsNumber / 100;
     // Spielansagen und Chat teilen eine Stimme, bleiben aber getrennt abschaltbar.
     const synthesis = window.speechSynthesis;
     const canSpeak = Boolean(synthesis && window.SpeechSynthesisUtterance);
@@ -65,6 +76,7 @@
         if (speaking || !pending.length) return;
         const item = speaking = pending.shift();
         const utterance = new SpeechSynthesisUtterance(item.message);
+        if (item.channel === 'game') utterance.volume = volume;
         utterance.lang = t('de-DE', 'en-US');
         utterance.rate = item.channel === 'game' ? 1.12 : 1;
         utterance.onend = utterance.onerror = () => {
@@ -101,7 +113,7 @@
         const {dealer, bids, moves} = JSON.parse(form.dataset.plays);
         const sameRound = r.dealer === dealer;
         if (!sameRound) silence('game');
-        if (enabled && !initial) {
+        if (volume && !initial) {
             const name = seat => r.names[seat] ?? 'Bot';
             const verbs = {bid:t('reizt', 'bids'), hold:t('hält', 'holds'), pass:t('passt', 'passes')};
             for (const [seat, action, value] of bids.slice(sameRound ? r.bids : 0)) {
@@ -121,31 +133,42 @@
     }
 
     function tone(high = false) {
-        if (!enabled || !audio) return;
+        if (!volume || !audio) return;
         const osc = audio.createOscillator();
         const gain = audio.createGain();
         osc.frequency.value = high ? 740 : 490;
-        gain.gain.value = 0.1;
+        gain.gain.value = 0.1 * volume;
         gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.23);
         osc.connect(gain).connect(audio.destination);
         osc.start();
         osc.stop(audio.currentTime + 0.24);
     }
+    slider.title = canSpeak ? t('Reizen, Karten und Hinweistöne', 'Bids, cards and alerts')
+        : t('Nur Hinweistöne · Sprachausgabe nicht verfügbar', 'Alerts only · Speech unavailable');
     function soundLabel() {
-        el('tones').title = canSpeak ? t('Reizen, Karten und Hinweistöne', 'Bids, cards and alerts')
-            : t('Nur Hinweistöne · Sprachausgabe nicht verfügbar', 'Alerts only · Speech unavailable');
-        el('tones').setAttribute('aria-pressed', enabled);
-        el('tones').querySelector('span').textContent = sound + (enabled ? t(' aus',' off') : t(' an',' on'));
+        const label = volume ? slider.value + '%' : t('Aus', 'Off');
+        el('level').textContent = label;
+        slider.setAttribute('aria-valuetext', label);
     }
+    // Nach dem Neuladen darf der Browser Audio erst bei einer Benutzergeste starten.
+    function activateAudio() {
+        if (!volume || !window.AudioContext) return;
+        audio ??= new AudioContext();
+        if (audio.state === 'suspended') audio.resume();
+    }
+    document.addEventListener('pointerup', activateAudio, {once: true});
+    document.addEventListener('keydown', activateAudio, {once: true});
     soundLabel();
-    el('tones').onclick = () => {
-        if (window.AudioContext) {
-            audio ??= new AudioContext();
-            audio.resume();
-        }
-        enabled = !enabled;
-        if (!enabled) silence('game');
+    slider.oninput = () => {
+        volume = slider.valueAsNumber / 100;
+        if (!volume) silence('game');
         soundLabel();
+        try {
+            localStorage.setItem(storageKey, slider.value);
+        } catch { /* Der Regler funktioniert auch ohne dauerhafte Speicherung. */ }
+    };
+    slider.onchange = () => {
+        activateAudio();
         tone();
     };
     el('readChat').parentElement.hidden = !canSpeak;

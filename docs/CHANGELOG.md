@@ -566,3 +566,7 @@ Online steht zunächst „Spielwahl“ im Feld. Erst nach Auswahl und Bestätigu
 ## 0.9.9.62 (27.12.2026)
 
 Auch ein Klick auf den Pfeil öffnet die Spielwahl am Online-Tisch.
+
+## 0.9.9.63 (27.12.2026)
+
+Der Regler am Online-Tisch speichert die Lautstärke für Spielansagen und Hinweistöne im Browser. Ganz links ist der Spielton aus.

@@ -540,3 +540,7 @@ Linux, PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit drei Spielern, Ska
 ## 0.9.9.62 (27.12.2026)
 
 Der gemeldete Pfeilklick traf in Chromium die Beschriftung. Nach der Korrektur öffnete der Pfeil die Liste bei 320 und 1440 Pixeln, mit Skataufnahme und Handspiel. Alle 21 PHP-Testmodule unter Linux bestanden. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.63 (27.12.2026)
+
+Linux, PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit drei Spielern, Maus, Tastatur und Neuladen geprüft. Die simulierte Sprachausgabe erhielt 50 % für Reizen und Karten. Hörtest, Firefox, XAMPP und IONOS stehen aus.

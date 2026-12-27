@@ -540,3 +540,7 @@ Linux, PHP 8.4.28. All 21 test modules passed. Chromium with three players cover
 ## 0.9.9.62 (27.12.2026)
 
 Reproduced the reported arrow click hitting the label in Chromium. After the fix the arrow opened the menu at 320 and 1440 pixels for pickup and hand play. All 21 PHP test modules passed on Linux. Firefox, XAMPP and IONOS pending.
+
+## 0.9.9.63 (27.12.2026)
+
+Linux, PHP 8.4.28. All 21 test modules passed. Chromium with three players covered mouse, keyboard and reload. Mock speech received 50% volume for bids and cards. Listening, Firefox, XAMPP and IONOS checks pending.

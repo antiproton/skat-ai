@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.39
+ * Version:             0.9.9.63
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -38,7 +38,7 @@
     flex: 1 1 135px;
     padding: 9px 5px;
 }
-.chat-tools svg, #tones svg {
+.chat-tools svg, .game-volume svg {
     width: 20px;
     height: 20px;
     fill: none;
@@ -130,15 +130,27 @@
     margin-bottom: 14px;
 }
 .chat-heading strong { font-size: 1.12rem; }
-#communication #tones {
-    display: inline-flex;
+.game-volume {
+    display: flex;
     align-items: center;
     gap: 7px;
+    background: #205640;
+    color: #fff9eb;
     border-radius: 22px;
-    min-height: 38px;
-    padding: 7px 14px;
-    font-size: 14px;
+    padding: 0 11px;
+    font: 600 13px/1 system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
 }
+#tones {
+    width: clamp(76px, 26vw, 108px);
+    height: 40px;
+    margin: 0;
+    accent-color: #ffd681;
+    cursor: pointer;
+}
+#level { min-width: 5ch; text-align: right; }
+.game-volume:focus-within { outline: 2px solid #ca8720; outline-offset: 2px; }
+.chat-heading { flex-wrap: wrap; gap: 6px; }
 #communication .chat-modes {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
