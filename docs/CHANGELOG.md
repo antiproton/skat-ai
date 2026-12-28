@@ -602,3 +602,7 @@ Die verdeckten Fächer liegen spiegelbildlich links und rechts. Der Bogen der ei
 ## 0.9.9.71 (27.12.2026)
 
 Spielart und Reizwert stehen direkt im Spielerfeld des Alleinspielers.
+
+## 0.9.9.72 (28.12.2026)
+
+„Hand spielen“ erfordert am Online-Tisch eine Bestätigung. Nach Abbrechen oder Escape ist die Skataufnahme weiterhin möglich.

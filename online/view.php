@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.71
+ * Letzte Bearbeitung:  28.12.2026
+ * Version:             0.9.9.72
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -172,7 +172,11 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
     <?php elseif ($mine && $phase === 'choice'): ?>
         <div class="seat-actions">
             <button name="action" value="pickup"><?= $t('Skat aufnehmen', 'Pick up skat') ?></button>
-            <button name="action" value="hand"><?= $t('Hand spielen', 'Play hand') ?></button>
+            <button name="action" value="hand"
+                data-confirm="<?= $t('Du spielst ohne Skataufnahme. Diese Entscheidung ist endgültig.',
+                    'You will play without picking up the skat. You cannot change this decision later.') ?>">
+                <?= $t('Hand spielen', 'Play hand') ?>
+            </button>
         </div>
     <?php elseif ($discard): ?>
         <div class="seat-actions">

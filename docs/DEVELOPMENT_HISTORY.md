@@ -576,3 +576,7 @@ Linux, PHP 8.4.28. Alle 21 Testmodule bestanden. In Chromium die Ausrichtung bei
 ## 0.9.9.71 (27.12.2026)
 
 Linux, PHP 8.4.28. Alle 21 Testmodule bestanden. Zuordnung für beide Online-Varianten geprüft. Chromium mit drei Blickwinkeln bei 320 und 1440 Pixeln getestet. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.72 (28.12.2026)
+
+Linux, PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit beiden Online-Varianten geprüft. Abbrechen und Escape bewahrten die Wahl, danach Skataufnahme mit Bot und bestätigtes Handspiel zu dritt getestet. Firefox, XAMPP und IONOS stehen aus.

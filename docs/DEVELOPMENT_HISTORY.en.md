@@ -576,3 +576,7 @@ Linux, PHP 8.4.28. All 21 test modules passed. Checked alignment at 320 and 1440
 ## 0.9.9.71 (27.12.2026)
 
 Linux, PHP 8.4.28. All 21 test modules passed. Checked declarer assignment in both online modes. Tested all three perspectives in Chromium at 320 and 1440 pixels. Firefox, XAMPP and IONOS pending.
+
+## 0.9.9.72 (28.12.2026)
+
+Linux, PHP 8.4.28. All 21 test modules passed. In both online modes Chromium kept the choice open on Cancel and Escape. Tested pickup with a bot and confirmed hand play with three people. Firefox, XAMPP and IONOS pending.
