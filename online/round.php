@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.59
+ * Letzte Bearbeitung:  28.12.2026
+ * Version:             0.9.9.78
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -149,6 +149,21 @@ final class OnlineRound
         $humans = $r['bot'] === 2 ? 2 : 3;
         if ($seat < 0 || $seat >= $humans) {
             throw new InvalidArgumentException();
+        }
+        // Erst nach der letzten menschlichen Zusage neu geben. Keine erneute Wertung.
+        if ($action === 'rematch') {
+            $series = $r['series'] ?? null;
+            if ($r['phase'] !== 'end' || !$series || $series['number'] !== $series['limit']
+                || isset($r['seriesResignedBy']) || isset($r['rematch'][$seat])
+                || ($r['resultAt'] ?? 0) > microtime(true)) {
+                throw new InvalidArgumentException();
+            }
+            $r['rematch'][$seat] = true;
+            if (count($r['rematch']) === $humans) {
+                $r = self::start(($r['auction']['dealer'] + 1) % 3, $humans);
+                $r['series'] = ['limit' => $series['limit'], 'number' => 1, 'scores' => [0, 0, 0]];
+            }
+            return;
         }
         if (self::turn($r) !== $seat) {
             throw new InvalidArgumentException();

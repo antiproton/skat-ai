@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  28.12.2026
- * Version:             0.9.9.76
+ * Version:             0.9.9.78
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -44,6 +44,19 @@ if ($phase === 'end' && !$resultMs):
             <h2 id="pauseTitle" tabindex="-1" autofocus><?= $t('Spielstand', 'Scores') ?></h2>
             <small><?= $progress ?></small>
             <?php $showStandings($series); ?>
+        <?php elseif ($series && !$seriesQuit):
+            $votes = $r['rematch'] ?? [];
+            $humans = $r['bot'] === 2 ? 2 : 3;
+            ?>
+            <h2 id="resultTitle" tabindex="-1" autofocus><?= $t('Endstand', 'Final scores') ?></h2>
+            <?php $showStandings($series); ?>
+            <?php if ($votes): ?>
+                <small role="status"><?= $t('Bereit für die nächste Serie', 'Ready for another series') ?>
+                    · <?= count($votes) ?>/<?= $humans ?></small>
+            <?php endif; ?>
+            <?php if (!isset($votes[$seat])): ?>
+                <button class="offer-publish" name="action" value="rematch"><?= $t('Weiterspielen', 'Play again') ?></button>
+            <?php endif; ?>
         <?php else:
             $result = !$seriesQuit && !isset($r['gameResignedBy']) && $game ? OnlineRound::settlement($r, $state) : null; ?>
             <div class="line">

@@ -626,3 +626,7 @@ During bidding and declaration, the online table shows whose turn it is above th
 ## 0.9.9.77 (28.12.2026)
 
 All three hands fan out toward the center. A face-down hand with twelve cards shrinks during discarding.
+
+## 0.9.9.78 (28.12.2026)
+
+The final screen shows only the totals. “Play again” starts another series of the same length at the same table with zero points once all human players agree.

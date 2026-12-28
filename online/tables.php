@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.67
+ * Letzte Bearbeitung:  28.12.2026
+ * Version:             0.9.9.78
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -177,7 +177,12 @@ final class OnlineTables
         }
         if ($table) {
             if ($action !== '') {
-                if (($post['id'] ?? '') !== $id || ($post['revision'] ?? '') !== (string) $table['revision']) {
+                // Gleichzeitige Zusagen zum selben Endstand dürfen sich nicht gegenseitig blockieren.
+                $revision = $post['revision'] ?? '';
+                $votes = count($table['round']['rematch'] ?? []);
+                $sameFinal = $votes && in_array($action, ['rematch', 'leave'], true)
+                    && in_array($revision, array_map('strval', range($table['revision'] - $votes, $table['revision'])), true);
+                if (($post['id'] ?? '') !== $id || ($revision !== (string) $table['revision'] && !$sameFinal)) {
                     throw new InvalidArgumentException();
                 }
                 if ($action === 'withdraw' && ($seat !== 0 || $table['round'])) {

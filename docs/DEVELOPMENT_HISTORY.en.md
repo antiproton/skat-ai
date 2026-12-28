@@ -600,3 +600,7 @@ Linux, PHP 8.4.28. All 21 test modules passed. Chromium covered both online mode
 ## 0.9.9.77 (28.12.2026)
 
 Linux, PHP 8.4.28. All 21 test modules passed. Chromium covered both online modes and the alignment and spacing of the hands at 320, 768, 900 and 1440 pixels. Firefox, XAMPP and IONOS pending.
+
+## 0.9.9.78 (28.12.2026)
+
+Linux, PHP 8.4.28. All 21 test modules passed. Chromium covered simulated final scores in both online modes, concurrent votes and restarting. Firefox, XAMPP and IONOS pending.

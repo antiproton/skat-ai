@@ -626,3 +626,7 @@ Beim Reizen und bei der Spielansage zeigt der Online-Tisch direkt über dem Skat
 ## 0.9.9.77 (28.12.2026)
 
 Alle drei Kartenfächer öffnen sich zur Tischmitte. Beim Drücken verkleinert sich der verdeckte Fächer mit zwölf Karten.
+
+## 0.9.9.78 (28.12.2026)
+
+Das Abschlussfenster zeigt nur die Gesamtpunkte. Mit „Weiterspielen“ beginnt am selben Tisch eine neue Serie gleicher Länge mit null Punkten, sobald alle menschlichen Spieler zugestimmt haben.

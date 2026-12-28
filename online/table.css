@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  28.12.2026
- * Version:             0.9.9.77
+ * Version:             0.9.9.78
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -488,7 +488,9 @@ section.summary:has(#pauseTitle), dialog#scoreDialog.skat-window { width: min(39
     background: #8d3026;
     color: white;
 }
-/* Der Zwischenstand muss während der kurzen Spielpause auf einen Blick lesbar sein. */
+/* Am Endstand nur laufende Gespräche und bereits geöffnete Chats sichtbar lassen. */
+body:has(#resultTitle) > :is(header, footer),
+body:has(#resultTitle) > #communication:has(#calling[hidden]):has(#writing[hidden]) { display: none; }
 section.summary:has(#resultTitle) {
     width: min(410px, 100%);
     display: grid;

@@ -117,3 +117,4 @@ Lokale Zielumgebung MariaDB 11.8.10, 127.0.0.1:3307, PHP 8.3.37. SQL-Schema für
 - **0.9.9.75** Die Bestätigung vor dem Drücken zeigt beide ausgewählten Karten als Bild und mit Namen.
 - **0.9.9.76** Beim Reizen und bei der Spielansage zeigt der Online-Tisch direkt über dem Skat an, wer am Zug ist. Das untere Fenster entfällt.
 - **0.9.9.77** Alle drei Kartenfächer öffnen sich zur Tischmitte. Beim Drücken verkleinert sich der verdeckte Fächer mit zwölf Karten.
+- **0.9.9.78** Das Abschlussfenster zeigt nur die Gesamtpunkte. Mit „Weiterspielen“ beginnt am selben Tisch eine neue Serie gleicher Länge mit null Punkten, sobald alle menschlichen Spieler zugestimmt haben.

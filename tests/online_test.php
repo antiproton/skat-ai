@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.71
+ * Letzte Bearbeitung:  28.12.2026
+ * Version:             0.9.9.78
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -84,14 +84,8 @@ function checkOnlineStandings(array $r, int $humans): void
                 onlineCheck(!str_contains($html, 'round-outcome') && !str_contains($html, '<button'));
                 continue;
             }
-            $declarer = $r['auction']['winner'];
-            if ($declarer === null) {
-                onlineCheck(str_contains($html, $t('Eingepasst', 'All passed')));
-            } else {
-                $points = OnlineRound::settlement($r, OnlineRound::game($r)->state())['score'];
-                onlineCheck(str_contains($html, '<strong>' . $names[$declarer] . ' · '));
-                onlineCheck(str_contains($html, sprintf('%+d', $points) . $t(' Punkte', ' points')));
-            }
+            onlineCheck(!str_contains($html, 'round-outcome') && !str_contains($html, $progress));
+            onlineCheck(str_contains($html, 'value="rematch"') === !isset($r['rematch'][$seat]));
         }
     }
 }
@@ -216,6 +210,19 @@ foreach ([2, 3] as $humans) {
             if (in_array($i, [2, 8, 20], true)) {
                 onlineCheck($number === $length && !OnlineRound::advance($r, 200.0) && !isset($r['nextAt']));
                 checkOnlineStandings($r, $humans);
+                $again = $r;
+                onlineReject($again, $humans, 'rematch');
+                for ($player = 0; $player < $humans; $player++) {
+                    OnlineRound::act($again, $player, 'rematch', []);
+                    onlineReject($again, $player, 'rematch');
+                    if ($player + 1 < $humans) {
+                        onlineCheck($again['series'] === $r['series'] && $again['phase'] === 'end');
+                        checkOnlineStandings($again, $humans);
+                    }
+                }
+                onlineCheck($again['phase'] === 'auction' && !isset($again['rematch']));
+                onlineCheck($again['series']['number'] === 1 && $again['series']['limit'] === $length);
+                onlineCheck($again['series']['scores'] === [0, 0, 0] && $again['bot'] === $r['bot']);
                 onlineReject($r, 0, 'ready');
                 onlineReject($r, 0, 'resignSeries');
             } else {
@@ -223,6 +230,7 @@ foreach ([2, 3] as $humans) {
                 $next = $r['resultAt'] + $online['standings_s'];
                 onlineCheck(OnlineRound::advance($r, 100.0) && $r['nextAt'] === $next);
                 checkOnlineStandings($r, $humans);
+                onlineReject($r, 0, 'rematch');
                 onlineCheck(!OnlineRound::advance($r, $next - 0.001));
                 onlineCheck(OnlineRound::advance($r, $next));
                 onlineCheck(!OnlineRound::advance($r, $next) && !isset($r['nextAt']));
