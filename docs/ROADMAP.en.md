@@ -120,3 +120,4 @@ The local target was MariaDB 11.8.10 at `127.0.0.1:3307` with PHP 8.3.37. The SQ
 - **0.9.9.78** The final screen shows only the totals. “Play again” starts another series of the same length at the same table with zero points once all human players agree.
 - **0.9.9.79** With game audio enabled, the countdown to the next game beeps once per second. The last beep is higher.
 - **0.9.9.80** Face-down cards fan out from behind both opponents’ panels toward the center of the table.
+- **0.9.9.81** The top center of the table shows the declarer and contract. The bid stays on the player panel.

@@ -612,3 +612,7 @@ Linux, PHP 8.4.28. All 21 test modules passed. Chromium confirmed four beeps wit
 ## 0.9.9.80 (28.12.2026)
 
 Linux, PHP 8.4.28. All 21 test modules passed. Both online modes tested in Chromium at widths from 320 to 1440 pixels. Firefox, XAMPP and IONOS pending.
+
+## 0.9.9.81 (28.12.2026)
+
+Linux, PHP 8.4.28. All 21 test modules passed. Tested the contract banner with long names in both online modes in Chromium at widths from 320 to 1440 pixels. Firefox, XAMPP and IONOS pending.

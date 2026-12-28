@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  28.12.2026
- * Version:             0.9.9.78
+ * Version:             0.9.9.81
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -149,8 +149,7 @@ if (!$game) {
                     <?php endif; ?>
                 </span>
             <?php elseif ($game && $p === $solo): ?>
-                <span class="contract">
-                    <strong><?= $label ?></strong>
+                <span class="seat-bid">
                     <span><?= $t('Reizwert', 'Bid') ?> <?= $a['bid'] ?></span>
                 </span>
             <?php endif; ?>
@@ -229,6 +228,7 @@ if (!$game) {
         </div>
     <?php endif; ?>
     <?php else: ?>
+    <div class="contract"><?= $names[$solo] ?> <?= $t('spielt:', 'plays:') ?> <strong><?= $label ?></strong></div>
     <div class="table-center">
     <?php
         $last = $state['history'] ? $state['history'][count($state['history']) - 1] : null;

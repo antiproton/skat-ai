@@ -638,3 +638,7 @@ With game audio enabled, the countdown to the next game beeps once per second. T
 ## 0.9.9.80 (28.12.2026)
 
 Face-down cards fan out from behind both opponents’ panels toward the center of the table.
+
+## 0.9.9.81 (28.12.2026)
+
+The top center of the table shows the declarer and contract. The bid stays on the player panel.

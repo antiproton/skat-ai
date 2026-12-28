@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  28.12.2026
- * Version:             0.9.9.80
+ * Version:             0.9.9.81
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -227,7 +227,7 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
     padding: 7px;
 }
 .seats > div:not(:last-child) .seat-score { margin: 0; }
-.seats > div:not(:last-child) :is(.contract, .seat-bid) { justify-content: center; }
+.seats > div:not(:last-child) .seat-bid { justify-content: center; }
 .rivals {
     grid-area: 1 / 1 / 2 / -1;
     display: flex;
@@ -253,14 +253,14 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
     rotate: calc(-45deg + var(--angle) * var(--spread));
     filter: sepia(.7) drop-shadow(0 1px 1px #0007);
 }
-.contract, .seat-bid, .turn { display: flex; align-items: center; justify-content: center; gap: 10px; }
-/* Reizansagen und Spielart stehen direkt am jeweiligen Platz. */
-.seats > div:last-child:has(.contract, .seat-bid) {
+.seat-bid, .turn { display: flex; align-items: center; justify-content: center; gap: 10px; }
+/* Reizansagen und Reizwert stehen direkt am jeweiligen Platz. */
+.seats > div:last-child:has(.seat-bid) {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     row-gap: 5px;
 }
-.seats :is(.contract, .seat-bid) {
+.seats .seat-bid {
     grid-column: 1 / -1;
     flex-wrap: wrap;
     justify-content: space-between;
@@ -269,7 +269,7 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
     border-top: 1px solid currentColor;
     font-size: .88rem;
 }
-.seats :is(.contract, .seat-bid) span { white-space: nowrap; }
+.seats .seat-bid span { white-space: nowrap; }
 .trick {
     justify-content: center;
     gap: 0;
@@ -362,8 +362,8 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
 }
 @container (max-width: 480px) {
     .seats > div { display: grid; grid-template-columns: auto 1fr; text-align: left; gap: 1px 5px; }
-    .seats > div:last-child:has(.contract, .seat-bid) { grid-template-columns: auto minmax(0, 1fr); }
-    .seats :is(.contract, .seat-bid) { justify-content: center; text-align: center; font-size: .8rem; }
+    .seats > div:last-child:has(.seat-bid) { grid-template-columns: auto minmax(0, 1fr); }
+    .seats .seat-bid { justify-content: center; text-align: center; font-size: .8rem; }
     .seats .seat-mark { grid-row: span 2; }
     .seat-score { margin-left: 0; font-size: .75rem; }
     .trick div { width: 18cqi; }
@@ -390,6 +390,23 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
     .trick div + div { margin-left: max(-2.8cqi, -2.8vh); }
     .table-skat .card { width: min(10cqi, 10vh); }
     .bidding-hand .table-center { padding-top: min(20cqi, 21vh); }
+}
+/* Die Spielansage bleibt während aller Stiche am oberen Tischrand. */
+.contract {
+    grid-area: 1 / 1 / 2 / -1;
+    place-self: start center;
+    width: 39%;
+    padding: 5px 12px;
+    background: #f5f6ec;
+    color: #163d32;
+    border-radius: 9px;
+    box-shadow: 0 3px 8px #00221355;
+}
+@container (max-width: 540px) {
+    .playing > .contract { width: 100%; }
+    .playing .seats > div:not(:last-child), .playing > .rivals { grid-row: 2; }
+    .playing > .table-center { grid-row: 3; }
+    .playing .seats > div:last-child { grid-row: 4; }
 }
 /* Auf breiten Tischen liegt der Hinweis zwischen den oberen Spielerplätzen. */
 .table-status {

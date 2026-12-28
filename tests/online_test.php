@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  28.12.2026
- * Version:             0.9.9.78
+ * Version:             0.9.9.81
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -34,12 +34,15 @@ function checkOnlineTrick(array $r, int $humans, int $expectedCards, int $result
         ob_start();
         require __DIR__ . '/../online/view.php';
         $html = ob_get_clean();
-        // Nur der Platz des Alleinspielers trägt Spielart und Reizwert.
+        // Alle sehen dieselbe Ansage. Stern und Reizwert bleiben beim Alleinspieler.
+        $winner = $names[$r['auction']['winner']];
+        $announcement = $winner . ' spielt: <strong>' . skatContractLabel($r['contract'], $lang) . '</strong>';
         onlineCheck(substr_count($html, 'class="contract"') === 1);
-        $profile = substr($html, 0, strpos($html, 'class="contract"'));
+        onlineCheck(str_contains($html, '<div class="contract">' . $announcement . '</div>'));
+        onlineCheck(strpos($html, 'class="contract"') > strpos($html, 'class="rivals"'));
+        $profile = substr($html, 0, strpos($html, 'Reizwert ' . $r['auction']['bid']));
         $profile = substr($profile, strrpos($profile, 'class="seat-info"'));
-        onlineCheck(str_contains($profile, $names[$r['auction']['winner']]) && str_contains($profile, '★'));
-        onlineCheck(str_contains($html, 'Reizwert ' . $r['auction']['bid']));
+        onlineCheck(str_contains($profile, $winner) && str_contains($profile, '★'));
         // Sitzreihenfolge und verdeckte Restkarten nach jedem Stich prüfen.
         preg_match_all('/<div class="rival-hand"[^>]*>(.*?)<\/div>/s', $html, $fans);
         onlineCheck(count($fans[1]) === 2);

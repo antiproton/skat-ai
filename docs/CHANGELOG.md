@@ -638,3 +638,7 @@ Bei eingeschaltetem Spielton piept der Countdown vor dem nächsten Spiel einmal 
 ## 0.9.9.80 (28.12.2026)
 
 Die verdeckten Karten fächern sich an beiden oberen Spielerfeldern spiegelbildlich zur Tischmitte auf.
+
+## 0.9.9.81 (28.12.2026)
+
+Alleinspieler und Spielart stehen oben mittig am Tisch. Der Reizwert bleibt beim Spieler.

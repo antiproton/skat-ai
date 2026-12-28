@@ -612,3 +612,7 @@ Linux, PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium bestätigte in beiden 
 ## 0.9.9.80 (28.12.2026)
 
 Linux, PHP 8.4.28. Alle 21 Testmodule bestanden. Beide Online-Varianten in Chromium bei Breiten von 320 bis 1440 Pixeln geprüft. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.81 (28.12.2026)
+
+Linux, PHP 8.4.28. Alle 21 Testmodule bestanden. Spielansage in beiden Online-Varianten mit langen Namen in Chromium bei Breiten von 320 bis 1440 Pixeln geprüft. Firefox, XAMPP und IONOS stehen aus.
