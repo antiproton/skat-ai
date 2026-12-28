@@ -634,3 +634,7 @@ Das Abschlussfenster zeigt nur die Gesamtpunkte. Mit „Weiterspielen“ beginnt
 ## 0.9.9.79 (28.12.2026)
 
 Bei eingeschaltetem Spielton piept der Countdown vor dem nächsten Spiel einmal pro Sekunde. Der letzte Ton ist höher.
+
+## 0.9.9.80 (28.12.2026)
+
+Die verdeckten Karten fächern sich an beiden oberen Spielerfeldern spiegelbildlich zur Tischmitte auf.

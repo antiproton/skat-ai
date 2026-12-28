@@ -634,3 +634,7 @@ The final screen shows only the totals. “Play again” starts another series o
 ## 0.9.9.79 (28.12.2026)
 
 With game audio enabled, the countdown to the next game beeps once per second. The last beep is higher.
+
+## 0.9.9.80 (28.12.2026)
+
+Face-down cards fan out from behind both opponents’ panels toward the center of the table.
