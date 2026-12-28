@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  28.12.2026
- * Version:             0.9.9.76
+ * Version:             0.9.9.77
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -224,9 +224,14 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
     place-items: center;
     width: var(--seat-width);
     height: min(19cqi, 185px);
+    /* Die breite Seite beider Fächer zeigt zum Stich. */
+    --direction: 1;
+    --fan-scale: .85;
+    transform: scaleX(var(--direction)) rotate(90deg) scale(var(--fan-scale));
 }
-/* Die Fächer teilen die Mittelachse der Plätze und öffnen sich spiegelbildlich. */
-.rival-hand:last-child { transform: scaleX(-1); }
+.rival-hand:last-child { --direction: -1; }
+/* Platz für die beiden zusätzlichen Karten vor dem Drücken. */
+.rival-hand:has(.card:nth-child(11)) { --fan-scale: .75; }
 .rival-hand .card {
     grid-area: 1 / 1;
     width: min(8.7cqi, 85px);

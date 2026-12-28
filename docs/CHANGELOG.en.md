@@ -622,3 +622,7 @@ The discard confirmation shows both selected cards with their images and names.
 ## 0.9.9.76 (28.12.2026)
 
 During bidding and declaration, the online table shows whose turn it is above the skat. The lower panel is gone.
+
+## 0.9.9.77 (28.12.2026)
+
+All three hands fan out toward the center. A face-down hand with twelve cards shrinks during discarding.

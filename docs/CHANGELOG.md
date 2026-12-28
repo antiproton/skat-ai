@@ -622,3 +622,7 @@ Die Bestätigung vor dem Drücken zeigt beide ausgewählten Karten als Bild und 
 ## 0.9.9.76 (28.12.2026)
 
 Beim Reizen und bei der Spielansage zeigt der Online-Tisch direkt über dem Skat an, wer am Zug ist. Das untere Fenster entfällt.
+
+## 0.9.9.77 (28.12.2026)
+
+Alle drei Kartenfächer öffnen sich zur Tischmitte. Beim Drücken verkleinert sich der verdeckte Fächer mit zwölf Karten.

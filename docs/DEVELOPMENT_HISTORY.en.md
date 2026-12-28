@@ -596,3 +596,7 @@ Linux, PHP 8.4.28. All 21 test modules passed. Chromium covered card images, nam
 ## 0.9.9.76 (28.12.2026)
 
 Linux, PHP 8.4.28. All 21 test modules passed. Chromium covered both online modes from bidding to the first lead and status placement at 320, 768, 900 and 1440 pixels. Firefox, XAMPP and IONOS pending.
+
+## 0.9.9.77 (28.12.2026)
+
+Linux, PHP 8.4.28. All 21 test modules passed. Chromium covered both online modes and the alignment and spacing of the hands at 320, 768, 900 and 1440 pixels. Firefox, XAMPP and IONOS pending.
