@@ -588,3 +588,7 @@ Linux, PHP 8.4.28. All 21 test modules passed. Chromium covered both online mode
 ## 0.9.9.74 (28.12.2026)
 
 Linux, PHP 8.4.28. All 21 test modules passed. Chromium covered card names, Cancel, Escape, reselection and confirmation in both online modes at 320 and 1440 pixels. Firefox, XAMPP and IONOS pending.
+
+## 0.9.9.75 (28.12.2026)
+
+Linux, PHP 8.4.28. All 21 test modules passed. Chromium covered card images, names, Cancel, Escape, reselection and confirmation in both online modes at 320 and 1440 pixels. Firefox, XAMPP and IONOS pending.

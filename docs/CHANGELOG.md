@@ -614,3 +614,7 @@ Beim Reizen steht die letzte Ansage am jeweiligen Spielerplatz. Der Alleinspiele
 ## 0.9.9.74 (28.12.2026)
 
 Vor dem Drücken zeigt die Sicherheitsabfrage beide Karten. Abbrechen und Escape erhalten die Auswahl.
+
+## 0.9.9.75 (28.12.2026)
+
+Die Bestätigung vor dem Drücken zeigt beide ausgewählten Karten als Bild und mit Namen.

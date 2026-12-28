@@ -588,3 +588,7 @@ Linux, PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit beiden Online-Vari
 ## 0.9.9.74 (28.12.2026)
 
 Linux, PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit beiden Online-Varianten geprüft. Kartennamen, Abbrechen, Escape, Korrektur und Bestätigung bei 320 und 1440 Pixeln getestet. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.75 (28.12.2026)
+
+Linux, PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit beiden Online-Varianten geprüft. Kartenbilder, Kartennamen, Abbrechen, Escape, Korrektur und Bestätigung bei 320 und 1440 Pixeln getestet. Firefox, XAMPP und IONOS stehen aus.

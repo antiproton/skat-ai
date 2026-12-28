@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  28.12.2026
- * Version:             0.9.9.74
+ * Version:             0.9.9.75
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -182,10 +182,17 @@ main.addEventListener('submit', async event => {
         const label = button.textContent.trim();
         let title = label + '?';
         let message = button.dataset.confirm || (en ? 'This closes the table for everyone.' : 'Damit schließt du den Tisch für alle Spieler.');
-        let mode, cards;
+        let mode, cards, preview;
         if (discard) {
             cards = new FormData(event.target).getAll('cards[]');
             if (cards.length !== 2) return;
+            // Nur die ausgewählten Kartenbilder kopieren, keine Eingabefelder.
+            preview = document.createElement('div');
+            preview.className = 'discard-preview';
+            preview.setAttribute('aria-hidden', 'true');
+            for (const image of event.target.querySelectorAll('.fan input:checked + svg')) {
+                preview.append(image.cloneNode(true));
+            }
             const pair = cards.map(id => discardName(id, en)).join(en ? ' and ' : ' und ');
             message = en ? `Discard ${pair}?` : `Möchtest du ${pair} drücken?`;
         } else if (declaration) {
@@ -198,7 +205,7 @@ main.addEventListener('submit', async event => {
         }
         const confirmed = await skatPrompt(
             title, message,
-            label, en ? 'Cancel' : 'Abbrechen'
+            label, en ? 'Cancel' : 'Abbrechen', preview
         );
         if (!confirmed) return;
         // Nur das tatsächlich bestätigte Kartenpaar übernehmen.

@@ -1,15 +1,15 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  26.12.2026
- * Version:             0.9.9.19
+ * Letzte Bearbeitung:  28.12.2026
+ * Version:             0.9.9.75
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
 'use strict';
 
 // Bestätigungen und Hinweise auch per Tastatur bedienen. Escape bestätigt nie.
-function skatPrompt(title, message, accept, cancel = '') {
+function skatPrompt(title, message, accept, cancel = '', preview = null) {
     return new Promise(resolve => {
         const dialog = document.createElement('dialog');
         dialog.className = 'skat-window';
@@ -23,6 +23,7 @@ function skatPrompt(title, message, accept, cancel = '') {
             description.textContent = message;
             dialog.append(description);
         }
+        if (preview) dialog.append(preview);
         const addButton = (label, style, value) => {
             const button = document.createElement('button');
             button.type = 'button';
