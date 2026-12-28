@@ -113,3 +113,4 @@ Lokale Zielumgebung MariaDB 11.8.10, 127.0.0.1:3307, PHP 8.3.37. SQL-Schema für
 - **0.9.9.71** Spielart und Reizwert stehen direkt im Spielerfeld des Alleinspielers.
 - **0.9.9.72** „Hand spielen“ erfordert am Online-Tisch eine Bestätigung. Nach Abbrechen oder Escape ist die Skataufnahme weiterhin möglich.
 - **0.9.9.73** Beim Reizen steht die letzte Ansage am jeweiligen Spielerplatz. Der Alleinspieler erhält den endgültigen Reizwert.
+- **0.9.9.74** Vor dem Drücken zeigt die Sicherheitsabfrage beide Karten. Abbrechen und Escape erhalten die Auswahl.

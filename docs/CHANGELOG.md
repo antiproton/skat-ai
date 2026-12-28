@@ -610,3 +610,7 @@ Spielart und Reizwert stehen direkt im Spielerfeld des Alleinspielers.
 ## 0.9.9.73 (28.12.2026)
 
 Beim Reizen steht die letzte Ansage am jeweiligen Spielerplatz. Der Alleinspieler erhält den endgültigen Reizwert.
+
+## 0.9.9.74 (28.12.2026)
+
+Vor dem Drücken zeigt die Sicherheitsabfrage beide Karten. Abbrechen und Escape erhalten die Auswahl.

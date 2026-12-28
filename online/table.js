@@ -1,8 +1,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.64
+ * Letzte Bearbeitung:  28.12.2026
+ * Version:             0.9.9.74
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -155,6 +155,15 @@ main.addEventListener('change', () => {
     if (discard) discard.disabled = main.querySelectorAll('input:checked').length !== 2;
 });
 
+function discardName(id, en) {
+    const suits = en ? {C: 'clubs', S: 'spades', H: 'hearts', D: 'diamonds'}
+        : {C: 'Kreuz', S: 'Pik', H: 'Herz', D: 'Karo'};
+    const ranks = en ? {J: 'Jack', Q: 'Queen', K: 'King', A: 'Ace'}
+        : {J: 'Bube', Q: 'Dame', K: 'König', A: 'Ass'};
+    const rank = ranks[id.slice(1)] ?? id.slice(1);
+    return en ? rank + ' of ' + suits[id[0]] : suits[id[0]] + '-' + rank;
+}
+
 main.addEventListener('submit', async event => {
     const button = event.submitter;
     // Bei Rücknahme folgt der Browser direkt der Weiterleitung zum Spieltisch.
@@ -167,13 +176,19 @@ main.addEventListener('submit', async event => {
     event.preventDefault();
     if (!button || main.inert) return;
     const declaration = button.name === 'action' && button.value === 'declare';
-    if (declaration || button.hasAttribute('data-confirm')) {
+    const discard = button.name === 'action' && button.value === 'discard';
+    if (discard || declaration || button.hasAttribute('data-confirm')) {
         const en = document.documentElement.lang === 'en';
         const label = button.textContent.trim();
         let title = label + '?';
         let message = button.dataset.confirm || (en ? 'This closes the table for everyone.' : 'Damit schließt du den Tisch für alle Spieler.');
-        let mode;
-        if (declaration) {
+        let mode, cards;
+        if (discard) {
+            cards = new FormData(event.target).getAll('cards[]');
+            if (cards.length !== 2) return;
+            const pair = cards.map(id => discardName(id, en)).join(en ? ' and ' : ' und ');
+            message = en ? `Discard ${pair}?` : `Möchtest du ${pair} drücken?`;
+        } else if (declaration) {
             const select = event.target.elements.namedItem('mode');
             mode = select.value;
             if (!mode) return;
@@ -186,7 +201,9 @@ main.addEventListener('submit', async event => {
             label, en ? 'Cancel' : 'Abbrechen'
         );
         if (!confirmed) return;
-        if (!event.target.isConnected || (declaration && event.target.elements.namedItem('mode').value !== mode)) {
+        // Nur das tatsächlich bestätigte Kartenpaar übernehmen.
+        const changed = discard && new FormData(event.target).getAll('cards[]').join() !== cards.join();
+        if (!event.target.isConnected || changed || (declaration && event.target.elements.namedItem('mode').value !== mode)) {
             await skatPrompt(
                 en ? 'Table updated' : 'Tisch aktualisiert',
                 en ? 'The action was not applied. Check the current game.' : 'Die Aktion wurde nicht ausgeführt. Bitte prüfe den aktuellen Spielstand.',

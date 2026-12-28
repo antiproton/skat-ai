@@ -610,3 +610,7 @@ The contract and bid now appear in the declarer’s player panel.
 ## 0.9.9.73 (28.12.2026)
 
 Each seat shows its latest bidding action. The declarer’s panel shows the final bid.
+
+## 0.9.9.74 (28.12.2026)
+
+The confirmation lists both cards before discarding. Cancel and Escape preserve the selection.
