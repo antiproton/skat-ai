@@ -618,3 +618,7 @@ The confirmation lists both cards before discarding. Cancel and Escape preserve 
 ## 0.9.9.75 (28.12.2026)
 
 The discard confirmation shows both selected cards with their images and names.
+
+## 0.9.9.76 (28.12.2026)
+
+During bidding and declaration, the online table shows whose turn it is above the skat. The lower panel is gone.

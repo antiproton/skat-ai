@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  28.12.2026
- * Version:             0.9.9.73
+ * Version:             0.9.9.76
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -157,6 +157,10 @@ if (!$game) {
         <?php endforeach; ?>
     </div>
     <?php if (!$game): ?>
+    <div class="table-status" role="status" aria-atomic="true">
+        <h2><?= $phase === 'auction' ? $t('Reizen', 'Bidding') : $t('Spielansage', 'Declaration') ?></h2>
+        <strong class="turn<?= $mine ? ' mine' : '' ?>"><?= $turnText ?></strong>
+    </div>
     <?php if ($phase === 'auction' || $phase === 'choice' || ($phase === 'declare' && $c['hand'])): ?>
         <div class="table-skat" role="group" aria-label="Skat">
             <?php skatCard(null); skatCard(null); ?>
@@ -211,10 +215,7 @@ if (!$game) {
             <button name="action" value="declare" disabled><?= $t('Ansagen', 'Declare') ?></button>
         </div>
     <?php endif; ?>
-</section>
-<section class="auction-panel">
-    <?php endif; ?>
-    <?php if ($game): ?>
+    <?php else: ?>
     <div class="table-center">
     <?php
         $last = $state['history'] ? $state['history'][count($state['history']) - 1] : null;
@@ -232,9 +233,6 @@ if (!$game) {
         <?php if (!$resultMs && $c['announcement'] === 'ouvert' && $seat !== $solo): ?>
             <div class="cards open"><?php foreach ($state['hands'][$solo] as $card) skatCard($card); ?></div>
         <?php endif; ?>
-    <?php else: ?>
-        <h2><?= $phase === 'auction' ? $t('Reizen', 'Bidding') : $t('Spielansage', 'Declaration') ?></h2>
-    <?php endif; ?>
     <?php if ($resultMs > 0): ?>
         <div class="game-start result-countdown" role="status" aria-atomic="true">
             <h2><?= $t('Ergebnis in', 'Result in') ?></h2>
@@ -252,7 +250,6 @@ if (!$game) {
     <?php else: ?>
     <h2 class="turn<?= $mine ? ' mine' : '' ?><?= $leading ? ' lead' : '' ?>" role="status"><?= $turnText ?></h2>
     <?php endif; ?>
-    <?php if ($game): ?>
         <div class="cards fan" style="--count:<?= count($hand) ?>">
             <?php foreach ($hand as $i => $card): ?>
                 <?php if (in_array($card['id'], $legal, true)): ?>

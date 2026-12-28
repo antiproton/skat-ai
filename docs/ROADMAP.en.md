@@ -115,3 +115,4 @@ The local target was MariaDB 11.8.10 at `127.0.0.1:3307` with PHP 8.3.37. The SQ
 - **0.9.9.73** Each seat shows its latest bidding action. The declarer’s panel shows the final bid.
 - **0.9.9.74** The confirmation lists both cards before discarding. Cancel and Escape preserve the selection.
 - **0.9.9.75** The discard confirmation shows both selected cards with their images and names.
+- **0.9.9.76** During bidding and declaration, the online table shows whose turn it is above the skat. The lower panel is gone.

@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  28.12.2026
- * Version:             0.9.9.75
+ * Version:             0.9.9.76
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -85,8 +85,8 @@ button:hover { filter: brightness(1.13); }
 button:disabled { opacity: .58; cursor: default; }
 .quiet { color: #18533e; background: transparent; border: 1px solid #b5cabe; font-size: .9rem; }
 .felt { text-align: center; background: radial-gradient(ellipse at center,#22634b,#0d402f); color: white; }
-.felt button, .auction-panel button { background: #ffdc84; color: #243f2e; margin: 4px; }
-.felt select, .auction-panel select { color: #163d32; }
+.felt button { background: #ffdc84; color: #243f2e; margin: 4px; }
+.felt select { color: #163d32; }
 .trick { justify-content: center; min-height: 150px; margin: 10px auto; }
 .trick div { width: min(30%, 118px); }
 .card { display: block; width: min(100%, 88px); margin: auto; filter: drop-shadow(0 3px 3px #0004); }
@@ -369,16 +369,20 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
     .table-skat .card { width: min(10cqi, 10vh); }
     .bidding-hand .table-center { padding-top: min(20cqi, 21vh); }
 }
-.auction-panel {
-    margin-top: 14px;
-    padding: 14px 16px;
-    text-align: center;
-    color: #fff;
-    background: #144936;
-    overflow-wrap: anywhere;
+/* Auf breiten Tischen liegt der Hinweis zwischen den oberen Spielerplätzen. */
+.table-status {
+    grid-area: 1 / 1 / 2 / -1;
+    justify-self: center;
+    width: 36%;
+    min-width: 0;
 }
-.auction-panel h2:first-of-type { margin: 0 0 8px; color: #ffe5a7; }
-.auction-panel .turn { margin: 10px 0 4px; }
+.table-status h2 { margin: 0; color: #ffe5a7; font-size: 1.08rem; }
+.table-status .turn { margin: 2px 0 0; }
+@container (max-width: 735px) {
+    .table-status { grid-row: 2; width: 100%; }
+    .bidding-hand > :is(.rivals, .table-skat, .table-center) { grid-row: 3; }
+    .bidding-hand .seats > div:last-child, .bidding-hand > .seat-actions { grid-row: 4; }
+}
 @media (max-width: 640px) {
     .seat-mark { width: 28px; height: 28px; font-size: 16px; }
     .seats > div { text-align: center; padding: 8px 3px; }

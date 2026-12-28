@@ -115,3 +115,4 @@ Lokale Zielumgebung MariaDB 11.8.10, 127.0.0.1:3307, PHP 8.3.37. SQL-Schema für
 - **0.9.9.73** Beim Reizen steht die letzte Ansage am jeweiligen Spielerplatz. Der Alleinspieler erhält den endgültigen Reizwert.
 - **0.9.9.74** Vor dem Drücken zeigt die Sicherheitsabfrage beide Karten. Abbrechen und Escape erhalten die Auswahl.
 - **0.9.9.75** Die Bestätigung vor dem Drücken zeigt beide ausgewählten Karten als Bild und mit Namen.
+- **0.9.9.76** Beim Reizen und bei der Spielansage zeigt der Online-Tisch direkt über dem Skat an, wer am Zug ist. Das untere Fenster entfällt.

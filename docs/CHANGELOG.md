@@ -618,3 +618,7 @@ Vor dem Drücken zeigt die Sicherheitsabfrage beide Karten. Abbrechen und Escape
 ## 0.9.9.75 (28.12.2026)
 
 Die Bestätigung vor dem Drücken zeigt beide ausgewählten Karten als Bild und mit Namen.
+
+## 0.9.9.76 (28.12.2026)
+
+Beim Reizen und bei der Spielansage zeigt der Online-Tisch direkt über dem Skat an, wer am Zug ist. Das untere Fenster entfällt.
