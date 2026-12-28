@@ -642,3 +642,7 @@ Die verdeckten Karten fächern sich an beiden oberen Spielerfeldern spiegelbildl
 ## 0.9.9.81 (28.12.2026)
 
 Alleinspieler und Spielart stehen oben mittig am Tisch. Der Reizwert bleibt beim Spieler.
+
+## 0.9.9.82 (28.12.2026)
+
+Bei jeder ausgespielten Bot-Karte leuchtet das Spielerfeld des Bots kurz goldgelb auf, auch ohne Ton.

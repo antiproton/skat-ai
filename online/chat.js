@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  28.12.2026
- * Version:             0.9.9.79
+ * Version:             0.9.9.82
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -112,7 +112,14 @@
     function announce(r, form, initial = false) {
         const {dealer, bids, declaration, moves} = JSON.parse(form.dataset.plays);
         const sameRound = r.dealer === dealer;
+        const newMoves = moves.slice(sameRound ? r.moves : 0);
         if (!sameRound) silence('game');
+        // Der Bot spielt sofort. Sein Platz leuchtet unabhängig von der Lautstärke auf.
+        if (!initial && r.names.length === 2 && newMoves.some(([seat]) => seat === 2)) {
+            // Im Uhrzeigersinn sitzt der Bot für Platz 0 rechts und für Platz 1 links.
+            const bot = form.querySelectorAll('.playing .seats > div')[1 - r.seat];
+            bot?.classList.add('bot-played');
+        }
         if (volume && !initial) {
             const name = seat => r.names[seat] ?? 'Bot';
             const verbs = {bid:t('reizt', 'bids'), hold:t('hält', 'holds'), pass:t('passt', 'passes')};
@@ -126,7 +133,7 @@
                 speak('game', name(seat) + t(' spielt ', ' plays ') + label.replace(' · ', ', ') + '.');
             }
             // Ein Bot kann den Stich beenden und direkt wieder ausspielen.
-            for (const [seat, id] of moves.slice(sameRound ? r.moves : 0)) {
+            for (const [seat, id] of newMoves) {
                 const suit = suits[id[0]];
                 const rank = ranks[id.slice(1)];
                 speak('game', name(seat) + t(' spielt ' + suit + ' ' + rank, ' plays the ' + rank + ' of ' + suit) + '.');

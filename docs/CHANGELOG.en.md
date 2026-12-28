@@ -642,3 +642,7 @@ Face-down cards fan out from behind both opponents’ panels toward the center o
 ## 0.9.9.81 (28.12.2026)
 
 The top center of the table shows the declarer and contract. The bid stays on the player panel.
+
+## 0.9.9.82 (28.12.2026)
+
+The bot’s panel briefly lights up in gold whenever it plays a card, even when muted.

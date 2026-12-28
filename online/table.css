@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  28.12.2026
- * Version:             0.9.9.81
+ * Version:             0.9.9.82
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -293,6 +293,13 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
     background: #ffeda454;
 }
 .turn.mine { color: #ffe094; font-size: 1.24rem; }
+/* Ein kurzer Lichtschein markiert die gespielte Karte, ohne den Zug zu wechseln. */
+.playing .seats .bot-played { animation: bot-card 1.2s ease-out; }
+@keyframes bot-card {
+    0%, 45% {
+        box-shadow: inset 0 0 0 160px #ffda72, 0 0 0 3px #fff3ae, 0 0 24px 6px #ffc342bf;
+    }
+}
 .playing .seats .active {
     background: #ffca47;
     border-color: #fff5cd;
