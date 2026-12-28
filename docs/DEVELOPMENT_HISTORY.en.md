@@ -604,3 +604,7 @@ Linux, PHP 8.4.28. All 21 test modules passed. Chromium covered both online mode
 ## 0.9.9.78 (28.12.2026)
 
 Linux, PHP 8.4.28. All 21 test modules passed. Chromium covered simulated final scores in both online modes, concurrent votes and restarting. Firefox, XAMPP and IONOS pending.
+
+## 0.9.9.79 (28.12.2026)
+
+Linux, PHP 8.4.28. All 21 test modules passed. Chromium confirmed four beeps with a higher final beep and muting in both online modes. Firefox, XAMPP and IONOS pending.

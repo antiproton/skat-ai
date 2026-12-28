@@ -1,8 +1,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.69
+ * Letzte Bearbeitung:  28.12.2026
+ * Version:             0.9.9.79
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -149,6 +149,7 @@
         osc.start();
         osc.stop(audio.currentTime + 0.24);
     }
+    main.addEventListener('skat:next-game-tick', event => tone(event.detail === 1));
     slider.title = canSpeak ? t('Reizen, Spielwahl, Karten und Hinweistöne', 'Bids, declarations, cards and alerts')
         : t('Nur Hinweistöne · Sprachausgabe nicht verfügbar', 'Alerts only · Speech unavailable');
     function soundLabel() {
@@ -492,7 +493,10 @@
         if (room && room.base.id !== id) leave();
         if (!form) return;
         if (room) {
-            if (room.stamp !== form.dataset.stamp) tone(!!form.querySelector('.seats div:last-child.active'));
+            // Beim Zwischenstand ersetzt der erste Countdown-Ton den allgemeinen Hinweis.
+            if (room.stamp !== form.dataset.stamp && !form.querySelector('.next-round')) {
+                tone(!!form.querySelector('.seats div:last-child.active'));
+            }
             announce(room, form);
             room.stamp = form.dataset.stamp;
             return;

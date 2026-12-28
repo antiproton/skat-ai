@@ -604,3 +604,7 @@ Linux, PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit beiden Online-Vari
 ## 0.9.9.78 (28.12.2026)
 
 Linux, PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit simuliertem Endstand für beide Online-Varianten geprüft, einschließlich gleichzeitiger Zusagen und Neustart. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.79 (28.12.2026)
+
+Linux, PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium bestätigte in beiden Online-Varianten vier Töne mit höherem Schlusston sowie Stummschaltung. Firefox, XAMPP und IONOS stehen aus.

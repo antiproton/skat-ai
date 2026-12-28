@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  28.12.2026
- * Version:             0.9.9.75
+ * Version:             0.9.9.79
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -60,6 +60,7 @@ function scheduleSync() {
         timer = setTimeout(sync, document.hidden ? tablePoll.background_ms : fast ? tablePoll.active_ms : tablePoll.table_ms);
         return;
     }
+    const nextGame = counter.closest('.next-round');
     const deadline = performance.now() + Number(counter.dataset.startMs);
     function tick() {
         const left = deadline - performance.now();
@@ -71,6 +72,8 @@ function scheduleSync() {
         }
         const seconds = Math.ceil(left / 1000);
         if (counter.textContent !== String(seconds)) counter.textContent = String(seconds);
+        // Nur den sichtbaren Zwischenstand vertonen, ohne einen zweiten Timer.
+        if (nextGame) main.dispatchEvent(new CustomEvent('skat:next-game-tick', {detail: seconds}));
         startTick = setTimeout(tick, left - (seconds - 1) * 1000 + 5);
     }
     tick();

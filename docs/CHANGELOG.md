@@ -630,3 +630,7 @@ Alle drei Kartenfächer öffnen sich zur Tischmitte. Beim Drücken verkleinert s
 ## 0.9.9.78 (28.12.2026)
 
 Das Abschlussfenster zeigt nur die Gesamtpunkte. Mit „Weiterspielen“ beginnt am selben Tisch eine neue Serie gleicher Länge mit null Punkten, sobald alle menschlichen Spieler zugestimmt haben.
+
+## 0.9.9.79 (28.12.2026)
+
+Bei eingeschaltetem Spielton piept der Countdown vor dem nächsten Spiel einmal pro Sekunde. Der letzte Ton ist höher.

@@ -630,3 +630,7 @@ All three hands fan out toward the center. A face-down hand with twelve cards sh
 ## 0.9.9.78 (28.12.2026)
 
 The final screen shows only the totals. “Play again” starts another series of the same length at the same table with zero points once all human players agree.
+
+## 0.9.9.79 (28.12.2026)
+
+With game audio enabled, the countdown to the next game beeps once per second. The last beep is higher.
