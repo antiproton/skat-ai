@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  28.12.2026
- * Version:             0.9.9.72
+ * Version:             0.9.9.73
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -102,6 +102,14 @@ $rank = array_flip(($c['mode'] ?? '') === 'null' ? ['A','K','Q','J','10','9','8'
 $key = static fn($card) => [($c['mode'] ?? '') !== 'null' && $card['rank'] === 'J' ? 0
     : ($card['suit'] === ($c['mode'] ?? '') ? 1 : 2), array_search($card['suit'], SkatCards::SUITS), $rank[$card['rank']]];
 usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
+// Ansagen nach festem Sitz gruppieren, unabhängig vom Blickwinkel.
+$seatBids = [];
+if (!$game) {
+    foreach ($a['log'] as $entry) {
+        $seatBids[$entry['player']][] = $verbs[$entry['action']]
+            . ($entry['action'] === 'pass' ? '' : ' ' . $entry['value']);
+    }
+}
 ?>
 <?php if (!empty($series)): ?>
     <template id="currentScores">
@@ -120,7 +128,14 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
             <?php if (!empty($series)): ?>
                 <span class="seat-score"><?= $series['scores'][$p] ?> <?= $t('Pkt.', 'pts') ?></span>
             <?php endif; ?>
-            <?php if ($game && $p === $solo): ?>
+            <?php if (!$game && isset($seatBids[$p])): ?>
+                <span class="seat-bid" title="<?= $escape(implode(' · ', $seatBids[$p])) ?>">
+                    <strong><?= $seatBids[$p][array_key_last($seatBids[$p])] ?></strong>
+                    <?php if ($p === $solo): ?>
+                        <span><?= $t('Reizwert', 'Bid') ?> <?= $a['bid'] ?></span>
+                    <?php endif; ?>
+                </span>
+            <?php elseif ($game && $p === $solo): ?>
                 <span class="contract">
                     <strong><?= $label ?></strong>
                     <span><?= $t('Reizwert', 'Bid') ?> <?= $a['bid'] ?></span>
@@ -198,9 +213,6 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
     <?php endif; ?>
 </section>
 <section class="auction-panel">
-        <?php if ($solo !== null): ?>
-            <div class="contract"><strong>★ <?= $names[$solo] ?></strong><span><?= $a['bid'] ?></span></div>
-        <?php endif; ?>
     <?php endif; ?>
     <?php if ($game): ?>
     <div class="table-center">
@@ -222,12 +234,6 @@ usort($hand, static fn($x, $y) => $key($x) <=> $key($y));
         <?php endif; ?>
     <?php else: ?>
         <h2><?= $phase === 'auction' ? $t('Reizen', 'Bidding') : $t('Spielansage', 'Declaration') ?></h2>
-        <div class="bids">
-            <?php foreach (array_slice($a['log'], -6) as $entry): ?>
-                <span><?= $names[$entry['player']] ?> · <?= $verbs[$entry['action']] ?>
-                <?= $entry['action'] !== 'pass' ? $entry['value'] : '' ?></span>
-            <?php endforeach; ?>
-        </div>
     <?php endif; ?>
     <?php if ($resultMs > 0): ?>
         <div class="game-start result-countdown" role="status" aria-atomic="true">

@@ -580,3 +580,7 @@ Linux, PHP 8.4.28. All 21 test modules passed. Checked declarer assignment in bo
 ## 0.9.9.72 (28.12.2026)
 
 Linux, PHP 8.4.28. All 21 test modules passed. In both online modes Chromium kept the choice open on Cancel and Escape. Tested pickup with a bot and confirmed hand play with three people. Firefox, XAMPP and IONOS pending.
+
+## 0.9.9.73 (28.12.2026)
+
+Linux, PHP 8.4.28. All 21 test modules passed. Chromium covered both online modes and all seat perspectives. Bids, holds, passes and the final bid appeared at the correct seats. Firefox, XAMPP and IONOS pending.

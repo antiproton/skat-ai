@@ -580,3 +580,7 @@ Linux, PHP 8.4.28. Alle 21 Testmodule bestanden. Zuordnung für beide Online-Var
 ## 0.9.9.72 (28.12.2026)
 
 Linux, PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit beiden Online-Varianten geprüft. Abbrechen und Escape bewahrten die Wahl, danach Skataufnahme mit Bot und bestätigtes Handspiel zu dritt getestet. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.73 (28.12.2026)
+
+Linux, PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium mit beiden Online-Varianten und allen Blickwinkeln geprüft. Reizen, Halten, Passen und Reizwert standen am richtigen Platz. Firefox, XAMPP und IONOS stehen aus.

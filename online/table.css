@@ -1,8 +1,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.71
+ * Letzte Bearbeitung:  28.12.2026
+ * Version:             0.9.9.73
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -15,7 +15,7 @@ body {
     overflow-wrap: anywhere;
 }
 header, main, footer, #network { width: min(94%, 980px); margin: 20px auto; }
-header, .line, .trick, .cards, .bids {
+header, .line, .trick, .cards {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -87,8 +87,6 @@ button:disabled { opacity: .58; cursor: default; }
 .felt { text-align: center; background: radial-gradient(ellipse at center,#22634b,#0d402f); color: white; }
 .felt button, .auction-panel button { background: #ffdc84; color: #243f2e; margin: 4px; }
 .felt select, .auction-panel select { color: #163d32; }
-.bids { flex-wrap: wrap; justify-content: center; font-size: .94rem; min-height: 52px; }
-.bids span { background: #0c362a88; padding: 4px 10px; border-radius: 8px; }
 .trick { justify-content: center; min-height: 150px; margin: 10px auto; }
 .trick div { width: min(30%, 118px); }
 .card { display: block; width: min(100%, 88px); margin: auto; filter: drop-shadow(0 3px 3px #0004); }
@@ -236,16 +234,14 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
     rotate: calc(var(--angle) * 1.42);
     filter: sepia(.7) drop-shadow(0 1px 1px #0007);
 }
-.contract, .turn { display: flex; align-items: center; justify-content: center; gap: 10px; }
-.auction-panel .contract { color: #ffe1a0; }
-.auction-panel .contract span { color: #fff; padding-left: 10px; border-left: 1px solid #ffffff61; }
-/* Die Spielansage gehört zum Platz des Alleinspielers. */
-.seats > div:has(.contract) {
+.contract, .seat-bid, .turn { display: flex; align-items: center; justify-content: center; gap: 10px; }
+/* Reizansagen und Spielart stehen direkt am jeweiligen Platz. */
+.seats > div:has(.contract, .seat-bid) {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     row-gap: 5px;
 }
-.seats .contract {
+.seats :is(.contract, .seat-bid) {
     grid-column: 1 / -1;
     flex-wrap: wrap;
     justify-content: space-between;
@@ -254,7 +250,7 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
     border-top: 1px solid currentColor;
     font-size: .88rem;
 }
-.seats .contract span { white-space: nowrap; }
+.seats :is(.contract, .seat-bid) span { white-space: nowrap; }
 .trick {
     justify-content: center;
     gap: 0;
@@ -344,8 +340,8 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
 }
 @container (max-width: 480px) {
     .seats > div { display: grid; grid-template-columns: auto 1fr; text-align: left; gap: 1px 5px; }
-    .seats > div:has(.contract) { grid-template-columns: auto minmax(0, 1fr); }
-    .seats .contract { justify-content: center; text-align: center; font-size: .8rem; }
+    .seats > div:has(.contract, .seat-bid) { grid-template-columns: auto minmax(0, 1fr); }
+    .seats :is(.contract, .seat-bid) { justify-content: center; text-align: center; font-size: .8rem; }
     .seats .seat-mark { grid-row: span 2; }
     .seat-score { margin-left: 0; font-size: .75rem; }
     .trick div { width: 18cqi; }
@@ -382,7 +378,6 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
     overflow-wrap: anywhere;
 }
 .auction-panel h2:first-of-type { margin: 0 0 8px; color: #ffe5a7; }
-.auction-panel .bids { min-height: 0; gap: 7px; }
 .auction-panel .turn { margin: 10px 0 4px; }
 @media (max-width: 640px) {
     .seat-mark { width: 28px; height: 28px; font-size: 16px; }

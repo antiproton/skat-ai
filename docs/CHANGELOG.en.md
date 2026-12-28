@@ -606,3 +606,7 @@ The contract and bid now appear in the declarer’s player panel.
 ## 0.9.9.72 (28.12.2026)
 
 “Play hand” requires confirmation online. Cancel or press Escape to keep the option of picking up the skat.
+
+## 0.9.9.73 (28.12.2026)
+
+Each seat shows its latest bidding action. The declarer’s panel shows the final bid.

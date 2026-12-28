@@ -112,3 +112,4 @@ The local target was MariaDB 11.8.10 at `127.0.0.1:3307` with PHP 8.3.37. The SQ
 - **0.9.9.70** The two face-down hands mirror each other. The arc of your own hand adjusts to the card spacing.
 - **0.9.9.71** The contract and bid now appear in the declarer’s player panel.
 - **0.9.9.72** “Play hand” requires confirmation online. Cancel or press Escape to keep the option of picking up the skat.
+- **0.9.9.73** Each seat shows its latest bidding action. The declarer’s panel shows the final bid.

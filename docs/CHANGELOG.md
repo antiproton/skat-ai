@@ -606,3 +606,7 @@ Spielart und Reizwert stehen direkt im Spielerfeld des Alleinspielers.
 ## 0.9.9.72 (28.12.2026)
 
 „Hand spielen“ erfordert am Online-Tisch eine Bestätigung. Nach Abbrechen oder Escape ist die Skataufnahme weiterhin möglich.
+
+## 0.9.9.73 (28.12.2026)
+
+Beim Reizen steht die letzte Ansage am jeweiligen Spielerplatz. Der Alleinspieler erhält den endgültigen Reizwert.
