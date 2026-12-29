@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    20.12.2026
- * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.52
+ * Letzte Bearbeitung:  29.12.2026
+ * Version:             0.9.9.83
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -176,10 +176,11 @@ function skatSidebar(string $lang, bool $human): void
 {
     $en = $lang === 'en';
     ?>
-    <nav class="menu-nav" aria-label="<?= $en ? 'Language and training' : 'Sprache und Training' ?>">
+    <nav class="menu-nav" aria-label="Navigation">
+        <a href="index.php?lang=<?= $lang ?>">← <?= $en ? 'Home' : 'Startseite' ?></a>
         <div>
-            <a href="?lang=de" lang="de" aria-label="Deutsch" <?= !$en ? 'aria-current="true"' : '' ?>>DE</a>
-            <a href="?lang=en" lang="en" aria-label="English" <?= $en ? 'aria-current="true"' : '' ?>>EN</a>
+            <a href="?play=<?= $human ? 'human' : 'bot' ?>&amp;lang=de" lang="de" aria-label="Deutsch" <?= !$en ? 'aria-current="true"' : '' ?>>DE</a>
+            <a href="?play=<?= $human ? 'human' : 'bot' ?>&amp;lang=en" lang="en" aria-label="English" <?= $en ? 'aria-current="true"' : '' ?>>EN</a>
         </div>
         <?php if (skatTrainingAllowed($_SERVER)): ?>
             <a href="training/?lang=<?= $lang ?>"><?= skatMenuIcon('training') ?><?= $en ? 'Bot training' : 'Bot-Training' ?></a>

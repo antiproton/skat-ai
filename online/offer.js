@@ -1,13 +1,16 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.52
+ * Letzte Bearbeitung:  29.12.2026
+ * Version:             0.9.9.83
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
 'use strict';
 const offerPoll = JSON.parse(document.body.dataset.settings).poll;
+document.querySelector('a[href="#guide"]')?.addEventListener('click', () => {
+    document.getElementById('guide').open = true;
+});
 
 (() => {
     const dialog = document.getElementById('offerDialog');
@@ -189,7 +192,11 @@ const offerPoll = JSON.parse(document.body.dataset.settings).poll;
     }
     document.addEventListener('click', event => {
         const button = event.target.closest('.offer-open, .waiting-open');
-        if (button && !dialog.open) showDialog(button.classList.contains('waiting-open'));
+        if (!button || dialog.open) return;
+        // Auf der Startseite kann die Kachel die Tischbesetzung direkt vorgeben.
+        const mode = document.getElementById('offerMode');
+        if (button.dataset.humans) mode.value = button.dataset.humans;
+        showDialog(button.classList.contains('waiting-open'));
     });
     dialog.addEventListener('close', () => {
         stop();

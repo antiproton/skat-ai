@@ -122,3 +122,4 @@ Lokale Zielumgebung MariaDB 11.8.10, 127.0.0.1:3307, PHP 8.3.37. SQL-Schema für
 - **0.9.9.80** Die verdeckten Karten fächern sich an beiden oberen Spielerfeldern spiegelbildlich zur Tischmitte auf.
 - **0.9.9.81** Alleinspieler und Spielart stehen oben mittig am Tisch. Der Reizwert bleibt beim Spieler.
 - **0.9.9.82** Bei jeder ausgespielten Bot-Karte leuchtet das Spielerfeld des Bots kurz goldgelb auf, auch ohne Ton.
+- **0.9.9.83** Die Startseite **Online Skat** führt zu allen vier Spielmodi. Online kannst du einen Tisch eröffnen, wartende Spieler finden oder deine Partie fortsetzen. Das Bot-Training erscheint bei entsprechender Freigabe.

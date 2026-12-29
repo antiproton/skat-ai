@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
- * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.52
+ * Letzte Bearbeitung:  29.12.2026
+ * Version:             0.9.9.83
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -22,6 +22,7 @@ require_once __DIR__ . '/../engine/training.php';
 require_once __DIR__ . '/../storage/files.php';
 skatStartSession();
 $version = $config['version'];
+$brand = htmlspecialchars($config['app_name'], ENT_QUOTES, 'UTF-8');
 $series = $_SESSION['training'] ?? null;
 $token = $_SESSION['training_token'] ??= bin2hex(random_bytes(32));
 $revision = $_SESSION['training_revision'] ?? 0;
@@ -70,7 +71,7 @@ $initial = json_encode(compact('token', 'revision', 'series', 'version'), JSON_T
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= $t('Bot-Training', 'Bot training') ?> · Web Skat AI</title>
+    <title><?= $t('Bot-Training', 'Bot training') ?> · <?= $brand ?></title>
     <link rel="stylesheet" href="training.css?v=<?= $version ?>">
     <link rel="stylesheet" href="../online/offer.css?v=<?= $version ?>">
     <script defer src="../assets/js/dialog.js?v=<?= $version ?>"></script>
@@ -79,7 +80,7 @@ $initial = json_encode(compact('token', 'revision', 'series', 'version'), JSON_T
 <body>
 <main data-initial="<?= htmlspecialchars($initial, ENT_QUOTES, 'UTF-8') ?>">
     <nav>
-        <a href="../index.php?lang=<?= $t('de', 'en') ?>">← Web Skat AI</a>
+        <a href="../index.php?lang=<?= $t('de', 'en') ?>">← <?= $brand ?></a>
         <a href="?lang=<?= $t('en', 'de') ?>"><?= $t('English', 'Deutsch') ?></a>
     </nav>
     <header>

@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    20.12.2026
- * Letzte Bearbeitung:  20.12.2026
- * Version:             0.9.9.14
+ * Letzte Bearbeitung:  29.12.2026
+ * Version:             0.9.9.83
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -66,4 +66,24 @@ foreach (['de', 'en'] as $lang) {
     checkView(!str_contains($manual, '★') && !str_contains($manual, 'result-score')
         && str_contains($manual, 'result-skat'), 'Simulation ohne Alleinspieler');
     echo "OK: Spielabrechnung, Skat, Stichprotokoll und Einpassen ($lang)\n";
+}
+
+// Die Startseite bietet vier Wege an und schützt einen bereits belegten Platz.
+require_once __DIR__ . '/../training/access.php';
+require_once __DIR__ . '/../online/offer.php';
+$config = SKAT_CONFIG;
+foreach (['de', 'en'] as $lang) {
+    $_SESSION = ['online_csrf' => 'test'];
+    ob_start();
+    require __DIR__ . '/../home.php';
+    $html = ob_get_clean();
+    checkView(str_contains($html, 'href="index.php?play=bot"') && str_contains($html, 'href="index.php?play=human"'), 'Lokale Tische');
+    checkView(substr_count($html, 'class="mode offer-open"') === 2 && str_contains($html, 'data-humans="2"')
+        && str_contains($html, 'data-humans="3"'), 'Online-Varianten');
+    checkView(str_contains($html, $lang === 'de' ? 'Spielmodus wählen' : 'Choose a game mode'), 'Sprache der Startseite');
+    $_SESSION['online_table'] = 'test';
+    ob_start();
+    require __DIR__ . '/../home.php';
+    $html = ob_get_clean();
+    checkView(!str_contains($html, 'class="mode offer-open"') && str_contains($html, 'href="online.php?lang=' . $lang . '"'), 'Tisch fortsetzen');
 }

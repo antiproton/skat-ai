@@ -620,3 +620,7 @@ Linux, PHP 8.4.28. Alle 21 Testmodule bestanden. Spielansage in beiden Online-Va
 ## 0.9.9.82 (28.12.2026)
 
 Linux, PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium bestätigte das Aufleuchten an beiden Bot-Positionen ohne Ton und das Ausbleiben bei drei Menschen. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.83 (29.12.2026)
+
+Linux, PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium prüfte die Startseite bei 320 bis 1440 Pixeln, beide Sprachen, lokale Tische, Online-Beitritt und Rückkehr mit zwei und drei Menschen. Trainingszugang mit simulierter Serveranmeldung geprüft. Firefox, XAMPP und IONOS stehen aus.

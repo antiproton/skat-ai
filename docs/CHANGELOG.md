@@ -646,3 +646,7 @@ Alleinspieler und Spielart stehen oben mittig am Tisch. Der Reizwert bleibt beim
 ## 0.9.9.82 (28.12.2026)
 
 Bei jeder ausgespielten Bot-Karte leuchtet das Spielerfeld des Bots kurz goldgelb auf, auch ohne Ton.
+
+## 0.9.9.83 (29.12.2026)
+
+Die Startseite **Online Skat** führt zu allen vier Spielmodi. Online kannst du einen Tisch eröffnen, wartende Spieler finden oder deine Partie fortsetzen. Das Bot-Training erscheint bei entsprechender Freigabe.

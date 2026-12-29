@@ -122,3 +122,4 @@ The local target was MariaDB 11.8.10 at `127.0.0.1:3307` with PHP 8.3.37. The SQ
 - **0.9.9.80** Face-down cards fan out from behind both opponents’ panels toward the center of the table.
 - **0.9.9.81** The top center of the table shows the declarer and contract. The bid stays on the player panel.
 - **0.9.9.82** The bot’s panel briefly lights up in gold whenever it plays a card, even when muted.
+- **0.9.9.83** The **Online Skat** home page links to all four modes. Create a table, find waiting players or resume your online game. Bot training appears where enabled.

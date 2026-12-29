@@ -2,8 +2,8 @@
 /**
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
- * Letzte Bearbeitung: 27.12.2026
- * Version: 0.9.9.52
+ * Letzte Bearbeitung: 29.12.2026
+ * Version: 0.9.9.83
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -179,7 +179,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         catch (InvalidArgumentException $e) { http_response_code(400); exit; }
     }
     if (!$finalizeRound && ($_SERVER['HTTP_X_SKAT_ASYNC'] ?? '') !== '1') {
-        header('Location: index.php', true, 303);
+        header('Location: index.php?play=human', true, 303);
         exit;
     }
 }
@@ -380,11 +380,11 @@ if ($finalizeRound && $roundFinished) {
     if ($restartRound && $saveStatus !== 'failed') {
         unset($_SESSION['human_discard'], $_SESSION['human_bidding'], $_SESSION['human_tactics'], $_SESSION['human_deal'], $_SESSION['human_auction'], $_SESSION['human_limits'], $_SESSION['human_contract'], $_SESSION['human_speech_id'], $_SESSION['human_moves'], $_SESSION['human_paused'], $_SESSION['human_redo'], $_SESSION['human_ended'], $_SESSION['human_original_deal'], $_SESSION['human_protocol_id']);
         $_SESSION['human_dealer'] = (($_SESSION['human_dealer'] ?? 2)+1)%3;
-        header('Location: index.php', true, 303);
+        header('Location: index.php?play=human', true, 303);
         exit;
     }
     if (!$restartRound && ($_SERVER['HTTP_X_SKAT_ASYNC'] ?? '') !== '1') {
-        header('Location: index.php', true, 303);
+        header('Location: index.php?play=human', true, 303);
         exit;
     }
 }
@@ -533,7 +533,7 @@ if ($async) {
                     <?php if (!$auction['done'] && $turn===0): ?>
                     <div class="human-bubble human-question" role="status">
                         <p><?= $auction['phase']==='bid' ? humanText('Reizt du','Will you bid').' '.$next.'?' : ($auction['phase']==='final' ? humanText('Spielst du 18?','Will you play at 18?') : humanText('Hältst du','Will you hold').' '.$next.'?') ?></p>
-                <form method="post" id="bidForm" action="index.php" class="game-controls">
+                <form method="post" id="bidForm" action="index.php?play=human" class="game-controls">
                     <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf) ?>">
                     <input type="hidden" name="revision" value="<?= count($auction['log']) ?>">
                     <?php if ($turn===0): foreach ($actions as $action): ?>
@@ -544,7 +544,7 @@ if ($async) {
                 </form>
                     </div>
                     <?php elseif (!$auction['done']): ?>
-                <form method="post" id="bidForm" action="index.php" class="game-controls">
+                <form method="post" id="bidForm" action="index.php?play=human" class="game-controls">
                     <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf) ?>">
                     <input type="hidden" name="revision" value="<?= count($auction['log']) ?>">
                     <?php if ($turn===0): foreach ($actions as $action): ?>
@@ -619,7 +619,7 @@ if ($async) {
             </div>
         </div>
         <?php if ($playing && !$state['finished']): ?>
-        <form method="post" action="index.php" id="playForm" hidden>
+        <form method="post" action="index.php?play=human" id="playForm" hidden>
             <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf) ?>">
             <input type="hidden" name="game" value="<?= htmlspecialchars($_SESSION['human_speech_id']) ?>">
             <input type="hidden" name="revision" value="<?= count($moves) ?>">
@@ -629,13 +629,13 @@ if ($async) {
         <?php endif; ?>
         <aside class="scoreboard">
             <?php skatSidebar($lang, true); ?>
-            <form method="post" action="index.php" class="game-controls">
+            <form method="post" action="index.php?play=human" class="game-controls">
                 <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf) ?>">
                 <input type="hidden" name="game" value="<?= htmlspecialchars($_SESSION['human_speech_id']) ?>">
                 <button type="submit" class="new-round"><?= skatMenuIcon('new') ?><?= $ended ? tr('Neue Skatrunde') : tr('Neue Partie') ?></button>
             </form>
             <?php if ($playing && !$ended): ?>
-            <form method="post" action="index.php" class="game-controls" id="undoForm">
+            <form method="post" action="index.php?play=human" class="game-controls" id="undoForm">
                 <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf) ?>">
                 <input type="hidden" name="game" value="<?= htmlspecialchars($_SESSION['human_speech_id']) ?>">
                 <input type="hidden" name="revision" value="<?= count($moves) ?>">
@@ -644,7 +644,7 @@ if ($async) {
             </form>
             <?php endif; ?>
             <?php if ($playing && $paused && !$state['finished']): ?>
-            <form method="post" action="index.php" class="game-controls">
+            <form method="post" action="index.php?play=human" class="game-controls">
                 <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf) ?>">
                 <input type="hidden" name="game" value="<?= htmlspecialchars($_SESSION['human_speech_id']) ?>">
                 <button name="action" value="resume"><?= humanText('Fortsetzen','Resume') ?></button>
@@ -674,7 +674,7 @@ if ($async) {
                 <?php skatResultSummary($playerNames, $state, $contractLabel, $auction['winner'], $auction['bid'], $result); ?>
                 <p role="status"><?= htmlspecialchars(skatSaveLabel($saveStatus, $lang), ENT_QUOTES, 'UTF-8') ?></p>
                 <p><a class="protocol-download" href="index.php?play=human&amp;download=protocol" download><?= tr('Spielprotokoll herunterladen (JSON)') ?></a></p>
-                <form method="post" action="index.php" class="game-controls result-actions">
+                <form method="post" action="index.php?play=human" class="game-controls result-actions">
                     <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf) ?>">
                     <input type="hidden" name="game" value="<?= htmlspecialchars($_SESSION['human_speech_id']) ?>">
                     <button name="action" value="new"><?= tr('Neue Skatrunde') ?></button>

@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
- * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.67
+ * Letzte Bearbeitung:  29.12.2026
+ * Version:             0.9.9.83
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -40,6 +40,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && ($_GET['download'] ?? '') === 'bot-p
     echo json_encode($protocol, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
     exit;
 }
+// Die Startseite öffnet keinen lokalen Tisch und lässt laufende Partien unangetastet.
+if (in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true)
+    && !isset($_GET['play']) && !isset($_GET['mode']) && !isset($_GET['download'])) {
+    session_write_close();
+    require __DIR__ . '/home.php';
+    exit;
+}
 if (isset($_GET['play']) && in_array($_GET['play'], ['human', 'bot'], true)) {
     $_SESSION['skat_play'] = $_GET['play'];
 }
@@ -57,7 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'retry
     }
     $id = skatBotStorageId($game['id']);
     skatSaveGame('bot', $id, static fn() => skatBotProtocol($game, $id, $config['version']), true);
-    header('Location: index.php', true, 303);
+    header('Location: index.php?play=bot', true, 303);
     exit;
 }
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -67,7 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     unset($_SESSION['skat_game']);
     $_SESSION['skat_mode'] = $requested;
-    header('Location: index.php', true, 303);
+    header('Location: index.php?play=bot', true, 303);
     exit;
 }
 $mode = $_SESSION['skat_mode'] ?? $_GET['mode'] ?? 'auto';

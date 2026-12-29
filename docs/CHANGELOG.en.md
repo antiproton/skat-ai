@@ -646,3 +646,7 @@ The top center of the table shows the declarer and contract. The bid stays on th
 ## 0.9.9.82 (28.12.2026)
 
 The bot’s panel briefly lights up in gold whenever it plays a card, even when muted.
+
+## 0.9.9.83 (29.12.2026)
+
+The **Online Skat** home page links to all four modes. Create a table, find waiting players or resume your online game. Bot training appears where enabled.
