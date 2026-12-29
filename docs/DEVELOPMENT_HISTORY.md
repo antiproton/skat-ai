@@ -624,3 +624,7 @@ Linux, PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium bestätigte das Aufleu
 ## 0.9.9.83 (29.12.2026)
 
 Linux, PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium prüfte die Startseite bei 320 bis 1440 Pixeln, beide Sprachen, lokale Tische, Online-Beitritt und Rückkehr mit zwei und drei Menschen. Trainingszugang mit simulierter Serveranmeldung geprüft. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.84 (29.12.2026)
+
+Sechs Favicon-Pfade geprüft und SVG mit 16, 32, 64 und 128 Pixeln gerendert. Chromium-Programmdatei fehlte. Browsertest steht aus.

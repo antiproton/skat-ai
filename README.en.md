@@ -79,6 +79,8 @@ Update the password-protected test copy `/netreal/skat-ai-test/` first, then `/n
 
 ### Update with FileZilla
 
+**0.9.9.83 → 0.9.9.84** – On both sites upload `assets/favicon.svg`, `home.php`, `human.php`, `online.php`, `protokoll.php`, `index.php` and finally `config.php`. Also upload `training/index.php` on the test site only. Keep custom settings.
+
 **0.9.9.82 → 0.9.9.83** – On both sites upload `home.php`, `assets/css/home.css`, `assets/css/sidebar.css`, `online/offer.js`, `game_view.php`, `human.php`, `index.php` and finally `config.php`. Also upload `training/index.php` on the test site only. Keep custom settings.
 
 **0.9.9.81 → 0.9.9.82** – On both sites upload `online/chat.js`, `online/table.css` and finally `config.php`. Keep custom settings.

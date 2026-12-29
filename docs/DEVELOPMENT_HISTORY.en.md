@@ -624,3 +624,7 @@ Linux, PHP 8.4.28. All 21 test modules passed. Chromium confirmed the muted high
 ## 0.9.9.83 (29.12.2026)
 
 Linux, PHP 8.4.28. All 21 test modules passed. Chromium covered the home page at 320–1440 pixels, both languages, local tables, joining and resuming with two and three people. Training access tested with simulated server authentication. Firefox, XAMPP and IONOS pending.
+
+## 0.9.9.84 (29.12.2026)
+
+Checked all six icon links and SVG rendering at 16, 32, 64 and 128 pixels. Chromium executable missing. Browser tests pending.

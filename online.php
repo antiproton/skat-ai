@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.69
+ * Letzte Bearbeitung:  29.12.2026
+ * Version:             0.9.9.84
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -116,6 +116,7 @@ if (!$fragment): ?>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= skatBrand() ?> · Online</title>
+    <link rel="icon" type="image/svg+xml" sizes="any" href="assets/favicon.svg">
     <link rel="stylesheet" href="online/table.css?v=<?= $config['version'] ?>">
     <link rel="stylesheet" href="online/offer.css?v=<?= $config['version'] ?>">
     <script defer src="assets/js/dialog.js?v=<?= $config['version'] ?>"></script>

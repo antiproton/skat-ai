@@ -650,3 +650,7 @@ Bei jeder ausgespielten Bot-Karte leuchtet das Spielerfeld des Bots kurz goldgel
 ## 0.9.9.83 (29.12.2026)
 
 Die Startseite **Online Skat** führt zu allen vier Spielmodi. Online kannst du einen Tisch eröffnen, wartende Spieler finden oder deine Partie fortsetzen. Das Bot-Training erscheint bei entsprechender Freigabe.
+
+## 0.9.9.84 (29.12.2026)
+
+Eine goldene Karte mit grünem Kreuz kennzeichnet Online Skat im Browser-Tab.

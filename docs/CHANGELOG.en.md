@@ -650,3 +650,7 @@ The bot’s panel briefly lights up in gold whenever it plays a card, even when 
 ## 0.9.9.83 (29.12.2026)
 
 The **Online Skat** home page links to all four modes. Create a table, find waiting players or resume your online game. Bot training appears where enabled.
+
+## 0.9.9.84 (29.12.2026)
+
+Online Skat uses a gold card with a green club as its favicon.

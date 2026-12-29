@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
- * Letzte Bearbeitung:  25.12.2026
- * Version:             0.9.9.15
+ * Letzte Bearbeitung:  29.12.2026
+ * Version:             0.9.9.84
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -20,6 +20,7 @@ require_once __DIR__ . '/language.php';
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Web Skat AI – <?= tr('Spielprotokoll') ?></title>
+        <link rel="icon" type="image/svg+xml" sizes="any" href="assets/favicon.svg">
         <link rel="stylesheet" href="assets/css/style.css?v=0.7.15">
     </head>
     <body>
