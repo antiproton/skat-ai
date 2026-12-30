@@ -670,3 +670,7 @@ Offers with the same variant and series length automatically share a table. The 
 ## 0.9.9.88 (30.12.2026)
 
 The dialog closes after publication. The home page shows occupied seats and names and lets the host withdraw the offer. The table opens automatically once full.
+
+## 0.9.9.89 (30.12.2026)
+
+Pending offers stay active at local tables, in the game log and during bot training. When all seats are filled, the table opens in the visible Skat tab.

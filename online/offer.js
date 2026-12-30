@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.88
+ * Version:             0.9.9.89
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -106,10 +106,7 @@ document.querySelector('a[href="#guide"]')?.addEventListener('click', () => {
 
     // Nur freie Spieler benachrichtigen, nie am eigenen Online-Tisch.
     function monitor() {
-        if (pending) {
-            refresh(null, true);
-            return;
-        }
+        if (pending) return;
         if (dialog.open || (!indicator && !inLobby())) return;
         if (document.hidden) stop();
         else refresh(null, true);
@@ -133,23 +130,6 @@ document.querySelector('a[href="#guide"]')?.addEventListener('click', () => {
             if (!response.ok) throw new Error();
             const data = await response.json();
             if (request !== current) return;
-            if (pending) {
-                // Die Abfrage hält auch im Hintergrund den eigenen Platz frei.
-                const currentOffer = data.pending;
-                if (!data.seated || !currentOffer || currentOffer.id !== pending.elements.id.value) {
-                    stop();
-                    location.replace(data.seated && !currentOffer ? waiting.action : home);
-                    return;
-                }
-                pending.elements.revision.value = currentOffer.revision;
-                const count = currentOffer.names.length + '/' + currentOffer.humans;
-                const label = pending.querySelector('b');
-                if (label.textContent !== count) label.textContent = count;
-                const names = pending.querySelector('small');
-                const list = currentOffer.names.join(' · ');
-                if (names.textContent !== list) names.textContent = list;
-                return;
-            }
             indicate(indicator?.querySelector('[data-waiting]')
                 ? data.offers.reduce((sum, table) => sum + table.names.length, 0)
                 : data.offers.length);
@@ -189,8 +169,7 @@ document.querySelector('a[href="#guide"]')?.addEventListener('click', () => {
             clearTimeout(timeout);
             if (request === current) {
                 request = null;
-                const interval = pending ? offerPoll.active_ms : offerPoll.offers_ms;
-                timer = background ? setTimeout(monitor, interval) : setTimeout(refresh, offerPoll.dialog_ms);
+                timer = background ? setTimeout(monitor, offerPoll.offers_ms) : setTimeout(refresh, offerPoll.dialog_ms);
             }
         }
     }
@@ -254,8 +233,6 @@ document.querySelector('a[href="#guide"]')?.addEventListener('click', () => {
     if (!indicator && document.querySelector('main form[data-stamp]')) {
         new MutationObserver(monitor).observe(document.querySelector('main'), {childList:true});
     }
-    pending?.addEventListener('submit', stop);
-    window.addEventListener('pageshow', event => { if (pending && event.persisted) monitor(); });
     document.addEventListener('visibilitychange', monitor);
     monitor();
     dialog.querySelectorAll('.offer-cancel').forEach(button => button.addEventListener('click', () => dialog.close()));

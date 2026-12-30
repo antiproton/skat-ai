@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    19.12.2026
- * Letzte Bearbeitung:  29.12.2026
- * Version:             0.9.9.84
+ * Letzte Bearbeitung:  30.12.2026
+ * Version:             0.9.9.89
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -18,6 +18,7 @@ if (!skatTrainingAllowed($_SERVER)) {
     exit;
 }
 $config = require __DIR__ . '/../config.php';
+require_once __DIR__ . '/../online/offer.php';
 require_once __DIR__ . '/../engine/training.php';
 require_once __DIR__ . '/../storage/files.php';
 skatStartSession();
@@ -77,6 +78,7 @@ $initial = json_encode(compact('token', 'revision', 'series', 'version'), JSON_T
     <link rel="stylesheet" href="../online/offer.css?v=<?= $version ?>">
     <script defer src="../assets/js/dialog.js?v=<?= $version ?>"></script>
     <script defer src="training.js?v=<?= $version ?>"></script>
+    <?php skatWatchOffer('../'); ?>
 </head>
 <body>
 <main data-initial="<?= htmlspecialchars($initial, ENT_QUOTES, 'UTF-8') ?>">

@@ -2,13 +2,14 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
- * Letzte Bearbeitung:  29.12.2026
- * Version:             0.9.9.84
+ * Letzte Bearbeitung:  30.12.2026
+ * Version:             0.9.9.89
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
 declare(strict_types=1);
 require_once __DIR__ . '/storage/files.php';
+require_once __DIR__ . '/online/offer.php';
 skatStartSession();
 $lang = $_SESSION['skat_lang'] ?? 'de';
 session_write_close();
@@ -22,6 +23,7 @@ require_once __DIR__ . '/language.php';
         <title>Web Skat AI – <?= tr('Spielprotokoll') ?></title>
         <link rel="icon" type="image/svg+xml" sizes="any" href="assets/favicon.svg">
         <link rel="stylesheet" href="assets/css/style.css?v=0.7.15">
+        <?php skatWatchOffer(); ?>
     </head>
     <body>
         <main class="protocol-page">

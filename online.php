@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.88
+ * Version:             0.9.9.89
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -70,9 +70,19 @@ try {
     http_response_code(503);
     exit;
 }
-session_write_close();
 $pendingOffer = isset($view['table']) && !isset($view['table']['startAt'])
     ? OnlineTables::pendingOffer($view['table'], $view['seat']) : null;
+// Nur auf ein noch nicht geöffnetes Spiel automatisch weiterleiten.
+if (!isset($view['table'])) {
+    unset($_SESSION['online_waiting']);
+} elseif ($pendingOffer) {
+    $_SESSION['online_waiting'] = $pendingOffer['id'];
+} elseif (!isset($_GET['waiting'])) {
+    unset($_SESSION['online_waiting']);
+}
+$watch = ($_SESSION['online_waiting'] ?? null) === ($view['table']['id'] ?? null)
+    ? ($_SESSION['online_waiting'] ?? null) : null;
+session_write_close();
 if (!empty($view['withdrawn']) || (!$error && isset($_POST['fromHome']) && ($_POST['action'] ?? '') === 'leave')) {
     header('Location: index.php?lang=' . $lang, true, 303);
     exit;
@@ -89,7 +99,7 @@ if (isset($_GET['waiting'])) {
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode([
         'offers' => $offers, 'seated' => isset($view['table']), 'error' => $error,
-        'pending' => $pendingOffer,
+        'pending' => $pendingOffer, 'watch' => $watch,
     ], JSON_THROW_ON_ERROR);
     exit;
 }
@@ -297,7 +307,7 @@ if (!$fragment): ?>
     $config['show_title'] ? skatBrand() : '',
     $config['show_version'] ? $escape($config['version']) : '',
 ])) ?></footer>
-<?php skatOfferDialog($lang); ?>
+<?php skatOfferDialog($lang, true); ?>
 </body>
 </html>
 <?php endif; ?>

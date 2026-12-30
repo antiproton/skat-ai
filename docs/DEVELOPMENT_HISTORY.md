@@ -644,3 +644,7 @@ Linux, PHP 8.4.27. Alle 21 Testmodule bestanden. Gleichzeitige Angebote in Chrom
 ## 0.9.9.88 (30.12.2026)
 
 Linux, PHP 8.4.27. Alle 21 Testmodule bestanden. Chromium prüfte Warten ohne Dialog, Neuladen, Rücknahme, Verlassen, Beitritt und automatischen Start mit zwei und drei Menschen. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.89 (30.12.2026)
+
+Linux, PHP 8.4.27. Alle 21 Testmodule bestanden. Chromium prüfte den automatischen Wechsel aus beiden lokalen Spielmodi, Protokoll und Training mit simulierter Serveranmeldung. Zwei und drei Menschen getestet. Firefox, XAMPP und IONOS stehen aus.

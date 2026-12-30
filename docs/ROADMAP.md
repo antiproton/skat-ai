@@ -128,3 +128,4 @@ Lokale Zielumgebung MariaDB 11.8.10, 127.0.0.1:3307, PHP 8.3.37. SQL-Schema für
 - **0.9.9.86** „Wartende Spieler“ zeigt Text und Zahl bei offenen Angeboten dunkelgrün auf Gold, sonst weiß auf Dunkelgrün.
 - **0.9.9.87** Angebote mit gleicher Variante und Serienlänge werden automatisch an einem Tisch zusammengeführt. Bei voller Besetzung startet der Countdown.
 - **0.9.9.88** Nach der Veröffentlichung schließt sich das Fenster. Die Startseite zeigt die belegten Plätze und Namen. Dort kann der Gastgeber das Angebot zurückziehen. Bei voller Besetzung öffnet sich der Tisch automatisch.
+- **0.9.9.89** Ein offenes Angebot bleibt auch an lokalen Tischen, im Spielprotokoll und im Bot-Training aktiv. Sobald der Tisch voll ist, öffnet er sich im sichtbaren Skat-Tab.

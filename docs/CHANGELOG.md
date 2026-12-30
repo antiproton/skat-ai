@@ -670,3 +670,7 @@ Angebote mit gleicher Variante und Serienlänge werden automatisch an einem Tisc
 ## 0.9.9.88 (30.12.2026)
 
 Nach der Veröffentlichung schließt sich das Fenster. Die Startseite zeigt die belegten Plätze und Namen. Dort kann der Gastgeber das Angebot zurückziehen. Bei voller Besetzung öffnet sich der Tisch automatisch.
+
+## 0.9.9.89 (30.12.2026)
+
+Ein offenes Angebot bleibt auch an lokalen Tischen, im Spielprotokoll und im Bot-Training aktiv. Sobald der Tisch voll ist, öffnet er sich im sichtbaren Skat-Tab.

@@ -644,3 +644,7 @@ Linux, PHP 8.4.27. All 21 test modules passed. Simultaneous offers from two and 
 ## 0.9.9.88 (30.12.2026)
 
 Linux, PHP 8.4.27. All 21 test modules passed. Chromium covered waiting without a dialog, reload, withdrawal, leaving, joining and automatic start with two and three humans. Firefox, XAMPP and IONOS pending.
+
+## 0.9.9.89 (30.12.2026)
+
+Linux, PHP 8.4.27. All 21 test modules passed. Chromium verified automatic navigation from both local modes, game log and training with simulated server authentication. Tested two and three humans. Firefox, XAMPP and IONOS pending.

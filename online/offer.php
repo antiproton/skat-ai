@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.87
+ * Version:             0.9.9.89
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -45,8 +45,21 @@ function skatOnlineMenu(string $lang): void
     <?php
 }
 
-function skatOfferDialog(string $lang): void
+// Lokale Tische, Protokoll und Training verfolgen nur das eigene offene Angebot.
+function skatWatchOffer(string $prefix = ''): void
 {
+    $id = $_SESSION['online_waiting'] ?? null;
+    if (!$id || $id !== ($_SESSION['online_table'] ?? null)) return;
+    ?>
+    <script defer src="<?= $prefix ?>online/watch.js?v=<?= SKAT_CONFIG['version'] ?>"
+        data-table="<?= htmlspecialchars($id, ENT_QUOTES, 'UTF-8') ?>"
+        data-interval="<?= SKAT_CONFIG['poll']['active_ms'] ?>"></script>
+    <?php
+}
+
+function skatOfferDialog(string $lang, bool $atTable = false): void
+{
+    if (!$atTable) skatWatchOffer();
     $online = SKAT_CONFIG['online'];
     $en = $lang === 'en';
     ?>
