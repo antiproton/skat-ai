@@ -17,6 +17,7 @@ const scoreContent = document.getElementById('scoreContent');
 const wideTable = matchMedia('(min-width: 1050px)');
 let scoreRequest;
 let scoreKey;
+let scoreStamp;
 async function refreshScores() {
     const button = main.querySelector('#showScores');
     if (!button) {
@@ -26,13 +27,17 @@ async function refreshScores() {
     button.setAttribute('aria-expanded', scoreTab.getAttribute('aria-expanded'));
     const id = main.querySelector('[name=id]').value;
     const key = id + ':' + button.dataset.scoreKey;
-    if (key === scoreKey) return;
+    const stamp = main.querySelector('form').dataset.stamp;
+    if (stamp === scoreStamp) return;
+    // Bei einem Zug nur das laufende Spiel laden, nicht alle bisherigen Abrechnungen.
+    const live = scoreKey === key && scoreContent.querySelector('#scoreLive');
     scoreRequest?.abort();
     const current = new AbortController();
     scoreRequest = current;
-    scoreKey = key;
+    scoreStamp = stamp;
     const url = new URL(location.href);
     url.searchParams.set('scores', id);
+    if (live) url.searchParams.set('live', '1');
     const timeout = setTimeout(() => current.abort(), 10000);
     try {
         const response = await fetch(url, {cache:'no-store', signal:current.signal});
@@ -40,19 +45,21 @@ async function refreshScores() {
         const html = await response.text();
         if (current !== scoreRequest || !scoreDialog.open) return;
         const scroll = scoreContent.scrollTop;
-        const previous = [...scoreContent.querySelectorAll('.score-game[open]')];
-        scoreContent.innerHTML = html;
+        const target = live || scoreContent;
+        const previous = [...target.querySelectorAll('.score-game')];
+        target.innerHTML = html;
+        scoreKey = key;
         for (const game of previous) {
             const next = scoreContent.querySelector('[data-game="' + game.dataset.game + '"]');
             if (!next) continue;
-            next.open = true;
+            next.open = game.open;
             const children = next.querySelectorAll('details');
             game.querySelectorAll('details').forEach((el, i) => { if (children[i]) children[i].open = el.open; });
         }
         scoreContent.scrollTop = scroll;
     } catch {
         if (current !== scoreRequest) return;
-        scoreKey = null;
+        scoreKey = scoreStamp = null;
         scoreContent.textContent = document.documentElement.lang === 'en'
             ? 'Scores unavailable. Reopen to retry.' : 'Spielstand nicht verfügbar. Bitte erneut öffnen.';
     } finally {
@@ -101,7 +108,7 @@ scoreDialog.addEventListener('close', () => {
     if (scoreDialog.open) return;
     expandScores(false);
     scoreRequest?.abort();
-    scoreRequest = scoreKey = null;
+    scoreRequest = scoreKey = scoreStamp = null;
     scoreContent.replaceChildren();
     const button = wideTable.matches ? scoreTab : main.querySelector('#showScores');
     button?.focus({preventScroll:true});

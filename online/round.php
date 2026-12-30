@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.94
+ * Version:             0.9.9.97
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -126,16 +126,24 @@ final class OnlineRound
             return true;
         }
         $series = $r['series'] ?? null;
-        if ($r['phase'] !== 'end' || isset($r['seriesResignedBy'])
-            || ($series && $series['number'] >= $series['limit'])) {
+        if ($r['phase'] !== 'end' || isset($r['seriesResignedBy'])) {
             return false;
         }
+        // Fehlendes Protokoll vor dem nächsten Geben ergänzen, ohne erneut zu werten.
+        $restored = false;
+        if ($series && !isset($series['games'][$series['number']]) && !isset($r['gameResignedBy'])
+            && ($r['auction']['winner'] === null || count($r['moves']) === 30)) {
+            $series['games'][$series['number']] = self::record($r);
+            $r['series'] = $series;
+            $restored = true;
+        }
+        if ($series && $series['number'] >= $series['limit']) return $restored;
         if (!isset($r['nextAt'])) {
             $r['nextAt'] = max($now, $r['resultAt'] ?? 0) + SKAT_CONFIG['online']['standings_s'];
             return true;
         }
         if ($now < $r['nextAt']) {
-            return false;
+            return $restored;
         }
         $r = self::start(($r['auction']['dealer'] + 1) % 3, $r['bot'] ?? 3);
         if ($series) {
@@ -209,25 +217,35 @@ final class OnlineRound
         self::bot($r);
         // Wertung und Protokoll nur beim Abschluss gemeinsam buchen.
         if (isset($r['series']) && $r['phase'] === 'end') {
-            $a = $r['auction'];
-            $entry = ['dealer' => $a['dealer'], 'solo' => $a['winner'], 'bid' => $a['bid'], 'log' => $a['log']];
-            if ($a['winner'] !== null) {
-                $state = self::game($r)->state();
-                $entry['contract'] = $r['contract'];
-                $entry['result'] = self::settlement($r, $state);
-                $r['series']['scores'][$a['winner']] += $entry['result']['score'];
-                $entry['points'] = $state['points'];
-                $entry['skat'] = $state['skat'];
-                foreach ($state['history'] as $trick) {
-                    // Für das abgeschlossene Stichprotokoll genügen die Kartenkennungen.
-                    foreach ($trick['plays'] as $i => $play) {
-                        $trick['plays'][$i]['card'] = ['id' => $play['card']['id']];
-                    }
-                    $entry['history'][] = $trick;
-                }
+            $entry = self::record($r);
+            if ($entry['solo'] !== null) {
+                $r['series']['scores'][$entry['solo']] += $entry['result']['score'];
             }
             $entry['scores'] = $r['series']['scores'];
             $r['series']['games'][$r['series']['number']] = $entry;
         }
+    }
+
+    // Auch nach einem Update kann das noch vorhandene Endspiel protokolliert werden.
+    private static function record(array $r): array
+    {
+        $a = $r['auction'];
+        $entry = ['dealer' => $a['dealer'], 'solo' => $a['winner'], 'bid' => $a['bid'], 'log' => $a['log']];
+        if ($a['winner'] !== null) {
+            $state = self::game($r)->state();
+            $entry['contract'] = $r['contract'];
+            $entry['result'] = self::settlement($r, $state);
+            $entry['points'] = $state['points'];
+            $entry['skat'] = $state['skat'];
+            foreach ($state['history'] as $trick) {
+                // Für das abgeschlossene Stichprotokoll genügen die Kartenkennungen.
+                foreach ($trick['plays'] as $i => $play) {
+                    $trick['plays'][$i]['card'] = ['id' => $play['card']['id']];
+                }
+                $entry['history'][] = $trick;
+            }
+        }
+        $entry['scores'] = $r['series']['scores'];
+        return $entry;
     }
 }

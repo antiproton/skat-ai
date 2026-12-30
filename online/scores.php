@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    30.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.94
+ * Version:             0.9.9.97
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -15,6 +15,87 @@ if (!isset($series, $names, $table, $t)) {
 $games = $series['games'] ?? [];
 $completed = $series['number'] - (int) ($table['round']['phase'] !== 'end');
 $verbs = ['bid' => $t('Reizen', 'Bid'), 'hold' => $t('Halten', 'Hold'), 'pass' => $t('Passen', 'Pass')];
+$round = $table['round'];
+$showBids = static function (array $log) use ($t, $names, $verbs): void {
+    if (!$log) return;
+    ?>
+    <details>
+        <summary><?= $t('Reizverlauf', 'Bidding history') ?></summary>
+        <ol>
+            <?php foreach ($log as $bid): ?>
+                <li><?= $names[$bid['player']] ?> · <?= $verbs[$bid['action']] ?>
+                    <?= $bid['action'] === 'pass' ? '' : $bid['value'] ?></li>
+            <?php endforeach; ?>
+        </ol>
+    </details>
+<?php };
+ob_start();
+if ($round['phase'] !== 'end'):
+    $auction = $round['auction'];
+    $solo = $auction['winner'];
+    $turn = OnlineRound::turn($round);
+    $phase = match ($round['phase']) {
+        'auction' => $t('Reizen', 'Bidding'),
+        'choice' => $t('Skat oder Hand', 'Pick up or play hand'),
+        'discard' => $t('Karten drücken', 'Discarding'),
+        'declare' => $t('Spielansage', 'Declaration'),
+        'play' => skatContractLabel($round['contract'], $lang),
+    };
+    // Nur ausgespielte Karten und öffentlich bestätigte Ansagen anzeigen.
+    $state = $round['phase'] === 'play' ? OnlineRound::game($round)->state() : null;
+    $history = $state['history'] ?? [];
+    $tricks = array_count_values(array_column($history, 'winner'));
+    $plays = static function (array $plays) use ($names): void {
+        foreach ($plays as $play): ?>
+            <div><?= $names[$play['player']] ?> · <?= htmlspecialchars($play['card']['id']) ?></div>
+        <?php endforeach;
+    };
+    ?>
+    <details class="score-game" data-game="live" open>
+        <summary><span><?= $t('Aktuelles Spiel', 'Current game') ?> · <?= $phase ?></span></summary>
+        <div class="score-breakdown">
+            <dl class="result-data">
+                <dt><?= $t('Geber', 'Dealer') ?></dt><dd><?= $names[$auction['dealer']] ?></dd>
+                <?php if ($solo !== null): ?>
+                    <dt><?= $t('Alleinspieler', 'Declarer') ?></dt><dd><?= $names[$solo] ?></dd>
+                <?php endif; ?>
+                <dt><?= $t('Reizwert', 'Bid') ?></dt><dd><?= $auction['bid'] ?: '–' ?></dd>
+                <?php if ($turn !== null): ?>
+                    <dt><?= $t('Am Zug', 'To play') ?></dt><dd><?= $names[$turn] ?></dd>
+                <?php endif; ?>
+            </dl>
+            <?php $showBids($auction['log']); ?>
+            <?php if ($state): ?>
+                <table class="standings">
+                    <thead><tr><th><?= $t('Spieler', 'Player') ?></th><th><?= $t('Stiche', 'Tricks') ?></th><th><?= $t('Stichaugen', 'Trick points') ?></th></tr></thead>
+                    <tbody>
+                    <?php foreach ($names as $i => $name): ?>
+                        <tr><td><?= $name ?></td><td><?= $tricks[$i] ?? 0 ?></td><td><?= $state['points'][$i] ?></td></tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+                <?php if ($state['trick']): ?>
+                    <h4><?= $t('Aktueller Stich', 'Current trick') ?></h4>
+                    <?php $plays($state['trick']); ?>
+                <?php endif; ?>
+                <?php if ($history): ?>
+                    <details>
+                        <summary><?= $t('Stichprotokoll', 'Trick history') ?> · <?= count($history) ?>/10</summary>
+                        <?php foreach (array_reverse($history, true) as $i => $trick): ?>
+                            <h4><?= ($i + 1) ?> · <?= $names[$trick['winner']] ?> +<?= $trick['points'] ?></h4>
+                            <?php $plays($trick['plays']); ?>
+                        <?php endforeach; ?>
+                    </details>
+                <?php endif; ?>
+            <?php endif; ?>
+        </div>
+    </details>
+<?php endif;
+$live = ob_get_clean();
+if (isset($_GET['live'])) {
+    echo $live;
+    return;
+}
 $best = max($series['scores']);
 ?>
 <div class="score-total">
@@ -30,33 +111,42 @@ $best = max($series['scores']);
         </tbody>
     </table>
 </div>
+<div id="scoreLive"><?= $live ?></div>
 <h3><?= $t('Einzelspiele', 'Game history') ?></h3>
 <?php if (!$completed): ?>
     <p><?= $t('Nach dem ersten Spiel siehst du hier die Abrechnung.', 'The first result will appear here after the game.') ?></p>
 <?php elseif ($completed > count($games)): ?>
-    <p><?= $t('Für frühere Spiele liegen nur die Gesamtpunkte vor.', 'Only totals are available for earlier games.') ?></p>
+    <?php
+    // Der Beitrag genau einer fehlenden Partie ergibt sich aus der Differenz.
+    $missing = array_diff(range(1, $completed), array_keys($games));
+    $delta = $series['scores'];
+    foreach ($games as $record) {
+        if ($record['solo'] !== null) $delta[$record['solo']] -= $record['result']['score'];
+    }
+    ?>
+    <?php if (count($missing) === 1): ?>
+        <p><strong><?= $t('Spiel', 'Game') ?> <?= reset($missing) ?></strong>
+            <?php foreach ($delta as $i => $value): if (!$value) continue; ?>
+                · <?= $names[$i] ?> <?= sprintf('%+d', $value) ?>
+            <?php endforeach; ?>
+            <?= !array_filter($delta) ? $t('· 0 Punkte', '· 0 points') : '' ?>
+        </p>
+    <?php endif; ?>
+    <p><?= $t('Kein gespeichertes Protokoll für Spiel', 'No saved record for game') ?> <?= implode(', ', $missing) ?>.</p>
 <?php endif; ?>
 <?php foreach (array_reverse($games, true) as $number => $entry):
     $solo = $entry['solo'];
     $label = $solo === null ? $t('Eingepasst', 'All passed') : skatContractLabel($entry['contract'], $lang);
     $points = $entry['result']['score'] ?? 0;
     ?>
-    <details class="score-game" data-game="<?= $number ?>">
+    <details class="score-game" data-game="<?= $number ?>"<?= $number === array_key_last($games) ? ' open' : '' ?>>
         <summary>
             <span><?= $t('Spiel', 'Game') ?> <?= $number ?> · <?= $solo === null ? '' : $names[$solo] . ' · ' ?><?= $label ?></span>
             <b class="<?= $points < 0 ? 'lost' : 'earned' ?>"><?= $points ? sprintf('%+d', $points) : '0' ?></b>
         </summary>
         <div class="score-breakdown">
             <p><?= $t('Geber', 'Dealer') ?> · <?= $names[$entry['dealer']] ?></p>
-            <details>
-                <summary><?= $t('Reizverlauf', 'Bidding history') ?></summary>
-                <ol>
-                <?php foreach ($entry['log'] as $bid): ?>
-                    <li><?= $names[$bid['player']] ?> · <?= $verbs[$bid['action']] ?>
-                        <?= $bid['action'] === 'pass' ? '' : $bid['value'] ?></li>
-                <?php endforeach; ?>
-                </ol>
-            </details>
+            <?php $showBids($entry['log']); ?>
             <?php skatResultSummary($names, $solo === null ? null : $entry, $label, $solo, $entry['bid'], $entry['result'] ?? null, false); ?>
             <h4><?= $t('Stand nach diesem Spiel', 'Scores after this game') ?></h4>
             <dl class="result-data">
