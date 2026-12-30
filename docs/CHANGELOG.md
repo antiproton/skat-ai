@@ -654,3 +654,7 @@ Die Startseite **Online Skat** führt zu allen vier Spielmodi. Online kannst du 
 ## 0.9.9.84 (29.12.2026)
 
 Eine goldene Karte mit grünem Kreuz kennzeichnet Online Skat im Browser-Tab.
+
+## 0.9.9.85 (30.12.2026)
+
+Unter dem Spielangebot stehen „Spieler online“, „Aktive Spiele“ und „Wartende Spieler“. Aktive Spiele zählen laufende Online-Serien mit allen menschlichen Spielern anwesend. Wartende Spieler zählen Menschen an offenen Tischen.

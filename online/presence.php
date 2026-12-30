@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.52
+ * Letzte Bearbeitung:  30.12.2026
+ * Version:             0.9.9.85
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -38,6 +38,7 @@ try {
         $list[$id] = ['seen' => $now, 'table' => $table, 'name' => $table ? $name : null];
         $players = [];
         $guests = 0;
+        $present = [];
         foreach ($list as $key => $entry) {
             if ($now - $entry['seen'] >= SKAT_CONFIG['online']['presence_s']) {
                 unset($list[$key]);
@@ -48,8 +49,9 @@ try {
             if (!$entry['table'] || !is_file($file) || $now - (int) @filemtime($file) >= SKAT_CONFIG['online']['close_s']) {
                 $list[$key]['table'] = $list[$key]['name'] = null;
                 if ($key !== $id) $guests++;
-            } elseif ($key !== $id) {
-                $players[] = $entry['name'];
+            } else {
+                $present[$entry['table']][$entry['name']] = true;
+                if ($key !== $id) $players[] = $entry['name'];
             }
         }
         $json = json_encode($list, JSON_THROW_ON_ERROR);
@@ -60,7 +62,30 @@ try {
         fclose($lock);
     }
     sort($players, SORT_NATURAL | SORT_FLAG_CASE);
-    echo json_encode(['self' => $list[$id]['name'], 'players' => $players, 'guests' => $guests], JSON_THROW_ON_ERROR);
+    $response = ['self' => $list[$id]['name'], 'players' => $players, 'guests' => $guests];
+    if (isset($_POST['stats'])) {
+        // Pro Tisch einmal zählen. Bot, Start-Countdown und Endstand zählen nicht als Spieler oder Partie.
+        $active = $waiting = 0;
+        foreach ($present as $room => $names) {
+            $raw = @file_get_contents($root . '/online/' . $room . '.json');
+            if ($raw === false) continue;
+            $game = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
+            $round = $game['round'];
+            if (!$round) {
+                if (!isset($game['startAt']) && $now - min($game['seen']) < SKAT_CONFIG['online']['hide_offer_s']) {
+                    $waiting += count($game['names']);
+                }
+                continue;
+            }
+            $series = $round['series'] ?? null;
+            if ($round['phase'] === 'end' && (!$series || $series['number'] >= $series['limit']
+                || isset($round['seriesResignedBy']))) continue;
+            $humans = array_slice($game['names'], 0, $game['humans']);
+            if (!array_diff($humans, array_keys($names))) $active++;
+        }
+        $response += compact('active', 'waiting');
+    }
+    echo json_encode($response, JSON_THROW_ON_ERROR);
 } catch (Throwable $error) {
     http_response_code(503);
 }

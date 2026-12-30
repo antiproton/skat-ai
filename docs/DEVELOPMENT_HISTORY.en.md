@@ -628,3 +628,7 @@ Linux, PHP 8.4.28. All 21 test modules passed. Chromium covered the home page at
 ## 0.9.9.84 (29.12.2026)
 
 Checked all six icon links and SVG rendering at 16, 32, 64 and 128 pixels. Chromium executable missing. Browser tests pending.
+
+## 0.9.9.85 (30.12.2026)
+
+Linux, PHP 8.4.27. All 21 test modules passed. Chromium with six profiles and two active tables, 320–1440 pixels, German and English. Absences and final standings checked with test data. Firefox, XAMPP and IONOS pending.

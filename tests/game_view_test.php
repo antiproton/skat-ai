@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    20.12.2026
- * Letzte Bearbeitung:  29.12.2026
- * Version:             0.9.9.83
+ * Letzte Bearbeitung:  30.12.2026
+ * Version:             0.9.9.85
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -77,6 +77,8 @@ foreach (['de', 'en'] as $lang) {
     ob_start();
     require __DIR__ . '/../home.php';
     $html = ob_get_clean();
+    checkView(substr_count($html, 'class="presence-count"') === 1 && str_contains($html, 'data-active')
+        && str_contains($html, 'class="waiting-open"') && str_contains($html, 'data-waiting'), 'Live-Anzeige');
     checkView(str_contains($html, 'href="index.php?play=bot"') && str_contains($html, 'href="index.php?play=human"'), 'Lokale Tische');
     checkView(substr_count($html, 'class="mode offer-open"') === 2 && str_contains($html, 'data-humans="2"')
         && str_contains($html, 'data-humans="3"'), 'Online-Varianten');
@@ -85,5 +87,6 @@ foreach (['de', 'en'] as $lang) {
     ob_start();
     require __DIR__ . '/../home.php';
     $html = ob_get_clean();
+    checkView(!str_contains($html, 'class="waiting-open"') && str_contains($html, 'data-waiting'), 'Eigener Tisch');
     checkView(!str_contains($html, 'class="mode offer-open"') && str_contains($html, 'href="online.php?lang=' . $lang . '"'), 'Tisch fortsetzen');
 }

@@ -1,8 +1,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  29.12.2026
- * Version:             0.9.9.83
+ * Letzte Bearbeitung:  30.12.2026
+ * Version:             0.9.9.85
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -89,6 +89,14 @@ document.querySelector('a[href="#guide"]')?.addEventListener('click', () => {
     function indicate(count) {
         available = count;
         if (!indicator) return;
+        // Auf der Startseite zählen Personen, in der Seitenleiste wie bisher offene Tische.
+        const total = indicator.querySelector('[data-waiting]');
+        if (total) {
+            const value = String(count ?? '–');
+            if (total.textContent !== value) total.textContent = value;
+            indicator.toggleAttribute('data-available', count > 0);
+            return;
+        }
         const title = count ? label + ' · ' + count : label;
         if (indicator.textContent !== title) indicator.textContent = title;
         indicator.toggleAttribute('data-available', count > 0);
@@ -119,7 +127,9 @@ document.querySelector('a[href="#guide"]')?.addEventListener('click', () => {
             if (!response.ok) throw new Error();
             const data = await response.json();
             if (request !== current) return;
-            indicate(data.offers.length);
+            indicate(indicator?.querySelector('[data-waiting]')
+                ? data.offers.reduce((sum, table) => sum + table.names.length, 0)
+                : data.offers.length);
             let incoming;
             if (background) {
                 if (data.seated || document.hidden || (!indicator && !inLobby())) return;
@@ -148,7 +158,7 @@ document.querySelector('a[href="#guide"]')?.addEventListener('click', () => {
             }
         } catch {
             if (request !== current) return;
-            indicate(0);
+            indicate(null);
             if (background) return;
             help.textContent = text('Verbindung unterbrochen. Neuer Versuch …', 'Connection interrupted. Retrying …');
             join.disabled = tables.disabled = true;
@@ -231,6 +241,8 @@ document.querySelector('a[href="#guide"]')?.addEventListener('click', () => {
     const csrf = document.querySelector('#offerForm input[name=csrf]').value;
     const en = document.documentElement.lang === 'en';
     let panel = document.querySelector('.presence');
+    const active = document.querySelector('.live-stats [data-active]');
+    const waiting = document.querySelector('.live-stats > span [data-waiting]');
     let state;
     let timer;
     let busy = false;
@@ -240,6 +252,8 @@ document.querySelector('a[href="#guide"]')?.addEventListener('click', () => {
         panel.hidden = false;
         panel.toggleAttribute('data-live', !!state);
         const count = panel.querySelector('.presence-count');
+        if (active) active.textContent = state?.active ?? '–';
+        if (waiting) waiting.textContent = state?.waiting ?? '–';
         const entries = [];
         if (state) {
             count.textContent = 1 + state.players.length + state.guests;
@@ -269,7 +283,7 @@ document.querySelector('a[href="#guide"]')?.addEventListener('click', () => {
         const timeout = setTimeout(() => controller.abort(), 10000);
         try {
             const response = await fetch('online/presence.php', {
-                method: 'POST', body: new URLSearchParams({csrf}), signal: controller.signal, cache: 'no-store'
+                method: 'POST', body: new URLSearchParams(active ? {csrf, stats: 1} : {csrf}), signal: controller.signal, cache: 'no-store'
             });
             if (!response.ok) throw Error();
             state = await response.json();

@@ -1,8 +1,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    29.12.2026
- * Letzte Bearbeitung:  29.12.2026
- * Version:             0.9.9.83
+ * Letzte Bearbeitung:  30.12.2026
+ * Version:             0.9.9.85
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -45,11 +45,11 @@ nav a:hover, summary:hover { color: #d99a42; }
 .presence ul {
     position: absolute;
     z-index: 3;
-    top: 100%;
-    right: 0;
+    bottom: 100%;
+    left: 0;
     list-style: none;
     width: 200px;
-    max-height: 55vh;
+    max-height: min(210px, 45vh);
     overflow: auto;
     overflow-wrap: anywhere;
     padding: 12px 20px;
@@ -77,7 +77,7 @@ h1 { margin: 14px 0; font-size: clamp(44px, 5.55vw, 78px); line-height: 1.08; le
 em { color: #ffd584; }
 .copy p { max-width: 430px; margin: 0; font-size: clamp(16px, 1.35vw, 19px); color: #e1eee6; }
 .hero .offer-menu { margin: 30px 0 0; display: flex; flex-wrap: wrap; gap: 12px; }
-.hero .offer-menu > * {
+.hero .offer-menu > :is(button, a) {
     display: flex;
     align-items: center;
     gap: 9px;
@@ -90,8 +90,41 @@ em { color: #ffd584; }
 }
 .hero .offer-menu a, .hero button.offer-open { color: #252916; background: linear-gradient(110deg, #ffdf97, #f5bb60); border: 0; box-shadow: 0 3px 0 #af7526; }
 .hero .offer-menu a:hover, .hero button.offer-open:hover { filter: brightness(1.09); }
-.hero .waiting-open:not([data-available]) { background: #ffffff09; border-color: #b7cfbd88; color: #fffbed; }
-.hero .waiting-open:hover { background: #ffffff21; }
+/* Live-Zahlen unter dem Angebot. Die Namensliste öffnet sich nach oben. */
+.live-stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px clamp(14px, 1.5vw, 22px);
+    width: 100%;
+    margin-top: 6px;
+    color: #fff9e9;
+    font-size: 15px;
+    font-weight: 550;
+    font-variant-numeric: tabular-nums;
+}
+.live-stats b { color: #ffda8b; margin-left: 4px; }
+.live-stats .waiting-open {
+    width: auto;
+    font: inherit;
+    padding: 6px 0;
+    border: none;
+    color: inherit;
+    background: transparent;
+    animation: none;
+    box-shadow: none;
+}
+.live-stats .waiting-open[data-available] { color: #ffda8b; }
+.live-stats :is(.waiting-open, summary):hover { color: #ffda8b; text-decoration: underline; }
+.copy { width: 56%; }
+@media (max-width: 980px) {
+    .live-stats { font-size: 14px; }
+}
+@media (max-width: 740px) {
+    .copy { width: 100%; }
+    .copy p { margin-inline: auto; }
+    .live-stats { justify-content: center; }
+}
 /* Originalkarten mit gemeinsamem Drehpunkt über den eingelegten Goldlinien. */
 .jacks {
     position: relative;
@@ -167,7 +200,7 @@ footer { display: flex; justify-content: space-between; font-size: 13px; color: 
 @media (max-width: 980px) {
     .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .jacks { width: 36%; }
-    .hero .offer-menu > * { padding: 10px 13px; font-size: 14px; }
+    .hero .offer-menu > :is(button, a) { padding: 10px 13px; font-size: 14px; }
     nav > a[href^="#"] { display: none; }
     nav > a[href^="training/"] { order: 4; }
 }
@@ -184,7 +217,7 @@ footer { display: flex; justify-content: space-between; font-size: 13px; color: 
     h1 { font-size: clamp(34px, 9.5vw, 50px); margin: 0 0 10px; }
     .copy p { font-size: 15px; }
     .hero .offer-menu { justify-content: center; margin-top: 20px; gap: 8px; }
-    .hero .offer-menu > * { min-height: 44px; font-size: 13px; padding: 9px; gap: 3px; }
+    .hero .offer-menu > :is(button, a) { min-height: 44px; font-size: 13px; padding: 9px; gap: 3px; }
     .modes { padding-block: 24px; }
     .grid .mode { padding: 24px 8px 0; }
     .mini { margin: 3px 0 11px; width: min(92%,145px); }
@@ -195,8 +228,7 @@ footer { display: flex; justify-content: space-between; font-size: 13px; color: 
     footer { flex-wrap: wrap; gap: 6px; }
 }
 @media (max-width: 400px) {
-    .presence ul { right: -72px; }
-    .hero .offer-menu > * { flex: 1 1 100%; justify-content: center; }
+    .hero .offer-menu > :is(button, a) { flex: 1 1 100%; justify-content: center; }
 }
 @media (max-width: 360px) {
     .brand { font-size: 17px; }

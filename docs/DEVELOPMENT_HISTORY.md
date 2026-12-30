@@ -628,3 +628,7 @@ Linux, PHP 8.4.28. Alle 21 Testmodule bestanden. Chromium prüfte die Startseite
 ## 0.9.9.84 (29.12.2026)
 
 Sechs Favicon-Pfade geprüft und SVG mit 16, 32, 64 und 128 Pixeln gerendert. Chromium-Programmdatei fehlte. Browsertest steht aus.
+
+## 0.9.9.85 (30.12.2026)
+
+Linux, PHP 8.4.27. Alle 21 Testmodule bestanden. Chromium mit sechs Profilen und zwei aktiven Tischen, 320–1440 Pixel, Deutsch und Englisch. Abwesenheit und Endstand mit Testdaten geprüft. Firefox, XAMPP und IONOS stehen aus.

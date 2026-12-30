@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    29.12.2026
- * Letzte Bearbeitung:  29.12.2026
- * Version:             0.9.9.84
+ * Letzte Bearbeitung:  30.12.2026
+ * Version:             0.9.9.85
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -59,10 +59,6 @@ $modes = [
         <a href="#modes"><?= $t('Spielmodi', 'Game modes') ?></a>
         <a href="#guide"><?= $t('Kurzanleitung', 'Quick guide') ?></a>
         <?php if ($training): ?><a href="training/?lang=<?= $lang ?>"><?= $t('Bot-Training', 'Bot training') ?></a><?php endif; ?>
-        <details class="presence" hidden>
-            <summary title="<?= $t('Wer ist online?', 'Who is online?') ?>"><i></i><span class="presence-count">…</span> online</summary>
-            <ul></ul>
-        </details>
         <div class="langs">
             <?php foreach (['de' => 'Deutsch', 'en' => 'English'] as $code => $name): ?>
                 <a lang="<?= $code ?>" aria-label="<?= $name ?>" href="?lang=<?= $code ?>" <?= $code === $lang ? 'aria-current="true"' : '' ?>><?= strtoupper($code) ?></a>
@@ -82,8 +78,23 @@ $modes = [
                         <a href="online.php?lang=<?= $lang ?>"><?= $t('Online-Partie fortsetzen', 'Resume online game') ?> →</a>
                     <?php else: ?>
                         <button class="offer-open" data-humans="<?= $config['online']['default_humans'] ?>" aria-haspopup="dialog"><span aria-hidden="true">+</span><?= $t('Spielangebot machen', 'Offer a game') ?></button>
-                        <button class="waiting-open" aria-live="polite" aria-haspopup="dialog"><?= $t('Wartende Spieler', 'Waiting players') ?></button>
                     <?php endif; ?>
+                    <div class="live-stats">
+                        <details class="presence" hidden>
+                            <summary title="<?= $t('Wer ist online?', 'Who is online?') ?>">
+                                <i></i><?= $t('Spieler online', 'Players online') ?> <b class="presence-count">…</b>
+                            </summary>
+                            <ul></ul>
+                        </details>
+                        <span><?= $t('Aktive Spiele', 'Active games') ?> <b data-active>…</b></span>
+                        <?php if ($seated): ?>
+                            <span><?= $t('Wartende Spieler', 'Waiting players') ?> <b data-waiting>…</b></span>
+                        <?php else: ?>
+                            <button class="waiting-open" aria-live="polite" aria-haspopup="dialog">
+                                <?= $t('Wartende Spieler', 'Waiting players') ?> <b data-waiting>…</b>
+                            </button>
+                        <?php endif; ?>
+                    </div>
                 </div>
             </div>
             <div class="jacks" aria-hidden="true">

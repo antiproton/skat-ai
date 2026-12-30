@@ -16,9 +16,11 @@ The project studies autonomous development under human supervision. Monte Carlo 
 
 ## Play online
 
+Below the offer button, the home page shows players online, active games and waiting players. Active games count ongoing online series with all human players present. Waiting players count people at open tables.
+
 “Who is online?” shows active sessions, public player names at tables and the number of other guests. Your session counts once. Bots are excluded. The list refreshes every 15 seconds and drops entries after 60 seconds without a response.
 
-Select **Offer an online game** at the table or in the [lobby](http://localhost/skat-ai/online.php). Enter your name, select **Human vs. Human vs. Bot** or **Human vs. Human vs. Human**, choose 3, 6 or 12 games and publish the offer. Waiting players shows the number of open tables and pulses gold when offers are available. With reduced motion the highlight stays steady. New offers automatically open Waiting players with the new table selected. After dismissal the same offer remains available through the button in that tab. Enter your name, check the table and variant, then select **Join**. Use **Resume online game** to return to your existing table. Names and offers are public. Use a separate browser or profile for each seat.
+Select **Offer an online game** at the table or in the [lobby](http://localhost/skat-ai/online.php). Enter your name, select **Human vs. Human vs. Bot** or **Human vs. Human vs. Human**, choose 3, 6 or 12 games and publish the offer. In the sidebar, Waiting players shows the number of open tables and pulses gold when offers are available. With reduced motion the highlight stays steady. New offers automatically open Waiting players with the new table selected. After dismissal the same offer remains available through the button in that tab. Enter your name, check the table and variant, then select **Join**. Use **Resume online game** to return to your existing table. Names and offers are public. Use a separate browser or profile for each seat.
 
 Withdrawing an offer returns to the home page in the selected language. Once all seats are filled, the table counts down for three seconds before the first game. Human players can lead immediately. The next card replaces the trick, otherwise it clears after five seconds. The bot waits five seconds before leading. “Last trick” still shows the winner, points and card codes. Between games, only the game number, total scores and a four-second countdown appear. With game audio enabled, the countdown to the next game beeps once per second. The last beep is higher. The next game starts automatically. Passed-out deals count for zero points. The final screen shows only the totals. “Play again” starts another series of the same length at the same table with zero points once all human players agree. After restarting the browser, choose “Resume online game” on the home page to return to an active table. Keep the seat cookie in the same browser profile. Leaving an active table closes it for everyone. After 2 minutes without a game action, a countdown appears. The table closes for everyone after 20 minutes total. A move resets the timer. Chat and reloads do not extend it. No account or Elo rating in online mode.
 
@@ -78,6 +80,8 @@ Update the password-protected test copy `/netreal/skat-ai-test/` first, then `/n
 **First installation** – In addition to the update list below, upload `assets/`, `engine/`, `game_view.php` and `language.php`. Omit `engine/comparison.php` and `engine/training.php` on the public site. Include `training/training.css` only on the test site.
 
 ### Update with FileZilla
+
+**0.9.9.84 → 0.9.9.85** – On both sites upload `home.php`, `assets/css/home.css`, `online/presence.php`, `online/offer.js` and finally `config.php`. Keep custom settings.
 
 **0.9.9.83 → 0.9.9.84** – On both sites upload `assets/favicon.svg`, `home.php`, `human.php`, `online.php`, `protokoll.php`, `index.php` and finally `config.php`. Also upload `training/index.php` on the test site only. Keep custom settings.
 

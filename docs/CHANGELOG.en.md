@@ -654,3 +654,7 @@ The **Online Skat** home page links to all four modes. Create a table, find wait
 ## 0.9.9.84 (29.12.2026)
 
 Online Skat uses a gold card with a green club as its favicon.
+
+## 0.9.9.85 (30.12.2026)
+
+Below the offer button, the home page shows players online, active games and waiting players. Active games count ongoing online series with all human players present. Waiting players count people at open tables.
