@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.97
+ * Version:             0.9.9.101
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -86,16 +86,18 @@ function checkOnlineStandings(array $r, int $humans): void
             ob_start();
             require __DIR__ . '/../online/view.php';
             $html = ob_get_clean();
-            onlineCheck(str_contains($html, $isFinal ? $t('Endstand', 'Final scores') : $t('Spielstand', 'Scores')));
             onlineCheck(str_contains($html, 'class="next-round"') === !$isFinal);
             onlineCheck(!str_contains($html, '<details') && !str_contains($html, 'result-data'));
-            foreach ($series['scores'] as $index => $points) {
-                onlineCheck(str_contains($html, "<td>{$names[$index]}</td><td>{$points}</td>"));
-            }
             if (!$isFinal) {
-                onlineCheck(str_contains($html, $progress) && str_contains($html, 'data-start-ms='));
+                onlineCheck(str_contains($html, $t('Nächstes Spiel in', 'Next game in')));
+                onlineCheck(substr_count($html, 'data-start-ms=') === 1);
+                onlineCheck(!str_contains($html, '<table') && !str_contains($html, $progress));
                 onlineCheck(!str_contains($html, 'round-outcome') && !str_contains($html, '<button'));
                 continue;
+            }
+            onlineCheck(str_contains($html, $t('Endstand', 'Final scores')));
+            foreach ($series['scores'] as $index => $points) {
+                onlineCheck(str_contains($html, "<td>{$names[$index]}</td><td>{$points}</td>"));
             }
             onlineCheck(!str_contains($html, 'round-outcome') && !str_contains($html, $progress));
             onlineCheck(str_contains($html, 'value="rematch"') === !isset($r['rematch'][$seat]));

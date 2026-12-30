@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.100
+ * Version:             0.9.9.101
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -37,14 +37,18 @@ $showStandings = static function (array $series) use ($names, $t): void { ?>
 if ($phase === 'end' && !$resultMs):
     $seriesQuit = isset($r['seriesResignedBy']);
     $finished = $seriesQuit || $series && $series['number'] === $series['limit'];
-    $intermission = $series && !$finished;
-    ?>
-    <section class="summary skat-window" aria-labelledby="<?= $intermission ? 'pauseTitle' : 'resultTitle' ?>">
-        <?php if ($intermission): ?>
-            <h2 id="pauseTitle" tabindex="-1" autofocus><?= $t('Spielstand', 'Scores') ?></h2>
-            <small><?= $progress ?></small>
-            <?php $showStandings($series); ?>
-        <?php elseif ($series && !$seriesQuit):
+    if ($series && !$finished):
+        $nextMs = max(0, (int) ceil((($r['nextAt'] ?? microtime(true)) - microtime(true)) * 1000)); ?>
+        <div class="skat-window" id="pauseTitle">
+            <div class="next-round" role="status" aria-atomic="true">
+                <?= $t('Nächstes Spiel in', 'Next game in') ?>
+                <strong data-start-ms="<?= $nextMs ?>"><?= max(1, ceil($nextMs / 1000)) ?></strong>
+            </div>
+        </div>
+        <?php return;
+    endif; ?>
+    <section class="summary skat-window" aria-labelledby="resultTitle">
+        <?php if ($series && !$seriesQuit):
             $votes = $r['rematch'] ?? [];
             $humans = $r['bot'] ?? 3;
             ?>
@@ -94,7 +98,7 @@ if ($phase === 'end' && !$resultMs):
                 <strong data-start-ms="<?= $nextMs ?>"><?= max(1, ceil($nextMs / 1000)) ?></strong>
             </div>
         <?php endif; ?>
-        <?php if (!$intermission) $leaveButton(false); ?>
+        <?php $leaveButton(false); ?>
     </section>
     <?php return;
 endif;
@@ -258,10 +262,14 @@ if (!$game) {
             <div class="cards open"><?php foreach ($state['hands'][$solo] as $card) skatCard($card); ?></div>
         <?php endif; ?>
     <?php if ($resultMs > 0): ?>
+        <?php if (isset($r['series']) && $r['series']['number'] < $r['series']['limit']): ?>
+            <span hidden data-start-ms="<?= $resultMs ?>"></span>
+        <?php else: ?>
         <div class="game-start result-countdown" role="status" aria-atomic="true">
             <h2><?= $t('Ergebnis in', 'Result in') ?></h2>
             <strong data-start-ms="<?= $resultMs ?>"><?= ceil($resultMs / 1000) ?></strong>
         </div>
+        <?php endif; ?>
     </div>
 </section>
     <?php return; endif; ?>

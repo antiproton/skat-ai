@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.95
+ * Version:             0.9.9.101
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -295,7 +295,7 @@ if (!$fragment): ?>
                 </button>
             <?php };
             $playing = $r['phase'] !== 'end' || $resultMs > 0;
-            if ($playing || $series): ?>
+            if ($playing || ($series && ($series['number'] === $series['limit'] || isset($r['seriesResignedBy'])))): ?>
                 <div class="line score-tools">
                     <?php if ($series): ?>
                         <button type="button" id="showScores" aria-controls="scoreDialog" aria-expanded="false"
