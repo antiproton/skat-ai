@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  28.12.2026
- * Version:             0.9.9.81
+ * Letzte Bearbeitung:  30.12.2026
+ * Version:             0.9.9.87
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -259,3 +259,43 @@ onlineCheck(OnlineTables::warningSeconds($online['warn_s']) === $online['close_s
 onlineCheck(OnlineTables::warningSeconds($online['close_s'] - 1) === 1);
 onlineCheck(OnlineTables::warningSeconds($online['close_s']) === 0);
 echo "OK: Online-Spiel mit zwei und drei Menschen, Zugrechte, Einpassen, Rundenwechsel und Ergebnis an jedem Platz.\n";
+
+// Eigener Testordner ohne Zugriff auf laufende Online-Partien.
+$roomDir = sys_get_temp_dir() . '/skat-offers-' . bin2hex(random_bytes(8));
+if (!mkdir($roomDir, 0700)) {
+    throw new RuntimeException('Testordner fehlt.');
+}
+try {
+    $update = new ReflectionMethod(OnlineTables::class, 'update');
+    if (PHP_VERSION_ID < 80100) $update->setAccessible(true);
+    $offer = static function (string $name, int $humans, int $games) use ($roomDir, $update): array {
+        $_SESSION = [];
+        return $update->invoke(null, $roomDir, [
+            'action' => 'create', 'name' => $name, 'humans' => (string) $humans, 'games' => (string) $games,
+        ])['table'];
+    };
+    $a = $offer('Anna', 2, 3);
+    $b = $offer('Ben', 3, 3);
+    $c = $offer('Clara', 2, 6);
+    onlineCheck(count(array_unique([$a['id'], $b['id'], $c['id']])) === 3);
+    try {
+        $offer('ANNA', 2, 3);
+        onlineCheck(false);
+    } catch (InvalidArgumentException $e) {
+        onlineCheck($e->getMessage() === 'duplicate');
+    }
+    $pair = $offer('David', 2, 3);
+    onlineCheck($pair['id'] === $a['id'] && isset($pair['startAt']) && $pair['names'] === ['Anna', 'David']);
+    onlineCheck($offer('Eva', 2, 3)['id'] !== $a['id']);
+    $two = $offer('Finn', 3, 3);
+    onlineCheck($two['id'] === $b['id'] && !isset($two['startAt']));
+    $three = $offer('Gina', 3, 3);
+    onlineCheck($three['id'] === $b['id'] && isset($three['startAt']) && count($three['keys']) === 3);
+    $c['seen'][0] = time() - SKAT_CONFIG['online']['hide_offer_s'];
+    file_put_contents($roomDir . '/' . $c['id'] . '.json', json_encode($c, JSON_THROW_ON_ERROR));
+    onlineCheck($offer('Hans', 2, 6)['id'] !== $c['id']);
+    echo "OK: Automatische Tischwahl für beide Varianten\n";
+} finally {
+    foreach (glob($roomDir . '/*.json') as $file) unlink($file);
+    rmdir($roomDir);
+}

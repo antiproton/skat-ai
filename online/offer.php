@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  27.12.2026
- * Version:             0.9.9.52
+ * Letzte Bearbeitung:  30.12.2026
+ * Version:             0.9.9.87
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -55,8 +55,8 @@ function skatOfferDialog(string $lang): void
             <input type="hidden" name="csrf" value="<?= $_SESSION['online_csrf'] ?>">
             <h2 id="offerTitle"><?= $en ? 'Offer an online game' : 'Online-Spielangebot machen' ?></h2>
             <p id="offerHelp"><?= sprintf($en
-                ? 'You start in forehand. Once all seats are filled, play starts in %d s.'
-                : 'Du spielst zuerst in Vorhand. Sobald alle Plätze besetzt sind, beginnt das Spiel in %d s.', $online['start_s']) ?></p>
+                ? 'You automatically join an open table with the same variant and number of games. Otherwise you open a table. Play starts %d seconds after the last seat fills.'
+                : 'Bei gleicher Variante und Spielanzahl trittst du automatisch einem offenen Tisch bei. Sonst eröffnest du einen Tisch. Sind alle Plätze belegt, startet das Spiel nach %d Sekunden.', $online['start_s']) ?></p>
             <label for="offerName"><?= $en ? 'Your player name' : 'Dein Spielername' ?></label>
             <input id="offerName" name="name" maxlength="<?= $online['name_length'] ?>" required autocomplete="off"
                 value="<?= htmlspecialchars($_SESSION['online_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>"

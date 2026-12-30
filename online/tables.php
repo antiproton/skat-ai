@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  28.12.2026
- * Version:             0.9.9.78
+ * Letzte Bearbeitung:  30.12.2026
+ * Version:             0.9.9.87
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -286,23 +286,45 @@ final class OnlineTables
             if (!in_array($games, array_map('strval', self::ONLINE['games']), true)) {
                 throw new InvalidArgumentException();
             }
-            if ($count >= self::ONLINE['max_tables']) {
-                throw new InvalidArgumentException('full');
+            // Suche und Platzvergabe bleiben unter derselben Tischsperre.
+            $humans = (int) $post['humans'];
+            $table = null;
+            $duplicate = false;
+            foreach ($offers as $candidate) {
+                if ($candidate['humans'] !== $humans || ($candidate['games'] ?? null) !== (int) $games
+                    || count($candidate['keys']) >= $humans) {
+                    continue;
+                }
+                if (in_array(strtolower($name), array_map('strtolower', $candidate['names']), true)) {
+                    $duplicate = true;
+                    continue;
+                }
+                // Bei mehreren passenden Angeboten zuerst den volleren Tisch ergänzen.
+                if (!$table || count($candidate['keys']) > count($table['keys'])) {
+                    $table = $candidate;
+                }
             }
-            $id = bin2hex(random_bytes(12));
-            $table = [
-                'id' => $id, 'humans' => (int) $post['humans'], 'games' => (int) $games, 'names' => [],
-                'keys' => [], 'seen' => [], 'revision' => 0, 'round' => null,
-            ];
+            if (!$table) {
+                if ($duplicate) {
+                    throw new InvalidArgumentException('duplicate');
+                }
+                if ($count >= self::ONLINE['max_tables']) {
+                    throw new InvalidArgumentException('full');
+                }
+                $table = [
+                    'id' => bin2hex(random_bytes(12)), 'humans' => $humans, 'games' => (int) $games,
+                    'names' => [], 'keys' => [], 'seen' => [], 'revision' => 0, 'round' => null,
+                ];
+            }
         } elseif ($action === 'join' && is_string($post['id'] ?? null) && isset($offers[$post['id']])) {
-            $id = $post['id'];
-            $table = $offers[$id];
+            $table = $offers[$post['id']];
             if (in_array(strtolower($name), array_map('strtolower', $table['names']), true)) {
                 throw new InvalidArgumentException('duplicate');
             }
         } else {
             throw new InvalidArgumentException();
         }
+        $id = $table['id'];
         $seat = count($table['keys']);
         $table['keys'][] = $_SESSION['online_key'] = bin2hex(random_bytes(24));
         $table['names'][] = $name;

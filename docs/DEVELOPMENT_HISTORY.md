@@ -636,3 +636,7 @@ Linux, PHP 8.4.27. Alle 21 Testmodule bestanden. Chromium mit sechs Profilen und
 ## 0.9.9.86 (30.12.2026)
 
 PHP-Ansichtstest bestanden. Chromium bei 320, 390 und 1440 Pixeln mit und ohne Angebot, Mauszeiger, Fokus und Öffnen der Liste geprüft.
+
+## 0.9.9.87 (30.12.2026)
+
+Linux, PHP 8.4.27. Alle 21 Testmodule bestanden. Gleichzeitige Angebote in Chromium mit zwei und drei Profilen führten jeweils zu genau einem Tisch. Firefox, XAMPP und IONOS stehen aus.

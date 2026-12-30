@@ -662,3 +662,7 @@ Unter dem Spielangebot stehen „Spieler online“, „Aktive Spiele“ und „W
 ## 0.9.9.86 (30.12.2026)
 
 „Wartende Spieler“ zeigt Text und Zahl bei offenen Angeboten dunkelgrün auf Gold, sonst weiß auf Dunkelgrün.
+
+## 0.9.9.87 (30.12.2026)
+
+Angebote mit gleicher Variante und Serienlänge werden automatisch an einem Tisch zusammengeführt. Bei voller Besetzung startet der Countdown.

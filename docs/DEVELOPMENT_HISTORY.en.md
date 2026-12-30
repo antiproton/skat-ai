@@ -636,3 +636,7 @@ Linux, PHP 8.4.27. All 21 test modules passed. Chromium with six profiles and tw
 ## 0.9.9.86 (30.12.2026)
 
 PHP view test passed. Tested Chromium at 320, 390 and 1440 pixels with and without offers, including hover, focus and opening the list.
+
+## 0.9.9.87 (30.12.2026)
+
+Linux, PHP 8.4.27. All 21 test modules passed. Simultaneous offers from two and three Chromium profiles each produced a single table. Firefox, XAMPP and IONOS pending.

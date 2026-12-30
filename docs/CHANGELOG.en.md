@@ -662,3 +662,7 @@ Below the offer button, the home page shows players online, active games and wai
 ## 0.9.9.86 (30.12.2026)
 
 Waiting players uses dark green text and numbers on gold for open offers and white on dark green otherwise.
+
+## 0.9.9.87 (30.12.2026)
+
+Offers with the same variant and series length automatically share a table. The countdown starts when all seats are filled.

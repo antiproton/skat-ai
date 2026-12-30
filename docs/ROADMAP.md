@@ -126,3 +126,4 @@ Lokale Zielumgebung MariaDB 11.8.10, 127.0.0.1:3307, PHP 8.3.37. SQL-Schema für
 - **0.9.9.84** Eine goldene Karte mit grünem Kreuz kennzeichnet Online Skat im Browser-Tab.
 - **0.9.9.85** Unter dem Spielangebot stehen „Spieler online“, „Aktive Spiele“ und „Wartende Spieler“. Aktive Spiele zählen laufende Online-Serien mit allen menschlichen Spielern anwesend. Wartende Spieler zählen Menschen an offenen Tischen.
 - **0.9.9.86** „Wartende Spieler“ zeigt Text und Zahl bei offenen Angeboten dunkelgrün auf Gold, sonst weiß auf Dunkelgrün.
+- **0.9.9.87** Angebote mit gleicher Variante und Serienlänge werden automatisch an einem Tisch zusammengeführt. Bei voller Besetzung startet der Countdown.
