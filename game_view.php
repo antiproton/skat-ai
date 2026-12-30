@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    20.12.2026
- * Letzte Bearbeitung:  29.12.2026
- * Version:             0.9.9.83
+ * Letzte Bearbeitung:  30.12.2026
+ * Version:             0.9.9.94
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -55,10 +55,13 @@ function skatResultSummary(
     string $contractLabel,
     ?int $declarer,
     ?int $bid,
-    ?array $settlement
+    ?array $settlement,
+    bool $heading = true
 ): void {
     ?>
-    <h2 id="resultTitle" tabindex="-1" autofocus><?= tr('Partie beendet') ?></h2>
+    <?php if ($heading): ?>
+        <h2 id="resultTitle" tabindex="-1" autofocus><?= tr('Partie beendet') ?></h2>
+    <?php endif; ?>
     <?php if ($state === null): ?>
         <p class="result-outcome"><?= tr('Eingepasst – alle Spieler passen.') ?></p>
         <p><?= tr('Keine Spielpunkte.') ?></p>

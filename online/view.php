@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.92
+ * Version:             0.9.9.94
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -124,12 +124,6 @@ if (!$game) {
     }
 }
 ?>
-<?php if (!empty($series)): ?>
-    <template id="currentScores">
-        <small><?= $progress ?></small>
-        <?php $showStandings($series); ?>
-    </template>
-<?php endif; ?>
 <section class="felt<?= $game ? ' playing' : ' bidding-hand' ?>">
     <?php // Vom eigenen Platz unten aus folgen die anderen Plätze im Uhrzeigersinn. ?>
     <div class="seats">

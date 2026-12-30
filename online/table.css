@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.93
+ * Version:             0.9.9.94
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -527,7 +527,8 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
 .contract-select:has(span) select { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .contract-select:focus-within { outline: 2px solid #ffdc84; outline-offset: 3px; border-radius: 14px; }
 
-#showScores { margin-left: auto; }
+.score-tools { flex-wrap: wrap; }
+.score-tools:has(> :only-child) { justify-content: center; margin-bottom: 12px; }
 /* Die Verbindung bleibt in der Spielpause bestehen, sichtbar ist nur der Stand. */
 body:has(#pauseTitle) > :is(header, footer, #communication) { display: none; }
 section.summary:has(#pauseTitle) .next-round {
@@ -537,10 +538,10 @@ section.summary:has(#pauseTitle) .next-round {
     color: #173c30;
 }
 .summary:has(#pauseTitle) .next-round strong { color: #ffdf9a; background: #184834; }
-section.summary:has(#pauseTitle), dialog#scoreDialog.skat-window { width: min(390px, 94vw); }
+section.summary:has(#pauseTitle) { width: min(390px, 94vw); }
 .summary:has(#pauseTitle) small, #scoreContent small { color: #ffda87; margin: 4px 0 14px; }
 .summary:has(#pauseTitle) .standings td, #scoreContent .standings td { padding-block: 9px; }
-#scoreDialog.skat-window .offer-publish { margin: 18px 0 3px; }
+
 .resign-series {
     border: 1px solid #a34a3d;
     font-size: .92rem;
@@ -610,3 +611,58 @@ main form:has(.felt) > .line { flex-wrap: wrap; }
     color: #123d30;
     font-size: 18px;
 }
+
+/* Links neben dem Tisch, auf kleinen Bildschirmen über dem Tisch. */
+#scoreDialog {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 20;
+    width: min(390px, 100vw);
+    height: 100dvh;
+    max-width: 100%;
+    max-height: 100dvh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-right: 1px solid #caac68;
+    background: #103c30;
+    color: #f5f8ee;
+    box-shadow: 6px 0 26px #001e1238;
+    font-variant-numeric: tabular-nums;
+}
+#scoreDialog[open] { display: flex; flex-direction: column; }
+#scoreDialog::backdrop { background: #031810aa; }
+@media (min-width: 1050px) {
+    body:has(#scoreDialog[open]) { padding-left: 390px; }
+}
+.score-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    background: #0a2e24;
+    border-bottom: 1px solid #caac6880;
+}
+.score-head h2 { margin: 0; color: #fff3cc; font: bold 1.5rem Georgia, serif; }
+.score-head button { font-size: 24px; padding: 0; width: 38px; height: 38px; border-radius: 50%; }
+#scoreContent { overflow: auto; overscroll-behavior: contain; padding: 16px; font-size: 14px; }
+.score-total { background: #1b5140; padding: 14px; border-radius: 14px; }
+.score-total .top-score { color: #ffda87; font-weight: bold; }
+.score-total tr:last-child td { border: 0; }
+#scoreContent h3 { margin: 22px 0 10px; font-size: 16px; }
+.score-game { margin: 8px 0; background: #194b3b; border: 1px solid #ffffff30; border-radius: 12px; }
+.score-game summary { cursor: pointer; color: #ffdf97; font-weight: 650; padding: 10px 0; }
+.score-game > summary { display: flex; align-items: center; gap: 8px; padding: 13px 10px; color: white; }
+.score-game > summary::before { content: '▸'; color: #ffdc84; }
+.score-game[open] > summary::before { content: '▾'; }
+.score-game summary b { margin-left: auto; padding: 3px 7px; border-radius: 6px; white-space: nowrap; }
+.score-game .earned { background: #cbefd5; color: #104633; }
+.score-game .lost { background: #ffddd1; color: #81291b; }
+.score-breakdown { padding: 0 12px 12px; }
+.score-breakdown p, .score-breakdown h4 { margin: 10px 0; }
+.score-breakdown .result-outcome, .score-breakdown h4 { color: #ffdc84; font-weight: 700; }
+.score-breakdown .result-data { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 42%); gap: 6px; }
+.score-breakdown dd { margin: 0; text-align: right; font-weight: 650; }
+.score-breakdown table { font-size: .79rem; }
+.score-breakdown .card { width: 60px; margin-right: 6px; }
+#scoreDialog :focus-visible { outline: 2px solid #ffdc84; outline-offset: 2px; }

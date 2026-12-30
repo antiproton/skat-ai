@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.90
+ * Version:             0.9.9.94
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -119,6 +119,17 @@ $stamp = $table ? $table['id'] . '-' . $table['revision'] : 'lobby-' . hash('sha
 $resultMs = max(0, (int) ceil((($table['round']['resultAt'] ?? 0) - microtime(true)) * 1000));
 if ($resultMs > 0) {
     $stamp .= '-last';
+}
+// Nur am eigenen Tisch und auf Abruf. Keine Protokolle in den normalen Zugantworten.
+if (isset($_GET['scores'])) {
+    $series = $table['round']['series'] ?? null;
+    if (!$series || $_GET['scores'] !== $table['id']) {
+        http_response_code(404);
+        exit;
+    }
+    $names = array_map($escape, $table['names']);
+    require __DIR__ . '/online/scores.php';
+    exit;
 }
 if ($error === '' && ($_GET['since'] ?? null) === $stamp) {
     http_response_code(204);
@@ -283,14 +294,19 @@ if (!$fragment): ?>
                     <?= $resign ? $t('Runde aufgeben und Tisch verlassen', 'Resign series and leave table') : $t('Tisch verlassen', 'Leave table') ?>
                 </button>
             <?php };
-            if ($r['phase'] !== 'end' || $resultMs > 0): ?>
-                <div class="line"><strong><?= $mode($table['humans']) ?><?= $progress ? ' · ' . $progress : '' ?></strong>
+            $playing = $r['phase'] !== 'end' || $resultMs > 0;
+            if ($playing || $series): ?>
+                <div class="line score-tools">
                     <?php if ($series): ?>
-                        <button type="button" id="showScores" aria-haspopup="dialog" aria-controls="scoreDialog">
-                            <?= $t('Spielstand', 'Scores') ?>
+                        <button type="button" id="showScores" aria-controls="scoreDialog" aria-expanded="false"
+                            data-score-key="<?= $series['number'] . '-' . count($series['games'] ?? []) ?>">
+                            <span aria-hidden="true">☰</span> <?= $t('Spielstand', 'Scores') ?>
                         </button>
                     <?php endif; ?>
+                    <?php if ($playing): ?>
+                    <strong><?= $mode($table['humans']) ?><?= $progress ? ' · ' . $progress : '' ?></strong>
                     <?php $leaveButton($series && (!$resultMs || $series['number'] < $series['limit'])); ?>
+                    <?php endif; ?>
                 </div>
             <?php endif; ?>
             <?php require __DIR__ . '/online/view.php'; ?>
@@ -299,12 +315,12 @@ if (!$fragment): ?>
 </form>
 <?php if (!$fragment): ?>
 </main>
-<dialog id="scoreDialog" class="skat-window" aria-labelledby="scoreTitle">
-    <h2 id="scoreTitle"><?= $t('Spielstand', 'Scores') ?></h2>
+<dialog id="scoreDialog" aria-labelledby="scoreTitle">
+    <div class="score-head">
+        <h2 id="scoreTitle"><?= $t('Gesamtspielstand', 'Series scores') ?></h2>
+        <button type="button" aria-label="<?= $t('Schließen', 'Close') ?>" autofocus>×</button>
+    </div>
     <div id="scoreContent"></div>
-    <form method="dialog">
-        <button class="offer-publish" autofocus><?= $t('Schließen', 'Close') ?></button>
-    </form>
 </dialog>
 <aside id="communication" hidden aria-label="<?= $t('Kommunikation', 'Communication') ?>"></aside>
 <footer><?= implode(' · ', array_filter([

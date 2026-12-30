@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.90
+ * Version:             0.9.9.94
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -207,10 +207,27 @@ final class OnlineRound
             throw new InvalidArgumentException();
         }
         self::bot($r);
-        // Nur beim letzten Zug buchen, nie beim Anzeigen oder Bestätigen.
-        if (isset($r['series']) && $r['phase'] === 'end' && $r['auction']['winner'] !== null) {
-            $result = self::settlement($r, self::game($r)->state());
-            $r['series']['scores'][$r['auction']['winner']] += $result['score'];
+        // Wertung und Protokoll nur beim Abschluss gemeinsam buchen.
+        if (isset($r['series']) && $r['phase'] === 'end') {
+            $a = $r['auction'];
+            $entry = ['dealer' => $a['dealer'], 'solo' => $a['winner'], 'bid' => $a['bid'], 'log' => $a['log']];
+            if ($a['winner'] !== null) {
+                $state = self::game($r)->state();
+                $entry['contract'] = $r['contract'];
+                $entry['result'] = self::settlement($r, $state);
+                $r['series']['scores'][$a['winner']] += $entry['result']['score'];
+                $entry['points'] = $state['points'];
+                $entry['skat'] = $state['skat'];
+                foreach ($state['history'] as $trick) {
+                    // Für das abgeschlossene Stichprotokoll genügen die Kartenkennungen.
+                    foreach ($trick['plays'] as $i => $play) {
+                        $trick['plays'][$i]['card'] = ['id' => $play['card']['id']];
+                    }
+                    $entry['history'][] = $trick;
+                }
+            }
+            $entry['scores'] = $r['series']['scores'];
+            $r['series']['games'][$r['series']['number']] = $entry;
         }
     }
 }

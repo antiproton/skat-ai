@@ -1,8 +1,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  28.12.2026
- * Version:             0.9.9.79
+ * Letzte Bearbeitung:  30.12.2026
+ * Version:             0.9.9.94
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -11,22 +11,75 @@
 const tablePoll = JSON.parse(document.body.dataset.settings).poll;
 const main = document.querySelector('main');
 const offline = document.querySelector('#network');
-// Der Dialog bleibt bei Spielzügen außerhalb des erneuerten Tischformulars geöffnet.
+// Die Seitenleiste bleibt bei normalen Spielzügen samt Scrollposition erhalten.
 const scoreDialog = document.getElementById('scoreDialog');
-function refreshScores() {
-    const scores = main.querySelector('#currentScores');
-    if (!scores) {
+const scoreContent = document.getElementById('scoreContent');
+const wideTable = matchMedia('(min-width: 1050px)');
+let scoreRequest;
+let scoreKey;
+async function refreshScores() {
+    const button = main.querySelector('#showScores');
+    if (!button) {
         scoreDialog.close();
         return;
     }
-    document.getElementById('scoreContent').replaceChildren(scores.content.cloneNode(true));
+    button.setAttribute('aria-expanded', 'true');
+    const id = main.querySelector('[name=id]').value;
+    const key = id + ':' + button.dataset.scoreKey;
+    if (key === scoreKey) return;
+    scoreRequest?.abort();
+    const current = new AbortController();
+    scoreRequest = current;
+    scoreKey = key;
+    const url = new URL(location.href);
+    url.searchParams.set('scores', id);
+    const timeout = setTimeout(() => current.abort(), 10000);
+    try {
+        const response = await fetch(url, {cache:'no-store', signal:current.signal});
+        if (!response.ok) throw new Error();
+        const html = await response.text();
+        if (current !== scoreRequest || !scoreDialog.open) return;
+        const scroll = scoreContent.scrollTop;
+        const previous = [...scoreContent.querySelectorAll('.score-game[open]')];
+        scoreContent.innerHTML = html;
+        for (const game of previous) {
+            const next = scoreContent.querySelector('[data-game="' + game.dataset.game + '"]');
+            if (!next) continue;
+            next.open = true;
+            const children = next.querySelectorAll('details');
+            game.querySelectorAll('details').forEach((el, i) => { if (children[i]) children[i].open = el.open; });
+        }
+        scoreContent.scrollTop = scroll;
+    } catch {
+        if (current !== scoreRequest) return;
+        scoreKey = null;
+        scoreContent.textContent = document.documentElement.lang === 'en'
+            ? 'Scores unavailable. Reopen to retry.' : 'Spielstand nicht verfügbar. Bitte erneut öffnen.';
+    } finally {
+        clearTimeout(timeout);
+    }
 }
 main.addEventListener('click', event => {
     if (!event.target.closest('#showScores')) return;
+    if (scoreDialog.open) return scoreDialog.close();
+    scoreContent.textContent = document.documentElement.lang === 'en' ? 'Loading …' : 'Lade Spielstand …';
+    if (wideTable.matches) scoreDialog.show();
+    else scoreDialog.showModal();
     refreshScores();
-    scoreDialog.showModal();
 });
-scoreDialog.addEventListener('close', () => main.querySelector('#showScores')?.focus());
+scoreDialog.querySelector('button').addEventListener('click', () => scoreDialog.close());
+wideTable.addEventListener('change', () => scoreDialog.close());
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && scoreDialog.open && !document.querySelector('dialog:modal')) scoreDialog.close();
+});
+scoreDialog.addEventListener('close', () => {
+    scoreRequest?.abort();
+    scoreRequest = scoreKey = null;
+    scoreContent.replaceChildren();
+    const button = main.querySelector('#showScores');
+    button?.setAttribute('aria-expanded', 'false');
+    button?.focus({preventScroll:true});
+});
 
 let timer;
 let request;
