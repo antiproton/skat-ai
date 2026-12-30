@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.91
+ * Version:             0.9.9.92
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -312,7 +312,7 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
     box-shadow: 0 0 0 3px #ffbd38;
     color: #242311;
 }
-.playing .seats .lead, .playing .turn.lead {
+.playing .seats .lead {
     background: #a92c20;
     color: #fff;
     border-color: #fff;
@@ -320,14 +320,27 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
 }
 .lead .seat-info small { opacity: 1; }
 .lead .seat-mark { background: #ffdf86; color: #6b1b10; }
-.turn.lead {
-    width: fit-content;
-    max-width: 100%;
-    margin-inline: auto;
-    border-radius: 24px;
-    padding: 5px 18px;
+.seats > div:last-child.lead {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    row-gap: 5px;
 }
-.turn.lead::before, .turn.lead::after { content: none; }
+.seat-lead {
+    grid-column: 1 / -1;
+    justify-self: center;
+    max-width: 100%;
+    margin-top: 3px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: linear-gradient(110deg, #fff1bd, #ffce67);
+    color: #641a10;
+    box-shadow: 0 2px 4px #52110355;
+    font-size: .86rem;
+    font-weight: 750;
+    line-height: 1.25;
+    text-align: center;
+    text-wrap: balance;
+}
 /* Die Mitte bleibt beim Reizen für den Skat reserviert. */
 .table-skat {
     grid-area: 2 / 1 / 3 / -1;
@@ -375,7 +388,7 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
 }
 @container (max-width: 480px) {
     .seats > div { display: grid; grid-template-columns: auto 1fr; text-align: left; gap: 1px 5px; }
-    .seats > div:last-child:has(.seat-bid) { grid-template-columns: auto minmax(0, 1fr); }
+    .seats > div:last-child.lead, .seats > div:last-child:has(.seat-bid) { grid-template-columns: auto minmax(0, 1fr); }
     .seats .seat-bid { justify-content: center; text-align: center; font-size: .8rem; }
     .seats .seat-mark { grid-row: span 2; }
     .seat-score { margin-left: 0; font-size: .75rem; }

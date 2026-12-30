@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.91
+ * Version:             0.9.9.92
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -153,6 +153,9 @@ if (!$game) {
                     <span><?= $t('Reizwert', 'Bid') ?> <?= $a['bid'] ?></span>
                 </span>
             <?php endif; ?>
+            <?php if ($leading && $p === $turn): ?>
+                <span class="seat-lead" role="status"><?= $turnText ?></span>
+            <?php endif; ?>
         </div>
     <?php endforeach; ?>
     </div>
@@ -262,8 +265,8 @@ if (!$game) {
             <?= $t('Weiter in', 'Continuing in') ?>
             <strong data-start-ms="<?= $ms ?>"><?= ceil($ms / 1000) ?></strong>
         </h2>
-    <?php else: ?>
-    <h2 class="turn<?= $mine ? ' mine' : '' ?><?= $leading ? ' lead' : '' ?>" role="status"><?= $turnText ?></h2>
+    <?php elseif (!$leading): ?>
+    <h2 class="turn<?= $mine ? ' mine' : '' ?>" role="status"><?= $turnText ?></h2>
     <?php endif; ?>
         <div class="cards fan" style="--count:<?= count($hand) ?>">
             <?php foreach ($hand as $i => $card): ?>

@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.91
+ * Version:             0.9.9.92
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -34,6 +34,15 @@ function checkOnlineTrick(array $r, int $humans, int $expectedCards, int $result
         ob_start();
         require __DIR__ . '/../online/view.php';
         $html = ob_get_clean();
+        $leader = $r['phase'] === 'play' && !$state['trick'] ? OnlineRound::turn($r) : null;
+        onlineCheck(substr_count($html, 'class="seat-lead"') === (int) ($leader !== null));
+        if ($leader !== null) {
+            $message = $leader === $seat ? 'Du spielst aus' : $names[$leader] . ' spielt aus';
+            onlineCheck(preg_match('~<div class="active lead">(.*?)</div>~s', $html, $active) === 1);
+            onlineCheck(str_contains($active[1], '<strong>' . $names[$leader]));
+            onlineCheck(str_contains($active[1], '<span class="seat-lead" role="status">' . $message . '</span>'));
+            onlineCheck(substr_count($html, $message) === 1);
+        }
         // Alle sehen dieselbe Ansage. Stern und Reizwert bleiben beim Alleinspieler.
         $winner = $names[$r['auction']['winner']];
         $announcement = $winner . ' spielt: <strong>' . skatContractLabel($r['contract'], $lang) . '</strong>';
