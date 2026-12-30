@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.94
+ * Version:             0.9.9.95
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -23,7 +23,7 @@ async function refreshScores() {
         scoreDialog.close();
         return;
     }
-    button.setAttribute('aria-expanded', 'true');
+    button.setAttribute('aria-expanded', scoreTab.getAttribute('aria-expanded'));
     const id = main.querySelector('[name=id]').value;
     const key = id + ':' + button.dataset.scoreKey;
     if (key === scoreKey) return;
@@ -59,25 +59,51 @@ async function refreshScores() {
         clearTimeout(timeout);
     }
 }
-main.addEventListener('click', event => {
-    if (!event.target.closest('#showScores')) return;
-    if (scoreDialog.open) return scoreDialog.close();
-    scoreContent.textContent = document.documentElement.lang === 'en' ? 'Loading …' : 'Lade Spielstand …';
-    if (wideTable.matches) scoreDialog.show();
-    else scoreDialog.showModal();
+const scoreTab = document.getElementById('scoreTab');
+function expandScores(expanded) {
+    scoreDialog.classList.toggle('expanded', expanded);
+    scoreTab.setAttribute('aria-expanded', String(expanded));
+    main.querySelector('#showScores')?.setAttribute('aria-expanded', String(expanded));
+}
+async function closeScores() {
+    if (!scoreDialog.open) return;
+    expandScores(false);
+    // Erst nach dem Einfahren schließen. Ein erneuter Klick kehrt die Bewegung um.
+    await Promise.allSettled(scoreDialog.getAnimations().map(animation => animation.finished));
+    if (!scoreDialog.classList.contains('expanded')) scoreDialog.close();
+}
+function toggleScores() {
+    if (scoreDialog.classList.contains('expanded')) return closeScores();
+    if (!scoreDialog.open) {
+        scoreContent.textContent = document.documentElement.lang === 'en' ? 'Loading …' : 'Lade Spielstand …';
+        if (wideTable.matches) scoreDialog.show();
+        else scoreDialog.showModal();
+        // Die Startposition vor der ersten Bewegung berechnen lassen.
+        scoreDialog.getBoundingClientRect();
+    }
+    expandScores(true);
     refreshScores();
+}
+main.addEventListener('click', event => {
+    if (event.target.closest('#showScores')) toggleScores();
 });
-scoreDialog.querySelector('button').addEventListener('click', () => scoreDialog.close());
+scoreTab.addEventListener('click', toggleScores);
+scoreDialog.querySelector('button').addEventListener('click', closeScores);
+scoreDialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    closeScores();
+});
 wideTable.addEventListener('change', () => scoreDialog.close());
 document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && scoreDialog.open && !document.querySelector('dialog:modal')) scoreDialog.close();
+    if (event.key === 'Escape' && scoreDialog.open && !document.querySelector('dialog:modal')) closeScores();
 });
 scoreDialog.addEventListener('close', () => {
+    if (scoreDialog.open) return;
+    expandScores(false);
     scoreRequest?.abort();
     scoreRequest = scoreKey = null;
     scoreContent.replaceChildren();
-    const button = main.querySelector('#showScores');
-    button?.setAttribute('aria-expanded', 'false');
+    const button = wideTable.matches ? scoreTab : main.querySelector('#showScores');
     button?.focus({preventScroll:true});
 });
 

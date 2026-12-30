@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.94
+ * Version:             0.9.9.95
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -315,6 +315,9 @@ if (!$fragment): ?>
 </form>
 <?php if (!$fragment): ?>
 </main>
+<button type="button" id="scoreTab" aria-controls="scoreDialog" aria-expanded="false">
+    <span aria-hidden="true">›</span><?= $t('Spielstand', 'Scores') ?>
+</button>
 <dialog id="scoreDialog" aria-labelledby="scoreTitle">
     <div class="score-head">
         <h2 id="scoreTitle"><?= $t('Gesamtspielstand', 'Series scores') ?></h2>
