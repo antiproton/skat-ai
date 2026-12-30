@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.101
+ * Version:             0.9.9.103
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -253,6 +253,9 @@ if (!$fragment): ?>
         $r = $table['round'];
         $series = $r['series'] ?? null;
         $progress = $series ? sprintf($t('Spiel %d von %d', 'Game %d of %d'), $series['number'], $series['limit']) : '';
+        if (!empty($series['previous'])) {
+            $progress = $t('Serie ', 'Series ') . (count($series['previous']) + 1) . ' · ' . $progress;
+        }
         ?>
         <input type="hidden" name="id" value="<?= $table['id'] ?>">
         <input type="hidden" name="revision" value="<?= $table['revision'] ?>">
@@ -299,7 +302,7 @@ if (!$fragment): ?>
                 <div class="line score-tools">
                     <?php if ($series): ?>
                         <button type="button" id="showScores" aria-controls="scoreDialog" aria-expanded="false"
-                            data-score-key="<?= $series['number'] . '-' . count($series['games'] ?? []) ?>">
+                            data-score-key="<?= count($series['previous'] ?? []) . '-' . $series['number'] . '-' . count($series['games'] ?? []) ?>">
                             <span aria-hidden="true">☰</span> <?= $t('Spielstand', 'Scores') ?>
                         </button>
                     <?php endif; ?>

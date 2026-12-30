@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.101
+ * Version:             0.9.9.103
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -254,6 +254,8 @@ foreach ([1, 2, 3] as $humans) {
                 onlineCheck(empty($again['series']['games']));
                 onlineCheck($again['series']['number'] === 1 && $again['series']['limit'] === $length);
                 onlineCheck($again['series']['scores'] === [0, 0, 0] && $again['bot'] === $r['bot']);
+                onlineCheck($again['series']['previous'] === [$r['series']]);
+                onlineCheck(OnlineRound::totals($again['series']) === $scores);
                 onlineReject($r, 0, 'ready');
                 onlineReject($r, 0, 'resignSeries');
             } else {

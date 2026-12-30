@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.97
+ * Version:             0.9.9.103
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -153,6 +153,16 @@ final class OnlineRound
         return true;
     }
 
+    // Serien bleiben getrennt. Nur für die Anzeige die Punkte am Tisch addieren.
+    public static function totals(array $series): array
+    {
+        $totals = $series['scores'];
+        foreach ($series['previous'] ?? [] as $past) {
+            foreach ($past['scores'] as $seat => $score) $totals[$seat] += $score;
+        }
+        return $totals;
+    }
+
     public static function act(array &$r, int $seat, string $action, array $post): void
     {
         $humans = $r['bot'] ?? 3;
@@ -170,7 +180,14 @@ final class OnlineRound
             $r['rematch'][$seat] = true;
             if (count($r['rematch']) === $humans) {
                 $r = self::start(($r['auction']['dealer'] + 1) % 3, $humans);
-                $r['series'] = ['limit' => $series['limit'], 'number' => 1, 'scores' => [0, 0, 0]];
+                // Flache Liste ohne Kopien der jeweils älteren Serien.
+                $previous = $series['previous'] ?? [];
+                unset($series['previous']);
+                $previous[] = $series;
+                $r['series'] = [
+                    'limit' => $series['limit'], 'number' => 1,
+                    'scores' => [0, 0, 0], 'previous' => $previous,
+                ];
             }
             return;
         }

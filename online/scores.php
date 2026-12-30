@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    30.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.102
+ * Version:             0.9.9.103
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -101,29 +101,36 @@ if (isset($_GET['live'])) {
     echo $live;
     return;
 }
-$best = max($series['scores']);
+$previous = $series['previous'] ?? [];
+$current = count($previous) + 1;
+$totals = OnlineRound::totals($series);
+$best = max($totals);
+$lastSeries = $completed ? $series : ($previous[$current - 2] ?? null);
+$lastNumber = $completed ?: ($lastSeries['limit'] ?? 0);
 ?>
 <div class="score-total">
-    <small><?= sprintf($t('Spiel %d von %d', 'Game %d of %d'), $series['number'], $series['limit']) ?></small>
+    <small><?= $t('Serie ', 'Series ') . $current ?> · <?= sprintf($t('Spiel %d von %d', 'Game %d of %d'), $series['number'], $series['limit']) ?></small>
     <table class="standings">
-        <thead><tr><th><?= $t('Spieler', 'Player') ?></th><th><?= $t('Gesamtpunkte', 'Total points') ?></th></tr></thead>
+        <thead><tr><th><?= $t('Spieler', 'Player') ?></th><?php if ($previous): ?><th><?= $t('Serie ', 'Series ') . $current ?></th><?php endif; ?><th><?= $t('Gesamtpunkte', 'Total points') ?></th></tr></thead>
         <tbody>
-        <?php foreach ($series['scores'] as $i => $points): ?>
-            <tr<?= $points === $best && min($series['scores']) < $best ? ' class="top-score"' : '' ?>>
-                <td><?= $names[$i] ?></td><td><?= $points ?></td>
+        <?php foreach ($totals as $i => $points): ?>
+            <tr<?= $points === $best && min($totals) < $best ? ' class="top-score"' : '' ?>>
+                <td><?= $names[$i] ?></td>
+                <?php if ($previous): ?><td><?= $series['scores'][$i] ?></td><?php endif; ?>
+                <td><?= $points ?></td>
             </tr>
         <?php endforeach; ?>
         </tbody>
     </table>
-    <?php if (isset($games[$completed])):
-        $last = $games[$completed];
+    <?php if (isset($lastSeries['games'][$lastNumber])):
+        $last = $lastSeries['games'][$lastNumber];
         $player = $last['solo'];
         $change = $last['result']['score'] ?? 0;
         ?>
         <div class="score-last">
             <?php if ($player !== null) echo $contractIcon($last['contract']); ?>
             <div>
-                <span><?= $t('Letztes Spiel', 'Last game') ?> · <?= $completed ?></span>
+                <span><?= $previous ? $t('Serie ', 'Series ') . ($completed ? $current : $current - 1) . ' · ' : '' ?><?= $t('Letztes Spiel', 'Last game') ?> · <?= $lastNumber ?></span>
                 <strong><?= $player === null ? $t('Eingepasst', 'All passed')
                     : $names[$player] . ' · ' . skatContractLabel($last['contract'], $lang) ?></strong>
             </div>
@@ -133,6 +140,31 @@ $best = max($series['scores']);
 </div>
 <div id="scoreLive"><?= $live ?></div>
 <h3><?= $t('Einzelspiele', 'Game history') ?></h3>
+<?php if ($previous):
+    $selected = filter_var($_GET['serie'] ?? 0, FILTER_VALIDATE_INT);
+    if (!$selected || !isset($previous[$selected - 1])) $selected = 0;
+    ?>
+    <select id="scoreSeries" aria-label="<?= $t('Serie auswählen', 'Select series') ?>">
+        <option value="0"><?= $t('Serie ', 'Series ') . $current . $t(' · aktuell', ' · current') ?></option>
+        <?php for ($n = $current - 1; $n >= 1; $n--): ?>
+            <option value="<?= $n ?>"<?= $selected === $n ? ' selected' : '' ?>><?= $t('Serie ', 'Series ') . $n . $t(' · abgeschlossen', ' · completed') ?></option>
+        <?php endfor; ?>
+    </select>
+    <?php if ($selected):
+        $series = $previous[$selected - 1];
+        $games = $series['games'] ?? [];
+        $completed = $series['limit'];
+        ?>
+        <table class="standings">
+            <thead><tr><th><?= $t('Spieler', 'Player') ?></th><th><?= $t('Serienpunkte', 'Series points') ?></th></tr></thead>
+            <tbody>
+            <?php foreach ($series['scores'] as $i => $points): ?>
+                <tr><td><?= $names[$i] ?></td><td><?= $points ?></td></tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    <?php endif; ?>
+<?php endif; ?>
 <?php if (!$completed): ?>
     <p><?= $t('Nach dem ersten Spiel siehst du hier die Abrechnung.', 'The first result will appear here after the game.') ?></p>
 <?php elseif ($completed > count($games)): ?>
@@ -159,7 +191,7 @@ $best = max($series['scores']);
     $label = $solo === null ? $t('Eingepasst', 'All passed') : skatContractLabel($entry['contract'], $lang);
     $points = $entry['result']['score'] ?? 0;
     ?>
-    <details class="score-game" data-game="<?= $number ?>"<?= $number === array_key_last($games) ? ' open' : '' ?>>
+    <details class="score-game" data-game="<?= ($selected ?? 0) ?: $current ?>-<?= $number ?>"<?= $number === array_key_last($games) ? ' open' : '' ?>>
         <summary>
             <span><?= $t('Spiel', 'Game') ?> <?= $number ?> · <?= $solo === null ? '' : $names[$solo] . ' · ' . $contractIcon($entry['contract']) ?><?= $label ?></span>
             <b class="<?= $points < 0 ? 'lost' : 'earned' ?>"><?= $points ? sprintf('%+d', $points) : '0' ?></b>

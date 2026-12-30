@@ -18,6 +18,11 @@ const wideTable = matchMedia('(min-width: 1050px)');
 let scoreRequest;
 let scoreKey;
 let scoreStamp;
+scoreContent.addEventListener('change', event => {
+    if (event.target.id !== 'scoreSeries') return;
+    scoreStamp = scoreKey = null;
+    refreshScores();
+});
 async function refreshScores() {
     const button = main.querySelector('#showScores');
     if (!button) {
@@ -38,6 +43,8 @@ async function refreshScores() {
     const url = new URL(location.href);
     url.searchParams.set('scores', id);
     if (live) url.searchParams.set('live', '1');
+    const selector = scoreContent.querySelector('#scoreSeries');
+    if (!live && selector) url.searchParams.set('serie', selector.value);
     const timeout = setTimeout(() => current.abort(), 10000);
     try {
         const response = await fetch(url, {cache:'no-store', signal:current.signal});
@@ -47,7 +54,9 @@ async function refreshScores() {
         const scroll = scoreContent.scrollTop;
         const target = live || scoreContent;
         const previous = [...target.querySelectorAll('.score-game')];
+        const restoreFocus = selector && document.activeElement === selector && !live;
         target.innerHTML = html;
+        if (restoreFocus) scoreContent.querySelector('#scoreSeries')?.focus({preventScroll:true});
         scoreKey = key;
         for (const game of previous) {
             const next = scoreContent.querySelector('[data-game="' + game.dataset.game + '"]');

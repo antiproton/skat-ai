@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.101
+ * Version:             0.9.9.103
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -24,12 +24,13 @@ $label = $game ? skatContractLabel($c, $lang) : '';
 $positions = $lang === 'en' ? ['Forehand', 'Middlehand', 'Rearhand'] : ['Vorhand', 'Mittelhand', 'Hinterhand'];
 $verbs = ['bid' => $t('Reizen', 'Bid'), 'hold' => $t('Halten', 'Hold'), 'pass' => $t('Passen', 'Pass')];
 // Für den abrufbaren Spielstand und das Ergebnis dieselben Gesamtpunkte verwenden.
-$showStandings = static function (array $series) use ($names, $t): void { ?>
+$totals = !empty($series) ? OnlineRound::totals($series) : [];
+$showStandings = static function (array $series) use ($names, $t, $totals): void { ?>
     <table class="standings">
-        <thead><tr><th><?= $t('Spieler', 'Player') ?></th><th><?= $t('Gesamtpunkte', 'Total points') ?></th></tr></thead>
+        <thead><tr><th><?= $t('Spieler', 'Player') ?></th><?php if (!empty($series['previous'])): ?><th><?= $t('Serie', 'Series') ?> <?= count($series['previous']) + 1 ?></th><?php endif; ?><th><?= $t('Gesamtpunkte', 'Total points') ?></th></tr></thead>
         <tbody>
             <?php foreach ($series['scores'] as $i => $score): ?>
-                <tr><td><?= $names[$i] ?></td><td><?= $score ?></td></tr>
+                <tr><td><?= $names[$i] ?></td><td><?= $score ?></td><?php if (!empty($series['previous'])): ?><td><?= $totals[$i] ?></td><?php endif; ?></tr>
             <?php endforeach; ?>
         </tbody>
     </table>
@@ -137,7 +138,7 @@ if (!$game) {
             <span class="seat-info"><strong><?= $names[$p] ?><?= $p === $seat ? $t(' (Du)', ' (you)') : '' ?><?= $p === $solo ? ' ★' : '' ?></strong>
             <small><?= $positions[($p + 5 - $a['dealer']) % 3] ?></small></span>
             <?php if (!empty($series)): ?>
-                <span class="seat-score"><?= $series['scores'][$p] ?> <?= $t('Pkt.', 'pts') ?></span>
+                <span class="seat-score"><?= $totals[$p] ?> <?= $t('Pkt.', 'pts') ?></span>
             <?php endif; ?>
             <?php if (!$game && isset($seatBids[$p])): ?>
                 <span class="seat-bid" title="<?= $escape(implode(' · ', $seatBids[$p])) ?>">
