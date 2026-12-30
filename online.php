@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.104
+ * Version:             0.9.9.105
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -248,6 +248,9 @@ if (!$fragment): ?>
                 'Host a table or join a game. The countdown starts when all seats are filled.') ?></p>
             <?php skatOfferButton($lang); ?>
             <?php skatWaitingButton($lang, count($view['offers'])); ?>
+            <a class="lobby-home" href="index.php?lang=<?= $lang ?>">
+                <span aria-hidden="true">←</span> <?= $t('Zur Hauptseite', 'Back to home') ?>
+            </a>
         </section>
     <?php else:
         $seat = $view['seat'];
