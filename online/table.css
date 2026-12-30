@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.98
+ * Version:             0.9.9.99
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -504,6 +504,83 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
 .seat-actions button:disabled {
     background: #d3e2d8;
     opacity: .8;
+}
+
+/* Eigener Platz beim Reizen: kompakte Statuszeile und separate Aktionen. */
+.seats > .active:last-child:has(.seat-auction) {
+    background: linear-gradient(120deg, #123f33, #0a3027);
+    border: 1px solid #e6c27b;
+    color: #fffaf0;
+    box-shadow: 0 3px 10px #001c1438;
+    border-radius: 12px;
+    padding: 9px 13px;
+    gap: 6px 10px;
+    line-height: 1.25;
+    text-align: left;
+}
+.active:last-child:has(.seat-auction) .seat-mark {
+    width: 34px;
+    height: 34px;
+    font-size: 19px;
+    color: #153e30;
+    background: #f9dfa1;
+}
+.active:last-child:has(.seat-auction) .seat-score { color: #ffe2a1; }
+.active:last-child:has(.seat-auction) .seat-bid {
+    padding: 0;
+    border: 0;
+    font-size: .79rem;
+    color: #cfdfd8;
+}
+.seats > :last-child .seat-auction {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 3px 7px;
+    padding: 7px 0 0;
+    margin: 0;
+    border-radius: 0;
+    border-top: 1px solid #ffffff30;
+    background: transparent;
+    font-size: .83rem;
+}
+.seats > :last-child .seat-auction small {
+    font-size: inherit;
+    font-weight: 500;
+}
+.seats > :last-child .seat-auction strong { margin-left: auto; font-weight: 600; }
+.seats > :last-child .seat-auction::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #ffda84;
+}
+.seat-actions:has([value="pass"]) {
+    align-self: center;
+    width: min(100%, 228px);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 94px), 1fr));
+}
+.seat-actions:has([value="pass"]) button {
+    border: 1px solid #ffe4a3;
+    border-radius: 10px;
+    padding: 8px 10px;
+    color: #193c30;
+    font-size: .91rem;
+    font-weight: 650;
+    background: linear-gradient(#ffe4aa, #f3c46c);
+    box-shadow: 0 2px 5px #00261b30;
+}
+.seat-actions button[value="pass"] {
+    background: #103f32;
+    border-color: #b0cdbf;
+    color: #fffaf0;
+}
+.seat-actions button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+@container (max-width: 480px) {
+    .seats > .active:last-child:has(.seat-auction) { padding: 7px; gap: 3px 6px; }
+    .active:last-child:has(.seat-auction) .seat-mark { width: 27px; height: 27px; font-size: 16px; }
+    .seats > :last-child .seat-auction { font-size: .76rem; margin-top: 3px; }
 }
 
 .seat-actions.declaration {
