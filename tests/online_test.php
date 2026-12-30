@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.90
+ * Version:             0.9.9.91
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -38,7 +38,10 @@ function checkOnlineTrick(array $r, int $humans, int $expectedCards, int $result
         $winner = $names[$r['auction']['winner']];
         $announcement = $winner . ' spielt: <strong>' . skatContractLabel($r['contract'], $lang) . '</strong>';
         onlineCheck(substr_count($html, 'class="contract"') === 1);
-        onlineCheck(str_contains($html, '<div class="contract">' . $announcement . '</div>'));
+        onlineCheck(preg_match('/<div class="contract">(.*?)<\/div>/s', $html, $panel) === 1);
+        onlineCheck(str_contains($panel[1], $announcement));
+        onlineCheck(substr_count($html, 'class="previous-trick"') === 1);
+        onlineCheck(str_contains($panel[1], '<small class="previous-trick">Letzter Stich · ' . $names[$last['winner']] . ' +' . $last['points']));
         onlineCheck(strpos($html, 'class="contract"') > strpos($html, 'class="rivals"'));
         $profile = substr($html, 0, strpos($html, 'Reizwert ' . $r['auction']['bid']));
         $profile = substr($profile, strrpos($profile, 'class="seat-info"'));
@@ -52,10 +55,8 @@ function checkOnlineTrick(array $r, int $humans, int $expectedCards, int $result
             $remaining = $open ? 0 : count($state['hands'][$other]);
             onlineCheck(substr_count($fan, '#back"') === $remaining && substr_count($fan, '<svg') === $remaining);
         }
-        $start = strpos($html, '<div class="trick"');
-        $end = strpos($html, '<small class="previous-trick">');
-        onlineCheck($start !== false && $end !== false && $start < $end);
-        onlineCheck(substr_count($html, '<svg', $start, $end - $start) === $expectedCards);
+        onlineCheck(preg_match('~<div class="trick"[^>]*>((?:\s*<div>.*?</div>)*\s*)</div>~s', $html, $trick) === 1);
+        onlineCheck(substr_count($trick[1], '<svg') === $expectedCards);
     }
 }
 

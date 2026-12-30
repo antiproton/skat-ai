@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.90
+ * Version:             0.9.9.91
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -228,21 +228,23 @@ if (!$game) {
         </div>
     <?php endif; ?>
     <?php else: ?>
-    <div class="contract"><?= $names[$solo] ?> <?= $t('spielt:', 'plays:') ?> <strong><?= $label ?></strong></div>
-    <div class="table-center">
     <?php
         $last = $state['history'] ? $state['history'][count($state['history']) - 1] : null;
         $visiblePlays = ($displayMs || $pause || $resultMs) ? ($last['plays'] ?? []) : $state['trick'];
         ?>
+    <div class="contract">
+        <?= $names[$solo] ?> <?= $t('spielt:', 'plays:') ?> <strong><?= $label ?></strong>
+        <?php if ($last): ?>
+            <small class="previous-trick"><?= $t('Letzter Stich', 'Last trick') ?> · <?= $names[$last['winner']] ?> +<?= $last['points'] ?>
+                · <?= implode(' ', array_column(array_column($last['plays'], 'card'), 'id')) ?></small>
+        <?php endif; ?>
+    </div>
+    <div class="table-center">
         <div class="trick"<?= $displayMs ? ' data-clear-ms="' . $displayMs . '"' : '' ?>>
             <?php foreach ($visiblePlays as $play): ?>
                 <div><?php skatCard($play['card']); ?><small><?= $names[$play['player']] ?></small></div>
             <?php endforeach; ?>
         </div>
-        <?php if ($last): ?>
-            <small class="previous-trick"><?= $t('Letzter Stich', 'Last trick') ?> · <?= $names[$last['winner']] ?> +<?= $last['points'] ?>
-                · <?= implode(' ', array_column(array_column($last['plays'], 'card'), 'id')) ?></small>
-        <?php endif; ?>
         <?php if (!$resultMs && $c['announcement'] === 'ouvert' && $seat !== $solo): ?>
             <div class="cards open"><?php foreach ($state['hands'][$solo] as $card) skatCard($card); ?></div>
         <?php endif; ?>
