@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    29.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.85
+ * Version:             0.9.9.86
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -104,18 +104,24 @@ em { color: #ffd584; }
     font-variant-numeric: tabular-nums;
 }
 .live-stats b { color: #ffda8b; margin-left: 4px; }
-.live-stats .waiting-open {
+.live-stats button.waiting-open {
     width: auto;
     font: inherit;
-    padding: 6px 0;
-    border: none;
-    color: inherit;
-    background: transparent;
-    animation: none;
-    box-shadow: none;
+    font-weight: 700;
+    padding: 8px 12px;
+    color: #fffdf3;
+    background: #103c32;
+    border: 1px solid #a9cdbd;
 }
-.live-stats .waiting-open[data-available] { color: #ffda8b; }
-.live-stats :is(.waiting-open, summary):hover { color: #ffda8b; text-decoration: underline; }
+.live-stats button.waiting-open[data-available] {
+    background: #ffda8b;
+    border-color: #efb955;
+    color: #103c32;
+}
+.live-stats .waiting-open b { color: inherit; }
+.live-stats button.waiting-open:hover { text-decoration: underline; }
+.live-stats button.waiting-open:focus-visible { outline: 3px solid white; }
+.live-stats summary:hover { color: #ffda8b; text-decoration: underline; }
 .copy { width: 56%; }
 @media (max-width: 980px) {
     .live-stats { font-size: 14px; }

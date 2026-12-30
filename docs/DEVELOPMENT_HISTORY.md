@@ -632,3 +632,7 @@ Sechs Favicon-Pfade geprüft und SVG mit 16, 32, 64 und 128 Pixeln gerendert. Ch
 ## 0.9.9.85 (30.12.2026)
 
 Linux, PHP 8.4.27. Alle 21 Testmodule bestanden. Chromium mit sechs Profilen und zwei aktiven Tischen, 320–1440 Pixel, Deutsch und Englisch. Abwesenheit und Endstand mit Testdaten geprüft. Firefox, XAMPP und IONOS stehen aus.
+
+## 0.9.9.86 (30.12.2026)
+
+PHP-Ansichtstest bestanden. Chromium bei 320, 390 und 1440 Pixeln mit und ohne Angebot, Mauszeiger, Fokus und Öffnen der Liste geprüft.

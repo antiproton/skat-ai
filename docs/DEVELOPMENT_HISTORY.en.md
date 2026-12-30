@@ -632,3 +632,7 @@ Checked all six icon links and SVG rendering at 16, 32, 64 and 128 pixels. Chrom
 ## 0.9.9.85 (30.12.2026)
 
 Linux, PHP 8.4.27. All 21 test modules passed. Chromium with six profiles and two active tables, 320–1440 pixels, German and English. Absences and final standings checked with test data. Firefox, XAMPP and IONOS pending.
+
+## 0.9.9.86 (30.12.2026)
+
+PHP view test passed. Tested Chromium at 320, 390 and 1440 pixels with and without offers, including hover, focus and opening the list.

@@ -658,3 +658,7 @@ Eine goldene Karte mit grünem Kreuz kennzeichnet Online Skat im Browser-Tab.
 ## 0.9.9.85 (30.12.2026)
 
 Unter dem Spielangebot stehen „Spieler online“, „Aktive Spiele“ und „Wartende Spieler“. Aktive Spiele zählen laufende Online-Serien mit allen menschlichen Spielern anwesend. Wartende Spieler zählen Menschen an offenen Tischen.
+
+## 0.9.9.86 (30.12.2026)
+
+„Wartende Spieler“ zeigt Text und Zahl bei offenen Angeboten dunkelgrün auf Gold, sonst weiß auf Dunkelgrün.
