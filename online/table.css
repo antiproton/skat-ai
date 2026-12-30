@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.99
+ * Version:             0.9.9.100
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -321,7 +321,7 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
 }
 .lead .seat-info small { opacity: 1; }
 .lead .seat-mark { background: #ffdf86; color: #6b1b10; }
-.seats > div:last-child:has(.seat-auction),
+.felt:has(.auction-alert) .seats > div:last-child,
 .seats > div:last-child.lead {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
@@ -371,8 +371,8 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
 .table-skat .card + .card { margin-left: calc(-.24 * var(--skat-width)); rotate: 7deg; }
 .bidding-hand .table-center { padding-top: min(20cqi, 200px); }
 .table-skat + .table-center { padding-top: calc(1.75 * var(--skat-width)); }
-.bidding-hand:has(.seat-auction) > .table-skat { margin-top: calc(-.4 * var(--skat-width)); }
-.bidding-hand:has(.seat-auction) > .table-center { padding-top: calc(1.4 * var(--skat-width)); }
+.bidding-hand:has(.seat-auction, .auction-alert) > .table-skat { margin-top: calc(-.4 * var(--skat-width)); }
+.bidding-hand:has(.seat-auction, .auction-alert) > .table-center { padding-top: calc(1.4 * var(--skat-width)); }
 .bidding-hand .table-center p { margin: 0; }
 .felt .fan {
     --size: min(16cqi, 148px);
@@ -409,7 +409,7 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
 }
 @container (max-width: 480px) {
     .seats > div { display: grid; grid-template-columns: auto 1fr; text-align: left; gap: 1px 5px; }
-    .seats > div:last-child:has(.seat-auction),
+    .felt:has(.auction-alert) .seats > div:last-child,
     .seats > div:last-child.lead, .seats > div:last-child:has(.seat-bid) { grid-template-columns: auto minmax(0, 1fr); }
     .seats .seat-bid { justify-content: center; text-align: center; font-size: .8rem; }
     .seats .seat-mark { grid-row: span 2; }
@@ -507,7 +507,7 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
 }
 
 /* Eigener Platz beim Reizen: kompakte Statuszeile und separate Aktionen. */
-.seats > .active:last-child:has(.seat-auction) {
+.felt:has(.auction-alert) .seats > .active:last-child {
     background: linear-gradient(120deg, #123f33, #0a3027);
     border: 1px solid #e6c27b;
     color: #fffaf0;
@@ -518,43 +518,38 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
     line-height: 1.25;
     text-align: left;
 }
-.active:last-child:has(.seat-auction) .seat-mark {
+.felt:has(.auction-alert) .active:last-child .seat-mark {
     width: 34px;
     height: 34px;
     font-size: 19px;
     color: #153e30;
     background: #f9dfa1;
 }
-.active:last-child:has(.seat-auction) .seat-score { color: #ffe2a1; }
-.active:last-child:has(.seat-auction) .seat-bid {
+.felt:has(.auction-alert) .active:last-child .seat-score { color: #ffe2a1; }
+.felt:has(.auction-alert) .active:last-child .seat-bid {
     padding: 0;
     border: 0;
     font-size: .79rem;
     color: #cfdfd8;
 }
-.seats > :last-child .seat-auction {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 3px 7px;
-    padding: 7px 0 0;
-    margin: 0;
-    border-radius: 0;
-    border-top: 1px solid #ffffff30;
-    background: transparent;
-    font-size: .83rem;
+.auction-alert {
+    grid-area: 1 / 1 / 2 / -1;
+    place-self: start center;
+    width: min(36%, 290px);
+    padding: 8px 14px;
+    background: linear-gradient(125deg, #b63326, #941e19);
+    color: white;
+    border: 1px solid #ffda84;
+    border-radius: 14px;
+    box-shadow: 0 3px 10px #32100840;
+    line-height: 1.35;
 }
-.seats > :last-child .seat-auction small {
-    font-size: inherit;
-    font-weight: 500;
-}
-.seats > :last-child .seat-auction strong { margin-left: auto; font-weight: 600; }
-.seats > :last-child .seat-auction::before {
-    content: "";
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #ffda84;
+.auction-alert small { color: #ffe4a0; font-weight: 650; }
+.auction-alert strong { font-size: 1.12rem; }
+@container (max-width: 735px) {
+    .auction-alert { width: min(100%, 290px); }
+    .felt:has(.auction-alert) .seats > div:not(:last-child),
+    .felt:has(.auction-alert) > .rivals { grid-row: 2; }
 }
 .seat-actions:has([value="pass"]) {
     align-self: center;
@@ -578,9 +573,8 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
 }
 .seat-actions button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
 @container (max-width: 480px) {
-    .seats > .active:last-child:has(.seat-auction) { padding: 7px; gap: 3px 6px; }
-    .active:last-child:has(.seat-auction) .seat-mark { width: 27px; height: 27px; font-size: 16px; }
-    .seats > :last-child .seat-auction { font-size: .76rem; margin-top: 3px; }
+    .felt:has(.auction-alert) .seats > .active:last-child { padding: 7px; gap: 3px 6px; }
+    .felt:has(.auction-alert) .active:last-child .seat-mark { width: 27px; height: 27px; font-size: 16px; }
 }
 
 .seat-actions.declaration {

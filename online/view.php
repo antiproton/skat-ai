@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.98
+ * Version:             0.9.9.100
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -147,7 +147,7 @@ if (!$game) {
                     <span><?= $t('Reizwert', 'Bid') ?> <?= $a['bid'] ?></span>
                 </span>
             <?php endif; ?>
-            <?php if ($phase === 'auction' && $p === $turn): ?>
+            <?php if ($phase === 'auction' && !$mine && $p === $turn): ?>
                 <span class="seat-auction" role="status" aria-atomic="true">
                     <small><?= $t('Reizen', 'Bidding') ?></small>
                     <strong><?= $turnText ?></strong>
@@ -171,7 +171,12 @@ if (!$game) {
         <?php endforeach; ?>
     </div>
     <?php if (!$game): ?>
-    <?php if ($phase !== 'auction'): ?>
+    <?php if ($phase === 'auction' && $mine): ?>
+    <div class="auction-alert" role="status" aria-atomic="true">
+        <small><?= $t('Reizen', 'Bidding') ?></small>
+        <strong><?= $turnText ?></strong>
+    </div>
+    <?php elseif ($phase !== 'auction'): ?>
     <div class="table-status" role="status" aria-atomic="true">
         <h2><?= $t('Spielansage', 'Declaration') ?></h2>
         <strong class="turn<?= $mine ? ' mine' : '' ?>"><?= $turnText ?></strong>
