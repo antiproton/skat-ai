@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.92
+ * Version:             0.9.9.93
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -271,19 +271,20 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
 }
 .seats .seat-bid span { white-space: nowrap; }
 .trick {
+    --trick-width: min(15.6cqi, 151px);
     justify-content: center;
     gap: 0;
-    min-height: min(22cqi, 224px);
+    min-height: calc(1.7 * var(--trick-width) + 32px);
     margin: 0 auto 6px;
-    padding-top: 8px;
+    padding-top: calc(.11 * var(--trick-width));
 }
-.trick div { width: min(12cqi, 116px); }
+.trick div { width: var(--trick-width); }
 .trick .card { width: 100%; }
 .trick div:first-child:not(:only-child) .card { rotate: -14deg; }
 .trick div:last-child:not(:only-child) .card { rotate: 13deg; }
 .trick div:nth-child(2):not(:last-child) .card { rotate: 3deg; translate: 0 5%; }
-.trick div + div { margin-left: max(-2.8cqi, -27px); }
-.trick small { margin: 16px auto 0; width: 77%; font-size: .84rem; font-weight: 600; }
+.trick div + div { margin-left: calc(-.23 * var(--trick-width)); }
+.trick small { margin: max(12px, .14 * var(--trick-width)) auto 0; width: 77%; font-size: .84rem; font-weight: 600; }
 .contract .previous-trick {
     margin-top: 3px;
     padding-top: 3px;
@@ -383,7 +384,7 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
     /* Bei breiteren Namensfeldern den Fächer unter der Kante öffnen. */
     .rivals { translate: 0 3.5cqi; }
     .rival-hand .card { transform-origin: 50% -23%; }
-    .trick div { width: 15cqi; }
+    .trick { --trick-width: 19.5cqi; }
     .trick small { font-size: .76rem; }
 }
 @container (max-width: 480px) {
@@ -392,8 +393,8 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
     .seats .seat-bid { justify-content: center; text-align: center; font-size: .8rem; }
     .seats .seat-mark { grid-row: span 2; }
     .seat-score { margin-left: 0; font-size: .75rem; }
-    .trick div { width: 18cqi; }
-    .trick small { margin-top: 9px; font-size: .7rem; }
+    .trick { --trick-width: 23.4cqi; }
+    .trick small { font-size: .7rem; }
     .rivals, .seats { --back-width: 8.3cqi; }
     .bidding-hand .rivals { --back-width: 9.8cqi; }
     .seats > div:not(:last-child) { padding: 5px; gap: 0; }
@@ -411,9 +412,7 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
     body:has(main .felt) header { margin-block: 8px; padding-bottom: 6px; }
     body:has(main .felt) .felt { gap: 11px; padding: 16px; }
     .felt .fan { --size: min(15cqi, 15vh); padding-block: 14px 32px; }
-    .trick { min-height: min(24cqi, 23vh); }
-    .trick div { width: min(12cqi, 12vh); }
-    .trick div + div { margin-left: max(-2.8cqi, -2.8vh); }
+    .trick { --trick-width: min(15.6cqi, 15.6vh); }
     .table-skat .card { width: min(10cqi, 10vh); }
     .bidding-hand .table-center { padding-top: min(20cqi, 21vh); }
 }
