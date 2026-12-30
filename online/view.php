@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.94
+ * Version:             0.9.9.98
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -147,7 +147,12 @@ if (!$game) {
                     <span><?= $t('Reizwert', 'Bid') ?> <?= $a['bid'] ?></span>
                 </span>
             <?php endif; ?>
-            <?php if ($leading && $p === $turn): ?>
+            <?php if ($phase === 'auction' && $p === $turn): ?>
+                <span class="seat-auction" role="status" aria-atomic="true">
+                    <small><?= $t('Reizen', 'Bidding') ?></small>
+                    <strong><?= $turnText ?></strong>
+                </span>
+            <?php elseif ($leading && $p === $turn): ?>
                 <span class="seat-lead" role="status"><?= $turnText ?></span>
             <?php endif; ?>
         </div>
@@ -166,10 +171,12 @@ if (!$game) {
         <?php endforeach; ?>
     </div>
     <?php if (!$game): ?>
+    <?php if ($phase !== 'auction'): ?>
     <div class="table-status" role="status" aria-atomic="true">
-        <h2><?= $phase === 'auction' ? $t('Reizen', 'Bidding') : $t('Spielansage', 'Declaration') ?></h2>
+        <h2><?= $t('Spielansage', 'Declaration') ?></h2>
         <strong class="turn<?= $mine ? ' mine' : '' ?>"><?= $turnText ?></strong>
     </div>
+    <?php endif; ?>
     <?php if ($phase === 'auction' || $phase === 'choice' || ($phase === 'declare' && $c['hand'])): ?>
         <div class="table-skat" role="group" aria-label="Skat">
             <?php skatCard(null); skatCard(null); ?>
