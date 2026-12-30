@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    30.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.97
+ * Version:             0.9.9.102
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -16,6 +16,11 @@ $games = $series['games'] ?? [];
 $completed = $series['number'] - (int) ($table['round']['phase'] !== 'end');
 $verbs = ['bid' => $t('Reizen', 'Bid'), 'hold' => $t('Halten', 'Hold'), 'pass' => $t('Passen', 'Pass')];
 $round = $table['round'];
+$contractIcon = static function (array $contract): string {
+    $symbol = ['H' => '♥', 'D' => '♦', 'S' => '♠', 'C' => '♣', 'grand' => 'G', 'null' => '0'][$contract['mode']];
+    $color = in_array($contract['mode'], ['H', 'D'], true) ? ' red' : '';
+    return '<span class="score-suit' . $color . '" aria-hidden="true">' . $symbol . '</span> ';
+};
 $showBids = static function (array $log) use ($t, $names, $verbs): void {
     if (!$log) return;
     ?>
@@ -39,7 +44,7 @@ if ($round['phase'] !== 'end'):
         'choice' => $t('Skat oder Hand', 'Pick up or play hand'),
         'discard' => $t('Karten drücken', 'Discarding'),
         'declare' => $t('Spielansage', 'Declaration'),
-        'play' => skatContractLabel($round['contract'], $lang),
+        'play' => $contractIcon($round['contract']) . skatContractLabel($round['contract'], $lang),
     };
     // Nur ausgespielte Karten und öffentlich bestätigte Ansagen anzeigen.
     $state = $round['phase'] === 'play' ? OnlineRound::game($round)->state() : null;
@@ -110,6 +115,21 @@ $best = max($series['scores']);
         <?php endforeach; ?>
         </tbody>
     </table>
+    <?php if (isset($games[$completed])):
+        $last = $games[$completed];
+        $player = $last['solo'];
+        $change = $last['result']['score'] ?? 0;
+        ?>
+        <div class="score-last">
+            <?php if ($player !== null) echo $contractIcon($last['contract']); ?>
+            <div>
+                <span><?= $t('Letztes Spiel', 'Last game') ?> · <?= $completed ?></span>
+                <strong><?= $player === null ? $t('Eingepasst', 'All passed')
+                    : $names[$player] . ' · ' . skatContractLabel($last['contract'], $lang) ?></strong>
+            </div>
+            <b class="<?= $change < 0 ? 'lost' : 'earned' ?>"><?= $change ? sprintf('%+d', $change) : '0' ?></b>
+        </div>
+    <?php endif; ?>
 </div>
 <div id="scoreLive"><?= $live ?></div>
 <h3><?= $t('Einzelspiele', 'Game history') ?></h3>
@@ -141,7 +161,7 @@ $best = max($series['scores']);
     ?>
     <details class="score-game" data-game="<?= $number ?>"<?= $number === array_key_last($games) ? ' open' : '' ?>>
         <summary>
-            <span><?= $t('Spiel', 'Game') ?> <?= $number ?> · <?= $solo === null ? '' : $names[$solo] . ' · ' ?><?= $label ?></span>
+            <span><?= $t('Spiel', 'Game') ?> <?= $number ?> · <?= $solo === null ? '' : $names[$solo] . ' · ' . $contractIcon($entry['contract']) ?><?= $label ?></span>
             <b class="<?= $points < 0 ? 'lost' : 'earned' ?>"><?= $points ? sprintf('%+d', $points) : '0' ?></b>
         </summary>
         <div class="score-breakdown">
