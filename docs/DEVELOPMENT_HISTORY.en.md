@@ -640,3 +640,7 @@ PHP view test passed. Tested Chromium at 320, 390 and 1440 pixels with and witho
 ## 0.9.9.87 (30.12.2026)
 
 Linux, PHP 8.4.27. All 21 test modules passed. Simultaneous offers from two and three Chromium profiles each produced a single table. Firefox, XAMPP and IONOS pending.
+
+## 0.9.9.88 (30.12.2026)
+
+Linux, PHP 8.4.27. All 21 test modules passed. Chromium covered waiting without a dialog, reload, withdrawal, leaving, joining and automatic start with two and three humans. Firefox, XAMPP and IONOS pending.

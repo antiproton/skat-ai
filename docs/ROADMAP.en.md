@@ -127,3 +127,4 @@ The local target was MariaDB 11.8.10 at `127.0.0.1:3307` with PHP 8.3.37. The SQ
 - **0.9.9.85** Below the offer button, the home page shows players online, active games and waiting players. Active games count ongoing online series with all human players present. Waiting players count people at open tables.
 - **0.9.9.86** Waiting players uses dark green text and numbers on gold for open offers and white on dark green otherwise.
 - **0.9.9.87** Offers with the same variant and series length automatically share a table. The countdown starts when all seats are filled.
+- **0.9.9.88** The dialog closes after publication. The home page shows occupied seats and names and lets the host withdraw the offer. The table opens automatically once full.

@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.87
+ * Version:             0.9.9.88
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -58,11 +58,11 @@ final class OnlineTables
     }
 
     // Die Hauptseite darf weder den Tisch verändern noch seine Frist verlängern.
-    public static function resume(): void
+    public static function resume(): ?array
     {
         $cookie = $_COOKIE[self::SEAT_COOKIE] ?? '';
         $id = $_SESSION['online_table'] ?? '';
-        if (!$id && !$cookie) return;
+        if (!$id && !$cookie) return null;
         $valid = is_string($cookie) && preg_match('/\A([a-f0-9]{24})\.([a-f0-9]{64})\z/', $cookie, $parts);
         if (!$id && $valid) $id = $parts[1];
         if ($id) {
@@ -70,9 +70,9 @@ final class OnlineTables
             $modified = @filemtime($path);
             if ($modified && time() - $modified < self::IDLE_LIMIT) {
                 $json = @file_get_contents($path);
-                if ($json === false) return;
+                if ($json === false) return null;
                 $table = json_decode($json, true);
-                if (!isset($table['keys'])) return;
+                if (!isset($table['keys'])) return null;
                 if ($table['round'] || time() - min($table['seen']) < self::ONLINE['expire_offer_s']) {
                     foreach ($table['keys'] as $seat => $key) {
                         $proof = hash_hmac('sha256', $id, $key);
@@ -81,7 +81,7 @@ final class OnlineTables
                             $_SESSION['online_table'] = $id;
                             $_SESSION['online_key'] = $key;
                             $_SESSION['online_name'] = $table['names'][$seat];
-                            return;
+                            return self::pendingOffer($table, $seat);
                         }
                     }
                 }
@@ -89,6 +89,17 @@ final class OnlineTables
         }
         unset($_SESSION['online_table'], $_SESSION['online_key'], $_SESSION['online_saved']);
         if ($cookie) self::rememberSeat('');
+        return null;
+    }
+
+    // Zum Warten auf der Hauptseite nur öffentliche Tischdaten und die eigene Rolle ausgeben.
+    public static function pendingOffer(array $table, int $seat): ?array
+    {
+        if ($table['round']) return null;
+        return [
+            'id' => $table['id'], 'revision' => $table['revision'], 'host' => $seat === 0,
+            'names' => $table['names'], 'humans' => $table['humans'],
+        ];
     }
 
     // Platz und Tisch werden aus der Sitzung ermittelt, niemals aus einem Zug.

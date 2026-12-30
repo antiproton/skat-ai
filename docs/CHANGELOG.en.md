@@ -666,3 +666,7 @@ Waiting players uses dark green text and numbers on gold for open offers and whi
 ## 0.9.9.87 (30.12.2026)
 
 Offers with the same variant and series length automatically share a table. The countdown starts when all seats are filled.
+
+## 0.9.9.88 (30.12.2026)
+
+The dialog closes after publication. The home page shows occupied seats and names and lets the host withdraw the offer. The table opens automatically once full.

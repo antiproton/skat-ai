@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    29.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.85
+ * Version:             0.9.9.88
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -74,7 +74,23 @@ $modes = [
                 <h1><?= $t('Eine Runde <em>Skat?</em>', 'A game of <em>Skat?</em>') ?></h1>
                 <p><?= $t('Spiel mit Freunden, tritt gegen Bots an oder schau den Bots beim Spielen zu.', 'Play with friends, take on two bots or watch the bots play.') ?></p>
                 <div class="offer-menu">
-                    <?php if ($seated): ?>
+                    <?php if (!empty($pendingOffer)): ?>
+                        <form id="pendingOffer" method="post" action="online.php?lang=<?= $lang ?>">
+                            <input type="hidden" name="csrf" value="<?= $_SESSION['online_csrf'] ?>">
+                            <input type="hidden" name="fromHome" value="1">
+                            <input type="hidden" name="id" value="<?= $pendingOffer['id'] ?>">
+                            <input type="hidden" name="revision" value="<?= $pendingOffer['revision'] ?>">
+                            <button name="action" value="<?= $pendingOffer['host'] ? 'withdraw' : 'leave' ?>">
+                                <?= $pendingOffer['host'] ? $t('Angebot zurückziehen', 'Withdraw offer') : $t('Tisch verlassen', 'Leave table') ?>
+                            </button>
+                            <div role="status">
+                                <?= $pendingOffer['host'] ? $t('Angebot veröffentlicht.', 'Offer published.') : '' ?>
+                                <?= $t('Warten auf Mitspieler', 'Waiting for players') ?>
+                                <b><?= count($pendingOffer['names']) ?>/<?= $pendingOffer['humans'] ?></b>
+                                <small><?= htmlspecialchars(implode(' · ', $pendingOffer['names']), ENT_QUOTES, 'UTF-8') ?></small>
+                            </div>
+                        </form>
+                    <?php elseif ($seated): ?>
                         <a href="online.php?lang=<?= $lang ?>"><?= $t('Online-Partie fortsetzen', 'Resume online game') ?> →</a>
                     <?php else: ?>
                         <button class="offer-open" data-humans="<?= $config['online']['default_humans'] ?>" aria-haspopup="dialog"><span aria-hidden="true">+</span><?= $t('Spielangebot machen', 'Offer a game') ?></button>
@@ -108,7 +124,7 @@ $modes = [
             <?php foreach ($modes as $i => [$title, $line, $action]):
                 $online = $i >= 2;
                 $tag = $online && !$seated ? 'button' : 'a';
-                $url = $online ? 'online.php' : 'index.php?play=' . ($i ? 'human' : 'bot');
+                $url = $online ? (!empty($pendingOffer) ? '#pendingOffer' : 'online.php') : 'index.php?play=' . ($i ? 'human' : 'bot');
                 ?>
                 <<?= $tag ?> class="mode<?= $tag === 'button' ? ' offer-open' : '' ?>"
                     <?php if ($tag === 'button'): ?>data-humans="<?= $i ?>" aria-haspopup="dialog"
@@ -130,7 +146,7 @@ $modes = [
                     </svg>
                     <strong><?= $title ?></strong>
                     <small><?= $line ?></small>
-                    <span class="action"><?= $online && $seated ? $t('Zurück zum Tisch', 'Return to table') : $action ?></span>
+                    <span class="action"><?= $online && $seated ? (!empty($pendingOffer) ? $t('Zum Angebot', 'View offer') : $t('Zurück zum Tisch', 'Return to table')) : $action ?></span>
                 </<?= $tag ?>>
             <?php endforeach; ?>
         </div>

@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  29.12.2026
- * Version:             0.9.9.84
+ * Letzte Bearbeitung:  30.12.2026
+ * Version:             0.9.9.88
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -71,7 +71,9 @@ try {
     exit;
 }
 session_write_close();
-if (!empty($view['withdrawn'])) {
+$pendingOffer = isset($view['table']) && !isset($view['table']['startAt'])
+    ? OnlineTables::pendingOffer($view['table'], $view['seat']) : null;
+if (!empty($view['withdrawn']) || (!$error && isset($_POST['fromHome']) && ($_POST['action'] ?? '') === 'leave')) {
     header('Location: index.php?lang=' . $lang, true, 303);
     exit;
 }
@@ -87,11 +89,13 @@ if (isset($_GET['waiting'])) {
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode([
         'offers' => $offers, 'seated' => isset($view['table']), 'error' => $error,
+        'pending' => $pendingOffer,
     ], JSON_THROW_ON_ERROR);
     exit;
 }
 if (!$error && ($_POST['action'] ?? '') === 'create' && !isset($_GET['fragment'])) {
-    header('Location: online.php?lang=' . $lang, true, 303);
+    // Nach erfolgreichem Veröffentlichen ohne zusätzliches Wartefenster zurück zur Startseite.
+    header('Location: ' . ($pendingOffer ? 'index.php' : 'online.php') . '?lang=' . $lang, true, 303);
     exit;
 }
 $table = $view['table'] ?? null;

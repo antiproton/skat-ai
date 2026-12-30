@@ -666,3 +666,7 @@ Unter dem Spielangebot stehen „Spieler online“, „Aktive Spiele“ und „W
 ## 0.9.9.87 (30.12.2026)
 
 Angebote mit gleicher Variante und Serienlänge werden automatisch an einem Tisch zusammengeführt. Bei voller Besetzung startet der Countdown.
+
+## 0.9.9.88 (30.12.2026)
+
+Nach der Veröffentlichung schließt sich das Fenster. Die Startseite zeigt die belegten Plätze und Namen. Dort kann der Gastgeber das Angebot zurückziehen. Bei voller Besetzung öffnet sich der Tisch automatisch.
