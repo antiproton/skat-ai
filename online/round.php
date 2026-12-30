@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.103
+ * Version:             0.9.9.104
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -177,6 +177,16 @@ final class OnlineRound
                 || ($r['resultAt'] ?? 0) > microtime(true)) {
                 throw new InvalidArgumentException();
             }
+            $requested = $post['nextGames'] ?? (string) $series['limit'];
+            if (!in_array($requested, array_map('strval', SKAT_CONFIG['online']['games']), true)) {
+                throw new InvalidArgumentException();
+            }
+            // Die erste Zusage legt die Länge fest, auch bei gleichzeitigen Anfragen.
+            $nextLimit = (int) $requested;
+            if (!empty($r['rematch']) && $nextLimit !== ($r['nextLimit'] ?? $series['limit'])) {
+                throw new InvalidArgumentException('nextLimit');
+            }
+            $r['nextLimit'] = $nextLimit;
             $r['rematch'][$seat] = true;
             if (count($r['rematch']) === $humans) {
                 $r = self::start(($r['auction']['dealer'] + 1) % 3, $humans);
@@ -185,7 +195,7 @@ final class OnlineRound
                 unset($series['previous']);
                 $previous[] = $series;
                 $r['series'] = [
-                    'limit' => $series['limit'], 'number' => 1,
+                    'limit' => $nextLimit, 'number' => 1,
                     'scores' => [0, 0, 0], 'previous' => $previous,
                 ];
             }

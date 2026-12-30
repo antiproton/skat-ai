@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.103
+ * Version:             0.9.9.104
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -55,6 +55,23 @@ if ($phase === 'end' && !$resultMs):
             ?>
             <h2 id="resultTitle" tabindex="-1" autofocus><?= $t('Endstand', 'Final scores') ?></h2>
             <?php $showStandings($series); ?>
+            <?php $nextLimit = $r['nextLimit'] ?? $series['limit']; ?>
+            <div class="next-series">
+                <?php if (!$votes): ?>
+                    <label for="nextGames"><?= $t('Spiele der nächsten Serie', 'Games in the next series') ?></label>
+                    <select id="nextGames" name="nextGames">
+                        <?php foreach (SKAT_CONFIG['online']['games'] as $length): ?>
+                            <option value="<?= $length ?>"<?= $length === $nextLimit ? ' selected' : '' ?>>
+                                <?= $length ?> <?= $t('Spiele', 'games') ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                <?php else: ?>
+                    <span><?= $t('Nächste Serie', 'Next series') ?></span>
+                    <strong><?= $nextLimit ?> <?= $t('Spiele', 'games') ?></strong>
+                    <input type="hidden" name="nextGames" value="<?= $nextLimit ?>">
+                <?php endif; ?>
+            </div>
             <?php if ($votes): ?>
                 <small role="status"><?= $t('Bereit für die nächste Serie', 'Ready for another series') ?>
                     · <?= count($votes) ?>/<?= $humans ?></small>

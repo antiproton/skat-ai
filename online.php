@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.103
+ * Version:             0.9.9.104
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -63,6 +63,8 @@ try {
         $error = match ($exception->getMessage()) {
             'name' => sprintf($t('Bitte einen Spielernamen mit 1–%d Zeichen wählen.', 'Choose a player name with 1–%d characters.'), $config['online']['name_length']),
             'duplicate' => $t('Dieser Name ist am Tisch vergeben.', 'That name is taken at this table.'),
+            'nextLimit' => $t('Die Spielanzahl wurde inzwischen festgelegt. Bitte prüfe sie vor deiner Zusage.',
+                'The number of games has just been set. Please review it before confirming.'),
             'full' => $t('Alle Tische sind belegt.', 'All tables are occupied.'),
             default => $t('Der Tisch hat sich geändert oder der Zug ist ungültig.', 'The table changed or the move is invalid.'),
         };

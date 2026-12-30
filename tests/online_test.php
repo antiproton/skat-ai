@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.103
+ * Version:             0.9.9.104
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -241,9 +241,14 @@ foreach ([1, 2, 3] as $humans) {
                 onlineCheck($number === $length && !OnlineRound::advance($r, 200.0) && !isset($r['nextAt']));
                 checkOnlineStandings($r, $humans);
                 $again = $r;
+                $nextLength = $length === 36 ? 3 : 36;
+                onlineReject($again, 0, 'rematch', ['nextGames' => '37']);
                 onlineReject($again, $humans, 'rematch');
                 for ($player = 0; $player < $humans; $player++) {
-                    OnlineRound::act($again, $player, 'rematch', []);
+                    if ($player > 0) {
+                        onlineReject($again, $player, 'rematch', ['nextGames' => (string) $length]);
+                    }
+                    OnlineRound::act($again, $player, 'rematch', ['nextGames' => (string) $nextLength]);
                     onlineReject($again, $player, 'rematch');
                     if ($player + 1 < $humans) {
                         onlineCheck($again['series'] === $r['series'] && $again['phase'] === 'end');
@@ -252,7 +257,7 @@ foreach ([1, 2, 3] as $humans) {
                 }
                 onlineCheck($again['phase'] === 'auction' && !isset($again['rematch']));
                 onlineCheck(empty($again['series']['games']));
-                onlineCheck($again['series']['number'] === 1 && $again['series']['limit'] === $length);
+                onlineCheck($again['series']['number'] === 1 && $again['series']['limit'] === $nextLength);
                 onlineCheck($again['series']['scores'] === [0, 0, 0] && $again['bot'] === $r['bot']);
                 onlineCheck($again['series']['previous'] === [$r['series']]);
                 onlineCheck(OnlineRound::totals($again['series']) === $scores);
