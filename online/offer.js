@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.89
+ * Version:             0.9.9.90
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -24,6 +24,30 @@ document.querySelector('a[href="#guide"]')?.addEventListener('click', () => {
     const error = document.getElementById('waitingError');
     const join = waiting.querySelector('button[type=submit]');
     const text = (de, en) => document.documentElement.lang === 'en' ? en : de;
+    const nameKey = 'skat-player-name:' + new URL(waiting.action).pathname;
+    const names = [offer, waiting].map(form => form.elements.namedItem('name'));
+    function saveName(field) {
+        const name = field.value.trim();
+        for (const other of names) if (other !== field) other.value = name;
+        try { localStorage.setItem(nameKey, name); } catch {}
+    }
+    for (const field of names) {
+        field.addEventListener('change', () => saveName(field));
+        field.form.addEventListener('submit', () => saveName(field));
+    }
+    const mode = document.getElementById('offerMode');
+    const publish = offer.querySelector('[value=create]');
+    const offerHelp = document.getElementById('offerHelp');
+    const defaultHelp = offerHelp.textContent;
+    const defaultLabel = publish.textContent;
+    function describeMode() {
+        const solo = mode.value === '1';
+        publish.textContent = solo ? text('Spiel starten', 'Start game') : defaultLabel;
+        offerHelp.textContent = solo
+            ? text('Du spielst gegen zwei Bots. Der Countdown startet sofort.', 'You play against two bots. The countdown starts immediately.')
+            : defaultHelp;
+    }
+    mode.addEventListener('change', describeMode);
     const findIndicator = () => document.querySelector('.offer-menu .waiting-open');
     let indicator = findIndicator();
     let available = 0;
@@ -185,6 +209,11 @@ document.querySelector('a[href="#guide"]')?.addEventListener('click', () => {
     });
     // Das gemeinsame Fenster bleibt auch beim Austausch des Spielfeldes erhalten.
     function showDialog(list, incoming = null) {
+        try {
+            const saved = localStorage.getItem(nameKey);
+            if (saved !== null) for (const field of names) field.value = saved;
+        } catch { /* Ohne Browserspeicher bleibt der Sitzungsname erhalten. */ }
+        describeMode();
         automatic = !!incoming;
         waiting.hidden = !list;
         offer.hidden = list;
@@ -207,7 +236,6 @@ document.querySelector('a[href="#guide"]')?.addEventListener('click', () => {
         const button = event.target.closest('.offer-open, .waiting-open');
         if (!button || dialog.open) return;
         // Auf der Startseite kann die Kachel die Tischbesetzung direkt vorgeben.
-        const mode = document.getElementById('offerMode');
         if (button.dataset.humans) mode.value = button.dataset.humans;
         showDialog(button.classList.contains('waiting-open'));
     });

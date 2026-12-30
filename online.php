@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.89
+ * Version:             0.9.9.90
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -20,9 +20,11 @@ skatStartSession();
 $lang = ($_GET['lang'] ?? $_SESSION['skat_lang'] ?? $config['language']) === 'en' ? 'en' : 'de';
 $t = static fn(string $de, string $en): string => $lang === 'en' ? $en : $de;
 $escape = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
-$mode = static fn(int $n): string => $n === 2
+$mode = static fn(int $n): string => $n === 1
+    ? $t('Mensch vs. Bot vs. Bot', 'Human vs. Bot vs. Bot')
+    : ($n === 2
     ? $t('Mensch vs. Mensch vs. Bot', 'Human vs. Human vs. Bot')
-    : $t('Mensch vs. Mensch vs. Mensch', 'Human vs. Human vs. Human');
+    : $t('Mensch vs. Mensch vs. Mensch', 'Human vs. Human vs. Human'));
 $variant = static fn(array $entry): string => $mode($entry['humans'])
     . (isset($entry['games']) ? ' · ' . $entry['games'] . $t(' Spiele', ' games') : '');
 $csrf = $_SESSION['online_csrf'] ??= bin2hex(random_bytes(24));
@@ -217,7 +219,9 @@ if (!$fragment): ?>
         ?>
         data-plays="<?= $escape(json_encode($plays, JSON_THROW_ON_ERROR)) ?>"
         data-seat="<?= $view['seat'] ?>"
+        <?php if ($table['humans'] > 1): ?>
         data-players="<?= $escape(json_encode(array_slice($table['names'], 0, $table['humans']), JSON_THROW_ON_ERROR)) ?>"
+        <?php endif; ?>
     <?php endif; ?>>
     <input type="hidden" name="csrf" value="<?= $csrf ?>">
     <?php if ($error): ?><p role="alert"><?= $error ?></p><?php endif; ?>

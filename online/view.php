@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  28.12.2026
- * Version:             0.9.9.81
+ * Letzte Bearbeitung:  30.12.2026
+ * Version:             0.9.9.90
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -46,7 +46,7 @@ if ($phase === 'end' && !$resultMs):
             <?php $showStandings($series); ?>
         <?php elseif ($series && !$seriesQuit):
             $votes = $r['rematch'] ?? [];
-            $humans = $r['bot'] === 2 ? 2 : 3;
+            $humans = $r['bot'] ?? 3;
             ?>
             <h2 id="resultTitle" tabindex="-1" autofocus><?= $t('Endstand', 'Final scores') ?></h2>
             <?php $showStandings($series); ?>

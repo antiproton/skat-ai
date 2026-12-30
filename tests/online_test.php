@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.87
+ * Version:             0.9.9.90
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -119,14 +119,14 @@ onlineCheck(!OnlineRound::advance($r, $next - 0.01));
 onlineCheck(OnlineRound::advance($r, $next));
 onlineCheck($r['auction']['dealer'] === 0 && $r['phase'] === 'auction');
 
-foreach ([2, 3] as $humans) {
-    for ($i = 0; $i < 36; $i++) {
-        if (in_array($i, [0, 3, 9], true)) {
-            $length = [0 => 3, 3 => 6, 9 => 12][$i];
+foreach ([1, 2, 3] as $humans) {
+    for ($i = 0; $i < 60; $i++) {
+        if (in_array($i, [0, 3, 9, 21], true)) {
+            $length = [0 => 3, 3 => 6, 9 => 12, 21 => 36][$i];
             $scores = [0, 0, 0];
             $r = OnlineRound::start(2, $humans);
             $r['series'] = ['number' => 1, 'limit' => $length, 'scores' => $scores];
-        } elseif ($i >= 21) {
+        } elseif ($i >= 57) {
             $r = OnlineRound::start($i % 3, $humans);
         }
         if (isset($r['series'])) {
@@ -172,7 +172,7 @@ foreach ([2, 3] as $humans) {
             $moves = count($r['moves']);
             if ($r['phase'] === 'play' && intdiv($moves, 3) > intdiv($before, 3)) {
                 $game = OnlineRound::game($r);
-                $botLeads = $game->turn() === $r['bot'];
+                $botLeads = $game->turn() >= $humans;
                 onlineCheck($moves % 3 === 0 && OnlineRound::turn($r) === ($botLeads ? null : $game->turn()));
                 checkOnlineTrick($r, $humans, 3);
                 $until = $r[$botLeads ? 'trickUntil' : 'displayUntil'];
@@ -183,8 +183,9 @@ foreach ([2, 3] as $humans) {
                     onlineReject($r, $game->turn(), 'play', ['card' => $card]);
                     onlineCheck(OnlineRound::advance($r, $until));
                     onlineCheck(!OnlineRound::advance($r, $until));
-                    onlineCheck(count($r['moves']) === $moves + 1);
-                    checkOnlineTrick($r, $humans, 1);
+                    $played = count($r['moves']) - $moves;
+                    onlineCheck($played >= 1 && $played <= 3 - $humans);
+                    checkOnlineTrick($r, $humans, $played);
                 } else {
                     $expired = $r;
                     $expired['displayUntil'] = microtime(true) - 1;
@@ -192,8 +193,8 @@ foreach ([2, 3] as $humans) {
                     checkOnlineTrick($expired, $humans, 0);
                     $early = $r;
                     OnlineRound::act($early, $game->turn(), 'play', ['card' => $card]);
-                    onlineCheck(!isset($early['displayUntil']));
-                    checkOnlineTrick($early, $humans, count($early['moves']) - $moves);
+                    onlineCheck(!isset($early['displayUntil']) || count($early['moves']) === $moves + 3);
+                    checkOnlineTrick($early, $humans, count($early['moves']) - $moves, $early['phase'] === 'end' ? 1000 : 0);
                 }
             }
         }
@@ -210,7 +211,7 @@ foreach ([2, 3] as $humans) {
         if (isset($r['series'])) {
             onlineCheck($r['series']['scores'] === $scores);
             $number = $r['series']['number'];
-            if (in_array($i, [2, 8, 20], true)) {
+            if (in_array($i, [2, 8, 20, 56], true)) {
                 onlineCheck($number === $length && !OnlineRound::advance($r, 200.0) && !isset($r['nextAt']));
                 checkOnlineStandings($r, $humans);
                 $again = $r;
@@ -258,7 +259,7 @@ onlineCheck(OnlineTables::warningSeconds($online['warn_s'] - 1) === 0);
 onlineCheck(OnlineTables::warningSeconds($online['warn_s']) === $online['close_s'] - $online['warn_s']);
 onlineCheck(OnlineTables::warningSeconds($online['close_s'] - 1) === 1);
 onlineCheck(OnlineTables::warningSeconds($online['close_s']) === 0);
-echo "OK: Online-Spiel mit zwei und drei Menschen, Zugrechte, Einpassen, Rundenwechsel und Ergebnis an jedem Platz.\n";
+echo "OK: Online-Spiel mit einem, zwei oder drei Menschen, Zugrechte, Einpassen, Rundenwechsel und Ergebnis an jedem Platz.\n";
 
 // Eigener Testordner ohne Zugriff auf laufende Online-Partien.
 $roomDir = sys_get_temp_dir() . '/skat-offers-' . bin2hex(random_bytes(8));
@@ -274,6 +275,9 @@ try {
             'action' => 'create', 'name' => $name, 'humans' => (string) $humans, 'games' => (string) $games,
         ])['table'];
     };
+    $solo = $offer('Ralf', 1, 36);
+    onlineCheck(isset($solo['startAt']) && $solo['games'] === 36 && $solo['humans'] === 1);
+    onlineCheck($offer('Ralf', 1, 36)['id'] !== $solo['id']);
     $a = $offer('Anna', 2, 3);
     $b = $offer('Ben', 3, 3);
     $c = $offer('Clara', 2, 6);
@@ -294,7 +298,7 @@ try {
     $c['seen'][0] = time() - SKAT_CONFIG['online']['hide_offer_s'];
     file_put_contents($roomDir . '/' . $c['id'] . '.json', json_encode($c, JSON_THROW_ON_ERROR));
     onlineCheck($offer('Hans', 2, 6)['id'] !== $c['id']);
-    echo "OK: Automatische Tischwahl für beide Varianten\n";
+    echo "OK: Automatische Tischwahl und direkter Start gegen zwei Bots\n";
 } finally {
     foreach (glob($roomDir . '/*.json') as $file) unlink($file);
     rmdir($roomDir);

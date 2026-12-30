@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.89
+ * Version:             0.9.9.90
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -76,7 +76,8 @@ function skatOfferDialog(string $lang, bool $atTable = false): void
                 placeholder="<?= $en ? 'Enter name' : 'Name eingeben' ?>">
             <label for="offerMode"><?= $en ? 'Variant' : 'Variante' ?></label>
             <select id="offerMode" name="humans">
-                <option value="2"><?= $en ? 'Human vs. Human vs. Bot' : 'Mensch vs. Mensch vs. Bot' ?></option>
+                <option value="1"<?= $online['default_humans'] === 1 ? ' selected' : '' ?>><?= $en ? 'Human vs. Bot vs. Bot' : 'Mensch vs. Bot vs. Bot' ?></option>
+                <option value="2"<?= $online['default_humans'] === 2 ? ' selected' : '' ?>><?= $en ? 'Human vs. Human vs. Bot' : 'Mensch vs. Mensch vs. Bot' ?></option>
                 <option value="3"<?= $online['default_humans'] === 3 ? ' selected' : '' ?>><?= $en ? 'Human vs. Human vs. Human' : 'Mensch vs. Mensch vs. Mensch' ?></option>
             </select>
             <label for="offerGames"><?= $en ? 'Number of games' : 'Anzahl der Spiele' ?></label>

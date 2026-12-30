@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.89
+ * Version:             0.9.9.90
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -18,16 +18,16 @@ if (defined('SKAT_CONFIG')) {
 
 define('SKAT_CONFIG', [
     'app_name' => 'Online Skat',
-    'version' => '0.9.9.89',
+    'version' => '0.9.9.90',
     'language' => 'de',              // de oder en
     'show_title' => true,           // Name in der Fußzeile
     'show_version' => true,
 
-    // Online-Tisch für beide Varianten. Serienlängen sind Vielfache von drei.
+    // Online-Tisch für alle Varianten. Serienlängen sind Vielfache von drei.
     'online' => [
-        'games' => [3, 6, 12],
+        'games' => [3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36],
         'default_games' => 3,
-        'default_humans' => 2,      // 2 mit Bot oder 3 ohne Bot
+        'default_humans' => 2,      // 1 bis 3 Menschen
         'start_s' => 3,              // Alle Plätze besetzt
         'trick_s' => 5,              // Höchstens bis zum nächsten Ausspiel
         'last_trick_s' => 5,         // Vor der Abrechnung
@@ -121,7 +121,7 @@ define('SKAT_CONFIG', [
     $o = $config['online'];
     $local = $config['local'];
     $chat = $config['chat'];
-    if (!in_array($o['default_humans'], [2, 3], true)
+    if (!in_array($o['default_humans'], [1, 2, 3], true)
         || max($o['warn_s'], $o['trick_s'], $o['last_trick_s'] + $o['standings_s']) >= $o['close_s']
         || $o['start_s'] >= $o['expire_offer_s'] || $o['heartbeat_s'] >= $o['hide_offer_s']
         || $o['hide_offer_s'] > $o['expire_offer_s'] || $o['heartbeat_s'] >= $o['close_s']

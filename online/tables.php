@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.88
+ * Version:             0.9.9.90
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -249,7 +249,9 @@ final class OnlineTables
             } elseif (isset($table['startAt']) && microtime(true) >= $table['startAt']) {
                 // Unter der Tischsperre erst nach Ablauf und genau einmal austeilen.
                 unset($table['startAt']);
-                if ($table['humans'] === 2) {
+                if ($table['humans'] === 1) {
+                    array_push($table['names'], 'Bot 1', 'Bot 2');
+                } elseif ($table['humans'] === 2) {
                     $table['names'][] = 'Bot';
                 }
                 $table['round'] = OnlineRound::start(2, $table['humans']);
@@ -288,11 +290,12 @@ final class OnlineTables
         }
         $name = $post['name'] ?? '';
         if (!is_string($name) || !preg_match('/\A[\p{L}\p{N}][\p{L}\p{N} ._-]{0,' . (self::ONLINE['name_length'] - 1) . '}\z/u', trim($name))
-            || strtolower(trim($name)) === 'bot') {
+            || strtolower(trim($name)) === 'bot'
+            || (($post['humans'] ?? '') === '1' && in_array(strtolower(trim($name)), ['bot 1', 'bot 2'], true))) {
             throw new InvalidArgumentException('name');
         }
         $name = trim($name);
-        if ($action === 'create' && in_array($post['humans'] ?? '', ['2', '3'], true)) {
+        if ($action === 'create' && in_array($post['humans'] ?? '', ['1', '2', '3'], true)) {
             $games = $post['games'] ?? (string) self::ONLINE['default_games'];
             if (!in_array($games, array_map('strval', self::ONLINE['games']), true)) {
                 throw new InvalidArgumentException();
