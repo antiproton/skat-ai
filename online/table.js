@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  31.12.2026
- * Version:             0.9.9.106
+ * Version:             0.9.9.108
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -286,6 +286,33 @@ function discardName(id, en) {
     return en ? rank + ' of ' + suits[id[0]] : suits[id[0]] + '-' + rank;
 }
 
+// Symbolkarten für die Ansage, unabhängig von den tatsächlichen Handkarten.
+function declarationPreview(mode) {
+    const game = mode.split(':')[0];
+    const suits = {C: 'club', S: 'spade', H: 'heart', D: 'diamond'};
+    const preview = document.createElement('div');
+    preview.className = 'declaration-preview';
+    preview.setAttribute('aria-hidden', 'true');
+    if (game === 'null') {
+        const zero = document.createElement('span');
+        zero.textContent = '0';
+        preview.append(zero);
+        return preview;
+    }
+    const symbols = game === 'grand'
+        ? Object.values(suits).map(suit => suit + '_jack')
+        : [suits[game] + '_1'];
+    for (const symbol of symbols) {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 169.075 244.64');
+        const use = document.createElementNS(svg.namespaceURI, 'use');
+        use.setAttribute('href', 'assets/cards/svg-cards.svg#' + symbol);
+        svg.append(use);
+        preview.append(svg);
+    }
+    return preview;
+}
+
 main.addEventListener('submit', async event => {
     const button = event.submitter;
     // Bei Rücknahme folgt der Browser direkt der Weiterleitung zum Spieltisch.
@@ -322,6 +349,7 @@ main.addEventListener('submit', async event => {
             mode = select.value;
             if (!mode) return;
             const game = select.selectedOptions[0].text;
+            preview = declarationPreview(mode);
             title = en ? 'Confirm declaration' : 'Spielwahl bestätigen';
             message = en ? `Declare “${game}”?` : `Möchtest du „${game}“ ansagen?`;
         }

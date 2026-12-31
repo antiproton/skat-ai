@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  31.12.2026
- * Version:             0.9.9.107
+ * Version:             0.9.9.108
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -598,6 +598,32 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
 @container (max-width: 555px) {
     .seat-actions.declaration { grid-template-columns: minmax(0, 1fr); }
 }
+.declaration-preview {
+    --size: min(94px, 23vw, 16vh);
+    display: flex;
+    justify-content: center;
+    padding: 6px 0;
+}
+.declaration-preview > * {
+    width: var(--size);
+    aspect-ratio: 169 / 245;
+    filter: drop-shadow(0 3px 4px #00191070);
+}
+.declaration-preview > span {
+    display: grid;
+    place-items: center;
+    background: #fffdf6;
+    border-radius: 9%;
+    outline: 1px solid #c69743;
+    outline-offset: -5px;
+    color: #173a30;
+    font: bold calc(var(--size) * .85)/1 Georgia, serif;
+}
+.declaration-preview svg + svg { margin-left: calc(var(--size) * -.57); }
+.declaration-preview svg:first-child:not(:only-child) { transform: translateY(5%) rotate(-12deg); }
+.declaration-preview svg:nth-child(2) { transform: rotate(-4deg); }
+.declaration-preview svg:nth-child(3) { transform: rotate(4deg); }
+.declaration-preview svg:nth-child(4) { transform: translateY(5%) rotate(12deg); }
 .discard-preview {
     display: flex;
     justify-content: center;
