@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  31.12.2026
- * Version:             0.9.9.116
+ * Version:             0.9.9.117
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -232,7 +232,6 @@ async function sync(body = null) {
         if (request !== current) return;
         showWarning(Number(response.headers.get('X-Skat-Warning')));
         offline.hidden = true;
-        if (response.status !== 204) fitTable();
     } catch (error) {
         if (request === current) offline.hidden = false;
     } finally {
@@ -251,45 +250,10 @@ function scheduleTrickClear() {
     clearTimeout(clearTrickTimer);
     const trick = main.querySelector('.trick[data-clear-ms]');
     if (trick) {
-        clearTrickTimer = setTimeout(() => {
-            trick.replaceChildren();
-            fitTable();
-        }, Number(trick.dataset.clearMs));
+        clearTrickTimer = setTimeout(() => trick.replaceChildren(), Number(trick.dataset.clearMs));
     }
 }
 scheduleTrickClear();
-
-// Das SVG-Blatt und der Stich teilen die freie Höhe. Texte und Schaltflächen
-// behalten ihre Schriftgröße. Bei sehr kleinen Fenstern bleibt Scrollen möglich.
-let fittedTable;
-function fitTable() {
-    const table = main.querySelector('.felt');
-    if (!table || !matchMedia('(min-width: 900px)').matches) return;
-    const top = table.getBoundingClientRect().top + window.scrollY;
-    const height = Math.floor(window.innerHeight - top - 10);
-    const available = Math.max(0, Math.min(height, 1280));
-    const width = table.clientWidth;
-    const empty = !!table.querySelector('.trick:not(:has(> div))');
-    if (fittedTable?.empty === empty && fittedTable.table === table && fittedTable.width === width &&
-        fittedTable.available === available && fittedTable.viewport === innerHeight) return;
-    fittedTable = {table, width, available, empty, viewport: innerHeight};
-    table.style.setProperty('--table-height', available + 'px');
-    // Größtmögliche Kartenbreite suchen, auch bei mehrzeiligen Spielernamen.
-    let low = 60, high = 196;
-    while (low < high) {
-        const size = Math.ceil((low + high) / 2);
-        table.style.setProperty('--card-limit', size + 'px');
-        if (table.offsetHeight > available) high = size - 1;
-        else low = size;
-    }
-    table.style.setProperty('--card-limit', low + 'px');
-}
-const tableLayout = new ResizeObserver(fitTable);
-tableLayout.observe(main);
-tableLayout.observe(warning);
-tableLayout.observe(offline);
-tableLayout.observe(document.querySelector('header'));
-window.addEventListener('resize', fitTable);
 
 // Lange Ansagen umbrechen, die native Auswahlliste bleibt bedienbar.
 function setupContractSelect() {
@@ -307,7 +271,6 @@ function setupContractSelect() {
     select.addEventListener('change', update);
 }
 setupContractSelect();
-fitTable();
 
 main.addEventListener('change', () => {
     const discard = main.querySelector('button[value=discard]');
