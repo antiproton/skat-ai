@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  31.12.2026
- * Version:             0.9.9.108
+ * Version:             0.9.9.109
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -597,6 +597,16 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
 }
 @container (max-width: 555px) {
     .seat-actions.declaration { grid-template-columns: minmax(0, 1fr); }
+}
+/* Nur die Spielwahl über dem sichtbaren Tisch einblenden. */
+dialog.skat-window:has(> #promptTitle ~ .declaration-preview) {
+    background: rgb(8 53 40 / 72%);
+    border-color: rgb(255 241 192 / 45%);
+    -webkit-backdrop-filter: blur(7px);
+    backdrop-filter: blur(7px);
+}
+dialog.skat-window:has(> #promptTitle ~ .declaration-preview)::backdrop {
+    background: rgb(3 24 16 / 32%);
 }
 .declaration-preview {
     --size: min(94px, 23vw, 16vh);
