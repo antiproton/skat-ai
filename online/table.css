@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  31.12.2026
- * Version:             0.9.9.112
+ * Version:             0.9.9.113
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -799,14 +799,18 @@ main form:has(.felt) > .line { flex-wrap: wrap; }
 }
 .table-tabs { display: none; }
 body { --slide: 320ms cubic-bezier(.22, .72, .24, 1); }
-#scoreDialog[open] {
+/* Die Seitenleiste muss auch ohne offer.css auf hellen Flächen lesbar bleiben. */
+dialog#scoreDialog[open] {
+    background: rgba(5, 42, 32, .82);
+    -webkit-backdrop-filter: blur(7px);
+    backdrop-filter: blur(7px);
     display: flex;
     flex-direction: column;
     transform: translateX(-100%);
     transition: transform var(--slide);
 }
 #scoreDialog[open].expanded { transform: translateX(0); }
-#scoreDialog::backdrop { opacity: 0; transition: opacity 300ms ease; }
+dialog#scoreDialog::backdrop { background: rgba(3, 24, 16, .32); opacity: 0; transition: opacity 300ms ease; }
 #scoreDialog.expanded::backdrop { opacity: 1; }
 @media (min-width: 1050px) {
     #showScores, #showRecall, .score-tools:has(> :only-child) { display: none; }
