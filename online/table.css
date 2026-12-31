@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  31.12.2026
- * Version:             0.9.9.113
+ * Version:             0.9.9.114
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -143,9 +143,29 @@ body:has(main .waiting-room) > :is(main, #network) { position: relative; }
 #idleWarning strong { margin-left: 5px; font-variant-numeric: tabular-nums; }
 
 /* Spielerplätze und Zuganzeige am laufenden Online-Tisch. */
-body:has(main .felt) header { margin-block: 14px 18px; padding-bottom: 12px; }
+/* Dunkler Rahmen mit feinem Rautenmuster rund um den grünen Filz. */
+body:has(main .felt) {
+    background:
+        radial-gradient(circle, #f8d88c24 0.8px, transparent 1.4px) 0 0 / 48px 48px,
+        linear-gradient(45deg, transparent 49%, #c3e3ce0a 50%, transparent 51%) 0 0 / 48px 48px,
+        linear-gradient(-45deg, transparent 49%, #c3e3ce0a 50%, transparent 51%) 0 0 / 48px 48px,
+        radial-gradient(ellipse at 42% 0%, #1b493b, transparent 72%),
+        linear-gradient(145deg, #0b2c26, #051a19 85%);
+    background-color: #071f1c;
+}
+body:has(main .felt) header {
+    margin-block: 14px 18px;
+    padding-bottom: 12px;
+    border-color: #d7b77166;
+    color: #ffda87;
+}
+body:has(main .felt) :is(header a, .score-tools > strong, .chat-heading) { color: #fff5dc; }
+body:has(main .felt) header a:hover { color: #ffda87; text-decoration: underline; }
+body:has(main .felt) footer { color: #b6d2c5; }
+body:has(main .felt) .chat-panel {
+    box-shadow: inset 0 0 0 1px #d7b77159, 0 8px 22px #00130e45;
+}
 body:has(main .felt) header a { text-decoration: none; }
-body:has(main .felt) header a:hover { text-decoration: underline; }
 body:has(main .felt) header span { font-size: 14px; letter-spacing: .16em; }
 main form:has(.felt) > .line { min-height: 44px; }
 main form:has(.felt) > .line strong { font-size: 1.08rem; }
