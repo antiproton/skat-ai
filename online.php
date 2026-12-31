@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  31.12.2026
- * Version:             0.9.9.122
+ * Version:             0.9.9.123
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -138,7 +138,11 @@ if ($error === '' && ($_GET['since'] ?? null) === $stamp) {
     exit;
 }
 $fragment = isset($_GET['fragment']);
-if (!$fragment): ?>
+if (!$fragment):
+// Auch bei getrennt übertragenen Dateien die aktuelle Tischansicht laden.
+$tableAsset = static fn(string $file): string => 'online/' . $file . '?v='
+    . $config['version'] . '-' . substr(hash_file('sha256', __DIR__ . '/online/' . $file), 0, 16);
+?>
 <!doctype html>
 <html lang="<?= $lang ?>">
 <head>
@@ -146,13 +150,13 @@ if (!$fragment): ?>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= skatBrand() ?> · Online</title>
     <link rel="icon" type="image/svg+xml" sizes="any" href="assets/favicon.svg">
-    <link rel="stylesheet" href="online/table.css?v=<?= $config['version'] ?>">
+    <link rel="stylesheet" href="<?= $tableAsset('table.css') ?>">
     <link rel="stylesheet" href="online/offer.css?v=<?= $config['version'] ?>">
     <script defer src="assets/js/dialog.js?v=<?= $config['version'] ?>"></script>
     <script defer src="online/offer.js?v=<?= $config['version'] ?>"></script>
     <link rel="stylesheet" href="online/chat.css?v=<?= $config['version'] ?>">
     <script defer src="online/chat.js?v=<?= $config['version'] ?>"></script>
-    <script defer src="online/table.js?v=<?= $config['version'] ?>"></script>
+    <script defer src="<?= $tableAsset('table.js') ?>"></script>
 </head>
 <body data-settings="<?= skatBrowserSettings(true) ?>">
 <?php if ($table && !$table['round']): ?>
