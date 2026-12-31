@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  31.12.2026
- * Version:             0.9.9.115
+ * Version:             0.9.9.116
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -251,12 +251,14 @@ function scheduleTrickClear() {
     clearTimeout(clearTrickTimer);
     const trick = main.querySelector('.trick[data-clear-ms]');
     if (trick) {
-        clearTrickTimer = setTimeout(() => trick.replaceChildren(), Number(trick.dataset.clearMs));
+        clearTrickTimer = setTimeout(() => {
+            trick.replaceChildren();
+            fitTable();
+        }, Number(trick.dataset.clearMs));
     }
 }
 scheduleTrickClear();
 
-// Lange Ansagen umbrechen, die native Auswahlliste bleibt bedienbar.
 // Das SVG-Blatt und der Stich teilen die freie Höhe. Texte und Schaltflächen
 // behalten ihre Schriftgröße. Bei sehr kleinen Fenstern bleibt Scrollen möglich.
 let fittedTable;
@@ -267,9 +269,10 @@ function fitTable() {
     const height = Math.floor(window.innerHeight - top - 10);
     const available = Math.max(0, Math.min(height, 1280));
     const width = table.clientWidth;
-    if (fittedTable?.table === table && fittedTable.width === width &&
+    const empty = !!table.querySelector('.trick:not(:has(> div))');
+    if (fittedTable?.empty === empty && fittedTable.table === table && fittedTable.width === width &&
         fittedTable.available === available && fittedTable.viewport === innerHeight) return;
-    fittedTable = {table, width, available, viewport: innerHeight};
+    fittedTable = {table, width, available, empty, viewport: innerHeight};
     table.style.setProperty('--table-height', available + 'px');
     // Größtmögliche Kartenbreite suchen, auch bei mehrzeiligen Spielernamen.
     let low = 60, high = 196;
@@ -288,6 +291,7 @@ tableLayout.observe(offline);
 tableLayout.observe(document.querySelector('header'));
 window.addEventListener('resize', fitTable);
 
+// Lange Ansagen umbrechen, die native Auswahlliste bleibt bedienbar.
 function setupContractSelect() {
     const select = main.querySelector('.contract-select select');
     if (!select) return;

@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  31.12.2026
- * Version:             0.9.9.115
+ * Version:             0.9.9.116
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -458,7 +458,7 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
         padding: clamp(14px, 2dvh, 28px);
     }
     .felt .fan {
-        --size: min(17cqi, var(--card-limit, 148px));
+        --size: min(19cqi, var(--card-limit, 120px) * 1.3);
         padding-block: 12px min(4cqi, 4dvh);
     }
     .trick { --trick-width: min(17cqi, var(--card-limit, 151px)); }
@@ -469,6 +469,33 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
         padding-top: min(20cqi, var(--card-limit, 200px));
     }
     .felt .cards.open { margin-block: 0; }
+    /* Bei freier Mitte braucht nur der gegnerische Fächer Abstand zur Hand. */
+    .playing .trick:not(:has(> div)) {
+        min-height: calc(1.48 * var(--back-width));
+        padding: 0;
+        margin: 0;
+    }
+    .playing:has(.fan > :last-child:nth-child(-n+5)) .trick:not(:has(> div)) {
+        min-height: 3dvh;
+    }
+    .playing .fan:not(:has(> :nth-child(6))) { padding-bottom: 12px; }
+    .playing .seats > div:last-child:is(.lead, :has(.seat-bid)) {
+        width: fit-content;
+        max-width: 100%;
+        grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+        align-items: center;
+        column-gap: 14px;
+    }
+    .playing .seats > div:last-child :is(.seat-lead, .seat-bid) {
+        grid-column: auto;
+        margin: 0;
+        white-space: nowrap;
+    }
+    .playing .seats > div:last-child .seat-bid {
+        border: 0;
+        border-left: 1px solid currentColor;
+        padding: 0 0 0 12px;
+    }
 }
 @media (min-width: 900px) and (max-height: 900px) {
     body:has(main .felt) header { margin-block: 8px; padding-bottom: 6px; }
