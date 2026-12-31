@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  31.12.2026
- * Version:             0.9.9.119
+ * Version:             0.9.9.121
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -155,22 +155,23 @@ let timer;
 let request;
 
 // Die Zeit kommt auch bei unverändertem Spielfeld vom Server.
-const warning = document.getElementById('idleWarning');
 let countdown;
 function showWarning(seconds) {
     clearInterval(countdown);
+    const warning = main.querySelector('#idleWarning');
+    if (!warning) return;
     warning.hidden = !seconds;
     if (!seconds) return;
     const deadline = Date.now() + seconds * 1000;
     function tick() {
         const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
-        warning.querySelector('strong').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+        warning.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
         if (!left) clearInterval(countdown);
     }
     tick();
     countdown = setInterval(tick, 1000);
 }
-showWarning(Number(warning.dataset.seconds));
+showWarning(Number(main.querySelector('#idleWarning')?.dataset.seconds));
 
 // Die Restzeit kommt vom Server. Eine lokale Uhrzeit ist nicht erforderlich.
 let startTick;
