@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.104
+ * Letzte Bearbeitung:  31.12.2026
+ * Version:             0.9.9.124
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -86,15 +86,16 @@ final class OnlineRound
     private static function bot(array &$r): void
     {
         while (isset($r['bot']) && ($seat = self::turn($r)) !== null && $seat >= $r['bot']) {
+            $bot = SkatBot::forSeat($seat, $r['bot']);
             $a = $r['auction'];
             if ($r['phase'] === 'play') {
                 $c = $r['contract'];
                 $game = self::game($r);
-                $id = SkatBot::playCard($game, $c['mode'], $a['winner'], $c['announcement']);
+                $id = $bot::playCard($game, $c['mode'], $a['winner'], $c['announcement']);
                 self::play($r, $game, $seat, $id);
                 continue;
             }
-            $rating = SkatBidding::evaluate($r['deal']['hands'][$seat]);
+            $rating = $bot::evaluate($r['deal']['hands'][$seat]);
             if ($r['phase'] === 'auction') {
                 $actions = HumanAuction::actions($a);
                 self::bid($r, $seat, count($actions) > 1 && $rating['limit'] >= HumanAuction::value($a)
@@ -104,11 +105,11 @@ final class OnlineRound
             $mode = $rating['mode'] ?? 'grand';
             $hand = !empty($rating['hand']);
             if (!$hand) {
-                $r['deal'] = SkatDiscard::apply($r['deal'], $seat, $mode);
+                $r['deal'] = $bot::discard($r['deal'], $seat, $mode);
             }
             $r['contract'] = [
                 'mode' => $mode, 'hand' => $hand,
-                'announcement' => SkatBidding::announcement($rating, $r['deal']['hands'][$seat]),
+                'announcement' => $bot::announcement($rating, $r['deal']['hands'][$seat]),
             ];
             $r['phase'] = 'play';
         }

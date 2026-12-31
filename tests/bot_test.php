@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
- * Letzte Bearbeitung:  15.12.2026
- * Version:             0.4.0
+ * Letzte Bearbeitung:  31.12.2026
+ * Version:             0.9.9.124
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -14,6 +14,22 @@ if(PHP_SAPI!=='cli') {
     exit;
 }
 require_once __DIR__.'/../engine/bot.php';
+foreach ([0 => [SkatBot1::class, SkatBot2::class, SkatBot3::class],
+          1 => [SkatBot1::class, SkatBot2::class], 2 => [SkatBot1::class]] as $humans => $bots) {
+    foreach ($bots as $index => $expected) {
+        if (SkatBot::forSeat($humans + $index, $humans) !== $expected) {
+            throw new RuntimeException('Falscher Bot am Tisch');
+        }
+    }
+}
+foreach ([[0, 1], [2, 3], [3, 0]] as [$seat, $humans]) {
+    try {
+        SkatBot::forSeat($seat, $humans);
+        throw new RuntimeException('Ungültiger Bot-Platz akzeptiert');
+    } catch (InvalidArgumentException) {
+        // Erwartet.
+    }
+}
 $runs = in_array('--quick', $argv ?? [], true) ? 10 : 100;
 foreach(SkatRules::GAMES as $mode) {
     for($i=0;$i<$runs;$i++) {
