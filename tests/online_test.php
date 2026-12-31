@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  31.12.2026
- * Version:             0.9.9.123
+ * Version:             0.9.9.124
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -102,7 +102,19 @@ function checkOnlineStandings(array $r, int $humans): void
                 onlineCheck(str_contains($html, $t('Nächstes Spiel in', 'Next game in')));
                 onlineCheck(substr_count($html, 'data-start-ms=') === 1);
                 onlineCheck(!str_contains($html, '<table') && !str_contains($html, $progress));
-                onlineCheck(!str_contains($html, 'round-outcome') && !str_contains($html, '<button'));
+                onlineCheck(substr_count($html, 'class="round-outcome"') === 1 && !str_contains($html, '<button'));
+                $entry = $series['games'][$series['number']];
+                if ($entry['solo'] === null) {
+                    onlineCheck(str_contains($html, $t('Eingepasst · 0 Punkte', 'All passed · 0 points')));
+                } else {
+                    $outcome = $entry['result'];
+                    onlineCheck(str_contains($html, $names[$entry['solo']] . ' · ' . skatContractLabel($entry['contract'], $lang)));
+                    onlineCheck(str_contains($html, $outcome['won'] ? $t('gewonnen', 'won') : $t('verloren', 'lost')));
+                    onlineCheck(str_contains($html, sprintf('%+d', $outcome['score']) . $t(' Punkte', ' points')));
+                    onlineCheck(str_contains($html, $entry['contract']['mode'] === 'null'
+                        ? $t('Stiche', 'Tricks') . ' · ' . (array_count_values(array_column($entry['history'], 'winner'))[$entry['solo']] ?? 0)
+                        : $outcome['eyes'] . ' : ' . $outcome['opponentEyes']));
+                }
                 continue;
             }
             onlineCheck(str_contains($html, $t('Endstand', 'Final scores')));

@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  31.12.2026
- * Version:             0.9.9.122
+ * Version:             0.9.9.124
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -728,16 +728,24 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
 .score-tools:has(> :only-child) { justify-content: center; margin-bottom: 12px; }
 /* Der Chat bleibt verbunden, während nur der Countdown zu sehen ist. */
 body:has(#pauseTitle) > :is(header, footer, #communication) { display: none; }
+#pauseTitle h2 { text-align: center; }
+#pauseTitle .round-outcome {
+    margin: 18px 0;
+    padding: 14px;
+    background: #051f1970;
+    text-align: center;
+}
+#pauseTitle .round-outcome .line { flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+#pauseTitle .round-outcome b { white-space: nowrap; }
 #pauseTitle .next-round {
-    flex-direction: column;
     color: #fff3cc;
     font-size: 1.15rem;
     gap: 18px;
 }
 #pauseTitle .next-round strong {
-    width: 96px;
-    height: 96px;
-    font-size: 3rem;
+    width: 52px;
+    height: 52px;
+    font-size: 1.8rem;
     background: linear-gradient(135deg, #ffeab0, #f3bc61);
     box-shadow: 0 0 0 5px #143d30, 0 0 0 6px #ebc477;
 }
