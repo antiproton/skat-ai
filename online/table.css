@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  31.12.2026
- * Version:             0.9.9.124
+ * Version:             0.9.9.125
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -760,6 +760,34 @@ body:has(#pauseTitle) > :is(header, footer, #communication) { display: none; }
 /* Am Endstand nur laufende Gespräche und bereits geöffnete Chats sichtbar lassen. */
 body:has(#resultTitle) > :is(header, footer),
 body:has(#resultTitle) > #communication:has(#calling[hidden]):has(#writing[hidden]) { display: none; }
+/* Am Serienende bleiben Ergebnis und laufender Chat gemeinsam erreichbar. */
+body:has(#resultTitle) { padding-block: 16px; }
+body:has(#resultTitle) > #communication {
+    width: min(94%, 440px);
+    margin: 16px auto 0;
+}
+@media (min-width: 900px) {
+    body:has(#resultTitle):has(#communication:not([hidden]) :is(#calling, #writing):not([hidden])) {
+        display: grid;
+        grid-template-columns: minmax(0, 410px) minmax(0, 440px);
+        justify-content: center;
+        align-content: center;
+        align-items: start;
+        gap: 20px;
+        padding-inline: 16px;
+    }
+    body:has(#resultTitle) > #network { grid-column: 1 / -1; }
+    body:has(#resultTitle):has(#communication:not([hidden]) :is(#calling, #writing):not([hidden])) > :is(main, #communication) {
+        width: 100%;
+        margin: 0;
+        min-width: 0;
+    }
+    body:has(#resultTitle) #screens video:not(.preview) { max-height: 36dvh; }
+}
+@media (min-width: 900px) and (max-width: 1049px) {
+    main form:has(#resultTitle) { display: flex; flex-direction: column; }
+    main form:has(#resultTitle) .score-tools { order: 1; margin: 12px 0 0; }
+}
 section.summary:has(#resultTitle) {
     width: min(410px, 100%);
     display: grid;
@@ -775,7 +803,7 @@ section.summary:has(#resultTitle) {
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 8px;
-    margin: 16px 0 6px;
+    margin: 2px 0;
     font-size: .94rem;
 }
 .next-series select {
@@ -796,7 +824,22 @@ section.summary:has(#resultTitle) {
 .standings { font-size: 15px; }
 .standings :is(td, th) { padding: 4px 3px; }
 .standings :last-child:is(td, th) { text-align: right; font-weight: 700; }
-.summary.skat-window button[name=action] { margin: 0; padding: 9px; font-size: 14px; }
+section.summary:has(#resultTitle) button[name=action] {
+    width: 100%;
+    margin: 0;
+    min-height: 46px;
+    padding: 10px;
+    font-size: 16px;
+}
+.summary .standings :is(td, th):not(:first-child) {
+    text-align: right;
+    white-space: nowrap;
+}
+.summary .standings :is(td, th):nth-child(2):not(:last-child) { width: 23%; }
+@media (max-width: 420px) {
+    .summary .standings :is(td, th) { font-size: 13px; }
+    .next-series select { width: 100%; }
+}
 main form:has(.felt) > .line { flex-wrap: wrap; }
 @media (max-width: 640px) {
     main .line:has(#showScores) strong { flex: 1 1 150px; }
