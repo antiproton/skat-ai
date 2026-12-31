@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  31.12.2026
- * Version:             0.9.9.106
+ * Version:             0.9.9.110
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -313,7 +313,7 @@ if (!$fragment): ?>
                     <?php endif; ?>
                     <?php if ($playing): ?>
                     <button type="button" id="showRecall" aria-controls="scoreDialog" aria-expanded="false">
-                        <?= $t('Skat &amp; Stich', 'Skat &amp; trick') ?>
+                        <?= $t('Letzter Stich', 'Last trick') ?>
                     </button>
                     <strong><?= $mode($table['humans']) ?><?= $progress ? ' · ' . $progress : '' ?></strong>
                     <?php $leaveButton($series && (!$resultMs || $series['number'] < $series['limit'])); ?>
@@ -331,7 +331,7 @@ if (!$fragment): ?>
         <span aria-hidden="true">›</span><?= $t('Spielstand', 'Scores') ?>
     </button>
     <button type="button" id="recallTab" aria-controls="scoreDialog" aria-expanded="false">
-        <span aria-hidden="true">›</span><?= $t('Skat &amp; Stich', 'Skat &amp; trick') ?>
+        <span aria-hidden="true">›</span><?= $t('Letzter Stich', 'Last trick') ?>
     </button>
 </div>
 <dialog id="scoreDialog" aria-labelledby="scoreTitle">

@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  31.12.2026
- * Version:             0.9.9.106
+ * Version:             0.9.9.110
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -145,26 +145,10 @@ if (!$game) {
             . ($entry['action'] === 'pass' ? '' : ' ' . $entry['value']);
     }
 }
-?>
-<?php
-// Nur nach dem Drücken und nur für den eigenen Platz. Niemals den verdeckten Skat ausliefern.
-$canSeeSkat = $seat === $solo && in_array($phase, ['declare', 'play', 'end'], true) && !$c['hand'];
 $last = !empty($state['history']) ? $state['history'][count($state['history']) - 1] : null;
 ?>
 <template id="recallCards">
-    <?php if ($canSeeSkat): ?>
-        <div class="recall-block">
-            <h3><?= $t('Gedrückter Skat', 'Discarded skat') ?></h3>
-            <div class="recall-row">
-                <?php foreach ($r['deal']['skat'] as $card): ?>
-                    <div><?php skatCard($card); ?></div>
-                <?php endforeach; ?>
-            </div>
-            <p><?= SkatCards::countPoints($r['deal']['skat']) ?> <?= $t('Augen', 'card points') ?></p>
-        </div>
-    <?php endif; ?>
     <div class="recall-block">
-        <h3><?= $t('Letzter Stich', 'Last trick') ?></h3>
         <?php if ($last): ?>
             <div class="recall-row">
                 <?php foreach ($last['plays'] as $play): ?>
