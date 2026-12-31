@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  31.12.2026
- * Version:             0.9.9.110
+ * Version:             0.9.9.119
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -332,6 +332,10 @@ if (!$fragment): ?>
     </button>
     <button type="button" id="recallTab" aria-controls="scoreDialog" aria-expanded="false">
         <span aria-hidden="true">›</span><?= $t('Letzter Stich', 'Last trick') ?>
+    </button>
+    <button type="button" id="resignTab" aria-haspopup="dialog">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 22V4c6-5 9 4 15 0v10c-6 4-9-5-15 0"/></svg>
+        <?= $t('Runde aufgeben', 'Resign series') ?>
     </button>
 </div>
 <dialog id="scoreDialog" aria-labelledby="scoreTitle">

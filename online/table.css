@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  31.12.2026
- * Version:             0.9.9.118
+ * Version:             0.9.9.119
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -858,7 +858,8 @@ dialog#scoreDialog[open] {
 dialog#scoreDialog::backdrop { background: rgba(3, 24, 16, .32); opacity: 0; transition: opacity 300ms ease; }
 #scoreDialog.expanded::backdrop { opacity: 1; }
 @media (min-width: 1050px) {
-    #showScores, #showRecall, .score-tools:has(> :only-child) { display: none; }
+    #showScores, #showRecall, .score-tools:has(> :only-child),
+    .score-tools .resign-series, body:not(:has(.score-tools .resign-series)) #resignTab { display: none; }
     body:has(#showScores, #showRecall) { padding-left: 42px; }
     body:has(#showScores, #showRecall) .table-tabs {
         position: fixed;
@@ -887,6 +888,29 @@ dialog#scoreDialog::backdrop { background: rgba(3, 24, 16, .32); opacity: 0; tra
         box-shadow: 3px 4px 12px #06281d33;
         justify-content: center;
         max-height: 47dvh;
+    }
+    #resignTab {
+        background: linear-gradient(90deg, #81261e, #a83526);
+        color: #fff5dc;
+    }
+    #resignTab svg { flex: none; color: #ffda87; }
+    body:has(.score-tools .resign-series) .table-tabs button { white-space: nowrap; }
+    @media (max-height: 540px) {
+        body:has(.score-tools .resign-series) .table-tabs button {
+            font-size: clamp(12px, 3dvh, 15px);
+            padding-block: 0;
+            padding-inline: 5px;
+            gap: 5px;
+            max-height: calc((100dvh - 24px) / 3);
+        }
+    }
+    @media (max-height: 415px) {
+        body:has(.score-tools .resign-series) .table-tabs {
+            max-height: 100dvh;
+            overflow-y: auto;
+            scrollbar-width: thin;
+        }
+        body:has(.score-tools .resign-series) .table-tabs button { max-height: none; }
     }
     .table-tabs span { writing-mode: horizontal-tb; font: bold 26px/1 system-ui; }
     .table-tabs [aria-expanded="true"] span { transform: rotate(180deg); }
