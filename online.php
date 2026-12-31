@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  31.12.2026
- * Version:             0.9.9.119
+ * Version:             0.9.9.120
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -211,10 +211,6 @@ if (!$fragment): ?>
     <a href="?lang=<?= $t('en', 'de') ?>"><?= $t('English', 'Deutsch') ?></a>
 </header>
 <p id="network" role="alert" hidden><?= $t('Verbindung unterbrochen. Neuer Versuch …', 'Connection interrupted. Retrying …') ?></p>
-<div id="idleWarning" hidden data-seconds="<?= $warning ?>">
-    <span role="alert"><?= $t('Ohne weitere Spielaktion schließt der Tisch in', 'Without further play, the table closes in') ?></span>
-    <strong role="timer"></strong>
-</div>
 <main>
 <?php endif; ?>
 <form method="post" data-stamp="<?= $stamp ?>"
@@ -349,7 +345,11 @@ if (!$fragment): ?>
 <footer><?= implode(' · ', array_filter([
     $config['show_title'] ? skatBrand() : '',
     $config['show_version'] ? $escape($config['version']) : '',
-])) ?></footer>
+])) ?>
+    <span id="idleWarning" hidden data-seconds="<?= $warning ?>">
+        <strong role="timer" aria-label="<?= $t('Restzeit bis zur Tischschließung', 'Time until table closes') ?>"></strong>
+    </span>
+</footer>
 <?php skatOfferDialog($lang, true); ?>
 </body>
 </html>
