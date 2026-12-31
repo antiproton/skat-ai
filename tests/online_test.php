@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  31.12.2026
- * Version:             0.9.9.106
+ * Version:             0.9.9.123
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -35,10 +35,11 @@ function checkOnlineTrick(array $r, int $humans, int $expectedCards, int $result
         require __DIR__ . '/../online/view.php';
         $html = ob_get_clean();
         onlineCheck(preg_match('~<template id="recallCards">(.*?)</template>~s', $html, $recall) === 1);
-        $visible = $seat === $r['auction']['winner'] && !$r['contract']['hand'];
-        onlineCheck(substr_count($recall[1], '<svg') === ($visible ? 5 : 3));
+        // Auch beim Alleinspieler zeigt die Seitenleiste ausschließlich den letzten Stich.
+        onlineCheck(substr_count($recall[1], '<svg') === 3);
+        onlineCheck(!str_contains($recall[1], 'Gedrückter Skat'));
         foreach ($r['deal']['skat'] as $hidden) {
-            onlineCheck(str_contains($recall[1], 'aria-label="' . $hidden['id'] . '"') === $visible);
+            onlineCheck(!str_contains($recall[1], 'aria-label="' . $hidden['id'] . '"'));
         }
         foreach ($last['plays'] as $played) {
             onlineCheck(str_contains($recall[1], 'aria-label="' . $played['card']['id'] . '"'));
