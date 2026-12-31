@@ -2,8 +2,8 @@
 /**
  * Projekt: Web Skat AI
  * Erstellungsdatum: 16.12.2026
- * Letzte Bearbeitung: 31.12.2026
- * Version: 0.9.9.124
+ * Letzte Bearbeitung: 29.12.2026
+ * Version: 0.9.9.84
  * Ersteller: ChatGPT / Dr. R. Urban
  * Lizenz: MIT
  */
@@ -108,10 +108,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($action === 'botplay') {
             // Laufende Partien vor dem Update mit der alten Strategie beenden.
             $announcement = $contract['announcement'] ?? 'none';
-            $tactics = $_SESSION['human_tactics'] ?? 'random-legal';
-            $id = SkatBot::forSeat($game->turn(), 1)::playCard(
+            $id = SkatBot::playCard(
                 $game, $contract['mode'], $_SESSION['human_auction']['winner'], $announcement,
-                is_array($tactics) ? $tactics[$game->turn()] : $tactics
+                $_SESSION['human_tactics'] ?? 'random-legal'
             );
         }
         if (!is_string($id) || !in_array($id,$legal,true)) {
@@ -201,8 +200,8 @@ $_SESSION['human_bidding'] ??= isset($_SESSION['human_limits']) ? SkatBidding::P
 $previousBidding = $_SESSION['human_bidding'] === SkatBidding::PREVIOUS;
 $_SESSION['human_limits'] ??= [
     0,
-    SkatBot::forSeat(1, 1)::evaluate($_SESSION['human_deal']['hands'][1], $previousBidding)['limit'],
-    SkatBot::forSeat(2, 1)::evaluate($_SESSION['human_deal']['hands'][2], $previousBidding)['limit'],
+    SkatBidding::evaluate($_SESSION['human_deal']['hands'][1], $previousBidding)['limit'],
+    SkatBidding::evaluate($_SESSION['human_deal']['hands'][2], $previousBidding)['limit'],
 ];
 $auction = $_SESSION['human_auction'];
 $turn = HumanAuction::turn($auction);
@@ -213,19 +212,18 @@ if ($auction['done'] && $auction['winner'] !== null && !isset($_SESSION['human_c
     $winner = $auction['winner'];
     $contract = ['phase'=>'choice','hand'=>false,'mode'=>null];
     if ($winner !== 0) {
-        $rating = SkatBot::forSeat($winner, 1)::evaluate($_SESSION['human_deal']['hands'][$winner], $previousBidding);
+        $rating = SkatBidding::evaluate($_SESSION['human_deal']['hands'][$winner], $previousBidding);
         $contract['mode'] = $rating['mode'] ?? 'grand';
         $contract['hand'] = !empty($rating['hand']);
         if (!$contract['hand']) {
-            $_SESSION['human_deal'] = SkatBot::forSeat($winner, 1)::discard($_SESSION['human_deal'], $winner, $contract['mode']);
+            $_SESSION['human_deal'] = SkatDiscard::apply($_SESSION['human_deal'], $winner, $contract['mode']);
             $_SESSION['human_discard'] = SkatDiscard::CURRENT;
         }
-        $contract['announcement'] = SkatBot::forSeat($winner, 1)::announcement($rating, $_SESSION['human_deal']['hands'][$winner]);
+        $contract['announcement'] = SkatBidding::announcement($rating, $_SESSION['human_deal']['hands'][$winner]);
         $contract['phase'] = 'announce';
     }
     $_SESSION['human_contract'] = $contract;
-    $strategies = SkatBot::strategies(1);
-    $_SESSION['human_tactics'] = count(array_unique($strategies)) === 1 ? $strategies[1] : $strategies;
+    $_SESSION['human_tactics'] = SkatTacticsV5::ID;
 }
 $contract = $_SESSION['human_contract'] ?? null;
 if ($auction['winner'] !== null && $auction['winner'] !== 0 && ($contract['phase'] ?? '')==='announce') {
@@ -343,7 +341,7 @@ if ($downloadProtocol || ($finalizeRound && $roundFinished)) {
         'botDiscardVersion' => $_SESSION['human_discard'] ?? null,
         'botBiddingVersion' => $_SESSION['human_bidding'],
         'botPlayStrategy' => !$playing ? null : ($announcement === 'none'
-            ? implode(',', array_unique((array) ($_SESSION['human_tactics'] ?? 'random-legal'))) : 'announcement-v1'),
+            ? ($_SESSION['human_tactics'] ?? 'random-legal') : 'announcement-v1'),
         'hiddenCardsRevealed' => $roundFinished,
     ];
     if ($roundFinished) {

@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
- * Letzte Bearbeitung:  31.12.2026
- * Version:             0.9.9.124
+ * Letzte Bearbeitung:  20.12.2026
+ * Version:             0.9.9.13
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -15,32 +15,7 @@ require_once __DIR__ . '/tactics.php';
 require_once __DIR__ . '/auction.php';
 require_once __DIR__ . '/discard.php';
 require_once __DIR__ . '/settlement.php';
-require_once __DIR__ . '/bots/player.php';
-require_once __DIR__ . '/bots/bot1/bot.php';
-require_once __DIR__ . '/bots/bot2/bot.php';
-require_once __DIR__ . '/bots/bot3/bot.php';
-
 final class SkatBot {
-    private const PLAYERS = [SkatBot1::class, SkatBot2::class, SkatBot3::class];
-
-    // Menschen sitzen zuerst. Der erste freie Platz gehört immer Bot 1.
-    public static function forSeat(int $seat, int $humans = 0): string
-    {
-        if ($humans < 0 || $seat < $humans || $seat > 2) {
-            throw new InvalidArgumentException('Kein Bot auf diesem Platz');
-        }
-        return self::PLAYERS[$seat - $humans];
-    }
-
-    public static function strategies(int $humans = 0): array
-    {
-        $strategies = [];
-        for ($seat = $humans; $seat < 3; $seat++) {
-            $strategies[$seat] = self::forSeat($seat, $humans)::TACTIC;
-        }
-        return $strategies;
-    }
-
     public static function choose(array $legal): string {
         if(!$legal) throw new LogicException('Keine zulässige Karte');
         return $legal[array_rand($legal)]['id'];
@@ -123,7 +98,7 @@ final class SkatBot {
         $frames = [$game->state()];
         while (!$game->finished()) {
             $card = $select === null
-                ? self::forSeat($game->turn())::playCard($game, $mode, $solo, $announcement)
+                ? self::playCard($game, $mode, $solo, $announcement)
                 : $select($game);
             $game->play($game->turn(), $card);
             $frames[] = $game->state();
@@ -139,7 +114,7 @@ final class SkatBot {
                 $result['botDiscardVersion'] = SkatDiscard::CURRENT;
             }
             $result['botPlayStrategy'] = $result['auction']['announcement'] === 'none'
-                ? implode(',', array_unique(self::strategies())) : 'announcement-v1';
+                ? SkatTacticsV5::ID : 'announcement-v1';
         }
         return $result;
     }
@@ -147,10 +122,7 @@ final class SkatBot {
     // Der Strategievergleich übernimmt dieselbe Reizung und denselben gedrückten Skat.
     public static function prepareAuction(int $dealer, array $deal, bool $previousDiscard = false): array
     {
-        $ratings = [];
-        foreach ($deal['hands'] as $seat => $hand) {
-            $ratings[$seat] = self::forSeat($seat)::evaluate($hand);
-        }
+        $ratings = array_map([SkatBidding::class, 'evaluate'], $deal['hands']);
         return self::prepareRatedAuction($dealer, $deal, $ratings, $previousDiscard);
     }
 
@@ -168,9 +140,9 @@ final class SkatBot {
         $auction['hand'] = $hand;
         $auction['originalDeal'] = $deal;
         if (!$hand) {
-            $deal = self::forSeat($winner)::discard($deal, $winner, $mode, $previousDiscard);
+            $deal = SkatDiscard::apply($deal, $winner, $mode, $previousDiscard);
         }
-        $announcement = self::forSeat($winner)::announcement($ratings[$winner], $deal['hands'][$winner]);
+        $announcement = SkatBidding::announcement($ratings[$winner], $deal['hands'][$winner]);
         $auction['announcement'] = $announcement;
         $cards = array_merge($deal['hands'][$winner], $deal['skat']);
         $auction['gameValue'] = SkatSettlement::details($cards, $mode, $hand, $announcement);
