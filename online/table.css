@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  31.12.2026
- * Version:             0.9.9.117
+ * Version:             0.9.9.118
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -456,6 +456,31 @@ main form:has(.felt) .quiet { padding: 8px 14px; border-radius: 20px; }
     .trick { --trick-width: min(15.6cqi, 15.6vh); }
     .bidding-hand > .table-skat, .bidding-hand > .table-center { --skat-width: min(14cqi, 14vh); }
     .bidding-hand .table-center:not(.table-skat + .table-center) { padding-top: min(20cqi, 21vh); }
+}
+/* Flacher PC-Tisch: nur Abstände und Spielerfelder ändern. */
+@media (min-width: 900px) {
+    body:has(main .felt) .felt { padding-block: 14px; row-gap: 8px; }
+    .playing .table-center > .turn { margin-block: 3px; }
+    .playing .trick { margin-bottom: 0; }
+    .playing .fan { padding-top: 9px; }
+    .playing .fan:not(:has(> :nth-child(6))) { padding-bottom: 12px; }
+    .playing .seats > div:last-child { padding-block: 6px; }
+}
+@container (min-width: 736px) {
+    .seats > div:not(:last-child) {
+        display: grid;
+        width: min(57%, 190px);
+        min-height: 0;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-content: center;
+        gap: 1px 9px;
+        padding: 7px 10px;
+        line-height: 1.25;
+        text-align: left;
+    }
+    .seats > div:not(:last-child) .seat-mark { grid-row: 1 / 3; }
+    .seats > div:not(:last-child) .seat-lead { grid-column: 1 / -1; }
+    .bidding-hand .seats > div:not(:last-child) { min-height: 100px; }
 }
 /* Die Spielansage bleibt während aller Stiche am oberen Tischrand. */
 .contract {
