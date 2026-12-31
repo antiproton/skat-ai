@@ -1,8 +1,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.95
+ * Letzte Bearbeitung:  31.12.2026
+ * Version:             0.9.9.106
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -76,10 +76,28 @@ async function refreshScores() {
     }
 }
 const scoreTab = document.getElementById('scoreTab');
+const recallTab = document.getElementById('recallTab');
+const panelTitle = document.getElementById('scoreTitle');
+const scoresTitle = panelTitle.textContent;
+let showingRecall = false;
 function expandScores(expanded) {
     scoreDialog.classList.toggle('expanded', expanded);
-    scoreTab.setAttribute('aria-expanded', String(expanded));
-    main.querySelector('#showScores')?.setAttribute('aria-expanded', String(expanded));
+    scoreTab.setAttribute('aria-expanded', String(expanded && !showingRecall));
+    recallTab.setAttribute('aria-expanded', String(expanded && showingRecall));
+    main.querySelector('#showScores')?.setAttribute('aria-expanded', String(expanded && !showingRecall));
+    main.querySelector('#showRecall')?.setAttribute('aria-expanded', String(expanded && showingRecall));
+}
+function refreshPanel() {
+    if (!showingRecall) return refreshScores();
+    const cards = main.querySelector('#recallCards');
+    if (!cards) return scoreDialog.close();
+    main.querySelector('#showRecall')?.setAttribute('aria-expanded', recallTab.getAttribute('aria-expanded'));
+    scoreContent.replaceChildren(cards.content.cloneNode(true));
+}
+function resetPanel() {
+    scoreRequest?.abort();
+    scoreRequest = scoreKey = scoreStamp = null;
+    scoreContent.replaceChildren();
 }
 async function closeScores() {
     if (!scoreDialog.open) return;
@@ -88,22 +106,29 @@ async function closeScores() {
     await Promise.allSettled(scoreDialog.getAnimations().map(animation => animation.finished));
     if (!scoreDialog.classList.contains('expanded')) scoreDialog.close();
 }
-function toggleScores() {
-    if (scoreDialog.classList.contains('expanded')) return closeScores();
-    if (!scoreDialog.open) {
+function toggleScores(recall) {
+    if (scoreDialog.classList.contains('expanded') && showingRecall === recall) return closeScores();
+    if (showingRecall !== recall) resetPanel();
+    showingRecall = recall;
+    panelTitle.textContent = recall ? main.querySelector('#showRecall').textContent.trim() : scoresTitle;
+    if (!recall && !scoreContent.childElementCount) {
         scoreContent.textContent = document.documentElement.lang === 'en' ? 'Loading …' : 'Lade Spielstand …';
+    }
+    if (!scoreDialog.open) {
         if (wideTable.matches) scoreDialog.show();
         else scoreDialog.showModal();
         // Die Startposition vor der ersten Bewegung berechnen lassen.
         scoreDialog.getBoundingClientRect();
     }
     expandScores(true);
-    refreshScores();
+    refreshPanel();
 }
 main.addEventListener('click', event => {
-    if (event.target.closest('#showScores')) toggleScores();
+    if (event.target.closest('#showScores')) toggleScores(false);
+    if (event.target.closest('#showRecall')) toggleScores(true);
 });
-scoreTab.addEventListener('click', toggleScores);
+scoreTab.addEventListener('click', () => toggleScores(false));
+recallTab.addEventListener('click', () => toggleScores(true));
 scoreDialog.querySelector('button').addEventListener('click', closeScores);
 scoreDialog.addEventListener('cancel', event => {
     event.preventDefault();
@@ -116,10 +141,9 @@ document.addEventListener('keydown', event => {
 scoreDialog.addEventListener('close', () => {
     if (scoreDialog.open) return;
     expandScores(false);
-    scoreRequest?.abort();
-    scoreRequest = scoreKey = scoreStamp = null;
-    scoreContent.replaceChildren();
-    const button = wideTable.matches ? scoreTab : main.querySelector('#showScores');
+    resetPanel();
+    const button = wideTable.matches ? (showingRecall ? recallTab : scoreTab)
+        : main.querySelector(showingRecall ? '#showRecall' : '#showScores');
     button?.focus({preventScroll:true});
 });
 
@@ -200,7 +224,7 @@ async function sync(body = null) {
             if (request !== current) return;
             const details = form.querySelector('details')?.open;
             main.innerHTML = html;
-            if (scoreDialog.open) refreshScores();
+            if (scoreDialog.open) refreshPanel();
             setupContractSelect();
             scheduleTrickClear();
             if (details && main.querySelector('details')) main.querySelector('details').open = true;

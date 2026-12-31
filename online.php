@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.105
+ * Letzte Bearbeitung:  31.12.2026
+ * Version:             0.9.9.106
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -312,6 +312,9 @@ if (!$fragment): ?>
                         </button>
                     <?php endif; ?>
                     <?php if ($playing): ?>
+                    <button type="button" id="showRecall" aria-controls="scoreDialog" aria-expanded="false">
+                        <?= $t('Skat &amp; Stich', 'Skat &amp; trick') ?>
+                    </button>
                     <strong><?= $mode($table['humans']) ?><?= $progress ? ' · ' . $progress : '' ?></strong>
                     <?php $leaveButton($series && (!$resultMs || $series['number'] < $series['limit'])); ?>
                     <?php endif; ?>
@@ -323,9 +326,14 @@ if (!$fragment): ?>
 </form>
 <?php if (!$fragment): ?>
 </main>
-<button type="button" id="scoreTab" aria-controls="scoreDialog" aria-expanded="false">
-    <span aria-hidden="true">›</span><?= $t('Spielstand', 'Scores') ?>
-</button>
+<div class="table-tabs">
+    <button type="button" id="scoreTab" aria-controls="scoreDialog" aria-expanded="false">
+        <span aria-hidden="true">›</span><?= $t('Spielstand', 'Scores') ?>
+    </button>
+    <button type="button" id="recallTab" aria-controls="scoreDialog" aria-expanded="false">
+        <span aria-hidden="true">›</span><?= $t('Skat &amp; Stich', 'Skat &amp; trick') ?>
+    </button>
+</div>
 <dialog id="scoreDialog" aria-labelledby="scoreTitle">
     <div class="score-head">
         <h2 id="scoreTitle"><?= $t('Gesamtspielstand', 'Series scores') ?></h2>

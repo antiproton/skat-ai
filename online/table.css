@@ -1,8 +1,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.105
+ * Letzte Bearbeitung:  31.12.2026
+ * Version:             0.9.9.106
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -744,7 +744,7 @@ main form:has(.felt) > .line { flex-wrap: wrap; }
     box-shadow: 6px 0 26px #001e1238;
     font-variant-numeric: tabular-nums;
 }
-#scoreTab { display: none; }
+.table-tabs { display: none; }
 body { --slide: 320ms cubic-bezier(.22, .72, .24, 1); }
 #scoreDialog[open] {
     display: flex;
@@ -756,12 +756,20 @@ body { --slide: 320ms cubic-bezier(.22, .72, .24, 1); }
 #scoreDialog::backdrop { background: #031810aa; opacity: 0; transition: opacity 300ms ease; }
 #scoreDialog.expanded::backdrop { opacity: 1; }
 @media (min-width: 1050px) {
-    #showScores, .score-tools:has(> :only-child) { display: none; }
-    body:has(#showScores) { padding-left: 42px; }
-    body:has(#showScores) #scoreTab {
+    #showScores, #showRecall, .score-tools:has(> :only-child) { display: none; }
+    body:has(#showScores, #showRecall) { padding-left: 42px; }
+    body:has(#showScores, #showRecall) .table-tabs {
         position: fixed;
-        inset: 44% auto auto 0;
+        inset: 50% auto auto 0;
         z-index: 21;
+        display: grid;
+        gap: 8px;
+        transform: translateY(-50%);
+        transition: transform var(--slide);
+    }
+    body:has(#scoreDialog.expanded) .table-tabs { transform: translate(390px, -50%); }
+    body:not(:has(#showRecall)) #recallTab, body:not(:has(#showScores)) #scoreTab { display: none; }
+    .table-tabs button {
         display: flex;
         align-items: center;
         gap: 10px;
@@ -775,13 +783,22 @@ body { --slide: 320ms cubic-bezier(.22, .72, .24, 1); }
         color: #143d30;
         font-weight: 750;
         box-shadow: 3px 4px 12px #06281d33;
-        transform: translateY(-50%);
-        transition: transform var(--slide);
+        justify-content: center;
+        max-height: 47dvh;
     }
-    body:has(#showScores) #scoreTab[aria-expanded="true"] { transform: translate(390px, -50%); }
-    #scoreTab span { writing-mode: horizontal-tb; font: bold 26px/1 system-ui; }
-    #scoreTab[aria-expanded="true"] span { transform: rotate(180deg); }
+    .table-tabs span { writing-mode: horizontal-tb; font: bold 26px/1 system-ui; }
+    .table-tabs [aria-expanded="true"] span { transform: rotate(180deg); }
+    @media (max-height: 350px) {
+        .table-tabs button { font-size: .78rem; padding: 4px 0; gap: 3px; }
+    }
 }
+.recall-block { padding: 14px; background: #194b3b; border: 1px solid #ffffff30; border-radius: 14px; text-align: center; }
+.recall-block + .recall-block { margin-top: 16px; }
+#scoreContent .recall-block h3 { margin: 0 0 14px; color: #ffe1a0; }
+.recall-block p { margin: 12px 0 0; font-weight: 650; }
+.recall-row { display: flex; justify-content: center; gap: 8px; }
+.recall-row > div { flex: 0 1 112px; min-width: 0; }
+.recall-row .card { display: block; width: 100%; margin-bottom: 6px; }
 @media (prefers-reduced-motion: reduce) {
     body { --slide: 0s; }
     #scoreDialog::backdrop { transition: none; }

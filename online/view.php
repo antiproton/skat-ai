@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.104
+ * Letzte Bearbeitung:  31.12.2026
+ * Version:             0.9.9.106
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -146,6 +146,37 @@ if (!$game) {
     }
 }
 ?>
+<?php
+// Nur nach dem Drücken und nur für den eigenen Platz. Niemals den verdeckten Skat ausliefern.
+$canSeeSkat = $seat === $solo && in_array($phase, ['declare', 'play', 'end'], true) && !$c['hand'];
+$last = !empty($state['history']) ? $state['history'][count($state['history']) - 1] : null;
+?>
+<template id="recallCards">
+    <?php if ($canSeeSkat): ?>
+        <div class="recall-block">
+            <h3><?= $t('Gedrückter Skat', 'Discarded skat') ?></h3>
+            <div class="recall-row">
+                <?php foreach ($r['deal']['skat'] as $card): ?>
+                    <div><?php skatCard($card); ?></div>
+                <?php endforeach; ?>
+            </div>
+            <p><?= SkatCards::countPoints($r['deal']['skat']) ?> <?= $t('Augen', 'card points') ?></p>
+        </div>
+    <?php endif; ?>
+    <div class="recall-block">
+        <h3><?= $t('Letzter Stich', 'Last trick') ?></h3>
+        <?php if ($last): ?>
+            <div class="recall-row">
+                <?php foreach ($last['plays'] as $play): ?>
+                    <div><?php skatCard($play['card']); ?><span><?= $names[$play['player']] ?></span></div>
+                <?php endforeach; ?>
+            </div>
+            <p><?= $names[$last['winner']] ?> · <?= $last['points'] ?> <?= $t('Augen', 'card points') ?></p>
+        <?php else: ?>
+            <p><?= $t('Noch kein Stich gespielt.', 'No completed trick yet.') ?></p>
+        <?php endif; ?>
+    </div>
+</template>
 <section class="felt<?= $game ? ' playing' : ' bidding-hand' ?>">
     <?php // Vom eigenen Platz unten aus folgen die anderen Plätze im Uhrzeigersinn. ?>
     <div class="seats">
@@ -260,7 +291,6 @@ if (!$game) {
     <?php endif; ?>
     <?php else: ?>
     <?php
-        $last = $state['history'] ? $state['history'][count($state['history']) - 1] : null;
         $visiblePlays = ($displayMs || $pause || $resultMs) ? ($last['plays'] ?? []) : $state['trick'];
         ?>
     <div class="contract">
