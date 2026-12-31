@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  31.12.2026
- * Version:             0.9.9.121
+ * Version:             0.9.9.122
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -129,16 +129,18 @@ body:has(main .waiting-room) > :is(main, #network) { position: relative; }
 body:has(.game-info) > footer { display: none; }
 .game-info {
     display: flex;
+    justify-content: center;
     align-items: baseline;
     flex-wrap: wrap;
-    gap: 3px 14px;
+    width: 100%;
+    margin: 14px auto;
+    border-top: 1px solid #d7b77155;
+    padding-top: 10px;
+    gap: 5px 18px;
 }
-.game-meta {
-    color: #b6d2c5;
-    font-size: .85rem;
-    font-weight: 500;
-    white-space: nowrap;
-}
+.game-info strong { color: #fff5dc; }
+.game-info .idle-note { flex-basis: 100%; text-wrap: balance; }
+.idle-note:has([hidden]) { display: none; }
 #idleWarning {
     font-weight: 700;
     margin-inline-start: .55em;
@@ -862,7 +864,7 @@ dialog#scoreDialog[open] {
 dialog#scoreDialog::backdrop { background: rgba(3, 24, 16, .32); opacity: 0; transition: opacity 300ms ease; }
 #scoreDialog.expanded::backdrop { opacity: 1; }
 @media (min-width: 1050px) {
-    #showScores, #showRecall, .score-tools:has(> :only-child),
+    #showScores, #showRecall, .score-tools:has(> :only-child, .resign-series),
     .score-tools .resign-series, body:not(:has(.score-tools .resign-series)) #resignTab { display: none; }
     body:has(#showScores, #showRecall) { padding-left: 42px; }
     body:has(#showScores, #showRecall) .table-tabs {

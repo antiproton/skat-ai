@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  31.12.2026
- * Version:             0.9.9.121
+ * Version:             0.9.9.122
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -311,14 +311,6 @@ if (!$fragment): ?>
                     <button type="button" id="showRecall" aria-controls="scoreDialog" aria-expanded="false">
                         <?= $t('Letzter Stich', 'Last trick') ?>
                     </button>
-                    <strong class="game-info">
-                        <span><?= $mode($table['humans']) ?><?= $progress ? ' · ' . $progress : '' ?></span>
-                        <span class="game-meta">
-                            <?php if ($config['show_version']): ?><?= $escape($config['version']) ?><?php endif; ?>
-                            <span id="idleWarning" role="timer" hidden data-seconds="<?= $warning ?>"
-                                aria-label="<?= $t('Restzeit bis zur Tischschließung', 'Time until table closes') ?>"></span>
-                        </span>
-                    </strong>
                     <?php $leaveButton($series && (!$resultMs || $series['number'] < $series['limit'])); ?>
                     <?php endif; ?>
                 </div>
@@ -327,6 +319,18 @@ if (!$fragment): ?>
         <?php endif; ?>
     <?php endif; ?>
 </form>
+<?php if (!empty($playing)): ?>
+    <footer class="game-info">
+        <span><?= $t('Spielmodus', 'Mode') ?> <strong><?= $mode($table['humans']) ?></strong></span>
+        <?php if ($progress): ?><strong><?= $progress ?></strong><?php endif; ?>
+        <?php if ($config['show_version']): ?><span>Version <?= $escape($config['version']) ?></span><?php endif; ?>
+        <span class="idle-note">
+            <?= $t('Ohne weitere Spielaktion schließt der Tisch in', 'Without further play, the table closes in') ?>
+            <strong id="idleWarning" role="timer" hidden data-seconds="<?= $warning ?>"
+                aria-label="<?= $t('Restzeit bis zur Tischschließung', 'Time until table closes') ?>"></strong>
+        </span>
+    </footer>
+<?php endif; ?>
 <?php if (!$fragment): ?>
 </main>
 <div class="table-tabs">
