@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  01.01.2027
- * Version:             0.9.9.132
+ * Version:             0.9.9.133
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -124,7 +124,7 @@
             }
         }
         if (volume && !initial) {
-            const name = seat => r.names[seat] ?? (r.names.length === 1 ? 'Bot ' + seat : 'Bot');
+            const name = seat => r.names[seat] ?? (r.names.length === 0 ? 'Bot ' + (seat + 1) : r.names.length === 1 ? 'Bot ' + seat : 'Bot');
             const verbs = {bid:t('reizt', 'bids'), hold:t('hält', 'holds'), pass:t('passt', 'passes')};
             for (const [seat, action, value] of bids.slice(sameRound ? r.bids : 0)) {
                 const amount = action === 'pass' ? '' : ' ' + value;
@@ -483,7 +483,7 @@
         if (!room) return;
         const r = room;
         room = null;
-        if (r.names.length === 1) box.querySelector('.chat-heading').append(volumeControl);
+        if (r.names.length <= 1) box.querySelector('.chat-heading').append(volumeControl);
         silence('game');
         clearTimeout(r.timer);
         release(r);
@@ -514,7 +514,7 @@
         }
         // Auch am Einzeltisch Spielansagen und Signaltöne, ohne Chatverbindung.
         const names = JSON.parse(form.dataset.players);
-        if (names.length === 1) {
+        if (names.length <= 1) {
             room = {base:{id}, names, seat:Number(form.dataset.seat), stamp:form.dataset.stamp};
             document.querySelector('header > span').after(volumeControl);
             announce(room, form, true);

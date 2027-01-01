@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    18.12.2026
- * Letzte Bearbeitung:  20.12.2026
- * Version:             0.9.9.13
+ * Letzte Bearbeitung:  01.01.2027
+ * Version:             0.9.9.133
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -14,6 +14,7 @@ require_once __DIR__ . '/game.php';
 function skatBotProtocol(array $saved, string $id, string $version): array
 {
     $result = $saved['result'];
+    $dealer = $saved['dealer'] ?? 2;
     $auction = $result['auction'];
     $frames = $result['frames'];
     $first = $frames[0];
@@ -28,7 +29,7 @@ function skatBotProtocol(array $saved, string $id, string $version): array
     $analysis = [];
     $wonTricks = [0, 0, 0];
     if (!$passed) {
-        $replay = new SkatGame($result['mode'], 2, $deal);
+        $replay = new SkatGame($result['mode'], $dealer, $deal);
         foreach ($final['history'] as $entry) {
             $wonTricks[$entry['winner']]++;
             foreach ($entry['plays'] as $play) {
@@ -57,7 +58,7 @@ function skatBotProtocol(array $saved, string $id, string $version): array
         'exportedAtUtc' => gmdate('c'),
         'status' => $passed ? 'passed' : 'finished',
         'players' => ['Bot 1', 'Bot 2', 'Bot 3'],
-        'positions' => ['dealer' => 2, 'forehand' => 0, 'middlehand' => 1, 'rearhand' => 2],
+        'positions' => ['dealer' => $dealer, 'forehand' => ($dealer + 1) % 3, 'middlehand' => ($dealer + 2) % 3, 'rearhand' => $dealer],
         'auction' => $auction,
         'contract' => $passed ? null : [
             'mode' => $result['mode'],

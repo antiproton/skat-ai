@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  01.01.2027
- * Version:             0.9.9.130
+ * Version:             0.9.9.133
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -16,7 +16,8 @@ $a = $r['auction'];
 $c = $r['contract'];
 $solo = $a['winner'];
 $turn = OnlineRound::turn($r);
-$mine = $turn === $seat;
+$watching = !empty($r['spectator']);
+$mine = !$watching && $turn === $seat;
 $phase = $r['phase'];
 $game = isset($c['mode']) ? OnlineRound::game($r) : null;
 $state = $game ? $game->state() : null;
@@ -84,6 +85,11 @@ if ($phase === 'end' && !$resultMs):
             $humans = $r['bot'] ?? 3;
             ?>
             <h2 id="resultTitle" tabindex="-1" autofocus><?= $t('Endstand', 'Final scores') ?></h2>
+            <?php if ($watching): ?>
+                <?php $showOutcome(); ?>
+                <p><?= skatSaveLabel($r['saveStatus'], $lang) ?></p>
+                <a class="lobby-home" href="?bots=1&amp;protocol=<?= $table['plan']['gameId'] ?>" download><?= $t('Letztes Spiel als JSON', 'Last game as JSON') ?></a>
+            <?php endif; ?>
             <?php $showStandings($series); ?>
             <?php $nextLimit = $r['nextLimit'] ?? $series['limit']; ?>
             <div class="next-series">
@@ -233,8 +239,8 @@ $seatActions = static function () use ($phase, $a, $verbs, $t, $discard, $c, $la
     <?php foreach ([($seat + 1) % 3, ($seat + 2) % 3, $seat] as $p): ?>
         <div class="<?= $p === $turn ? ($leading ? 'active lead' : 'active') : '' ?>">
             <span class="seat-mark" title="<?= $names[$p] ?>" aria-hidden="true"><?= $p >= $table['humans'] ? '♣' : $escape(preg_replace('/^(.).*$/us', '$1', $table['names'][$p])) ?></span>
-            <span class="seat-info"><strong><?= $names[$p] ?><?= $p === $seat ? $t(' (Du)', ' (you)') : '' ?><?= $p === $solo ? ' ★' : '' ?></strong>
-            <small><?= $positions[($p + 5 - $a['dealer']) % 3] ?><?= !empty($r['revealed'][$p]) ? $t(' · Offen', ' · Open') : '' ?></small></span>
+            <span class="seat-info"><strong><?= $names[$p] ?><?= !$watching && $p === $seat ? $t(' (Du)', ' (you)') : '' ?><?= $p === $solo ? ' ★' : '' ?></strong>
+            <small><?= $positions[($p + 5 - $a['dealer']) % 3] ?><?= $watching ? ' · ' . skatRatingLabel($r['ratings'][$p]) : '' ?><?= !empty($r['revealed'][$p]) ? $t(' · Offen', ' · Open') : '' ?></small></span>
             <?php if (!empty($series)): ?>
                 <span class="seat-score"><?= $totals[$p] ?> <?= $t('Pkt.', 'pts') ?></span>
             <?php endif; ?>
@@ -250,7 +256,7 @@ $seatActions = static function () use ($phase, $a, $verbs, $t, $discard, $c, $la
                     <span><?= $t('Reizwert', 'Bid') ?> <?= $a['bid'] ?></span>
                 </span>
             <?php endif; ?>
-            <?php if ($phase === 'auction' && !$mine && $p === $turn): ?>
+            <?php if ($phase === 'auction' && !$mine && $p === $turn && !($watching && $p === $seat)): ?>
                 <span class="seat-auction" role="status" aria-atomic="true">
                     <small><?= $t('Reizen', 'Bidding') ?></small>
                     <strong><?= $turnText ?></strong>
@@ -276,8 +282,8 @@ $seatActions = static function () use ($phase, $a, $verbs, $t, $discard, $c, $la
     <div class="rivals">
         <?php foreach ([($seat + 1) % 3, ($seat + 2) % 3] as $p):
             // Nur ausdrücklich freigegebene Restkarten ausgeben. Ouvert steht separat.
-            if ($game && !empty($r['revealed'][$p]) && $state['hands'][$p]):
-                $open = $state['hands'][$p];
+            if ($watching || ($game && !empty($r['revealed'][$p]) && $state['hands'][$p])):
+                $open = $state['hands'][$p] ?? $r['deal']['hands'][$p];
                 usort($open, static fn($x, $y) => $key($x) <=> $key($y)); ?>
                 <div class="open-hand" role="group" aria-label="<?= $names[$p] ?>">
                     <?php foreach ($open as $card) skatCard($card); ?>
@@ -294,18 +300,22 @@ $seatActions = static function () use ($phase, $a, $verbs, $t, $discard, $c, $la
         <?php endforeach; ?>
     </div>
     <?php if (!$game): ?>
-    <?php if ($phase === 'auction' && $mine): ?>
+    <?php if ($phase === 'auction' && ($mine || ($watching && $turn === $seat))): ?>
     <div class="auction-alert" role="status" aria-atomic="true">
         <small><?= $t('Reizen', 'Bidding') ?></small>
         <strong><?= $turnText ?></strong>
     </div>
     <?php elseif ($phase !== 'auction'): ?>
     <div class="table-status" role="status" aria-atomic="true">
-        <h2><?= $t('Spielansage', 'Declaration') ?></h2>
+        <h2><?= $watching && !$c['hand'] ? ($phase === 'choice' ? $t('Skataufnahme', 'Pick up skat') : $t('Gedrückte Karten', 'Discards')) : $t('Spielansage', 'Declaration') ?></h2>
         <strong class="turn<?= $mine ? ' mine' : '' ?>"><?= $turnText ?></strong>
     </div>
     <?php endif; ?>
-    <?php if ($phase === 'auction' || $phase === 'choice' || ($phase === 'declare' && $c['hand'])): ?>
+    <?php if ($watching && in_array($phase, ['choice','declare'], true) && !$c['hand']): ?>
+        <div class="table-skat">
+            <?php foreach ($r['deal']['skat'] as $card) skatCard($card); ?>
+        </div>
+    <?php elseif ($phase === 'auction' || $phase === 'choice' || ($phase === 'declare' && $c['hand'])): ?>
         <div class="table-skat" role="group" aria-label="Skat">
             <?php skatCard(null); skatCard(null); ?>
         </div>
@@ -326,7 +336,7 @@ $seatActions = static function () use ($phase, $a, $verbs, $t, $discard, $c, $la
     </div>
     <?php else: ?>
     <?php
-        $visiblePlays = ($displayMs || $pause || $resultMs) ? ($last['plays'] ?? []) : $state['trick'];
+        $visiblePlays = ($displayMs || $pause || $resultMs || ($watching && !$state['trick'])) ? ($last['plays'] ?? []) : $state['trick'];
         ?>
     <div class="contract">
         <?= $names[$solo] ?> <?= $t('spielt:', 'plays:') ?> <strong><?= $label ?></strong>
@@ -341,7 +351,7 @@ $seatActions = static function () use ($phase, $a, $verbs, $t, $discard, $c, $la
                 <div><?php skatCard($play['card']); ?><small><?= $names[$play['player']] ?></small></div>
             <?php endforeach; ?>
         </div>
-        <?php if (!$resultMs && $c['announcement'] === 'ouvert' && $seat !== $solo): ?>
+        <?php if (!$watching && !$resultMs && $c['announcement'] === 'ouvert' && $seat !== $solo): ?>
             <div class="cards open"><?php foreach ($state['hands'][$solo] as $card) skatCard($card); ?></div>
         <?php endif; ?>
     <?php if ($resultMs > 0): ?>

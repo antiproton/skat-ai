@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  01.01.2027
- * Version:             0.9.9.129
+ * Version:             0.9.9.133
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -160,6 +160,63 @@ scoreDialog.addEventListener('close', () => {
 
 let timer;
 let request;
+const watching = document.body.classList.contains('spectator');
+const runBots = document.getElementById('watchRun');
+const botSpeed = document.getElementById('watchSpeed');
+const englishTable = document.documentElement.lang === 'en';
+let paused = false;
+function watchLabels() {
+    if (!runBots) return;
+    const label = paused ? (englishTable ? 'Resume' : 'Fortsetzen') : 'Pause';
+    runBots.textContent = label;
+    for (const button of document.querySelectorAll('#giftRest, #giftTab')) {
+        button.title = label;
+        button.setAttribute('aria-label', label);
+        button.querySelector('use').setAttribute('href', paused ? '#tool-resume' : '#tool-gift');
+    }
+    for (const button of document.querySelectorAll('#revealHand, #revealTab')) {
+        button.setAttribute('aria-pressed', String(!document.body.classList.contains('closed-hands')));
+    }
+}
+function nextBotAction() {
+    if (request || !main.querySelector('form[data-plays]')) return;
+    const body = new FormData(main.querySelector('form'));
+    body.set('action', 'tick');
+    sync(body);
+}
+function pauseBots(value) {
+    paused = value;
+    clearTimeout(timer);
+    watchLabels();
+    if (!request) scheduleSync();
+}
+if (runBots) {
+    try { botSpeed.value = localStorage.getItem('skat.watchSpeed') || botSpeed.value; } catch {}
+    function speedLabel() {
+        const seconds = Number(botSpeed.value) / 1000;
+        botSpeed.nextElementSibling.textContent = seconds.toLocaleString(englishTable ? 'en' : 'de') + ' s';
+    }
+    speedLabel();
+    botSpeed.oninput = () => {
+        speedLabel();
+        try { localStorage.setItem('skat.watchSpeed', botSpeed.value); } catch {}
+        if (!request) { clearTimeout(timer); scheduleSync(); }
+    };
+    runBots.onclick = () => pauseBots(!paused);
+    document.getElementById('watchStep').onclick = () => {
+        pauseBots(true);
+        nextBotAction();
+    };
+    main.addEventListener('click', event => {
+        if (event.target.closest('#giftRest')) pauseBots(!paused);
+        if (event.target.closest('#revealHand')) {
+            document.body.classList.toggle('closed-hands');
+            watchLabels();
+        }
+    });
+    watchLabels();
+}
+
 
 // Die Zeit kommt auch bei unverändertem Spielfeld vom Server.
 let countdown;
@@ -184,8 +241,14 @@ showWarning(Number(main.querySelector('#idleWarning')?.dataset.seconds));
 let startTick;
 function scheduleSync() {
     clearTimeout(startTick);
+    if (watching && (!runBots || main.querySelector('#resultTitle') || document.hidden)) return;
     const counter = main.querySelector('[data-start-ms]');
     if (!counter || !offline.hidden) {
+        if (watching) {
+            if (!offline.hidden) timer = setTimeout(sync, 2000);
+            else if (!paused) timer = setTimeout(nextBotAction, Number(botSpeed.value));
+            return;
+        }
         // Während des Kartenspiels auch kurze Stichpausen zeitnah anzeigen.
         const fast = offline.hidden && main.querySelector('.waiting-room, .felt.playing');
         timer = setTimeout(sync, document.hidden ? tablePoll.background_ms : fast ? tablePoll.active_ms : tablePoll.table_ms);
@@ -198,7 +261,8 @@ function scheduleSync() {
         if (left <= 0) {
             // Die drei Karten sofort abräumen, auch wenn die Serverantwort noch aussteht.
             main.querySelector('.trick:has(> div:nth-child(3))')?.replaceChildren();
-            sync();
+            if (watching && nextGame) nextBotAction();
+            else sync();
             return;
         }
         const seconds = Math.ceil(left / 1000);
@@ -221,11 +285,15 @@ async function sync(body = null) {
     const url = new URL(location.href);
     url.searchParams.set('fragment', '1');
     if (!body && !form.querySelector('[data-start-ms]')) url.searchParams.set('since', form.dataset.stamp);
-    if (body) main.inert = true;
+    if (body && !watching) main.inert = true;
     try {
         const response = await fetch(url, {
             method: body ? 'POST' : 'GET', body, signal: current.signal, cache: 'no-store'
         });
+        if (watching && response.status === 409) {
+            location.reload();
+            return;
+        }
         if (response.status === 403) {
             location.reload();
             return;
@@ -237,6 +305,7 @@ async function sync(body = null) {
             const details = form.querySelector('details')?.open;
             main.innerHTML = html;
             syncTools();
+            watchLabels();
             if (scoreDialog.open) refreshPanel();
             setupContractSelect();
             scheduleTrickClear();
@@ -328,6 +397,27 @@ function declarationPreview(mode) {
 
 main.addEventListener('submit', async event => {
     const button = event.submitter;
+    if (watching && button?.value === 'startBots') return;
+    if (watching && ['leave', 'resignSeries'].includes(button?.value)) {
+        event.preventDefault();
+        const wasPaused = paused;
+        if (runBots) pauseBots(true);
+        const label = button.getAttribute('aria-label') || button.textContent.trim();
+        const confirmed = await skatPrompt(label + '?', button.dataset.confirm, label, englishTable ? 'Cancel' : 'Abbrechen');
+        if (!confirmed) {
+            if (runBots) pauseBots(wasPaused);
+            return;
+        }
+        const form = main.querySelector('form');
+        const action = document.createElement('input');
+        action.type = 'hidden';
+        action.name = 'action';
+        action.value = button.value;
+        form.append(action);
+        form.submit();
+        return;
+    }
+    if (watching && button?.value === 'rematch') paused = false;
     // Bei Rücknahme folgt der Browser direkt der Weiterleitung zum Spieltisch.
     if (!main.inert && button?.name === 'action' && button.value === 'withdraw') {
         clearTimeout(timer);
@@ -388,6 +478,8 @@ main.addEventListener('submit', async event => {
 });
 
 document.addEventListener('visibilitychange', () => {
+    if (watching && !runBots) return;
+    if (watching) { clearTimeout(timer); clearTimeout(startTick); }
     if (!document.hidden && !request) sync();
 });
 scheduleSync();

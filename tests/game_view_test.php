@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    20.12.2026
  * Letzte Bearbeitung:  01.01.2027
- * Version:             0.9.9.132
+ * Version:             0.9.9.133
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -80,6 +80,7 @@ foreach (['de', 'en'] as $lang) {
     $html = ob_get_clean();
     checkView(substr_count($html, 'class="presence-count"') === 1 && str_contains($html, 'data-active')
         && str_contains($html, 'class="waiting-open"') && str_contains($html, 'data-waiting'), 'Live-Anzeige');
+    checkView(str_contains($html, 'href="online.php?bots=1&amp;lang=' . $lang . '"'), 'Zuschauertisch');
     checkView(str_contains($html, 'href="index.php?play=bot"') && str_contains($html, 'href="index.php?play=human"'), 'Lokale Tische');
     checkView(substr_count($html, 'class="mode offer-open"') === 3 && str_contains($html, 'data-humans="2"')
         && preg_match('/class="mode offer-open"\s+data-humans="1"/', $html)

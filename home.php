@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    29.12.2026
  * Letzte Bearbeitung:  01.01.2027
- * Version:             0.9.9.132
+ * Version:             0.9.9.133
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -124,7 +124,7 @@ $modes = [
             <?php foreach ($modes as $i => [$title, $line, $action]):
                 $online = $i > 0;
                 $tag = $online && !$seated ? 'button' : 'a';
-                $url = $online ? (!empty($pendingOffer) ? '#pendingOffer' : 'online.php') : 'index.php?play=bot';
+                $url = $online ? (!empty($pendingOffer) ? '#pendingOffer' : 'online.php') : 'online.php?bots=1&amp;lang=' . $lang;
                 ?>
                 <<?= $tag ?> class="mode<?= $tag === 'button' ? ' offer-open' : '' ?>"
                     <?php if ($tag === 'button'): ?>data-humans="<?= $i ?>" aria-haspopup="dialog"
@@ -154,6 +154,7 @@ $modes = [
     <details class="wrap guide" id="guide">
         <summary><?= $t('Kurzanleitung', 'Quick guide') ?></summary>
         <p><?= $t('Bei „Gegen zwei Bots“ wählst du deinen Namen und die Anzahl der Spiele. Beide Bots sitzen sofort mit am Tisch. Unter „Drei Bots“ kannst du zuschauen.', 'Choose “Against two bots” to enter your name and select the number of games. Both bots join immediately. Choose “Three bots” to watch a game.') ?></p>
+        <p><a href="index.php?play=bot"><?= $t('Drei Bots · klassische Einzelpartie mit Analyse', 'Three bots · classic single game with analysis') ?></a></p>
         <p><a href="index.php?play=human"><?= $t('Lokaler Übungsmodus mit Zugrücknahme und Protokolldownload', 'Local practice with undo and game record download') ?></a></p>
         <p><?= $t('Für eine Online-Runde eröffnest du einen Tisch und wählst die Serienlänge. Über „Wartende Spieler“ trittst du einem offenen Tisch bei. Sobald alle Plätze besetzt sind, startet der Countdown.', 'Create an online table and choose your series length, or join an open table under “Waiting players”. The countdown starts when all seats are filled.') ?></p>
         <p><?= $t('Beim Reizen wird der Alleinspieler bestimmt. Er nimmt den Skat auf und drückt zwei Karten oder spielt Hand. Danach sagt er das Spiel an. Bei Farbspielen und Grand braucht er mindestens 61 Augen, bei Null darf er keinen Stich machen.', 'Bidding determines the declarer, who picks up the skat and discards two cards or plays hand, then declares the game. Suit games and Grand require at least 61 card points. In Null the declarer must take no tricks.') ?></p>

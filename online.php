@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  01.01.2027
- * Version:             0.9.9.132
+ * Version:             0.9.9.133
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -56,36 +56,64 @@ if (isset($_POST['card'])) {
     $_POST['action'] = 'play';
 }
 $error = '';
-try {
+$spectator = ($_GET['bots'] ?? '') === '1' && !isset($_GET['waiting']);
+if ($spectator) {
+    require_once __DIR__ . '/online/bots.php';
     try {
-        $view = OnlineTables::request($_POST);
+        $bots = BotSeries::request($_SESSION['bot_series'] ?? null, $_POST);
     } catch (InvalidArgumentException $exception) {
-        $error = match ($exception->getMessage()) {
-            'name' => sprintf($t('Bitte einen Spielernamen mit 1–%d Zeichen wählen.', 'Choose a player name with 1–%d characters.'), $config['online']['name_length']),
-            'duplicate' => $t('Dieser Name ist am Tisch vergeben.', 'That name is taken at this table.'),
-            'nextLimit' => $t('Die Spielanzahl wurde inzwischen festgelegt. Bitte prüfe sie vor deiner Zusage.',
-                'The number of games has just been set. Please review it before confirming.'),
-            'full' => $t('Alle Tische sind belegt.', 'All tables are occupied.'),
-            default => $t('Der Tisch hat sich geändert oder der Zug ist ungültig.', 'The table changed or the move is invalid.'),
-        };
-        $view = OnlineTables::request([]);
+        http_response_code(409);
+        exit;
     }
-} catch (Throwable $exception) {
-    http_response_code(503);
-    exit;
+    $_SESSION['bot_series'] = $bots;
+    if (isset($_GET['protocol'])) {
+        if (!$bots || $bots['round']['phase'] !== 'end' || $_GET['protocol'] !== $bots['plan']['gameId']) {
+            http_response_code(404);
+            exit;
+        }
+        header('Content-Type: application/json; charset=utf-8');
+        header('Content-Disposition: attachment; filename="skat-bots-' . $bots['plan']['gameId'] . '.json"');
+        echo json_encode($bots['plan'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        exit;
+    }
+    if ($_POST && !isset($_GET['fragment'])) {
+        header('Location: ' . ($bots ? 'online.php?bots=1&' : 'index.php?') . 'lang=' . $lang, true, 303);
+        exit;
+    }
+    $view = ['seat' => 0, 'table' => $bots, 'offers' => []];
+    $pendingOffer = $watch = null;
+} else {
+    try {
+        try {
+            $view = OnlineTables::request($_POST);
+        } catch (InvalidArgumentException $exception) {
+            $error = match ($exception->getMessage()) {
+                'name' => sprintf($t('Bitte einen Spielernamen mit 1–%d Zeichen wählen.', 'Choose a player name with 1–%d characters.'), $config['online']['name_length']),
+                'duplicate' => $t('Dieser Name ist am Tisch vergeben.', 'That name is taken at this table.'),
+                'nextLimit' => $t('Die Spielanzahl wurde inzwischen festgelegt. Bitte prüfe sie vor deiner Zusage.',
+                    'The number of games has just been set. Please review it before confirming.'),
+                'full' => $t('Alle Tische sind belegt.', 'All tables are occupied.'),
+                default => $t('Der Tisch hat sich geändert oder der Zug ist ungültig.', 'The table changed or the move is invalid.'),
+            };
+            $view = OnlineTables::request([]);
+        }
+    } catch (Throwable $exception) {
+        http_response_code(503);
+        exit;
+    }
+    $pendingOffer = isset($view['table']) && !isset($view['table']['startAt'])
+        ? OnlineTables::pendingOffer($view['table'], $view['seat']) : null;
+    // Nur auf ein noch nicht geöffnetes Spiel automatisch weiterleiten.
+    if (!isset($view['table'])) {
+        unset($_SESSION['online_waiting']);
+    } elseif ($pendingOffer) {
+        $_SESSION['online_waiting'] = $pendingOffer['id'];
+    } elseif (!isset($_GET['waiting'])) {
+        unset($_SESSION['online_waiting']);
+    }
+    $watch = ($_SESSION['online_waiting'] ?? null) === ($view['table']['id'] ?? null)
+        ? ($_SESSION['online_waiting'] ?? null) : null;
 }
-$pendingOffer = isset($view['table']) && !isset($view['table']['startAt'])
-    ? OnlineTables::pendingOffer($view['table'], $view['seat']) : null;
-// Nur auf ein noch nicht geöffnetes Spiel automatisch weiterleiten.
-if (!isset($view['table'])) {
-    unset($_SESSION['online_waiting']);
-} elseif ($pendingOffer) {
-    $_SESSION['online_waiting'] = $pendingOffer['id'];
-} elseif (!isset($_GET['waiting'])) {
-    unset($_SESSION['online_waiting']);
-}
-$watch = ($_SESSION['online_waiting'] ?? null) === ($view['table']['id'] ?? null)
-    ? ($_SESSION['online_waiting'] ?? null) : null;
 session_write_close();
 if (!empty($view['withdrawn']) || (!$error && isset($_POST['fromHome']) && ($_POST['action'] ?? '') === 'leave')) {
     header('Location: index.php?lang=' . $lang, true, 303);
@@ -145,6 +173,11 @@ $toolLabel = [
     'reveal' => $t('Eigene Karten aufdecken', 'Reveal my hand'),
     'resign' => $t('Runde aufgeben', 'Resign series'),
 ];
+if ($spectator) {
+    $toolLabel['gift'] = $t('Pause', 'Pause');
+    $toolLabel['reveal'] = $t('Botkarten ein- oder ausblenden', 'Toggle bot hands');
+    $toolLabel['resign'] = $t('Serie beenden', 'End series');
+}
 $toolTitle = static fn(string $key): string => 'title="' . $toolLabel[$key] . '" aria-label="' . $toolLabel[$key] . '"';
 $toolIcon = static fn(string $key): string => '<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#tool-' . $key . '"/></svg>';
 $fragment = isset($_GET['fragment']);
@@ -168,7 +201,7 @@ $tableAsset = static fn(string $file): string => 'online/' . $file . '?v='
     <script defer src="online/chat.js?v=<?= $config['version'] ?>"></script>
     <script defer src="<?= $tableAsset('table.js') ?>"></script>
 </head>
-<body data-settings="<?= skatBrowserSettings(true) ?>">
+<body <?= $spectator ? 'class="spectator"' : '' ?> data-settings="<?= skatBrowserSettings(true) ?>">
 <?php if ($table && !$table['round']): ?>
     <?php
     // Der Hintergrund verwendet das lokale Tischlayout ohne Spielstart oder Wertung.
@@ -229,10 +262,15 @@ $tableAsset = static fn(string $file): string => 'online/' . $file . '?v='
             <rect x="13" y="6" width="9" height="14" rx="1.5"/>
             <path d="m17.5 10-2 3 2 3 2-3z" fill="currentColor" stroke="none"/>
         </g>
+        <?php if ($spectator): ?>
+        <path id="tool-gift" d="M8 5v14M16 5v14" stroke-width="4"/>
+        <path id="tool-resume" d="M6 4l13 8-13 8Z" fill="currentColor"/>
+        <?php else: ?>
         <g id="tool-gift">
             <path d="M4 11v10h16V11M12 7v14M12 7C1 7 6-3 12 7c6-10 11 0 0 0Z"/>
             <rect x="2" y="7" width="20" height="4" rx="1"/>
         </g>
+        <?php endif; ?>
         <g id="tool-reveal">
             <path d="M1.5 12Q12 -3 22.5 12Q12 27 1.5 12Z"/>
             <circle cx="12" cy="12" r="3.3"/>
@@ -243,9 +281,19 @@ $tableAsset = static fn(string $file): string => 'online/' . $file . '?v='
 <header>
     <a href="index.php?lang=<?= $lang ?>">← <?= skatBrand() ?></a>
     <span>♣ &nbsp; ONLINE</span>
-    <a href="?lang=<?= $t('en', 'de') ?>"><?= $t('English', 'Deutsch') ?></a>
+    <a href="?<?= $spectator ? 'bots=1&amp;' : '' ?>lang=<?= $t('en', 'de') ?>"><?= $t('English', 'Deutsch') ?></a>
 </header>
 <p id="network" role="alert" hidden><?= $t('Verbindung unterbrochen. Neuer Versuch …', 'Connection interrupted. Retrying …') ?></p>
+<?php if ($spectator && $table): ?>
+    <div class="watch-controls">
+        <button id="watchRun" type="button"><?= $t('Pause', 'Pause') ?></button>
+        <button id="watchStep" type="button"><?= $t('Einzelschritt', 'Single step') ?></button>
+        <label><?= $t('Tempo', 'Speed') ?>
+            <input id="watchSpeed" type="range" min="100" max="5400" step="100" value="<?= $config['local']['speed_ms'] ?>">
+            <output for="watchSpeed"></output>
+        </label>
+    </div>
+<?php endif; ?>
 <main>
 <?php endif; ?>
 <form method="post" data-stamp="<?= $stamp ?>"
@@ -267,7 +315,21 @@ $tableAsset = static fn(string $file): string => 'online/' . $file . '?v='
     <?php endif; ?>>
     <input type="hidden" name="csrf" value="<?= $csrf ?>">
     <?php if ($error): ?><p role="alert"><?= $error ?></p><?php endif; ?>
-    <?php if (!$table): ?>
+    <?php if (!$table && $spectator): ?>
+        <section class="lobby skat-window">
+            <h2><?= $t('Drei Bots', 'Three bots') ?></h2>
+            <p><?= $t('Schau den drei Bots zu. Du kannst jederzeit pausieren, einzelne Züge verfolgen und das Tempo ändern.',
+                'Watch three bots play. Pause, step through moves or adjust the speed at any time.') ?></p>
+            <label for="botGames"><?= $t('Anzahl der Spiele', 'Number of games') ?></label>
+            <select id="botGames" name="games">
+                <?php foreach ($config['online']['games'] as $limit): ?>
+                    <option value="<?= $limit ?>"<?= $limit === $config['online']['default_games'] ? ' selected' : '' ?>><?= $limit ?> <?= $t('Spiele', 'games') ?></option>
+                <?php endforeach; ?>
+            </select>
+            <button class="offer-publish" name="action" value="startBots"><?= $t('Serie starten', 'Start series') ?></button>
+            <a class="lobby-home" href="index.php?lang=<?= $lang ?>">← <?= $t('Zur Hauptseite', 'Back to home') ?></a>
+        </section>
+    <?php elseif (!$table): ?>
         <section class="lobby skat-window">
             <h2><?= $t('Online spielen', 'Play online') ?></h2>
             <?php if ($view['expired']): ?>
@@ -323,12 +385,13 @@ $tableAsset = static fn(string $file): string => 'online/' . $file . '?v='
             </section>
         <?php else: ?>
             <?php
-            $leaveButton = static function (bool $resign) use ($t, $toolTitle, $toolIcon): void { ?>
+            $leaveButton = static function (bool $resign) use ($t, $toolTitle, $toolIcon, $spectator): void { ?>
                 <button class="<?= $resign ? 'resign-series' : 'offer-cancel' ?>" formnovalidate
                     <?= $resign ? $toolTitle('resign') : '' ?>
                     name="action" value="<?= $resign ? 'resignSeries' : 'leave' ?>"
-                    data-confirm="<?= $resign ? $t('Die ganze Runde endet. Der Spielraum und alle Chats werden für alle geschlossen.',
-                        'The entire series ends. The room and all chats close for everyone.') : '' ?>">
+                    data-confirm="<?= $spectator ? $t('Die Zuschaueransicht wird geschlossen.', 'This closes the spectator table.') :
+                        ($resign ? $t('Die ganze Runde endet. Der Spielraum und alle Chats werden für alle geschlossen.',
+                        'The entire series ends. The room and all chats close for everyone.') : '') ?>">
                     <?= $resign ? $toolIcon('resign') : $t('Tisch verlassen', 'Leave table') ?>
                 </button>
             <?php };
@@ -345,7 +408,10 @@ $tableAsset = static fn(string $file): string => 'online/' . $file . '?v='
                     <button type="button" id="showRecall" <?= $toolTitle('recall') ?> aria-controls="scoreDialog" aria-expanded="false">
                         <?= $toolIcon('recall') ?>
                     </button>
-                    <?php
+                    <?php if ($spectator): ?>
+                        <button id="giftRest" type="button" <?= $toolTitle('gift') ?>><?= $toolIcon('gift') ?></button>
+                        <button id="revealHand" type="button" <?= $toolTitle('reveal') ?>><?= $toolIcon('reveal') ?></button>
+                    <?php else:
                         $canGive = $r['phase'] === 'play' && !isset($r['offerRest']);
                         $message = $seat === $r['auction']['winner']
                             ? $t('Die Gegenspieler bekommen alle restlichen Stiche.', 'The defenders get all remaining tricks.')
@@ -362,6 +428,7 @@ $tableAsset = static fn(string $file): string => 'online/' . $file . '?v='
                             data-confirm="<?= $t('Alle am Tisch sehen deine Handkarten bis zum Spielende.', 'Everyone at the table will see your hand until the game ends.') ?>">
                             <?= $toolIcon('reveal') ?>
                         </button>
+                    <?php endif; ?>
                     <?php $leaveButton($series && (!$resultMs || $series['number'] < $series['limit'])); ?>
                     <?php endif; ?>
                 </div>
@@ -372,14 +439,16 @@ $tableAsset = static fn(string $file): string => 'online/' . $file . '?v='
 </form>
 <?php if (!empty($playing)): ?>
     <footer class="game-info">
-        <span><?= $t('Spielmodus', 'Mode') ?> <strong><?= $mode($table['humans']) ?></strong></span>
+        <span><?= $t('Spielmodus', 'Mode') ?> <strong><?= $spectator ? 'Bot vs. Bot vs. Bot' : $mode($table['humans']) ?></strong></span>
         <?php if ($progress): ?><strong><?= $progress ?></strong><?php endif; ?>
         <?php if ($config['show_version']): ?><span>Version <?= $escape($config['version']) ?></span><?php endif; ?>
+        <?php if (!$spectator): ?>
         <span class="idle-note">
             <?= $t('Ohne weitere Spielaktion schließt der Tisch in', 'Without further play, the table closes in') ?>
             <strong id="idleWarning" role="timer" hidden data-seconds="<?= $warning ?>"
                 aria-label="<?= $t('Restzeit bis zur Tischschließung', 'Time until table closes') ?>"></strong>
         </span>
+        <?php endif; ?>
     </footer>
 <?php endif; ?>
 <?php if (!$fragment): ?>
@@ -387,7 +456,7 @@ $tableAsset = static fn(string $file): string => 'online/' . $file . '?v='
 <div class="table-tabs">
     <?php foreach ($toolLabel as $key => $label): ?>
         <button type="button" id="<?= $key ?>Tab" <?= $toolTitle($key) ?>
-            <?= in_array($key, ['score', 'recall'], true) ? 'aria-controls="scoreDialog" aria-expanded="false"' : 'aria-haspopup="dialog"' ?>
+            <?= in_array($key, ['score', 'recall'], true) ? 'aria-controls="scoreDialog" aria-expanded="false"' : ($spectator && $key !== 'resign' ? '' : 'aria-haspopup="dialog"') ?>
             <?= in_array($key, ['gift', 'reveal'], true) ? 'disabled' : '' ?>>
             <?= $toolIcon($key) ?>
         </button>
