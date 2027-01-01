@@ -1,8 +1,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  31.12.2026
- * Version:             0.9.9.121
+ * Letzte Bearbeitung:  01.01.2027
+ * Version:             0.9.9.128
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -130,6 +130,8 @@ main.addEventListener('click', event => {
 scoreTab.addEventListener('click', () => toggleScores(false));
 recallTab.addEventListener('click', () => toggleScores(true));
 // Auch nach einem Tischupdate dieselbe Sicherheitsabfrage wie auf dem Smartphone nutzen.
+document.getElementById('giftTab')?.addEventListener('click', () => main.querySelector('#giftRest')?.click());
+document.getElementById('revealTab')?.addEventListener('click', () => main.querySelector('#revealHand')?.click());
 document.getElementById('resignTab')?.addEventListener('click', () => {
     main.querySelector('.score-tools .resign-series')?.click();
 });

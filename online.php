@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  31.12.2026
- * Version:             0.9.9.123
+ * Letzte Bearbeitung:  01.01.2027
+ * Version:             0.9.9.128
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -315,6 +315,23 @@ $tableAsset = static fn(string $file): string => 'online/' . $file . '?v='
                     <button type="button" id="showRecall" aria-controls="scoreDialog" aria-expanded="false">
                         <?= $t('Letzter Stich', 'Last trick') ?>
                     </button>
+                    <?php if ($r['phase'] === 'play' && !isset($r['offerRest'])):
+                        $message = $seat === $r['auction']['winner']
+                            ? $t('Die Gegenspieler bekommen alle restlichen Stiche.', 'The defenders get all remaining tricks.')
+                            : $t('Der Alleinspieler bekommt alle restlichen Stiche.', 'The declarer gets all remaining tricks.');
+                        if (OnlineRound::partner($r, $seat) !== null) {
+                            $message .= $t(' Dein Partner muss zustimmen.', ' Your partner must agree.');
+                        } ?>
+                        <button id="giftRest" name="action" value="giftRest" data-confirm="<?= $message ?>">
+                            <?= $t('Rest schenken', 'Concede remaining tricks') ?>
+                        </button>
+                        <?php if (OnlineRound::canReveal($r, $seat)): ?>
+                            <button id="revealHand" name="action" value="revealHand"
+                                data-confirm="<?= $t('Alle am Tisch sehen deine Handkarten bis zum Spielende.', 'Everyone at the table will see your hand until the game ends.') ?>">
+                                <?= $t('Eigene Karten aufdecken', 'Reveal my hand') ?>
+                            </button>
+                        <?php endif; ?>
+                    <?php endif; ?>
                     <?php $leaveButton($series && (!$resultMs || $series['number'] < $series['limit'])); ?>
                     <?php endif; ?>
                 </div>
@@ -344,6 +361,8 @@ $tableAsset = static fn(string $file): string => 'online/' . $file . '?v='
     <button type="button" id="recallTab" aria-controls="scoreDialog" aria-expanded="false">
         <span aria-hidden="true">›</span><?= $t('Letzter Stich', 'Last trick') ?>
     </button>
+    <button type="button" id="giftTab" aria-haspopup="dialog"><?= $t('Rest schenken', 'Concede remaining tricks') ?></button>
+    <button type="button" id="revealTab" aria-haspopup="dialog"><?= $t('Eigene Karten aufdecken', 'Reveal my hand') ?></button>
     <button type="button" id="resignTab" aria-haspopup="dialog">
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 22V4c6-5 9 4 15 0v10c-6 4-9-5-15 0"/></svg>
         <?= $t('Runde aufgeben', 'Resign series') ?>

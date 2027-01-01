@@ -1,8 +1,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  31.12.2026
- * Version:             0.9.9.126
+ * Letzte Bearbeitung:  01.01.2027
+ * Version:             0.9.9.128
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -1082,3 +1082,44 @@ dialog#scoreDialog::backdrop { background: rgba(3, 24, 16, .32); opacity: 0; tra
 }
 .lobby-home span { margin-right: 5px; color: #ffda84; }
 .lobby-home:hover, .lobby-home:focus-visible { background: #31614c; border-color: #ffda84; }
+
+.rest-request {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    background: #fff3cc;
+    color: #173a2e;
+    padding: 10px;
+    border-radius: 12px;
+}
+.rest-request button[value="rejectRest"] { background: #922e23; }
+.open-hand {
+    display: flex;
+    width: 48%;
+    justify-content: center;
+    --face: min(11cqi, 78px);
+}
+.open-hand .card { width: var(--face); flex: none; margin: 6px 0 0; height: calc(1.45 * var(--face)); }
+.open-hand .card + .card { margin-left: calc(-.64 * var(--face)); }
+.rivals:has(.open-hand) ~ .table-center { padding-top: min(16cqi, 114px); }
+body:not(:has(#giftRest)) #giftTab, body:not(:has(#revealHand)) #revealTab { display: none; }
+@media (min-width: 1050px) {
+    body:has(#giftRest) .table-tabs {
+        max-height: 99dvh;
+        overflow-y: auto;
+        scrollbar-width: thin;
+        gap: 5px;
+        grid-auto-rows: max-content;
+    }
+    body:has(#giftRest) .table-tabs button {
+        font-size: clamp(11px, 1.8dvh, 16px);
+        padding: min(1.1dvh, 12px) 0;
+        gap: 5px;
+        max-height: none;
+    }
+    @media (max-height: 760px) {
+        body:has(#giftRest) .table-tabs :is(span, svg) { display: none; }
+    }
+}

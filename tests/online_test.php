@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  31.12.2026
- * Version:             0.9.9.124
+ * Letzte Bearbeitung:  01.01.2027
+ * Version:             0.9.9.128
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -136,6 +136,95 @@ function onlineReject(array $r, int $seat, string $action, array $post = []): vo
     }
     throw new RuntimeException('Ungültige Aktion angenommen.');
 }
+
+function restFixture(): array
+{
+    $r = OnlineRound::start(2, 3);
+    $r['auction'] = array_replace($r['auction'], ['winner' => 0, 'bid' => 18, 'done' => true]);
+    $r['phase'] = 'play';
+    $r['contract'] = ['mode' => 'grand', 'announcement' => 'none', 'hand' => false];
+    $r['series'] = ['number' => 1, 'limit' => 3, 'scores' => [0, 0, 0]];
+    return $r;
+}
+
+function checkRevealedHand(array $r): void
+{
+    $lang = 'de';
+    $t = static fn(string $de, string $en): string => $de;
+    $escape = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
+    $names = ['Anna', 'Ben', 'Clara'];
+    $table = ['humans' => 3, 'names' => $names];
+    $series = $r['series'];
+    $resultMs = 0;
+    foreach ([0, 2] as $seat) {
+        ob_start();
+        require __DIR__ . '/../online/view.php';
+        $html = ob_get_clean();
+        foreach ($state['hands'] as $owner => $cards) {
+            foreach ($cards as $card) {
+                $visible = str_contains($html, 'aria-label="' . $card['id'] . '"');
+                onlineCheck($visible === ($owner === $seat || $owner === 1));
+            }
+        }
+        foreach ($state['skat'] as $card) {
+            onlineCheck(!str_contains($html, 'aria-label="' . $card['id'] . '"'));
+        }
+    }
+}
+
+function checkRestActions(): void
+{
+    $r = restFixture();
+    onlineReject(OnlineRound::start(2, 3), 0, 'giftRest');
+    onlineReject(OnlineRound::start(2, 3), 0, 'revealHand');
+    foreach ([1, 2] as $humans) {
+        $bot = $r;
+        $bot['bot'] = $humans;
+        $bot['auction']['winner'] = 1;
+        OnlineRound::act($bot, 0, 'giftRest', []);
+        $entry = $bot['series']['games'][1];
+        onlineCheck($entry['result']['eyes'] === 120 && $entry['result']['schwarz']);
+        onlineCheck($entry['gift']['tricks'] === 10 && !$entry['history']);
+    }
+    $null = $r;
+    $null['contract']['mode'] = 'null';
+    OnlineRound::act($null, 0, 'giftRest', []);
+    onlineCheck($null['series']['games'][1]['result']['won']);
+    OnlineRound::act($r, 1, 'revealHand', []);
+    onlineReject($r, 1, 'revealHand');
+    for ($i = 0; $i < 5; $i++) {
+        $game = OnlineRound::game($r);
+        OnlineRound::act($r, $game->turn(), 'play', ['card' => $game->legalCards()[0]['id']]);
+    }
+    $state = OnlineRound::game($r)->state();
+    checkRevealedHand($r);
+    $before = $r;
+    OnlineRound::act($r, 1, 'giftRest', []);
+    onlineCheck(OnlineRound::turn($r) === null && !OnlineRound::advance($r, microtime(true)));
+    onlineReject($r, 0, 'acceptRest');
+    onlineReject($r, 1, 'acceptRest');
+    onlineReject($r, 2, 'cancelRest');
+    onlineReject($r, $state['turn'], 'play', ['card' => OnlineRound::game($r)->legalCards()[0]['id']]);
+    OnlineRound::act($r, 2, 'rejectRest', []);
+    onlineCheck($r === $before);
+    OnlineRound::act($r, 1, 'giftRest', []);
+    OnlineRound::act($r, 1, 'cancelRest', []);
+    onlineCheck($r === $before);
+    OnlineRound::act($r, 1, 'giftRest', []);
+    OnlineRound::act($r, 2, 'acceptRest', []);
+    onlineReject($r, 2, 'acceptRest');
+    onlineReject($r, 0, 'giftRest');
+    $entry = $r['series']['games'][1];
+    onlineCheck($entry['gift']['tricks'] === 9 && count($entry['history']) === 1);
+    onlineCheck($entry['result']['eyes'] === 120 - $state['points'][1] - $state['points'][2]);
+    onlineCheck($r['series']['scores'][0] === $entry['result']['score']);
+    OnlineRound::act($before, 0, 'giftRest', []);
+    onlineCheck($before['series']['games'][1]['result']['eyes'] === $state['points'][0] + SkatCards::countPoints($state['skat']));
+    OnlineRound::advance($r, 100.0);
+    OnlineRound::advance($r, $r['nextAt']);
+    onlineCheck(!isset($r['gift']) && !isset($r['revealed']) && $r['series']['number'] === 2);
+}
+checkRestActions();
 
 $online = SKAT_CONFIG['online'];
 $r = OnlineRound::start(2, 3);

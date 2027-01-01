@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    20.12.2026
- * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.94
+ * Letzte Bearbeitung:  01.01.2027
+ * Version:             0.9.9.128
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -68,6 +68,7 @@ function skatResultSummary(
         <?php return; ?>
     <?php endif; ?>
     <?php
+    global $lang;
     $skatEyes = SkatCards::countPoints($state['skat']);
     $wonTricks = array_count_values(array_column($state['history'], 'winner'));
     if ($settlement !== null && $declarer !== null):
@@ -122,6 +123,14 @@ function skatResultSummary(
                     <td><?= $state['points'][$seat] + ($seat === $declarer ? $skatEyes : 0) ?></td>
                 </tr>
             <?php endforeach; ?>
+            <?php if (isset($state['gift'])):
+                $gift = $state['gift']; ?>
+                <tr>
+                    <td><?= $lang === 'en' ? 'Rest conceded to ' : 'Rest geschenkt an ' ?><?= $gift['toSolo']
+                        ? $players[$declarer] : ($lang === 'en' ? 'the defenders' : 'die Gegenspieler') ?></td>
+                    <td><?= $gift['tricks'] ?></td><td><?= $gift['eyes'] ?></td><td><?= $gift['eyes'] ?></td>
+                </tr>
+            <?php endif; ?>
         </tbody>
     </table>
     <p>Skat · <?= $skatEyes ?> <?= tr('Augen') ?></p>

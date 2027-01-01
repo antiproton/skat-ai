@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.104
+ * Letzte Bearbeitung:  01.01.2027
+ * Version:             0.9.9.128
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -41,9 +41,11 @@ final class OnlineRound
         $solo = $r['auction']['winner'];
         $c = $r['contract'];
         $tricks = array_count_values(array_column($state['history'], 'winner'));
+        $rest = !empty($r['gift']['toSolo']) ? $r['gift'] : null;
         return SkatSettlement::calculate(
             array_merge($r['deal']['hands'][$solo], $state['skat']), $c['mode'], $r['auction']['bid'],
-            $state['points'][$solo] + SkatCards::countPoints($state['skat']), $tricks[$solo] ?? 0,
+            $state['points'][$solo] + SkatCards::countPoints($state['skat']) + ($rest['eyes'] ?? 0),
+            ($tricks[$solo] ?? 0) + ($rest['tricks'] ?? 0),
             $c['hand'], $c['announcement']
         );
     }
@@ -52,7 +54,7 @@ final class OnlineRound
     {
         return match ($r['phase']) {
             'auction' => HumanAuction::turn($r['auction']),
-            'play' => isset($r['trickUntil']) ? null : self::game($r)->turn(),
+            'play' => (isset($r['trickUntil']) || isset($r['offerRest'])) ? null : self::game($r)->turn(),
             'end' => null,
             default => $r['auction']['winner'],
         };
@@ -117,6 +119,7 @@ final class OnlineRound
     // Die Pause für den Zwischenstand beginnt erst nach der Anzeige des letzten Stichs.
     public static function advance(array &$r, float $now): bool
     {
+        if (isset($r['offerRest'])) return false;
         if (isset($r['trickUntil'])) {
             if ($now < $r['trickUntil']) {
                 return false;
@@ -132,7 +135,7 @@ final class OnlineRound
         // Fehlendes Protokoll vor dem nächsten Geben ergänzen, ohne erneut zu werten.
         $restored = false;
         if ($series && !isset($series['games'][$series['number']]) && !isset($r['gameResignedBy'])
-            && ($r['auction']['winner'] === null || count($r['moves']) === 30)) {
+            && ($r['auction']['winner'] === null || isset($r['gift']) || count($r['moves']) === 30)) {
             $series['games'][$series['number']] = self::record($r);
             $r['series'] = $series;
             $restored = true;
@@ -161,6 +164,35 @@ final class OnlineRound
             foreach ($past['scores'] as $seat => $score) $totals[$seat] += $score;
         }
         return $totals;
+    }
+
+    public static function canReveal(array $r, int $seat): bool
+    {
+        return $r['phase'] === 'play' && empty($r['revealed'][$seat])
+            && !($seat === $r['auction']['winner'] && $r['contract']['announcement'] === 'ouvert')
+            && count(array_keys(array_column($r['moves'], 'player'), $seat, true)) < 10;
+    }
+
+    public static function partner(array $r, int $seat): ?int
+    {
+        $solo = $r['auction']['winner'];
+        if ($seat === $solo) return null;
+        $other = 3 - $solo - $seat;
+        return $other < ($r['bot'] ?? 3) ? $other : null;
+    }
+
+    private static function giveRest(array &$r, int $from): void
+    {
+        $state = self::game($r)->state();
+        // Der laufende Stich gehört zum Rest. Der Skat bleibt beim Alleinspieler.
+        $r['gift'] = [
+            'by' => $from, 'toSolo' => $from !== $r['auction']['winner'],
+            'tricks' => 10 - count($state['history']),
+            'eyes' => 120 - array_sum($state['points']) - SkatCards::countPoints($state['skat']),
+        ];
+        unset($r['offerRest'], $r['trickUntil'], $r['displayUntil']);
+        $r['phase'] = 'end';
+        self::book($r);
     }
 
     public static function act(array &$r, int $seat, string $action, array $post): void
@@ -200,6 +232,33 @@ final class OnlineRound
                 ];
             }
             return;
+        }
+        if ($r['phase'] === 'play') {
+            if (isset($r['offerRest'])) {
+                $from = $r['offerRest'];
+                $partner = self::partner($r, $from);
+                if ($action === 'acceptRest' && $seat === $partner) {
+                    self::giveRest($r, $from);
+                } elseif (($action === 'rejectRest' && $seat === $partner)
+                    || ($action === 'cancelRest' && $seat === $from)) {
+                    unset($r['offerRest']);
+                } else {
+                    throw new InvalidArgumentException();
+                }
+                return;
+            }
+            if ($action === 'giftRest') {
+                if (self::partner($r, $seat) === null) {
+                    self::giveRest($r, $seat);
+                } else {
+                    $r['offerRest'] = $seat;
+                }
+                return;
+            }
+            if ($action === 'revealHand' && self::canReveal($r, $seat)) {
+                $r['revealed'][$seat] = true;
+                return;
+            }
         }
         if (self::turn($r) !== $seat) {
             throw new InvalidArgumentException();
@@ -242,6 +301,11 @@ final class OnlineRound
             throw new InvalidArgumentException();
         }
         self::bot($r);
+        self::book($r);
+    }
+
+    private static function book(array &$r): void
+    {
         // Wertung und Protokoll nur beim Abschluss gemeinsam buchen.
         if (isset($r['series']) && $r['phase'] === 'end') {
             $entry = self::record($r);
@@ -262,6 +326,8 @@ final class OnlineRound
             $state = self::game($r)->state();
             $entry['contract'] = $r['contract'];
             $entry['result'] = self::settlement($r, $state);
+            $entry['history'] = [];
+            if (isset($r['gift'])) $entry['gift'] = $r['gift'];
             $entry['points'] = $state['points'];
             $entry['skat'] = $state['skat'];
             foreach ($state['history'] as $trick) {

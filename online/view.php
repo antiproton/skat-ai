@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  31.12.2026
- * Version:             0.9.9.124
+ * Letzte Bearbeitung:  01.01.2027
+ * Version:             0.9.9.128
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -49,10 +49,15 @@ if ($phase === 'end' && !$resultMs):
             <?php elseif (!$result): ?>
                 <?= $t('Eingepasst · 0 Punkte', 'All passed · 0 points') ?>
             <?php else: ?>
+                <?php if (isset($r['gift'])): ?>
+                    <small><?= $t('Rest geschenkt an ', 'Remaining tricks conceded to ') . ($r['gift']['toSolo']
+                        ? $names[$solo] : $t('die Gegenspieler', 'the defenders')) ?> · <?= $r['gift']['tricks'] ?> <?= $t('Stiche', 'tricks') ?></small>
+                <?php endif; ?>
                 <strong><?= $names[$solo] ?> · <?= $label ?> · <?= $result['won'] ? $t('gewonnen', 'won') : $t('verloren', 'lost') ?></strong>
                 <div class="line">
                     <?php if ($c['mode'] === 'null'): ?>
-                        <span><?= $t('Stiche', 'Tricks') ?> · <?= array_count_values(array_column($state['history'], 'winner'))[$solo] ?? 0 ?></span>
+                        <span><?= $t('Stiche', 'Tricks') ?> · <?= (array_count_values(array_column($state['history'], 'winner'))[$solo] ?? 0)
+                            + (!empty($r['gift']['toSolo']) ? $r['gift']['tricks'] : 0) ?></span>
                     <?php else: ?>
                         <span><?= $result['eyes'] ?> : <?= $result['opponentEyes'] ?> <?= $t('Augen', 'card points') ?></span>
                     <?php endif; ?>
@@ -129,8 +134,9 @@ endif;
 // Das Abräumen beim menschlichen Ausspiel verändert weder Zugrecht noch Spielrevision.
 $displayMs = max(0, (int) ceil((($r['displayUntil'] ?? 0) - microtime(true)) * 1000));
 $pause = isset($r['trickUntil']);
-$leading = !$pause && $phase === 'play' && !$state['trick'];
-$turnText = ($resultMs || $pause) ? '' : ($leading
+$pending = isset($r['offerRest']);
+$leading = !$pending && !$pause && $phase === 'play' && !$state['trick'];
+$turnText = ($resultMs || $pause || $pending) ? '' : ($leading
     ? ($mine ? $t('Du spielst aus', 'You lead') : $names[$turn] . $t(' spielt aus', ' leads'))
     : ($mine ? $t('Du bist am Zug', 'Your turn') : $names[$turn] . $t(' ist am Zug', ' to play')));
 $hand = $state['hands'][$seat] ?? $r['deal']['hands'][$seat];
@@ -167,6 +173,22 @@ $last = !empty($state['history']) ? $state['history'][count($state['history']) -
         <?php endif; ?>
     </div>
 </template>
+<?php if ($pending):
+    $from = $r['offerRest'];
+    $partner = OnlineRound::partner($r, $from); ?>
+    <div class="rest-request" role="status">
+        <strong><?= $names[$from] . $t(' möchte alle restlichen Stiche an ', ' wants to concede all remaining tricks to ') . $names[$solo] . '.' ?></strong>
+        <?php if ($seat === $partner): ?>
+            <button name="action" value="acceptRest"><?= $t('Zustimmen', 'Accept') ?></button>
+            <button name="action" value="rejectRest"><?= $t('Ablehnen', 'Decline') ?></button>
+        <?php else: ?>
+            <span><?= $t('Warten auf ', 'Waiting for ') . $names[$partner] ?></span>
+            <?php if ($seat === $from): ?>
+                <button name="action" value="cancelRest"><?= $t('Zurückziehen', 'Withdraw') ?></button>
+            <?php endif; ?>
+        <?php endif; ?>
+    </div>
+<?php endif; ?>
 <section class="felt<?= $game ? ' playing' : ' bidding-hand' ?>">
     <?php // Vom eigenen Platz unten aus folgen die anderen Plätze im Uhrzeigersinn. ?>
     <div class="seats">
@@ -174,7 +196,7 @@ $last = !empty($state['history']) ? $state['history'][count($state['history']) -
         <div class="<?= $p === $turn ? ($leading ? 'active lead' : 'active') : '' ?>">
             <span class="seat-mark" aria-hidden="true"><?= $p >= $table['humans'] ? '♣' : $escape(preg_replace('/^(.).*$/us', '$1', $table['names'][$p])) ?></span>
             <span class="seat-info"><strong><?= $names[$p] ?><?= $p === $seat ? $t(' (Du)', ' (you)') : '' ?><?= $p === $solo ? ' ★' : '' ?></strong>
-            <small><?= $positions[($p + 5 - $a['dealer']) % 3] ?></small></span>
+            <small><?= $positions[($p + 5 - $a['dealer']) % 3] ?><?= !empty($r['revealed'][$p]) ? $t(' · Offen', ' · Open') : '' ?></small></span>
             <?php if (!empty($series)): ?>
                 <span class="seat-score"><?= $totals[$p] ?> <?= $t('Pkt.', 'pts') ?></span>
             <?php endif; ?>
@@ -203,7 +225,15 @@ $last = !empty($state['history']) ? $state['history'][count($state['history']) -
     </div>
     <div class="rivals">
         <?php foreach ([($seat + 1) % 3, ($seat + 2) % 3] as $p):
-            // Nur die Anzahl übermitteln. Bei Ouvert steht das offene Blatt separat am Tisch.
+            // Nur ausdrücklich freigegebene Restkarten ausgeben. Ouvert steht separat.
+            if ($game && !empty($r['revealed'][$p]) && $state['hands'][$p]):
+                $open = $state['hands'][$p];
+                usort($open, static fn($x, $y) => $key($x) <=> $key($y)); ?>
+                <div class="open-hand" role="group" aria-label="<?= $names[$p] ?>">
+                    <?php foreach ($open as $card) skatCard($card); ?>
+                </div>
+                <?php continue;
+            endif;
             $count = count($state['hands'][$p] ?? $r['deal']['hands'][$p]);
             if ($phase === 'discard' && $p === $solo) $count += 2;
             if ($game && $c['announcement'] === 'ouvert' && $p === $solo) $count = 0;
@@ -311,7 +341,9 @@ $last = !empty($state['history']) ? $state['history'][count($state['history']) -
     </div>
 </section>
     <?php return; endif; ?>
-    <?php if ($pause):
+    <?php if ($pending): ?>
+        <h2 class="turn"><?= $t('Spiel pausiert', 'Play paused') ?></h2>
+    <?php elseif ($pause):
         $ms = max(1, (int) ceil(($r['trickUntil'] - microtime(true)) * 1000)); ?>
         <h2 class="turn" role="status">
             <?= $t('Weiter in', 'Continuing in') ?>
