@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  01.01.2027
- * Version:             0.9.9.138
+ * Version:             0.9.9.140
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -1127,7 +1127,7 @@ dialog#scoreDialog::backdrop { background: rgba(3, 24, 16, .32); opacity: 0; tra
 .watch-controls output { width: 5ch; font-variant-numeric: tabular-nums; }
 .watch-controls > button { border: 1px solid #e8c77d; background: #143f34; padding: 8px 14px; }
 #watchRun { background: #ffda84; color: #12392e; min-width: 118px; }
-body:not(:has(.felt)) .watch-controls, body:has(.result-countdown, .felt [data-start-ms]) .watch-controls { display: none; }
+body:not(:has(.felt)) .watch-controls, body:has(.result-countdown) .watch-controls, .spectator:has(.felt [data-start-ms]) .watch-controls { display: none; }
 .spectator .bidding-hand .table-skat { margin-top: 0; }
 /* Alle drei Hände, Skat und Stich verwenden dasselbe Kartenformat. */
 .spectator .felt { --bot-card: min(10cqi, clamp(75px, 12dvh, 124px)); }
@@ -1146,7 +1146,7 @@ body:not(:has(.felt)) .watch-controls, body:has(.result-countdown, .felt [data-s
 .watch-controls > :last-child { margin-right: auto; }
 .watch-controls .game-volume { margin-inline-start: 6px; }
 .watch-controls:has(.game-volume) { justify-content: flex-start; }
-.spectator:has(.watch-controls) header > span { display: none; }
+body:has(.watch-controls) header > span { display: none; }
 @media (max-width: 930px) {
     .watch-controls { gap: 5px; font-size: 14px; justify-content: flex-start; }
     .watch-controls > button { padding-inline: 8px; }
@@ -1195,4 +1195,9 @@ body:not(:has(.felt)) .watch-controls, body:has(.result-countdown, .felt [data-s
         padding: 6px 9px;
     }
     .spectator .seats > div:last-child .seat-state { min-height: 0; padding-left: 0; }
+}
+@media (max-width: 440px) {
+    body:not(.spectator) .watch-controls { font-size: 13px; }
+    body:not(.spectator) .watch-controls label { gap: 4px; }
+    body:not(.spectator) .watch-controls :is(#tones, #watchSpeed) { width: clamp(52px, 18vw, 78px); }
 }

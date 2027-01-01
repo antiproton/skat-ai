@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  01.01.2027
- * Version:             0.9.9.128
+ * Version:             0.9.9.140
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -85,9 +85,12 @@ final class OnlineRound
         }
     }
 
-    private static function bot(array &$r): void
+    private static function bot(array &$r, bool $step = false): void
     {
-        while (isset($r['bot']) && ($seat = self::turn($r)) !== null && $seat >= $r['bot']) {
+        // Am Einzeltisch fordert der Browser jede Botaktion separat an.
+        if ($r['bot'] === 1 && !$step) return;
+        $remaining = $step ? 1 : PHP_INT_MAX;
+        while ($remaining-- > 0 && isset($r['bot']) && ($seat = self::turn($r)) !== null && $seat >= $r['bot']) {
             $a = $r['auction'];
             if ($r['phase'] === 'play') {
                 $c = $r['contract'];
@@ -200,6 +203,14 @@ final class OnlineRound
         $humans = $r['bot'] ?? 3;
         if ($seat < 0 || $seat >= $humans) {
             throw new InvalidArgumentException();
+        }
+        if ($action === 'botStep') {
+            if ($humans !== 1 || !in_array(self::turn($r), [1, 2], true)) {
+                throw new InvalidArgumentException();
+            }
+            self::bot($r, true);
+            self::book($r);
+            return;
         }
         // Erst nach der letzten menschlichen Zusage neu geben. Keine erneute Wertung.
         if ($action === 'rematch') {

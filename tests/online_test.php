@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  01.01.2027
- * Version:             0.9.9.128
+ * Version:             0.9.9.140
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -175,6 +175,8 @@ function checkRevealedHand(array $r): void
 function checkRestActions(): void
 {
     $r = restFixture();
+    onlineReject(OnlineRound::start(2, 3), 0, 'botStep');
+    onlineReject(OnlineRound::start(1, 1), 0, 'botStep');
     onlineReject(OnlineRound::start(2, 3), 0, 'giftRest');
     onlineReject(OnlineRound::start(2, 3), 0, 'revealHand');
     foreach ([1, 2] as $humans) {
@@ -258,9 +260,13 @@ foreach ([1, 2, 3] as $humans) {
         }
         for ($step = 0; $step < 180 && $r['phase'] !== 'end'; $step++) {
             $seat = OnlineRound::turn($r);
-            onlineCheck($seat !== null && $seat < $humans);
+            onlineCheck($seat !== null);
             $post = [];
-            switch ($r['phase']) {
+            if ($seat >= $humans) {
+                onlineCheck($humans === 1);
+                $seat = 0;
+                $action = 'botStep';
+            } else switch ($r['phase']) {
                 case 'auction':
                     $actions = HumanAuction::actions($r['auction']);
                     $action = $seat === $i % $humans && $i % 5 !== 0 ? $actions[0] : 'pass';
@@ -293,6 +299,7 @@ foreach ([1, 2, 3] as $humans) {
             $start = microtime(true);
             OnlineRound::act($r, $seat, $action, $post);
             $moves = count($r['moves']);
+            if ($humans === 1) onlineCheck($moves - $before <= 1);
             if ($r['phase'] === 'play' && intdiv($moves, 3) > intdiv($before, 3)) {
                 $game = OnlineRound::game($r);
                 $botLeads = $game->turn() >= $humans;
@@ -307,7 +314,7 @@ foreach ([1, 2, 3] as $humans) {
                     onlineCheck(OnlineRound::advance($r, $until));
                     onlineCheck(!OnlineRound::advance($r, $until));
                     $played = count($r['moves']) - $moves;
-                    onlineCheck($played >= 1 && $played <= 3 - $humans);
+                    onlineCheck($humans === 1 ? $played === 0 : $played === 1);
                     checkOnlineTrick($r, $humans, $played);
                 } else {
                     $expired = $r;

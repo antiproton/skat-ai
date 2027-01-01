@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  01.01.2027
- * Version:             0.9.9.137
+ * Version:             0.9.9.140
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -187,7 +187,7 @@ function watchLabels() {
 function nextBotAction() {
     if (request || !main.querySelector('form[data-plays]')) return;
     const body = new FormData(main.querySelector('form'));
-    body.set('action', 'tick');
+    body.set('action', watching ? 'tick' : 'botStep');
     sync(body);
 }
 function pauseBots(value, remember = true) {
@@ -202,8 +202,9 @@ function pauseBots(value, remember = true) {
     watchLabels();
     if (!request) scheduleSync();
 }
-if (runBots) {
-    try { botSpeed.value = localStorage.getItem('skat.watchSpeed') || botSpeed.value; } catch {}
+if (botSpeed) {
+    const speedKey = watching ? 'skat.watchSpeed' : 'skat.soloSpeed';
+    try { botSpeed.value = localStorage.getItem(speedKey) || botSpeed.value; } catch {}
     function speedLabel() {
         const seconds = Number(botSpeed.value) / 1000;
         botSpeed.nextElementSibling.textContent = seconds.toLocaleString(englishTable ? 'en' : 'de') + ' s';
@@ -211,9 +212,11 @@ if (runBots) {
     speedLabel();
     botSpeed.oninput = () => {
         speedLabel();
-        try { localStorage.setItem('skat.watchSpeed', botSpeed.value); } catch {}
+        try { localStorage.setItem(speedKey, botSpeed.value); } catch {}
         if (!request) { clearTimeout(timer); scheduleSync(); }
     };
+}
+if (runBots) {
     runBots.onclick = () => pauseBots(!paused);
     document.getElementById('watchStep').onclick = () => {
         pauseBots(true);
@@ -259,6 +262,10 @@ function scheduleSync() {
         if (watching) {
             if (!offline.hidden) timer = setTimeout(sync, 2000);
             else if (!paused) timer = setTimeout(nextBotAction, Number(botSpeed.value));
+            return;
+        }
+        if (botSpeed && offline.hidden && main.querySelector('form[data-bot-turn]')) {
+            if (!document.hidden) timer = setTimeout(nextBotAction, Number(botSpeed.value));
             return;
         }
         // Während des Kartenspiels auch kurze Stichpausen zeitnah anzeigen.
@@ -491,7 +498,7 @@ main.addEventListener('submit', async event => {
 
 document.addEventListener('visibilitychange', () => {
     if (watching && !runBots) return;
-    if (watching) { clearTimeout(timer); clearTimeout(startTick); }
+    if (botSpeed) { clearTimeout(timer); clearTimeout(startTick); }
     if (!document.hidden && !request) sync();
 });
 scheduleSync();

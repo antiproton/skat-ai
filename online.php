@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  01.01.2027
- * Version:             0.9.9.133
+ * Version:             0.9.9.140
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -284,11 +284,13 @@ $tableAsset = static fn(string $file): string => 'online/' . $file . '?v='
     <a href="?<?= $spectator ? 'bots=1&amp;' : '' ?>lang=<?= $t('en', 'de') ?>"><?= $t('English', 'Deutsch') ?></a>
 </header>
 <p id="network" role="alert" hidden><?= $t('Verbindung unterbrochen. Neuer Versuch …', 'Connection interrupted. Retrying …') ?></p>
-<?php if ($spectator && $table): ?>
+<?php if ($table && ($spectator || $table['humans'] === 1)): ?>
     <div class="watch-controls">
+        <?php if ($spectator): ?>
         <button id="watchRun" type="button"><?= $t('Pause', 'Pause') ?></button>
         <button id="watchStep" type="button"><?= $t('Einzelschritt', 'Single step') ?></button>
-        <label><?= $t('Tempo', 'Speed') ?>
+        <?php endif; ?>
+        <label><?= $spectator ? $t('Tempo', 'Speed') : $t('Bot-Tempo', 'Bot speed') ?>
             <input id="watchSpeed" type="range" min="100" max="5400" step="100" value="<?= $config['local']['speed_ms'] ?>">
             <output for="watchSpeed"></output>
         </label>
@@ -309,6 +311,7 @@ $tableAsset = static fn(string $file): string => 'online/' . $file . '?v='
             'moves' => array_map(static fn($m) => [$m['player'], $m['id']], $round['moves']),
         ];
         ?>
+        <?php if ($table['humans'] === 1 && in_array(OnlineRound::turn($round), [1, 2], true)): ?>data-bot-turn<?php endif; ?>
         data-plays="<?= $escape(json_encode($plays, JSON_THROW_ON_ERROR)) ?>"
         data-seat="<?= $view['seat'] ?>"
         data-players="<?= $escape(json_encode(array_slice($table['names'], 0, $table['humans']), JSON_THROW_ON_ERROR)) ?>"
