@@ -1,8 +1,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.90
+ * Letzte Bearbeitung:  01.01.2027
+ * Version:             0.9.9.132
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -40,8 +40,11 @@ document.querySelector('a[href="#guide"]')?.addEventListener('click', () => {
     const offerHelp = document.getElementById('offerHelp');
     const defaultHelp = offerHelp.textContent;
     const defaultLabel = publish.textContent;
+    const title = document.getElementById('offerTitle');
+    const defaultTitle = title.textContent;
     function describeMode() {
         const solo = mode.value === '1';
+        title.textContent = solo ? text('Gegen zwei Bots', 'Against two bots') : defaultTitle;
         publish.textContent = solo ? text('Spiel starten', 'Start game') : defaultLabel;
         offerHelp.textContent = solo
             ? text('Du spielst gegen zwei Bots. Der Countdown startet sofort.', 'You play against two bots. The countdown starts immediately.')

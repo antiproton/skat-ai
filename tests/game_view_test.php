@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    20.12.2026
- * Letzte Bearbeitung:  30.12.2026
- * Version:             0.9.9.89
+ * Letzte Bearbeitung:  01.01.2027
+ * Version:             0.9.9.132
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -81,7 +81,8 @@ foreach (['de', 'en'] as $lang) {
     checkView(substr_count($html, 'class="presence-count"') === 1 && str_contains($html, 'data-active')
         && str_contains($html, 'class="waiting-open"') && str_contains($html, 'data-waiting'), 'Live-Anzeige');
     checkView(str_contains($html, 'href="index.php?play=bot"') && str_contains($html, 'href="index.php?play=human"'), 'Lokale Tische');
-    checkView(substr_count($html, 'class="mode offer-open"') === 2 && str_contains($html, 'data-humans="2"')
+    checkView(substr_count($html, 'class="mode offer-open"') === 3 && str_contains($html, 'data-humans="2"')
+        && preg_match('/class="mode offer-open"\s+data-humans="1"/', $html)
         && str_contains($html, 'data-humans="3"'), 'Online-Varianten');
     checkView(str_contains($html, $lang === 'de' ? 'Spielmodus wählen' : 'Choose a game mode'), 'Sprache der Startseite');
     $_SESSION['online_table'] = 'test';

@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  01.01.2027
- * Version:             0.9.9.129
+ * Version:             0.9.9.132
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -173,7 +173,7 @@ $tableAsset = static fn(string $file): string => 'online/' . $file . '?v='
     <?php
     // Der Hintergrund verwendet das lokale Tischlayout ohne Spielstart oder Wertung.
     require_once __DIR__ . '/training/access.php';
-    $human = ($_SESSION['skat_play'] ?? $config['local']['mode']) === 'human';
+    $human = $table['humans'] === 1 || ($_SESSION['skat_play'] ?? $config['local']['mode']) === 'human';
     $seatView = static function (int $seat) use ($human, $t): void {
         $name = $human && !$seat ? $t('Mensch', 'Human') : 'Bot ' . ($seat + (int) !$human);
         ?>
@@ -263,9 +263,7 @@ $tableAsset = static fn(string $file): string => 'online/' . $file . '?v='
         ?>
         data-plays="<?= $escape(json_encode($plays, JSON_THROW_ON_ERROR)) ?>"
         data-seat="<?= $view['seat'] ?>"
-        <?php if ($table['humans'] > 1): ?>
         data-players="<?= $escape(json_encode(array_slice($table['names'], 0, $table['humans']), JSON_THROW_ON_ERROR)) ?>"
-        <?php endif; ?>
     <?php endif; ?>>
     <input type="hidden" name="csrf" value="<?= $csrf ?>">
     <?php if ($error): ?><p role="alert"><?= $error ?></p><?php endif; ?>
@@ -320,7 +318,7 @@ $tableAsset = static fn(string $file): string => 'online/' . $file . '?v='
                     </div>
                 </div>
                 <button class="offer-publish" name="action" value="<?= $seat === 0 ? 'withdraw' : 'leave' ?>">
-                    <?= $seat === 0 ? $t('Angebot zurückziehen', 'Withdraw offer') : $t('Tisch verlassen', 'Leave table') ?>
+                    <?= $seat === 0 && $table['humans'] > 1 ? $t('Angebot zurückziehen', 'Withdraw offer') : $t('Tisch verlassen', 'Leave table') ?>
                 </button>
             </section>
         <?php else: ?>

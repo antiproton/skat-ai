@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  01.01.2027
- * Version:             0.9.9.131
+ * Version:             0.9.9.132
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -61,6 +61,8 @@
     const el = id => box.querySelector('#' + id);
     let room, audio;
     const slider = el('tones');
+    const volumeControl = slider.closest('.game-volume');
+    const level = el('level');
     const storageKey = 'skat.online.gameVolume';
     try {
         const saved = Number(localStorage.getItem(storageKey));
@@ -114,14 +116,15 @@
         const sameRound = r.dealer === dealer;
         const newMoves = moves.slice(sameRound ? r.moves : 0);
         if (!sameRound) silence('game');
-        // Der Bot spielt sofort. Sein Platz leuchtet unabhängig von der Lautstärke auf.
-        if (!initial && r.names.length === 2 && newMoves.some(([seat]) => seat === 2)) {
-            // Im Uhrzeigersinn sitzt der Bot für Platz 0 rechts und für Platz 1 links.
-            const bot = form.querySelectorAll('.playing .seats > div')[1 - r.seat];
-            bot?.classList.add('bot-played');
+        // Beide Botplätze anhand der Sitzreihenfolge am Tisch markieren.
+        if (!initial && r.names.length < 3) {
+            const seats = form.querySelectorAll('.playing .seats > div');
+            for (const [seat] of newMoves) {
+                if (seat >= r.names.length) seats[(seat - r.seat + 2) % 3]?.classList.add('bot-played');
+            }
         }
         if (volume && !initial) {
-            const name = seat => r.names[seat] ?? 'Bot';
+            const name = seat => r.names[seat] ?? (r.names.length === 1 ? 'Bot ' + seat : 'Bot');
             const verbs = {bid:t('reizt', 'bids'), hold:t('hält', 'holds'), pass:t('passt', 'passes')};
             for (const [seat, action, value] of bids.slice(sameRound ? r.bids : 0)) {
                 const amount = action === 'pass' ? '' : ' ' + value;
@@ -161,7 +164,7 @@
         : t('Nur Hinweistöne · Sprachausgabe nicht verfügbar', 'Alerts only · Speech unavailable');
     function soundLabel() {
         const label = volume ? slider.value + '%' : t('Aus', 'Off');
-        el('level').textContent = label;
+        level.textContent = label;
         slider.setAttribute('aria-valuetext', label);
     }
     // Nach dem Neuladen darf der Browser Audio erst bei einer Benutzergeste starten.
@@ -480,6 +483,7 @@
         if (!room) return;
         const r = room;
         room = null;
+        if (r.names.length === 1) box.querySelector('.chat-heading').append(volumeControl);
         silence('game');
         clearTimeout(r.timer);
         release(r);
@@ -508,9 +512,17 @@
             room.stamp = form.dataset.stamp;
             return;
         }
+        // Auch am Einzeltisch Spielansagen und Signaltöne, ohne Chatverbindung.
+        const names = JSON.parse(form.dataset.players);
+        if (names.length === 1) {
+            room = {base:{id}, names, seat:Number(form.dataset.seat), stamp:form.dataset.stamp};
+            document.querySelector('header > span').after(volumeControl);
+            announce(room, form, true);
+            return;
+        }
         const client = Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2,'0')).join('');
         room = {
-            base:{id, client, csrf:form.querySelector('[name=csrf]').value}, names:JSON.parse(form.dataset.players),
+            base:{id, client, csrf:form.querySelector('[name=csrf]').value}, names,
             seat:Number(form.dataset.seat), stamp:form.dataset.stamp, queue:Promise.resolve(), last:Date.now()
         };
         announce(room, form, true);
