@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  01.01.2027
- * Version:             0.9.9.133
+ * Version:             0.9.9.135
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -63,8 +63,12 @@
     const slider = el('tones');
     const volumeControl = slider.closest('.game-volume');
     const level = el('level');
-    const storageKey = 'skat.online.gameVolume';
+    const spectator = document.body.classList.contains('spectator');
+    const storageKey = spectator ? 'skat.watchVolume' : 'skat.online.gameVolume';
+    let soundButton, speechButton, lastVolume = 50;
+    let speechEnabled = true;
     try {
+        if (spectator) speechEnabled = localStorage.getItem('skat.watchSpeech') !== 'off';
         const saved = Number(localStorage.getItem(storageKey));
         if (Number.isInteger(saved) && saved >= 0 && saved <= 100) slider.value = saved;
     } catch { /* Ohne Browserspeicher gilt der Wert nur am aktuellen Tisch. */ }
@@ -89,7 +93,9 @@
         synthesis.speak(utterance);
     }
     function speak(channel, message) {
-        if (!canSpeak) return;
+        if (!canSpeak || (spectator && !speechEnabled)) return;
+        // Bei schnellem Abspieltempo keine veralteten Ansagen aufstauen.
+        if (spectator && speaking) pending.length = 0;
         pending.push({channel, message});
         nextSpeech();
     }
@@ -148,6 +154,24 @@
         r.moves = moves.length;
     }
 
+    // Kurzes gefiltertes Rauschen beim Ablegen der Karte.
+    function cardSound() {
+        if (!audio || !volume) return;
+        const buffer = audio.createBuffer(1, Math.floor(audio.sampleRate * .105), audio.sampleRate);
+        const samples = buffer.getChannelData(0);
+        for (let i = 0; i < samples.length; i++) {
+            const t = i / samples.length;
+            samples[i] = (2 * Math.random() - 1) * Math.sin(Math.PI * t) * (1 - t);
+        }
+        const source = audio.createBufferSource();
+        source.buffer = buffer;
+        const filter = audio.createBiquadFilter();
+        filter.frequency.value = 2300;
+        const gain = audio.createGain();
+        gain.gain.value = volume * .65;
+        source.connect(filter).connect(gain).connect(audio.destination);
+        source.start();
+    }
     function tone(high = false) {
         if (!volume || !audio) return;
         const osc = audio.createOscillator();
@@ -165,6 +189,8 @@
     function soundLabel() {
         const label = volume ? slider.value + '%' : t('Aus', 'Off');
         level.textContent = label;
+        soundButton?.setAttribute('aria-pressed', String(volume > 0));
+        speechButton?.setAttribute('aria-pressed', String(speechEnabled));
         slider.setAttribute('aria-valuetext', label);
     }
     // Nach dem Neuladen darf der Browser Audio erst bei einer Benutzergeste starten.
@@ -175,10 +201,35 @@
     }
     document.addEventListener('pointerup', activateAudio, {once: true});
     document.addEventListener('keydown', activateAudio, {once: true});
+    if (spectator) {
+        soundButton = document.createElement('button');
+        soundButton.type = 'button';
+        soundButton.append(volumeControl.querySelector('svg'), t('Ton', 'Sound'));
+        volumeControl.prepend(soundButton);
+        soundButton.onclick = () => {
+            slider.value = volume ? 0 : lastVolume;
+            slider.oninput();
+            slider.onchange();
+        };
+        if (canSpeak) {
+            speechButton = document.createElement('button');
+            speechButton.type = 'button';
+            speechButton.textContent = t('Ansagen', 'Speech');
+            speechButton.onclick = () => {
+                speechEnabled = !speechEnabled;
+                if (!speechEnabled) silence('game');
+                try { localStorage.setItem('skat.watchSpeech', speechEnabled ? 'on' : 'off'); } catch {}
+                soundLabel();
+            };
+            volumeControl.append(speechButton);
+        }
+        if (volume) lastVolume = slider.valueAsNumber;
+    }
     soundLabel();
     slider.oninput = () => {
         volume = slider.valueAsNumber / 100;
         if (!volume) silence('game');
+        else lastVolume = slider.valueAsNumber;
         soundLabel();
         try {
             localStorage.setItem(storageKey, slider.value);
@@ -506,7 +557,8 @@
         if (room) {
             // Beim Zwischenstand ersetzt der erste Countdown-Ton den allgemeinen Hinweis.
             if (room.stamp !== form.dataset.stamp && !form.querySelector('.next-round')) {
-                tone(!!form.querySelector('.seats div:last-child.active'));
+                if (spectator && JSON.parse(form.dataset.plays).moves.length > room.moves) cardSound();
+                else tone(!!form.querySelector('.seats div:last-child.active'));
             }
             announce(room, form);
             room.stamp = form.dataset.stamp;
