@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  01.01.2027
- * Version:             0.9.9.136
+ * Version:             0.9.9.138
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -1176,4 +1176,23 @@ body:not(:has(.felt)) .watch-controls, body:has(.result-countdown, .felt [data-s
 
     .spectator .felt .fan { padding-block: 6px 26px; }
 
+}
+
+/* Am Zuschauertisch braucht der untere Bot keinen Platz für Aktionsknöpfe. */
+.spectator .felt .seats > div:last-child {
+    width: min(100%, 468px);
+    height: 72px;
+    grid-template-columns: auto minmax(0, 1fr) auto 42%;
+    padding: 6px 12px;
+    gap: 2px 8px;
+}
+.spectator .seats > div:last-child .seat-state { min-height: 34px; padding-left: 8px; }
+@container (max-width: 540px) {
+    .spectator .felt .seats > div:last-child {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-rows: 1fr auto 30px;
+        height: 104px;
+        padding: 6px 9px;
+    }
+    .spectator .seats > div:last-child .seat-state { min-height: 0; padding-left: 0; }
 }
