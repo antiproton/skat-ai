@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  01.01.2027
- * Version:             0.9.9.133
+ * Version:             0.9.9.134
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -1105,6 +1105,9 @@ dialog#scoreDialog::backdrop { background: rgba(3, 24, 16, .32); opacity: 0; tra
 .rivals:has(.open-hand) ~ .table-center { padding-top: min(16cqi, 114px); }
 
 /* Zuschauersteuerung bleibt beim Austausch der Spielzüge erhalten. */
+#botGames, #botGames option { color: #163d32; background-color: #fffaf0; color-scheme: light; }
+#botGames { border-color: #e8c77d; font-weight: 650; cursor: pointer; }
+#botGames:focus-visible { outline: 2px solid #ffdc84; outline-offset: 3px; }
 .watch-controls {
     display: flex;
     align-items: center;
