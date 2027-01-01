@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  01.01.2027
- * Version:             0.9.9.135
+ * Version:             0.9.9.136
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -1113,8 +1113,11 @@ dialog#scoreDialog::backdrop { background: rgba(3, 24, 16, .32); opacity: 0; tra
     align-items: center;
     justify-content: center;
     gap: 8px;
-    flex-wrap: wrap;
-    width: min(94%, 980px);
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: thin;
+    padding-block: 4px;
+    width: min(96%, 1100px);
     margin: 0 auto;
     font-weight: 600;
     color: #fff3d4;
@@ -1122,7 +1125,7 @@ dialog#scoreDialog::backdrop { background: rgba(3, 24, 16, .32); opacity: 0; tra
 .watch-controls label { display: flex; align-items: center; gap: 8px; }
 .watch-controls input { width: clamp(88px, 16vw, 170px); accent-color: #ffda84; }
 .watch-controls output { width: 5ch; font-variant-numeric: tabular-nums; }
-.watch-controls button { border: 1px solid #e8c77d; background: #143f34; padding: 8px 14px; }
+.watch-controls > button { border: 1px solid #e8c77d; background: #143f34; padding: 8px 14px; }
 #watchRun { background: #ffda84; color: #12392e; min-width: 118px; }
 body:not(:has(.felt)) .watch-controls, body:has(.result-countdown, .felt [data-start-ms]) .watch-controls { display: none; }
 .spectator .bidding-hand .table-skat { margin-top: 0; }
@@ -1138,7 +1141,19 @@ body:not(:has(.felt)) .watch-controls, body:has(.result-countdown, .felt [data-s
 .spectator .game-volume button { display: flex; align-items: center; gap: 5px; background: transparent; padding: 6px; font-size: 13px; }
 .spectator .game-volume button[aria-pressed=true] { color: #ffda84; }
 .spectator .game-volume button[aria-pressed=false] { text-decoration: line-through; }
-.spectator .game-volume { flex-wrap: wrap; justify-content: center; }
+.watch-controls > * { flex: none; }
+.watch-controls > :first-child { margin-left: auto; }
+.watch-controls > :last-child { margin-right: auto; }
+.watch-controls .game-volume { margin-inline-start: 6px; }
+.watch-controls:has(.game-volume) { justify-content: flex-start; }
+.spectator:has(.watch-controls) header > span { display: none; }
+@media (max-width: 930px) {
+    .watch-controls { gap: 5px; font-size: 14px; justify-content: flex-start; }
+    .watch-controls > button { padding-inline: 8px; }
+    #watchRun { min-width: 100px; }
+    .watch-controls .game-volume { gap: 3px; margin-inline-start: 0; padding-inline: 5px; }
+    .watch-controls #tones, .watch-controls #watchSpeed { width: 85px; }
+}
 .spectator.closed-hands :is(.open-hand, .fan) .card use { visibility: hidden; }
 .spectator.closed-hands :is(.open-hand, .fan) .card {
     background: repeating-linear-gradient(45deg, #163d32 0 3px, #285746 3px 5px);
