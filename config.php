@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
  * Letzte Bearbeitung:  01.01.2027
- * Version:             0.9.9.136
+ * Version:             0.9.9.137
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -18,7 +18,7 @@ if (defined('SKAT_CONFIG')) {
 
 define('SKAT_CONFIG', [
     'app_name' => 'Online Skat',
-    'version' => '0.9.9.136',
+    'version' => '0.9.9.137',
     'language' => 'de',              // de oder en
     'show_title' => true,           // Name in der Fußzeile
     'show_version' => true,

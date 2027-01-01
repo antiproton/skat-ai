@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  01.01.2027
- * Version:             0.9.9.133
+ * Version:             0.9.9.137
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -164,7 +164,13 @@ const watching = document.body.classList.contains('spectator');
 const runBots = document.getElementById('watchRun');
 const botSpeed = document.getElementById('watchSpeed');
 const englishTable = document.documentElement.lang === 'en';
+// Pause gilt nur für diese Serie in diesem Tab, auch nach F5.
+const pauseKey = 'skat.pausedSeries';
+const seriesId = () => main.querySelector('input[name="id"]')?.value;
 let paused = false;
+if (runBots) {
+    try { paused = sessionStorage.getItem(pauseKey) === seriesId(); } catch {}
+}
 function watchLabels() {
     if (!runBots) return;
     const label = paused ? (englishTable ? 'Resume' : 'Fortsetzen') : 'Pause';
@@ -184,8 +190,14 @@ function nextBotAction() {
     body.set('action', 'tick');
     sync(body);
 }
-function pauseBots(value) {
+function pauseBots(value, remember = true) {
     paused = value;
+    if (remember) {
+        try {
+            if (value) sessionStorage.setItem(pauseKey, seriesId());
+            else sessionStorage.removeItem(pauseKey);
+        } catch { /* Ohne Browserspeicher gilt die Pause bis zum Neuladen. */ }
+    }
     clearTimeout(timer);
     watchLabels();
     if (!request) scheduleSync();
@@ -401,11 +413,11 @@ main.addEventListener('submit', async event => {
     if (watching && ['leave', 'resignSeries'].includes(button?.value)) {
         event.preventDefault();
         const wasPaused = paused;
-        if (runBots) pauseBots(true);
+        if (runBots) pauseBots(true, false);
         const label = button.getAttribute('aria-label') || button.textContent.trim();
         const confirmed = await skatPrompt(label + '?', button.dataset.confirm, label, englishTable ? 'Cancel' : 'Abbrechen');
         if (!confirmed) {
-            if (runBots) pauseBots(wasPaused);
+            if (runBots) pauseBots(wasPaused, false);
             return;
         }
         const form = main.querySelector('form');
