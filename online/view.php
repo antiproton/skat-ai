@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  01.01.2027
- * Version:             0.9.9.128
+ * Version:             0.9.9.130
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -189,12 +189,50 @@ $last = !empty($state['history']) ? $state['history'][count($state['history']) -
         <?php endif; ?>
     </div>
 <?php endif; ?>
+<?php
+$seatActions = static function () use ($phase, $a, $verbs, $t, $discard, $c, $lang): void { ?>
+    <?php if ($phase === 'auction'): ?>
+        <div class="seat-actions">
+            <?php foreach (HumanAuction::actions($a) as $action): ?>
+                <button name="action" value="<?= $action ?>">
+                    <?= $verbs[$action] ?> <?= $action === 'pass' ? '' : HumanAuction::value($a) ?>
+                </button>
+            <?php endforeach; ?>
+        </div>
+    <?php elseif ($phase === 'choice'): ?>
+        <div class="seat-actions">
+            <button name="action" value="pickup"><?= $t('Skat aufnehmen', 'Pick up skat') ?></button>
+            <button name="action" value="hand"
+                data-confirm="<?= $t('Du spielst ohne Skataufnahme. Diese Entscheidung ist endgültig.',
+                    'You will play without picking up the skat. You cannot change this decision later.') ?>">
+                <?= $t('Hand spielen', 'Play hand') ?>
+            </button>
+        </div>
+    <?php elseif ($discard): ?>
+        <div class="seat-actions">
+            <button name="action" value="discard" disabled><?= $t('Zwei Karten drücken', 'Discard two cards') ?></button>
+        </div>
+    <?php elseif ($phase === 'declare'): ?>
+        <div class="seat-actions declaration">
+            <div class="contract-select">
+                <select name="mode" aria-label="<?= $t('Spielwahl', 'Choose game') ?>">
+                    <option value="" selected disabled><?= $t('Spielwahl', 'Choose game') ?></option>
+                    <?php foreach (SkatContract::choices($c['hand'], $a['bid']) as $id => $choice):
+                        if (!$choice['allowed']) continue; ?>
+                        <option value="<?= $id ?>"><?= skatContractLabel($choice, $lang) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <button name="action" value="declare" disabled><?= $t('Ansagen', 'Declare') ?></button>
+        </div>
+    <?php endif; ?>
+<?php }; ?>
 <section class="felt<?= $game ? ' playing' : ' bidding-hand' ?>">
     <?php // Vom eigenen Platz unten aus folgen die anderen Plätze im Uhrzeigersinn. ?>
     <div class="seats">
     <?php foreach ([($seat + 1) % 3, ($seat + 2) % 3, $seat] as $p): ?>
         <div class="<?= $p === $turn ? ($leading ? 'active lead' : 'active') : '' ?>">
-            <span class="seat-mark" aria-hidden="true"><?= $p >= $table['humans'] ? '♣' : $escape(preg_replace('/^(.).*$/us', '$1', $table['names'][$p])) ?></span>
+            <span class="seat-mark" title="<?= $names[$p] ?>" aria-hidden="true"><?= $p >= $table['humans'] ? '♣' : $escape(preg_replace('/^(.).*$/us', '$1', $table['names'][$p])) ?></span>
             <span class="seat-info"><strong><?= $names[$p] ?><?= $p === $seat ? $t(' (Du)', ' (you)') : '' ?><?= $p === $solo ? ' ★' : '' ?></strong>
             <small><?= $positions[($p + 5 - $a['dealer']) % 3] ?><?= !empty($r['revealed'][$p]) ? $t(' · Offen', ' · Open') : '' ?></small></span>
             <?php if (!empty($series)): ?>
@@ -219,6 +257,18 @@ $last = !empty($state['history']) ? $state['history'][count($state['history']) -
                 </span>
             <?php elseif ($leading && $p === $turn): ?>
                 <span class="seat-lead" role="status"><?= $turnText ?></span>
+            <?php endif; ?>
+            <?php if ($p === $seat): ?>
+                <?php if (!$game && $mine): ?>
+                    <?php $seatActions(); ?>
+                <?php elseif (!$game): ?>
+                    <span class="seat-state"><?= $turnText ?></span>
+                <?php elseif (!$leading || !$mine): ?>
+                    <span class="seat-state">
+                        <?= $seat === $solo ? $t('Alleinspieler', 'Declarer') : $t('Gegenspieler', 'Defender') ?>
+                        · <?= $t('Stiche', 'Tricks') ?> <?= array_count_values(array_column($state['history'], 'winner'))[$seat] ?? 0 ?>
+                    </span>
+                <?php endif; ?>
             <?php endif; ?>
         </div>
     <?php endforeach; ?>
@@ -274,41 +324,6 @@ $last = !empty($state['history']) ? $state['history'][count($state['history']) -
             <?php endforeach; ?>
         </div>
     </div>
-    <?php if ($mine && $phase === 'auction'): ?>
-        <div class="seat-actions">
-            <?php foreach (HumanAuction::actions($a) as $action): ?>
-                <button name="action" value="<?= $action ?>">
-                    <?= $verbs[$action] ?> <?= $action === 'pass' ? '' : HumanAuction::value($a) ?>
-                </button>
-            <?php endforeach; ?>
-        </div>
-    <?php elseif ($mine && $phase === 'choice'): ?>
-        <div class="seat-actions">
-            <button name="action" value="pickup"><?= $t('Skat aufnehmen', 'Pick up skat') ?></button>
-            <button name="action" value="hand"
-                data-confirm="<?= $t('Du spielst ohne Skataufnahme. Diese Entscheidung ist endgültig.',
-                    'You will play without picking up the skat. You cannot change this decision later.') ?>">
-                <?= $t('Hand spielen', 'Play hand') ?>
-            </button>
-        </div>
-    <?php elseif ($discard): ?>
-        <div class="seat-actions">
-            <button name="action" value="discard" disabled><?= $t('Zwei Karten drücken', 'Discard two cards') ?></button>
-        </div>
-    <?php elseif ($mine && $phase === 'declare'): ?>
-        <div class="seat-actions declaration">
-            <div class="contract-select">
-                <select name="mode" aria-label="<?= $t('Spielwahl', 'Choose game') ?>">
-                    <option value="" selected disabled><?= $t('Spielwahl', 'Choose game') ?></option>
-                    <?php foreach (SkatContract::choices($c['hand'], $a['bid']) as $id => $choice):
-                        if (!$choice['allowed']) continue; ?>
-                        <option value="<?= $id ?>"><?= skatContractLabel($choice, $lang) ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-            <button name="action" value="declare" disabled><?= $t('Ansagen', 'Declare') ?></button>
-        </div>
-    <?php endif; ?>
     <?php else: ?>
     <?php
         $visiblePlays = ($displayMs || $pause || $resultMs) ? ($last['plays'] ?? []) : $state['trick'];
