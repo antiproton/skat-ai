@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  01.01.2027
- * Version:             0.9.9.128
+ * Version:             0.9.9.129
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -137,6 +137,16 @@ if ($error === '' && ($_GET['since'] ?? null) === $stamp) {
     http_response_code(204);
     exit;
 }
+// Gemeinsame Symbole für die Seitenleiste und die kompakte Werkzeugleiste.
+$toolLabel = [
+    'score' => $t('Spielstand', 'Scores'),
+    'recall' => $t('Letzter Stich', 'Last trick'),
+    'gift' => $t('Rest schenken', 'Concede remaining tricks'),
+    'reveal' => $t('Eigene Karten aufdecken', 'Reveal my hand'),
+    'resign' => $t('Runde aufgeben', 'Resign series'),
+];
+$toolTitle = static fn(string $key): string => 'title="' . $toolLabel[$key] . '" aria-label="' . $toolLabel[$key] . '"';
+$toolIcon = static fn(string $key): string => '<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#tool-' . $key . '"/></svg>';
 $fragment = isset($_GET['fragment']);
 if (!$fragment):
 // Auch bei getrennt übertragenen Dateien die aktuelle Tischansicht laden.
@@ -209,6 +219,27 @@ $tableAsset = static fn(string $file): string => 'online/' . $file . '?v='
     <iframe class="waiting-background" inert aria-hidden="true" tabindex="-1"
             sandbox="allow-same-origin" title="<?= skatBrand() ?>" srcdoc="<?= $escape($background) ?>"></iframe>
 <?php endif; ?>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+        <g id="tool-score">
+            <path d="M3 21h18M4 17v-6h4v6M10 17V4h4v13M16 17V8h4v9"/>
+        </g>
+        <g id="tool-recall">
+            <path d="M8 3H3v5M3 3l5 5M6 11l-2 1 4 9 2-1M10 8l-2 1 4 11"/>
+            <rect x="13" y="6" width="9" height="14" rx="1.5"/>
+            <path d="m17.5 10-2 3 2 3 2-3z" fill="currentColor" stroke="none"/>
+        </g>
+        <g id="tool-gift">
+            <path d="M4 11v10h16V11M12 7v14M12 7C1 7 6-3 12 7c6-10 11 0 0 0Z"/>
+            <rect x="2" y="7" width="20" height="4" rx="1"/>
+        </g>
+        <g id="tool-reveal">
+            <path d="M1.5 12Q12 -3 22.5 12Q12 27 1.5 12Z"/>
+            <circle cx="12" cy="12" r="3.3"/>
+        </g>
+        <path id="tool-resign" d="M5 22V4c6-5 9 4 15 0v10c-6 4-9-5-15 0"/>
+    </defs>
+</svg>
 <header>
     <a href="index.php?lang=<?= $lang ?>">← <?= skatBrand() ?></a>
     <span>♣ &nbsp; ONLINE</span>
@@ -294,44 +325,45 @@ $tableAsset = static fn(string $file): string => 'online/' . $file . '?v='
             </section>
         <?php else: ?>
             <?php
-            $leaveButton = static function (bool $resign) use ($t): void { ?>
+            $leaveButton = static function (bool $resign) use ($t, $toolTitle, $toolIcon): void { ?>
                 <button class="<?= $resign ? 'resign-series' : 'offer-cancel' ?>" formnovalidate
+                    <?= $resign ? $toolTitle('resign') : '' ?>
                     name="action" value="<?= $resign ? 'resignSeries' : 'leave' ?>"
                     data-confirm="<?= $resign ? $t('Die ganze Runde endet. Der Spielraum und alle Chats werden für alle geschlossen.',
                         'The entire series ends. The room and all chats close for everyone.') : '' ?>">
-                    <?= $resign ? $t('Runde aufgeben und Tisch verlassen', 'Resign series and leave table') : $t('Tisch verlassen', 'Leave table') ?>
+                    <?= $resign ? $toolIcon('resign') : $t('Tisch verlassen', 'Leave table') ?>
                 </button>
             <?php };
             $playing = $r['phase'] !== 'end' || $resultMs > 0;
             if ($playing || ($series && ($series['number'] === $series['limit'] || isset($r['seriesResignedBy'])))): ?>
                 <div class="line score-tools">
                     <?php if ($series): ?>
-                        <button type="button" id="showScores" aria-controls="scoreDialog" aria-expanded="false"
+                        <button type="button" id="showScores" <?= $toolTitle('score') ?> aria-controls="scoreDialog" aria-expanded="false"
                             data-score-key="<?= count($series['previous'] ?? []) . '-' . $series['number'] . '-' . count($series['games'] ?? []) ?>">
-                            <span aria-hidden="true">☰</span> <?= $t('Spielstand', 'Scores') ?>
+                            <?= $toolIcon('score') ?>
                         </button>
                     <?php endif; ?>
                     <?php if ($playing): ?>
-                    <button type="button" id="showRecall" aria-controls="scoreDialog" aria-expanded="false">
-                        <?= $t('Letzter Stich', 'Last trick') ?>
+                    <button type="button" id="showRecall" <?= $toolTitle('recall') ?> aria-controls="scoreDialog" aria-expanded="false">
+                        <?= $toolIcon('recall') ?>
                     </button>
-                    <?php if ($r['phase'] === 'play' && !isset($r['offerRest'])):
+                    <?php
+                        $canGive = $r['phase'] === 'play' && !isset($r['offerRest']);
                         $message = $seat === $r['auction']['winner']
                             ? $t('Die Gegenspieler bekommen alle restlichen Stiche.', 'The defenders get all remaining tricks.')
                             : $t('Der Alleinspieler bekommt alle restlichen Stiche.', 'The declarer gets all remaining tricks.');
-                        if (OnlineRound::partner($r, $seat) !== null) {
+                        if ($canGive && OnlineRound::partner($r, $seat) !== null) {
                             $message .= $t(' Dein Partner muss zustimmen.', ' Your partner must agree.');
                         } ?>
-                        <button id="giftRest" name="action" value="giftRest" data-confirm="<?= $message ?>">
-                            <?= $t('Rest schenken', 'Concede remaining tricks') ?>
+                        <button id="giftRest" <?= $toolTitle('gift') ?> name="action" value="giftRest" <?= $canGive ? '' : 'disabled' ?>
+                            data-confirm="<?= $message ?>">
+                            <?= $toolIcon('gift') ?>
                         </button>
-                        <?php if (OnlineRound::canReveal($r, $seat)): ?>
-                            <button id="revealHand" name="action" value="revealHand"
-                                data-confirm="<?= $t('Alle am Tisch sehen deine Handkarten bis zum Spielende.', 'Everyone at the table will see your hand until the game ends.') ?>">
-                                <?= $t('Eigene Karten aufdecken', 'Reveal my hand') ?>
-                            </button>
-                        <?php endif; ?>
-                    <?php endif; ?>
+                        <button id="revealHand" <?= $toolTitle('reveal') ?> name="action" value="revealHand"
+                            <?= $canGive && OnlineRound::canReveal($r, $seat) ? '' : 'disabled' ?>
+                            data-confirm="<?= $t('Alle am Tisch sehen deine Handkarten bis zum Spielende.', 'Everyone at the table will see your hand until the game ends.') ?>">
+                            <?= $toolIcon('reveal') ?>
+                        </button>
                     <?php $leaveButton($series && (!$resultMs || $series['number'] < $series['limit'])); ?>
                     <?php endif; ?>
                 </div>
@@ -355,18 +387,13 @@ $tableAsset = static fn(string $file): string => 'online/' . $file . '?v='
 <?php if (!$fragment): ?>
 </main>
 <div class="table-tabs">
-    <button type="button" id="scoreTab" aria-controls="scoreDialog" aria-expanded="false">
-        <span aria-hidden="true">›</span><?= $t('Spielstand', 'Scores') ?>
-    </button>
-    <button type="button" id="recallTab" aria-controls="scoreDialog" aria-expanded="false">
-        <span aria-hidden="true">›</span><?= $t('Letzter Stich', 'Last trick') ?>
-    </button>
-    <button type="button" id="giftTab" aria-haspopup="dialog"><?= $t('Rest schenken', 'Concede remaining tricks') ?></button>
-    <button type="button" id="revealTab" aria-haspopup="dialog"><?= $t('Eigene Karten aufdecken', 'Reveal my hand') ?></button>
-    <button type="button" id="resignTab" aria-haspopup="dialog">
-        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 22V4c6-5 9 4 15 0v10c-6 4-9-5-15 0"/></svg>
-        <?= $t('Runde aufgeben', 'Resign series') ?>
-    </button>
+    <?php foreach ($toolLabel as $key => $label): ?>
+        <button type="button" id="<?= $key ?>Tab" <?= $toolTitle($key) ?>
+            <?= in_array($key, ['score', 'recall'], true) ? 'aria-controls="scoreDialog" aria-expanded="false"' : 'aria-haspopup="dialog"' ?>
+            <?= in_array($key, ['gift', 'reveal'], true) ? 'disabled' : '' ?>>
+            <?= $toolIcon($key) ?>
+        </button>
+    <?php endforeach; ?>
 </div>
 <dialog id="scoreDialog" aria-labelledby="scoreTitle">
     <div class="score-head">

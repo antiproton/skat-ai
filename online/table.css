@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  01.01.2027
- * Version:             0.9.9.128
+ * Version:             0.9.9.129
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -861,7 +861,6 @@ section.summary:has(#resultTitle) button[name=action] {
 main form:has(.felt) > .line { flex-wrap: wrap; }
 @media (max-width: 640px) {
     main .line:has(#showScores) strong { flex: 1 1 150px; }
-    main .line .resign-series { width: 100%; }
 }
 
 .game-start { text-align: center; }
@@ -948,50 +947,44 @@ dialog#scoreDialog::backdrop { background: rgba(3, 24, 16, .32); opacity: 0; tra
     body:has(#scoreDialog.expanded) .table-tabs { transform: translate(390px, -50%); }
     body:not(:has(#showRecall)) #recallTab, body:not(:has(#showScores)) #scoreTab { display: none; }
     .table-tabs button {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        writing-mode: vertical-rl;
-        padding: 14px 0;
-        width: 42px;
+        display: grid;
+        place-items: center;
+        padding: 0;
+        width: 44px;
+        height: clamp(36px, 13dvh, 58px);
         border: 1px solid #e8b654;
         border-left: none;
         border-radius: 0 14px 14px 0;
         background: linear-gradient(90deg, #f8c56b, #ffe5a0);
         color: #143d30;
-        font-weight: 750;
         box-shadow: 3px 4px 12px #06281d33;
-        justify-content: center;
-        max-height: 47dvh;
     }
-    #resignTab {
-        background: linear-gradient(90deg, #81261e, #a83526);
-        color: #fff5dc;
+    #resignTab { background: linear-gradient(90deg, #81261e, #a83526); color: #fff5dc; }
+    .table-tabs [aria-expanded="true"] { background: #fff2ca; box-shadow: inset 4px 0 #b77617; }
+    @media (max-height: 240px) {
+        body:has(#showRecall) .table-tabs { max-height: 100dvh; overflow-y: auto; }
     }
-    #resignTab svg { flex: none; color: #ffda87; }
-    body:has(.score-tools .resign-series) .table-tabs button { white-space: nowrap; }
-    @media (max-height: 540px) {
-        body:has(.score-tools .resign-series) .table-tabs button {
-            font-size: clamp(12px, 3dvh, 15px);
-            padding-block: 0;
-            padding-inline: 5px;
-            gap: 5px;
-            max-height: calc((100dvh - 24px) / 3);
-        }
+}
+@media (max-width: 1049.98px) {
+    main .score-tools { justify-content: center; gap: clamp(3px, 1.6vw, 10px); }
+    main .score-tools button[aria-label] {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border-radius: 12px;
+        background: #ffda87;
+        color: #143d30;
     }
-    @media (max-height: 415px) {
-        body:has(.score-tools .resign-series) .table-tabs {
-            max-height: 100dvh;
-            overflow-y: auto;
-            scrollbar-width: thin;
-        }
-        body:has(.score-tools .resign-series) .table-tabs button { max-height: none; }
-    }
-    .table-tabs span { writing-mode: horizontal-tb; font: bold 26px/1 system-ui; }
-    .table-tabs [aria-expanded="true"] span { transform: rotate(180deg); }
-    @media (max-height: 350px) {
-        .table-tabs button { font-size: .78rem; padding: 4px 0; gap: 3px; }
-    }
+    main .score-tools button.resign-series { background: #982f24; color: white; }
+}
+.table-tabs button:disabled, main .score-tools button:disabled {
+    background: #bdc9c4;
+    border-color: #b6c1bc;
+    color: #53625d;
+    opacity: .8;
+    filter: none;
 }
 .recall-block { padding: 14px; background: rgb(22 72 56 / 36%); border: 1px solid #ffffff30; border-radius: 14px; text-align: center; }
 .recall-block + .recall-block { margin-top: 16px; }
@@ -1104,22 +1097,3 @@ dialog#scoreDialog::backdrop { background: rgba(3, 24, 16, .32); opacity: 0; tra
 .open-hand .card { width: var(--face); flex: none; margin: 6px 0 0; height: calc(1.45 * var(--face)); }
 .open-hand .card + .card { margin-left: calc(-.64 * var(--face)); }
 .rivals:has(.open-hand) ~ .table-center { padding-top: min(16cqi, 114px); }
-body:not(:has(#giftRest)) #giftTab, body:not(:has(#revealHand)) #revealTab { display: none; }
-@media (min-width: 1050px) {
-    body:has(#giftRest) .table-tabs {
-        max-height: 99dvh;
-        overflow-y: auto;
-        scrollbar-width: thin;
-        gap: 5px;
-        grid-auto-rows: max-content;
-    }
-    body:has(#giftRest) .table-tabs button {
-        font-size: clamp(11px, 1.8dvh, 16px);
-        padding: min(1.1dvh, 12px) 0;
-        gap: 5px;
-        max-height: none;
-    }
-    @media (max-height: 760px) {
-        body:has(#giftRest) .table-tabs :is(span, svg) { display: none; }
-    }
-}

@@ -2,7 +2,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  01.01.2027
- * Version:             0.9.9.128
+ * Version:             0.9.9.129
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -87,6 +87,11 @@ function expandScores(expanded) {
     main.querySelector('#showScores')?.setAttribute('aria-expanded', String(expanded && !showingRecall));
     main.querySelector('#showRecall')?.setAttribute('aria-expanded', String(expanded && showingRecall));
 }
+function syncTools() {
+    document.getElementById('giftTab').disabled = !main.querySelector('#giftRest:enabled');
+    document.getElementById('revealTab').disabled = !main.querySelector('#revealHand:enabled');
+}
+syncTools();
 function refreshPanel() {
     if (!showingRecall) return refreshScores();
     const cards = main.querySelector('#recallCards');
@@ -110,7 +115,7 @@ function toggleScores(recall) {
     if (scoreDialog.classList.contains('expanded') && showingRecall === recall) return closeScores();
     if (showingRecall !== recall) resetPanel();
     showingRecall = recall;
-    panelTitle.textContent = recall ? main.querySelector('#showRecall').textContent.trim() : scoresTitle;
+    panelTitle.textContent = recall ? recallTab.title : scoresTitle;
     if (!recall && !scoreContent.childElementCount) {
         scoreContent.textContent = document.documentElement.lang === 'en' ? 'Loading …' : 'Lade Spielstand …';
     }
@@ -231,6 +236,7 @@ async function sync(body = null) {
             if (request !== current) return;
             const details = form.querySelector('details')?.open;
             main.innerHTML = html;
+            syncTools();
             if (scoreDialog.open) refreshPanel();
             setupContractSelect();
             scheduleTrickClear();
@@ -335,7 +341,7 @@ main.addEventListener('submit', async event => {
     const discard = button.name === 'action' && button.value === 'discard';
     if (discard || declaration || button.hasAttribute('data-confirm')) {
         const en = document.documentElement.lang === 'en';
-        const label = button.textContent.trim();
+        const label = button.getAttribute('aria-label') || button.textContent.trim();
         let title = label + '?';
         let message = button.dataset.confirm || (en ? 'This closes the table for everyone.' : 'Damit schließt du den Tisch für alle Spieler.');
         let mode, cards, preview;
