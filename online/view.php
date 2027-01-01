@@ -3,7 +3,7 @@
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
  * Letzte Bearbeitung:  01.01.2027
- * Version:             0.9.9.133
+ * Version:             0.9.9.139
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -374,7 +374,7 @@ $seatActions = static function () use ($phase, $a, $verbs, $t, $discard, $c, $la
             <?= $t('Weiter in', 'Continuing in') ?>
             <strong data-start-ms="<?= $ms ?>"><?= ceil($ms / 1000) ?></strong>
         </h2>
-    <?php elseif (!$leading): ?>
+    <?php elseif (!$watching && !$leading): ?>
     <h2 class="turn<?= $mine ? ' mine' : '' ?>" role="status"><?= $turnText ?></h2>
     <?php endif; ?>
         <div class="cards fan" style="--count:<?= count($hand) ?>">
