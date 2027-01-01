@@ -1,8 +1,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  28.12.2026
- * Version:             0.9.9.82
+ * Letzte Bearbeitung:  01.01.2027
+ * Version:             0.9.9.131
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -327,23 +327,23 @@
         player.setAttribute('aria-label', r.names[seat]);
         player.className = local ? 'preview' : 'remote';
         player.hidden = !withVideo;
-        stage.append(player);
-
-        // Beim Bildwechsel laufen beide Tonspuren der Mitspieler weiter.
-        if (withVideo && !local && r.names.length > 2) {
-            const button = document.createElement('button');
-            button.textContent = r.names[seat];
-            button.onclick = () => {
-                for (const other of stage.querySelectorAll('.remote')) other.hidden = other !== player;
-                for (const choice of names.children) choice.setAttribute('aria-pressed', choice === button);
-            };
-            player.hidden = !!names.childElementCount;
-            button.setAttribute('aria-pressed', !player.hidden);
-            names.append(button);
-        } else if (!withVideo || !local) {
-            const label = document.createElement('span');
-            label.textContent = r.names[seat] + (local ? t(' (Du)', ' (you)') : '');
-            names.append(label);
+        const name = r.names[seat] + (local ? t(' (Du)', ' (you)') : '');
+        if (withVideo && r.names.length === 3) {
+            // Gleiche Reihenfolge wie am Tisch, auch wenn die Streams vertauscht eintreffen.
+            const tile = document.createElement('figure');
+            const caption = document.createElement('figcaption');
+            caption.textContent = name;
+            caption.title = name;
+            tile.style.order = (seat - r.seat + 2) % 3;
+            tile.append(player, caption);
+            stage.append(tile);
+        } else {
+            stage.append(player);
+            if (!withVideo || !local) {
+                const label = document.createElement('span');
+                label.textContent = name;
+                names.append(label);
+            }
         }
         player.play().catch(() => { if (player.isConnected) el('playMedia').hidden = false; });
     }
