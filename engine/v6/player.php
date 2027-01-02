@@ -1,8 +1,9 @@
 <?php
-// Web Skat AI 0.9.9.141 · 02.01.2027 · übernommen aus skat-bot-arena 0.8.0
+// Web Skat AI 0.9.9.142 · 02.01.2027 · übernommen aus skat-bot-arena 0.8.0
 declare(strict_types=1);
 require_once __DIR__.'/../bot.php';
 
+require_once __DIR__.'/model.php';
 require_once __DIR__.'/contract.php';
 require_once __DIR__.'/color.php';
 require_once __DIR__.'/ending.php';
@@ -16,15 +17,7 @@ final class SkatV6
         static $loaded=false, $model=null;
         if ($loaded) return $model;
         $loaded=true;
-        $root=dirname(__DIR__,2);
-        foreach ([$root.'/data/v3.json',dirname($root).'/skat-bot-arena/.arena/v3.json'] as $file) {
-            $m=json_decode((string)@file_get_contents($file,false,null,0,65536),true);
-            $w=$m['weights']??null;
-            if (($m['schema']??null)!==1 || !is_array($w) || !array_is_list($w) || count($w)!==9) continue;
-            foreach ($w as $v) if ((!is_float($v) && !is_int($v)) || !is_finite($v)) continue 2;
-            return $model=$m;
-        }
-        return null;
+        return $model=V6Model::load(dirname(__DIR__,2));
     }
 
     private static function features(array $cards): array

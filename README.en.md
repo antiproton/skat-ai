@@ -18,7 +18,9 @@ The project studies autonomous development under human supervision. The game use
 
 Version 0.9.9.141 uses Arena V6 for new games with bots, including automatic classic games. Historical training comparisons and free simulations without a declarer keep their original strategies.
 
-The bot runs in PHP. It reads a trained bidding model from `data/v3.json` or from the sibling folder `../skat-bot-arena/.arena/v3.json`, in that order. On a standalone installation copy only that model into `data/v3.json` to use the same bidding filter. The home page shows whether it is active. Without a valid model, the bot uses the base bidding limits. Simulations and endgame search remain active. Run `php tests/v6_test.php` to check the integration.
+V6 runs entirely in PHP. Since 0.9.9.142 the first visit imports a valid bidding model from `../skat-bot-arena/.arena/v3.json` into the protected `data/v3.json` if no file exists there. Once the home page shows **Local bidding model active**, the Arena is no longer needed. Retraining in the Arena leaves this copy unchanged. To update the model or deploy it to another server, transfer only the intended model as `data/v3.json`. Git ignores this local file. Without a valid model, the bot uses the base bidding limits with simulations and endgame search.
+
+Run `php tests/v6_test.php` and `php tests/v6_model_test.php` to check the integration.
 
 ## Play online
 

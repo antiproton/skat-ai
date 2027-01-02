@@ -18,7 +18,9 @@ Das Projekt untersucht autonome Entwicklung unter menschlicher Aufsicht. Monte-C
 
 Seit 0.9.9.141 spielen die Bots in neuen Partien mit der Arena-Strategie V6. Das gilt auch für klassische Partien mit Reizung. Die historischen Trainingsvergleiche und freie Simulationen ohne Alleinspieler behalten ihre bisherigen Strategien.
 
-V6 läuft in PHP. Das Reizmodell wird zuerst in `data/v3.json` gesucht, danach im benachbarten Ordner `../skat-bot-arena/.arena/v3.json`. Bei getrennter Installation genügt eine Kopie dieser Modelldatei nach `data/v3.json`. Die Startseite zeigt den Modellstatus. Ohne gültiges Modell gelten die Basis-Reizgrenzen. Die Simulationen und die Endspielberechnung bleiben aktiv. Der Integrationstest startet mit `php tests/v6_test.php`.
+V6 läuft vollständig in PHP. Seit 0.9.9.142 übernimmt das Spiel beim ersten Aufruf ein gültiges Reizmodell aus `../skat-bot-arena/.arena/v3.json` in den geschützten Ordner `data/v3.json`, sofern dort noch keine Datei liegt. Bei **Lokales Reizmodell aktiv** spielt V6 unabhängig von der Arena. Ein erneutes Training in der Arena ändert diese Kopie nicht. Für ein Update oder den Umzug auf einen anderen Server nur die gewünschte Modelldatei als `data/v3.json` übertragen. Spielstände, Sitzungen und die übrigen Daten bleiben vor Ort. Git ignoriert die Modelldatei. Fehlt ein gültiges Modell, bleiben Simulationen und Endspielberechnung mit den Basis-Reizgrenzen aktiv.
+
+Tests mit `php tests/v6_test.php` und `php tests/v6_model_test.php`.
 
 ## Online spielen
 
