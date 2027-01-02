@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    01.01.2027
- * Letzte Bearbeitung:  01.01.2027
- * Version:             0.9.9.133
+ * Letzte Bearbeitung:  02.01.2027
+ * Version:             0.9.9.141
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -19,7 +19,7 @@ final class BotSeries
     private static function deal(array &$table, int $dealer, array $series): void
     {
         $game = ['mode' => 'auto', 'dealer' => $dealer, 'program_version' => SKAT_CONFIG['version'],
-            'result' => SkatBot::auctionGame($dealer)];
+            'result' => SkatV6::auctionGame($dealer)];
         $plan = skatBotProtocol($game, bin2hex(random_bytes(12)), SKAT_CONFIG['version']);
         $table['plan'] = $plan;
         $table['round'] = [

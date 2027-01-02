@@ -2,8 +2,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    29.12.2026
- * Letzte Bearbeitung:  01.01.2027
- * Version:             0.9.9.133
+ * Letzte Bearbeitung:  02.01.2027
+ * Version:             0.9.9.141
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -150,6 +150,9 @@ $modes = [
                 </<?= $tag ?>>
             <?php endforeach; ?>
         </div>
+        <p><strong>Skat AI V6</strong> · <?= SkatV6::model() !== null
+            ? $t('Arena-Reizmodell aktiv', 'Arena bidding model active')
+            : $t('Standardreizung ohne Arena-Modell', 'Standard bidding without Arena model') ?></p>
     </section>
     <details class="wrap guide" id="guide">
         <summary><?= $t('Kurzanleitung', 'Quick guide') ?></summary>

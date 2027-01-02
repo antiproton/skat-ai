@@ -12,7 +12,13 @@ Play against two bots or watch three bots bid and play. Adjust card size, speed 
 
 After the tenth trick, **Game results** shows all three players, the skat and the trick log. In bot mode the last trick stays visible for three seconds. Reopen the results or download the JSON log before starting a new round.
 
-The project studies autonomous development under human supervision. Monte Carlo search and evolutionary optimisation are research goals.
+The project studies autonomous development under human supervision. The game uses Monte Carlo simulations for contract selection and suit play.
+
+### Skat AI V6 at the table
+
+Version 0.9.9.141 uses Arena V6 for new games with bots, including automatic classic games. Historical training comparisons and free simulations without a declarer keep their original strategies.
+
+The bot runs in PHP. It reads a trained bidding model from `data/v3.json` or from the sibling folder `../skat-bot-arena/.arena/v3.json`, in that order. On a standalone installation copy only that model into `data/v3.json` to use the same bidding filter. The home page shows whether it is active. Without a valid model, the bot uses the base bidding limits. Simulations and endgame search remain active. Run `php tests/v6_test.php` to check the integration.
 
 ## Play online
 

@@ -2,14 +2,14 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  01.01.2027
- * Version:             0.9.9.140
+ * Letzte Bearbeitung:  02.01.2027
+ * Version:             0.9.9.141
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
 declare(strict_types=1);
 require_once __DIR__ . '/../config.php';
-require_once __DIR__ . '/../engine/bot.php';
+require_once __DIR__ . '/../engine/v6/player.php';
 require_once __DIR__ . '/../engine/human_auction.php';
 require_once __DIR__ . '/../engine/contract.php';
 
@@ -19,7 +19,7 @@ final class OnlineRound
     {
         $round = [
             'deal' => SkatCards::deal(), 'auction' => HumanAuction::start($dealer),
-            'phase' => 'auction', 'moves' => [], 'contract' => ['hand' => false],
+            'botStrategy' => SkatV6::ID, 'phase' => 'auction', 'moves' => [], 'contract' => ['hand' => false],
             // Erster Bot-Sitz, alle folgenden Plätze sind ebenfalls Bots.
             'bot' => $humans < 3 ? $humans : null,
         ];
@@ -89,23 +89,34 @@ final class OnlineRound
     {
         // Am Einzeltisch fordert der Browser jede Botaktion separat an.
         if ($r['bot'] === 1 && !$step) return;
+        $v6 = ($r['botStrategy'] ?? null) === SkatV6::ID;
         $remaining = $step ? 1 : PHP_INT_MAX;
         while ($remaining-- > 0 && isset($r['bot']) && ($seat = self::turn($r)) !== null && $seat >= $r['bot']) {
             $a = $r['auction'];
             if ($r['phase'] === 'play') {
                 $c = $r['contract'];
                 $game = self::game($r);
-                $id = SkatBot::playCard($game, $c['mode'], $a['winner'], $c['announcement']);
+                $id = $v6
+                    ? SkatV6::play($game, $c['mode'], $a['winner'], $a['bid'], $c['hand'], $c['announcement'])
+                    : SkatBot::playCard($game, $c['mode'], $a['winner'], $c['announcement']);
                 self::play($r, $game, $seat, $id);
                 continue;
             }
-            $rating = SkatBidding::evaluate($r['deal']['hands'][$seat]);
+            $cards = $r['deal']['hands'][$seat];
             if ($r['phase'] === 'auction') {
+                $limit = $v6 ? SkatV6::bid($cards) : SkatBidding::evaluate($cards)['limit'];
                 $actions = HumanAuction::actions($a);
-                self::bid($r, $seat, count($actions) > 1 && $rating['limit'] >= HumanAuction::value($a)
+                self::bid($r, $seat, count($actions) > 1 && $limit >= HumanAuction::value($a)
                     ? $actions[0] : 'pass');
                 continue;
             }
+            if ($v6) {
+                [$mode, $hand] = V6Contract::declare($r['deal'], $seat, $a['bid'], $a['dealer']);
+                $r['contract'] = ['mode'=>$mode, 'hand'=>$hand, 'announcement'=>'none'];
+                $r['phase'] = 'play';
+                continue;
+            }
+            $rating = SkatBidding::evaluate($cards);
             $mode = $rating['mode'] ?? 'grand';
             $hand = !empty($rating['hand']);
             if (!$hand) {

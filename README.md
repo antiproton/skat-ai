@@ -12,7 +12,13 @@ Spiele gegen zwei Bots oder beobachte drei Bots beim Reizen und Spielen. Passe K
 
 Nach dem zehnten Stich zeigt die **Spielabrechnung** alle drei Spieler, den Skat und das Stichprotokoll. Bei drei Bots bleibt der letzte Stich drei Sekunden sichtbar. Bis zur nächsten Runde kannst du die Abrechnung erneut öffnen und das Protokoll als JSON herunterladen.
 
-Das Projekt untersucht autonome Entwicklung unter menschlicher Aufsicht. Monte-Carlo-Suche und evolutionäre Optimierung sind Forschungsziele.
+Das Projekt untersucht autonome Entwicklung unter menschlicher Aufsicht. Monte-Carlo-Simulationen unterstützen die Spielwahl und das Farbspiel.
+
+### Skat AI V6 am Spieltisch
+
+Seit 0.9.9.141 spielen die Bots in neuen Partien mit der Arena-Strategie V6. Das gilt auch für klassische Partien mit Reizung. Die historischen Trainingsvergleiche und freie Simulationen ohne Alleinspieler behalten ihre bisherigen Strategien.
+
+V6 läuft in PHP. Das Reizmodell wird zuerst in `data/v3.json` gesucht, danach im benachbarten Ordner `../skat-bot-arena/.arena/v3.json`. Bei getrennter Installation genügt eine Kopie dieser Modelldatei nach `data/v3.json`. Die Startseite zeigt den Modellstatus. Ohne gültiges Modell gelten die Basis-Reizgrenzen. Die Simulationen und die Endspielberechnung bleiben aktiv. Der Integrationstest startet mit `php tests/v6_test.php`.
 
 ## Online spielen
 

@@ -2,14 +2,14 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    15.12.2026
- * Letzte Bearbeitung:  01.01.2027
- * Version:             0.9.9.132
+ * Letzte Bearbeitung:  02.01.2027
+ * Version:             0.9.9.141
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
 declare(strict_types=1);
 $config=require __DIR__.'/config.php';
-require_once __DIR__.'/engine/bot.php';
+require_once __DIR__.'/engine/v6/player.php';
 require_once __DIR__ . '/training/access.php';
 require_once __DIR__ . '/storage/files.php';
 require_once __DIR__ . '/online/tables.php';
@@ -88,7 +88,7 @@ if (!isset($_SESSION['skat_game']) || !isset($_SESSION['skat_game']['id'], $_SES
         'id' => bin2hex(random_bytes(16)),
         'mode' => $mode,
         'program_version' => $config['version'],
-        'result' => $mode === 'auto' ? SkatBot::auctionGame() : ['mode' => $mode, 'auction' => null, 'frames' => SkatBot::simulate($mode)],
+        'result' => $mode === 'auto' ? SkatV6::auctionGame() : ['mode' => $mode, 'auction' => null, 'frames' => SkatBot::simulate($mode)],
     ];
 }
 $saved = $_SESSION['skat_game'];
