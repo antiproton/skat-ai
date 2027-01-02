@@ -1,8 +1,8 @@
 /**
  * Projekt:             Web Skat AI
  * Erstellungsdatum:    26.12.2026
- * Letzte Bearbeitung:  01.01.2027
- * Version:             0.9.9.140
+ * Letzte Bearbeitung:  02.01.2027
+ * Version:             0.9.9.143
  * Ersteller:           ChatGPT / Dr. R. Urban
  * Lizenz:              MIT
  */
@@ -1130,14 +1130,27 @@ dialog#scoreDialog::backdrop { background: rgba(3, 24, 16, .32); opacity: 0; tra
 body:not(:has(.felt)) .watch-controls, body:has(.result-countdown) .watch-controls, .spectator:has(.felt [data-start-ms]) .watch-controls { display: none; }
 .spectator .bidding-hand .table-skat { margin-top: 0; }
 /* Alle drei Hände, Skat und Stich verwenden dasselbe Kartenformat. */
-.spectator .felt { --bot-card: min(10cqi, clamp(75px, 12dvh, 124px)); }
+.spectator .felt { --bot-card: min(11cqi, clamp(82px, 13.2dvh, 136px)); }
 .spectator .felt .fan { --size: var(--bot-card); }
-.spectator .playing .trick { --trick-width: var(--bot-card); }
+/* Karten am Tisch ausrichten, unabhängig von den Spielernamen darunter. */
+.spectator .playing { position: relative; }
+.spectator .playing .trick {
+    --trick-width: var(--bot-card);
+    position: absolute;
+    inset: 50% 0 auto;
+    translate: 0 -50%;
+    margin: 0;
+    padding: 0;
+    min-height: 0;
+    pointer-events: none;
+}
+.spectator .playing .trick div { position: relative; }
+.spectator .playing .trick small { position: absolute; inset: 100% 0 auto; }
 .spectator .open-hand { --face: var(--bot-card); }
 .spectator .open-hand .card { height: auto; align-self: flex-start; }
 .spectator .seat-lead + .seat-state { display: none; }
 .spectator .playing .rivals { translate: none; }
-.spectator .playing .rivals ~ .table-center { padding-top: calc(1.6 * var(--bot-card) + 10px); }
+.spectator .playing .rivals ~ .table-center { padding-top: calc(3.3 * var(--bot-card) + 60px); }
 .spectator .game-volume button { display: flex; align-items: center; gap: 5px; background: transparent; padding: 6px; font-size: 13px; }
 .spectator .game-volume button[aria-pressed=true] { color: #ffda84; }
 .spectator .game-volume button[aria-pressed=false] { text-decoration: line-through; }
@@ -1163,7 +1176,7 @@ body:has(.watch-controls) header > span { display: none; }
 /* Zwischen offenen Händen bleibt beim Reizen die Mitte für den Skat frei. */
 .spectator .bidding-hand .rivals { align-self: end; translate: none; }
 .spectator .bidding-hand .open-hand { width: 36%; }
-.spectator .bidding-hand .open-hand .card + .card { margin-left: calc(-.735 * var(--face)); }
+.spectator .bidding-hand .open-hand .card + .card { margin-left: calc(-.75 * var(--face)); }
 .spectator .bidding-hand > .table-skat + .table-center { padding-top: calc(1.8 * var(--bot-card) + 8px); }
 .spectator .bidding-hand:has(.seat-auction, .auction-alert) > .table-skat { margin-top: 0; }
 .spectator .bidding-hand > .table-skat,
@@ -1174,7 +1187,7 @@ body:has(.watch-controls) header > span { display: none; }
     .spectator main:has(.felt) { margin-top: 6px; }
     .spectator main form > .felt { min-height: min(83dvh, 830px); margin-top: 6px; }
 
-    .spectator .felt .fan { padding-block: 6px 26px; }
+    .spectator .felt .fan { padding-block: 6px 14px; }
 
 }
 
